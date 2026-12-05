@@ -8,6 +8,23 @@ Transkrip lengkap sesi pertama (disaring, tanpa isi file naskah/email) ada di re
 `sesi/2026-12-05-kinotura/transkrip.md`. Baca bila butuh detail percakapan; ringkasan di bawah ini cukup
 untuk lanjut.
 
+## 0. Prompt yang dipakai pemilik untuk melanjutkan
+
+```
+Lanjutin proyek Kinotura dari sesi sebelumnya, jangan mulai dari awal.
+1. Lampirkan repo tendorethane-code/kinotura (add_repo, akses push), clone, lalu baca SAMPAI HABIS:
+   docs/SESI-LANJUTAN.md, CLAUDE.md, dan docs/KEPUTUSAN.md di repo itu.
+2. Kalau butuh detail percakapan lama: di repo making-something, fetch branch ccr-62300ff0-4ggaor
+   dan baca sesi/2026-12-05-kinotura/transkrip.md.
+3. Konfirmasi singkat ke gw: versi sekarang, apa yang udah ada, dan isi Antrean berurutan.
+4. Habis itu langsung kerjain Antrean dari nomor 1. Cara kerjanya sama kayak sebelumnya: sparring
+   partner, cek klaim GPT/Gemini ke kode, kasih blok pesan buat GPT & Gemini di akhir, pilihan pakai
+   dialog pilihan, privasi file gw dijaga, dan push + cek deploy tiap selesai satu batch.
+```
+
+Catatan: branch default `making-something` adalah `main`; catatan Kinotura dan transkrip sesi pertama ada
+di branch `ccr-62300ff0-4ggaor` (belum digabung ke `main`).
+
 ## 1. Pemilik dan cara kerja
 
 - Pemilik menulis bahasa Indonesia santai ("gw/lu"); jawab dengan gaya yang sama. UI Kinotura berbahasa
