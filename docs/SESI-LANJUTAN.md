@@ -22,8 +22,8 @@ Lanjutin proyek Kinotura dari sesi sebelumnya, jangan mulai dari awal.
    dialog pilihan, privasi file gw dijaga, dan push + cek deploy tiap selesai satu batch.
 ```
 
-Catatan: branch default `making-something` adalah `main`; catatan Kinotura dan transkrip sesi pertama ada
-di branch `ccr-62300ff0-4ggaor` (belum digabung ke `main`).
+Catatan: catatan Kinotura dan transkrip sesi pertama ada di `making-something`, branch `main` (sudah digabung
+dari `ccr-62300ff0-4ggaor` pada 2026-12-05; dua branch itu isinya sama).
 
 ## 1. Pemilik dan cara kerja
 

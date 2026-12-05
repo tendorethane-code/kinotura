@@ -61,9 +61,8 @@ Konvensi format selain film itu default umum yang bisa beda antar produksi.
 ## Belum ada (jujur)
 
 Kunci halaman/nomor adegan (12A), (CONTINUED) antar halaman untuk adegan, kata sandi/kunci cetak PDF,
-dual dialogue berdampingan, kartu adegan/papan beat, catatan, bandingkan draf, breakdown produksi,
-naskah AV dua kolom (iklan), cari & ganti, papan beat/kartu adegan, catatan/komentar, laporan tokoh dan
-adegan, sync antar perangkat, kolaborasi, APK/.exe. Urutan rencana di `docs/KEPUTUSAN.md`.
+dual dialogue berdampingan, kartu adegan/papan beat, catatan/komentar, bandingkan draf, breakdown produksi,
+naskah AV dua kolom (iklan), sync antar perangkat, kolaborasi, APK/.exe. Urutan rencana di `docs/KEPUTUSAN.md`.
 
 ## Penting soal data
 
