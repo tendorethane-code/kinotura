@@ -9,6 +9,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { createEditor, jumpToParagraph, setElementInView } from './editor/view';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
 import { active } from './editor/active';
+import { applyTheme, prefs, setPrefs } from './editor/prefs';
 import { parseFountain, serializeFountain } from './fountain/fountain';
 import { pickFdx, safeFileName, saveFdx, savePdf, saveText, type FsFileHandle } from './fileio';
 import { paginate, type Layout } from './layout/paginate';
@@ -372,6 +373,19 @@ function actionSettings(): void {
   $<HTMLInputElement>('#set-contd').checked = s.print?.autoContd !== false;
   $<HTMLInputElement>('#set-more').checked = (s.print?.more ?? '(MORE)') !== '';
   $<HTMLSelectElement>('#set-grid').value = s.print?.grid ?? 'standard';
+  $<HTMLSelectElement>('#set-paper').value = s.print?.pageSize ?? 'letter';
+  $<HTMLInputElement>('#set-firstnum').checked = !!s.print?.numberFirstPage;
+  $<HTMLSelectElement>('#set-sides').value = s.print?.sceneNumberSides ?? 'both';
+  $<HTMLInputElement>('#set-scenestart').value = String(s.print?.sceneNumberStart ?? 1);
+  $<HTMLInputElement>('#set-splitdlg').checked = s.print?.splitDialogue !== false;
+  $<HTMLInputElement>('#set-splitact').checked = s.print?.splitAction !== false;
+  $<HTMLInputElement>('#set-header').value = s.print?.header ?? '';
+  $<HTMLInputElement>('#set-footer').value = s.print?.footer ?? '';
+  const pr = prefs();
+  $<HTMLInputElement>('#pref-suggest').checked = pr.suggestions;
+  $<HTMLInputElement>('#pref-detect').checked = pr.autodetect;
+  $<HTMLInputElement>('#pref-typewriter').checked = pr.typewriter;
+  $<HTMLSelectElement>('#pref-theme').value = pr.theme;
   const fields: TitleFields = s.titlePage?.fields ?? (s.titlePage?.lines ? fieldsFromLines(s.titlePage.lines) : { title: current.title });
   const box = $('#set-title-fields');
   box.replaceChildren(
@@ -408,7 +422,21 @@ $('#settings-form').addEventListener('submit', async (e) => {
     more: more ? s.print?.more || '(MORE)' : '',
     contd: more ? s.print?.contd || " (CONT'D)" : '',
     grid: $<HTMLSelectElement>('#set-grid').value as 'standard' | 'writerduet',
+    pageSize: $<HTMLSelectElement>('#set-paper').value as 'letter' | 'a4',
+    numberFirstPage: $<HTMLInputElement>('#set-firstnum').checked,
+    sceneNumberSides: $<HTMLSelectElement>('#set-sides').value as 'both' | 'left' | 'right',
+    sceneNumberStart: Math.max(1, Number($<HTMLInputElement>('#set-scenestart').value) || 1),
+    splitDialogue: $<HTMLInputElement>('#set-splitdlg').checked,
+    splitAction: $<HTMLInputElement>('#set-splitact').checked,
+    header: $<HTMLInputElement>('#set-header').value.trim(),
+    footer: $<HTMLInputElement>('#set-footer').value.trim(),
   };
+  setPrefs({
+    suggestions: $<HTMLInputElement>('#pref-suggest').checked,
+    autodetect: $<HTMLInputElement>('#pref-detect').checked,
+    typewriter: $<HTMLInputElement>('#pref-typewriter').checked,
+    theme: $<HTMLSelectElement>('#pref-theme').value as 'system' | 'light' | 'dark',
+  });
   const fields: TitleFields = {};
   for (const k of TITLE_KEYS) {
     const v = ($('#set-title-fields').querySelector(`[name="${k}"]`) as HTMLInputElement).value.trim();
@@ -447,7 +475,7 @@ $('#pdf-form').addEventListener('submit', async (e) => {
     const s = currentScript();
     const layout = paginate(paragraphs, { specs: specsFor(s), print: s.print });
     const withTitle = $<HTMLInputElement>('#pdf-title').checked && hasTitlePage(s.titlePage);
-    const bytes = await layoutToPdf(layout, { title: current.title, watermark, titlePage: withTitle ? titleLines(s.titlePage) : undefined });
+    const bytes = await layoutToPdf(layout, { title: current.title, watermark, print: s.print, date, titlePage: withTitle ? titleLines(s.titlePage) : undefined });
     const base = safeFileName(current.title);
     const how = await savePdf(bytes, watermark && to ? `${base} - untuk ${safeFileName(to)}.pdf` : `${base}.pdf`);
     if (how === 'cancelled') return;
@@ -513,6 +541,7 @@ if (vv) {
 // ---------- start ----------
 
 async function start(): Promise<void> {
+  applyTheme();
   const persisted = await requestPersistence().catch(() => 'unsupported' as const);
   if (persisted !== true) {
     const note = $('#persist-note');

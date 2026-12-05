@@ -1,4 +1,4 @@
-import { BASE, LINES_PER_PAGE, characterName, charsBetween, paragraphSpec, type ElementSpec, type Specs } from '../model/elements';
+import { BASE, characterName, charsBetween, paperOf, paragraphSpec, type ElementSpec, type Specs } from '../model/elements';
 import type { ElementType, Paragraph, PrintSettings } from '../model/types';
 
 // Pagination on an integer character grid: a line holds the characters that fit between an
@@ -76,6 +76,40 @@ interface Wrapped {
   offset: number;
 }
 
+// Characters vs cells: one grid cell is one user-perceived character (grapheme), so an emoji,
+// a letter with a combining accent or a ZWJ sequence is never cut in half. Offsets stay in UTF-16
+// units, which is what the editor uses for positions.
+const COMPLEX = /[\uD800-\uDFFF\u0300-\u036F\u1AB0-\u1AFF\u20D0-\u20FF\u200D\uFE00-\uFE0F]/;
+const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : undefined;
+
+/** UTF-16 index where each cell starts, plus the string length at the end; undefined = 1 unit per cell. */
+function cellStarts(s: string): number[] | undefined {
+  if (!COMPLEX.test(s)) return undefined;
+  const out: number[] = [];
+  if (segmenter) for (const g of segmenter.segment(s)) out.push(g.index);
+  else for (let i = 0; i < s.length; i += s.codePointAt(i)! > 0xffff ? 2 : 1) out.push(i);
+  out.push(s.length);
+  return out;
+}
+
+/** Number of grid cells a text occupies. */
+export function cellCount(s: string): number {
+  const c = cellStarts(s);
+  return c ? c.length - 1 : s.length;
+}
+
+/** Uppercase without changing length ("ß" stays "ß"), so offsets into the original text hold. */
+export function upperKeepLength(s: string): string {
+  const u = s.toUpperCase();
+  if (u.length === s.length) return u;
+  let out = '';
+  for (const ch of s) {
+    const c = ch.toUpperCase();
+    out += c.length === ch.length ? c : ch;
+  }
+  return out;
+}
+
 /** Word-wrap on the grid. The first line may have its own width (hanging or first-line indent). */
 export function wrap(text: string, width: number, base = 0, firstWidth = width): Wrapped[] {
   const out: Wrapped[] = [];
@@ -83,29 +117,43 @@ export function wrap(text: string, width: number, base = 0, firstWidth = width):
   for (const seg of text.split('\n')) {
     if (seg.trim().length === 0) {
       out.push({ text: '', offset: base + segStart });
-    } else {
-      let i = 0;
-      while (i < seg.length) {
-        while (i > 0 && seg[i] === ' ') i++;
-        if (i >= seg.length) break;
-        const w = out.length === 0 ? firstWidth : width;
-        if (seg.length - i <= w) {
-          out.push({ text: seg.slice(i).trimEnd(), offset: base + segStart + i });
-          break;
-        }
-        // Break at the last space that fits, or right after a hyphen ("sela-|sela"), whichever is
-        // later; a word longer than the line is cut.
-        const space = seg.lastIndexOf(' ', i + w);
-        const hyphen = seg.lastIndexOf('-', i + w - 1);
-        const afterHyphen = hyphen > i && /\p{L}/u.test(seg[hyphen - 1] ?? '') && /\p{L}/u.test(seg[hyphen + 1] ?? '') ? hyphen + 1 : -1;
-        if (afterHyphen > space) {
-          out.push({ text: seg.slice(i, afterHyphen), offset: base + segStart + i });
-          i = afterHyphen;
-          continue;
-        }
-        const cut = space > i ? space : i + w;
-        out.push({ text: seg.slice(i, cut).trimEnd(), offset: base + segStart + i });
-        i = space > i ? cut + 1 : cut;
+      segStart += seg.length + 1;
+      continue;
+    }
+    const starts = cellStarts(seg);
+    const n = starts ? starts.length - 1 : seg.length;
+    const at = starts ? (k: number) => starts[k] : (k: number) => k;
+    const cell = (k: number) => seg.slice(at(k), at(k + 1));
+    const push = (from: number, to: number, trim: boolean) => {
+      const t = seg.slice(at(from), at(to));
+      out.push({ text: trim ? t.trimEnd() : t, offset: base + segStart + at(from) });
+    };
+    let k = 0;
+    while (k < n) {
+      while (k > 0 && k < n && cell(k) === ' ') k++;
+      if (k >= n) break;
+      const w = out.length === 0 ? firstWidth : width;
+      if (n - k <= w) {
+        push(k, n, true);
+        break;
+      }
+      // Break at the last space that fits, or right after a hyphen between letters
+      // ("sela-|sela"), whichever is later; a word longer than the line is cut.
+      let space = -1;
+      for (let c = k + w; c > k; c--) if (cell(c) === ' ') { space = c; break; }
+      let hyphen = -1;
+      for (let c = k + w - 1; c > k; c--) {
+        if (cell(c) === '-' && /\p{L}/u.test(cell(c - 1)) && /\p{L}/u.test(cell(c + 1))) { hyphen = c; break; }
+      }
+      if (hyphen >= 0 && hyphen + 1 > space) {
+        push(k, hyphen + 1, false);
+        k = hyphen + 1;
+      } else if (space > k) {
+        push(k, space, true);
+        k = space + 1;
+      } else {
+        push(k, k + w, false);
+        k += w;
       }
     }
     segStart += seg.length + 1;
@@ -166,7 +214,7 @@ function makePiece(p: Paragraph, para: number, specs: Specs): Piece {
   const styles: StyleRange[] = [];
   for (const r of p.runs) {
     const caps = spec.uppercase || /(^|\+)AllCaps(\+|$)/i.test(r.extra?.Style ?? '');
-    const t = caps ? r.text.toUpperCase() : r.text;
+    const t = caps ? upperKeepLength(r.text) : r.text;
     styles.push({
       from: text.length,
       to: text.length + t.length,
@@ -197,8 +245,9 @@ function spansFor(piece: Piece, offset: number, length: number): Span[] {
 
 function lineLeft(spec: ElementSpec, text: string, first: boolean): number {
   const left = first ? spec.left + spec.firstIndent : spec.left;
-  if (spec.align === 'right') return spec.right - text.length / 10;
-  if (spec.align === 'center') return (left + spec.right) / 2 - text.length / 20;
+  const cells = cellCount(text);
+  if (spec.align === 'right') return spec.right - cells / 10;
+  if (spec.align === 'center') return (left + spec.right) / 2 - cells / 20;
   return left;
 }
 
@@ -245,7 +294,7 @@ function buildUnits(paragraphs: Paragraph[], specs: Specs, print: PrintSettings)
     const piece = pieces[i];
     if (piece.type === 'scene') {
       sceneCount += 1;
-      if (print.sceneNumbers) piece.sceneNumber = paragraphs[i].extraAttrs?.Number || String(sceneCount);
+      if (print.sceneNumbers) piece.sceneNumber = paragraphs[i].extraAttrs?.Number || String(sceneCount - 1 + (print.sceneNumberStart ?? 1));
     }
     if (piece.type === 'scene' || piece.type === 'act') lastSpeaker = '';
 
@@ -288,12 +337,13 @@ function minLines(u: Unit): number {
 
 class Pager {
   pages: Page[] = [{ lines: [] }];
+  constructor(readonly lines: number) {}
 
   get cur(): Page {
     return this.pages[this.pages.length - 1];
   }
   get remaining(): number {
-    return LINES_PER_PAGE - this.cur.lines.length;
+    return this.lines - this.cur.lines.length;
   }
   get empty(): boolean {
     return this.cur.lines.length === 0;
@@ -327,7 +377,7 @@ function placeHeading(pager: Pager, piece: Piece, next: Unit | undefined): void 
   pager.push(lines);
 }
 
-function placeOther(pager: Pager, piece: Piece): void {
+function placeOther(pager: Pager, piece: Piece, print: PrintSettings): void {
   if (piece.spec.startsNewPage) pager.newPage();
   const lines = toLines(piece);
   const s = pager.spaceBefore(piece.spec);
@@ -336,7 +386,7 @@ function placeOther(pager: Pager, piece: Piece): void {
     pager.push(lines);
     return;
   }
-  if (!pager.empty && (piece.type === 'action' || piece.type === 'general')) {
+  if (!pager.empty && print.splitAction !== false && (piece.type === 'action' || piece.type === 'general')) {
     const avail = pager.remaining - s;
     let best: [Line[], Line[]] | undefined;
     for (const at of sentenceStarts(piece.text)) {
@@ -379,7 +429,7 @@ function placeSpeech(pager: Pager, character: Piece, parts: Piece[], print: Prin
     return;
   }
 
-  if (!pager.empty) {
+  if (!pager.empty && print.splitDialogue !== false) {
     // Room for the top half: cue + parts + the (MORE) line. The line is kept free even when no
     // (MORE) is printed: WriterDuet's output does the same (owner's reference PDF).
     const avail = pager.remaining - s - 1;
@@ -431,11 +481,11 @@ export function paginate(paragraphs: Paragraph[], opts: LayoutOptions = {}): Lay
   const print = opts.print ?? {};
   slack = opts.charSlack ?? (print.grid === 'writerduet' ? 1 : 0);
   const units = buildUnits(paragraphs, specs, print);
-  const pager = new Pager();
+  const pager = new Pager(paperOf(print).lines);
   units.forEach((u, k) => {
     if (u.kind === 'heading') placeHeading(pager, u.piece, units[k + 1]);
     else if (u.kind === 'speech') placeSpeech(pager, u.character, u.parts, print);
-    else placeOther(pager, u.piece);
+    else placeOther(pager, u.piece, print);
   });
 
   const breaks: PageBreak[] = [];

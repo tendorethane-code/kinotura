@@ -8,6 +8,7 @@ import { paginate, type Layout } from '../layout/paginate';
 import { newId, type ElementType, type Paragraph, type Script } from '../model/types';
 import { active, elementCss, setActiveScript } from './active';
 import { autoDetect, enterCommand, setElement, tabCommand } from './commands';
+import { prefs } from './prefs';
 import { suggestPlugin } from './suggest-plugin';
 import { docToParagraphs, schema, scriptToDoc } from './schema';
 
@@ -107,21 +108,38 @@ function autoDetectPlugin(): Plugin {
   });
 }
 
-/** Every paragraph gets a non-empty id that no other paragraph has (paste can bring copies). */
+/**
+ * Every paragraph gets a non-empty id that no other paragraph has (paste can bring copies). A copied
+ * dual dialogue also gets its own group, so it does not merge with the original on save.
+ */
 export function uniqueIdsPlugin(): Plugin {
   return new Plugin({
     appendTransaction(trs, _old, state) {
       if (!trs.some((t) => t.docChanged)) return null;
       const seen = new Set<string>();
+      let maxGroup = 0;
+      state.doc.forEach((n) => (maxGroup = Math.max(maxGroup, Number(n.attrs.dualGroup) || 0)));
+      const regroup = new Map<number, number>();
       let tr: Transaction | null = null;
       state.doc.forEach((node, pos) => {
         let id = node.attrs.id as string;
+        const attrs = { ...node.attrs };
+        let changed = false;
         if (!id || seen.has(id)) {
+          if (id && attrs.dualGroup) {
+            // A duplicate inside a dual dialogue: this copy belongs to a new group.
+            if (!regroup.has(attrs.dualGroup)) regroup.set(attrs.dualGroup, ++maxGroup);
+            attrs.dualGroup = regroup.get(attrs.dualGroup);
+          }
           id = newId();
-          tr ??= state.tr;
-          tr.setNodeMarkup(pos, undefined, { ...node.attrs, id }).setMeta('addToHistory', false);
+          attrs.id = id;
+          changed = true;
         }
         seen.add(id);
+        if (changed) {
+          tr ??= state.tr;
+          tr.setNodeMarkup(pos, undefined, attrs).setMeta('addToHistory', false);
+        }
       });
       return tr;
     },
@@ -196,6 +214,7 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
       const next = view.state.apply(tr);
       view.updateState(next);
       if (tr.docChanged) cb.onChange(docToParagraphs(next.doc));
+      if (prefs().typewriter && (tr.docChanged || tr.selectionSet)) requestAnimationFrame(() => centerCaret(view));
       const type = next.selection.$from.parent.attrs.type as ElementType;
       if (type !== lastType) {
         lastType = type;
@@ -205,6 +224,18 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
   });
   cb.onCursor(view.state.selection.$from.parent.attrs.type);
   return view;
+}
+
+/** Typewriter mode: scroll so the line being typed sits a little above the middle of the screen. */
+function centerCaret(view: EditorView): void {
+  if (view.isDestroyed || !view.hasFocus()) return;
+  const desk = view.dom.closest('.desk') as HTMLElement | null;
+  if (!desk) return;
+  const caret = view.coordsAtPos(view.state.selection.head);
+  const box = desk.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const visible = Math.min(box.height, (vv ? vv.height : window.innerHeight) - box.top);
+  desk.scrollTop += caret.top - (box.top + visible * 0.42);
 }
 
 export function setElementInView(view: EditorView, type: ElementType): void {

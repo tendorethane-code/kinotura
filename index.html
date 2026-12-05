@@ -125,6 +125,28 @@
         <label class="check"><input type="checkbox" id="set-numbers" /> Nomor adegan (di PDF dan daftar adegan)</label>
         <label class="check"><input type="checkbox" id="set-contd" /> (CONT'D) otomatis kalau tokoh lanjut bicara setelah aksi</label>
         <label class="check"><input type="checkbox" id="set-more" /> (MORE) dan (CONT'D) waktu dialog terpotong halaman</label>
+        <label>Ukuran kertas
+          <select id="set-paper">
+            <option value="letter">US Letter (standar industri film)</option>
+            <option value="a4">A4</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="set-firstnum" /> Nomor halaman juga di halaman 1</label>
+        <div class="row2">
+          <label>Nomor adegan di
+            <select id="set-sides">
+              <option value="both">Kiri dan kanan</option>
+              <option value="left">Kiri saja</option>
+              <option value="right">Kanan saja</option>
+            </select>
+          </label>
+          <label>Mulai dari nomor <input id="set-scenestart" type="number" min="1" max="9999" value="1" /></label>
+        </div>
+        <label class="check"><input type="checkbox" id="set-splitdlg" /> Dialog boleh berlanjut ke halaman berikutnya</label>
+        <label class="check"><input type="checkbox" id="set-splitact" /> Aksi boleh berlanjut ke halaman berikutnya</label>
+        <label>Header <input id="set-header" placeholder="mis. {TITLE} — Draf 2" maxlength="80" /></label>
+        <label>Footer <input id="set-footer" placeholder="mis. {DATE}" maxlength="80" /></label>
+        <p class="note">{TITLE} = judul, {DATE} = tanggal cetak, {PAGE} = nomor halaman.</p>
         <label>Lebar baris
           <select id="set-grid">
             <option value="standard">Standar: 10 huruf per inci (Courier 12pt)</option>
@@ -133,6 +155,17 @@
         </label>
         <h3>Halaman judul</h3>
         <div id="set-title-fields" class="fields"></div>
+        <h3>Preferensi editor (perangkat ini)</h3>
+        <label class="check"><input type="checkbox" id="pref-suggest" /> Saran otomatis (nama tokoh, lokasi, transisi)</label>
+        <label class="check"><input type="checkbox" id="pref-detect" /> Deteksi otomatis (INT./EXT., TO:, NAMA:, "(", huruf kapital)</label>
+        <label class="check"><input type="checkbox" id="pref-typewriter" /> Mode mesin tik (baris yang diketik selalu di tengah layar)</label>
+        <label>Tema
+          <select id="pref-theme">
+            <option value="system">Ikuti perangkat</option>
+            <option value="light">Terang</option>
+            <option value="dark">Gelap</option>
+          </select>
+        </label>
         <button type="submit" class="primary wide">Simpan pengaturan</button>
       </form>
     </dialog>

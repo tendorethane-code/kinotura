@@ -3,10 +3,10 @@
 Aplikasi nulis naskah gratis: film, series, sitkom, teater, radio/podcast.
 Naskah dibuka dan disimpan sebagai `.fdx`, jadi tetap bisa dibuka di Final Draft.
 
-Status: **v0.2**. Dites di HP Android, iPad, dan laptop Windows (ukuran layar disimulasikan di Chromium;
+Status: **v0.3**. Dites di HP Android, iPad, dan laptop Windows (ukuran layar disimulasikan di Chromium;
 perangkat asli diuji pemilik).
 
-## Yang udah bisa (v0.2)
+## Yang udah bisa (v0.3)
 
 **Format naskah** (dipilih waktu bikin naskah baru, bisa diganti di Pengaturan):
 Film · Series/TV (babak, akhir babak) · Sitkom multi-kamera (dialog spasi ganda, aksi kapital, adegan di
@@ -20,7 +20,9 @@ Konvensi format selain film itu default umum yang bisa beda antar produksi.
   INT./EXT./EKST., lokasi yang pernah dipakai, waktu (PAGI, SIANG, SORE, MALAM...); transisi (POTONG KE:,
   CUT TO:, LAYAR GELAP....). Panah + Enter/Tab, atau tap di HP.
 - Deteksi otomatis: `INT.`/`EXT.`/`EKST.` → Adegan, `POTONG KE:`/`CUT TO:` → Transisi, baris kapital +
-  Enter → Tokoh.
+  Enter → Tokoh, `BUDI:` + Enter → Tokoh lalu Dialog, `(` di baris dialog → Kurung.
+- Preferensi per perangkat: saran dan deteksi bisa dimatikan, **mode mesin tik** (baris yang diketik
+  selalu di tengah layar), tema terang/gelap/ikut perangkat.
 - Teks rata tengah, mulai halaman baru, bold/miring/garis bawah dari file ikut tampil.
 
 **Halaman**
@@ -30,7 +32,9 @@ Konvensi format selain film itu default umum yang bisa beda antar produksi.
   `(CONT'D)` otomatis kalau tokoh lanjut bicara setelah aksi (bisa dimatikan).
 - Lebar baris: Standar (10 huruf/inci) atau **Seperti WriterDuet** (cocok 446 dari 446 baris dengan PDF
   WriterDuet pemilik).
-- Nomor adegan opsional (kiri dan kanan).
+- Nomor adegan opsional: kiri, kanan, atau dua-duanya; mulai dari nomor berapa pun.
+- Kertas US Letter atau **A4**; nomor halaman di halaman 1 (opsional); header/footer dengan {TITLE},
+  {DATE}, {PAGE}; dialog/aksi boleh atau nggak boleh berlanjut ke halaman berikutnya.
 
 **File**
 - Buka/simpan `.fdx` (data Final Draft yang nggak dipahami tetap tersimpan; halaman judul, setting elemen,
@@ -45,7 +49,8 @@ Konvensi format selain film itu default umum yang bisa beda antar produksi.
 
 ## Belum ada (jujur)
 
-Revision mode (halaman berwarna, tanda *), kunci halaman/nomor adegan, dual dialogue berdampingan,
+Revision mode (halaman berwarna, tanda *), kunci halaman/nomor adegan, (CONTINUED) antar halaman untuk
+adegan, kata sandi/kunci cetak PDF, dual dialogue berdampingan,
 naskah AV dua kolom (iklan), cari & ganti, papan beat/kartu adegan, catatan/komentar, laporan tokoh dan
 adegan, sync antar perangkat, kolaborasi, APK/.exe. Urutan rencana di `docs/KEPUTUSAN.md`.
 

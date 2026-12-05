@@ -19,6 +19,9 @@ export const schema = new Schema({
         extraAttrs: { default: null },
         extraXml: { default: null },
         dualGroup: { default: null },
+        dualWrapper: { default: null },
+        extraBefore: { default: null },
+        childOrder: { default: null },
       },
       // id and FDX data are written to the DOM too, so cut/paste inside the editor (moving a scene)
       // keeps them. Duplicates from copy/paste are renumbered by uniqueIdsPlugin.
@@ -41,12 +44,15 @@ export const schema = new Schema({
               extraAttrs: fdx.extraAttrs ?? null,
               extraXml: fdx.extraXml ?? null,
               dualGroup: fdx.dualGroup ?? null,
+              dualWrapper: fdx.dualWrapper ?? null,
+              extraBefore: fdx.extraBefore ?? null,
+              childOrder: fdx.childOrder ?? null,
             };
           },
         },
       ],
       toDOM: (node) => {
-        const { type, id, rawType, extraAttrs, extraXml, dualGroup } = node.attrs;
+        const { type, id, rawType, extraAttrs, extraXml, dualGroup, dualWrapper, extraBefore, childOrder } = node.attrs;
         const align = extraAttrs?.Alignment?.toLowerCase();
         const newPage = extraAttrs?.StartsNewPage?.toLowerCase() === 'yes';
         const attrs: Record<string, string> = {
@@ -56,8 +62,8 @@ export const schema = new Schema({
           'data-id': id,
         };
         if (align === 'center' || align === 'right' || align === 'left') attrs.style = `text-align:${align}`;
-        if (rawType || extraAttrs || extraXml || dualGroup) {
-          attrs['data-fdx'] = JSON.stringify({ rawType, extraAttrs, extraXml, dualGroup });
+        if (rawType || extraAttrs || extraXml || dualGroup || dualWrapper || extraBefore || childOrder) {
+          attrs['data-fdx'] = JSON.stringify({ rawType, extraAttrs, extraXml, dualGroup, dualWrapper, extraBefore, childOrder });
         }
         return ['p', attrs, 0];
       },
@@ -72,7 +78,17 @@ export const schema = new Schema({
     fdx: {
       attrs: { extra: { default: '' } },
       excludes: '',
-      toDOM: () => ['span', { class: 'fdx-run' }, 0],
+      // The attributes travel with the text through copy/paste inside the editor.
+      parseDOM: [
+        {
+          tag: 'span[data-fdx-run]',
+          getAttrs: (dom) => {
+            const raw = (dom as HTMLElement).getAttribute('data-fdx-run') ?? '';
+            return { extra: safeJson(raw) && raw.startsWith('{') ? raw : '' };
+          },
+        },
+      ],
+      toDOM: (mark) => ['span', { class: 'fdx-run', 'data-fdx-run': mark.attrs.extra }, 0],
     },
   },
 });
@@ -102,6 +118,9 @@ export function scriptToDoc(script: Script): PMNode {
           extraAttrs: p.extraAttrs ?? null,
           extraXml: p.extraXml ?? null,
           dualGroup: p.dualGroup ?? null,
+          dualWrapper: p.dualWrapper ?? null,
+          extraBefore: p.extraBefore ?? null,
+          childOrder: p.childOrder ?? null,
         },
         p.runs.map(runToNode).filter((n): n is PMNode => n !== null),
       ),
@@ -119,7 +138,10 @@ export function docToParagraphs(doc: PMNode): Paragraph[] {
         if (m.type === schema.marks.strong) run.bold = true;
         else if (m.type === schema.marks.em) run.italic = true;
         else if (m.type === schema.marks.underline) run.underline = true;
-        else if (m.type === schema.marks.fdx && m.attrs.extra) run.extra = JSON.parse(m.attrs.extra);
+        else if (m.type === schema.marks.fdx && m.attrs.extra) {
+          const extra = safeJson(m.attrs.extra);
+          if (extra && typeof extra === 'object') run.extra = extra as Record<string, string>;
+        }
       }
       const prev = runs[runs.length - 1];
       if (prev && sameStyle(prev, run)) prev.text += run.text;
@@ -131,9 +153,20 @@ export function docToParagraphs(doc: PMNode): Paragraph[] {
     if (a.extraAttrs) p.extraAttrs = a.extraAttrs;
     if (a.extraXml) p.extraXml = a.extraXml;
     if (a.dualGroup) p.dualGroup = a.dualGroup;
+    if (a.dualWrapper) p.dualWrapper = a.dualWrapper;
+    if (a.extraBefore) p.extraBefore = a.extraBefore;
+    if (a.childOrder) p.childOrder = a.childOrder;
     out.push(p);
   });
   return out;
+}
+
+function safeJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
 }
 
 function sameStyle(a: Run, b: Run): boolean {

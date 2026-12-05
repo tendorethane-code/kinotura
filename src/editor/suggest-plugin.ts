@@ -1,6 +1,7 @@
 import { Plugin, PluginKey, type EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { ElementType } from '../model/types';
+import { prefs } from './prefs';
 import { docToParagraphs } from './schema';
 import { suggest, vocabulary, type ScriptVocabulary, type Suggestion } from './suggest';
 
@@ -28,7 +29,7 @@ function vocabFor(state: EditorState): ScriptVocabulary {
 
 function compute(state: EditorState): Suggestion[] {
   const sel = state.selection;
-  if (!sel.empty) return [];
+  if (!sel.empty || !prefs().suggestions) return [];
   const { $from } = sel;
   const para = $from.parent;
   const type = para.attrs.type as ElementType;

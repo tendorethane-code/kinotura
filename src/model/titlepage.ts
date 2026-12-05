@@ -17,7 +17,7 @@ const blank = (): TitleLine => ({ text: '', align: 'center' });
  * A conventional title page: title a third of the way down, credit and author under it, draft
  * date and contact at the bottom left. One TitleLine per printed line.
  */
-export function titleLinesFromFields(f: TitleFields): TitleLine[] {
+export function titleLinesFromFields(f: TitleFields, lines = LINES_PER_PAGE): TitleLine[] {
   const top: TitleLine[] = Array.from({ length: 18 }, blank);
   const center = (text: string, extra: Partial<TitleLine> = {}) =>
     text.split('\n').forEach((t) => top.push({ text: t, align: 'center', ...extra }));
@@ -44,7 +44,7 @@ export function titleLinesFromFields(f: TitleFields): TitleLine[] {
     if (bottom.length) bottom.push({ text: '', align: 'left' });
     block.split('\n').forEach((t) => bottom.push({ text: t, align: 'left' }));
   }
-  const fill = Math.max(1, LINES_PER_PAGE - top.length - bottom.length);
+  const fill = Math.max(1, lines - top.length - bottom.length);
   return [...top, ...Array.from({ length: bottom.length ? fill : 0 }, blank), ...bottom];
 }
 

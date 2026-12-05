@@ -22,7 +22,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg: #0e0e12;
     --paper: #1b1b21;
     --ink: #e9e6df;
@@ -30,6 +30,15 @@
     --line: #2d2d35;
   }
 }
+:root[data-theme='dark'] {
+    --bg: #0e0e12;
+    --paper: #1b1b21;
+    --ink: #e9e6df;
+    --muted: #8b887f;
+    --line: #2d2d35;
+    color-scheme: dark;
+}
+:root[data-theme='light'] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -278,3 +287,6 @@ dialog::backdrop { background: rgb(10 10 14 / 0.5); backdrop-filter: blur(2px); 
 .fields { display: grid; gap: 10px; }
 .sheet textarea { font: inherit; resize: vertical; }
 .sheet select { width: 100%; }
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sheet input[type='number'] { padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg); }

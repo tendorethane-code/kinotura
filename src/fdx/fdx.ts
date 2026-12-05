@@ -1,7 +1,7 @@
 import { DOMParser, XMLSerializer, type Document, type Element, type Node } from '@xmldom/xmldom';
 import { BASE, elementFromFdx, profileOf, specsFor, type ElementSpec } from '../model/elements';
 import { titleLinesFromFields } from '../model/titlepage';
-import { newId, type ElementType, type Paragraph, type PrintSettings, type Run, type Script, type TitleLine } from '../model/types';
+import { newId, type DualWrapper, type ElementType, type Paragraph, type PrintSettings, type Run, type Script, type TitleLine } from '../model/types';
 
 // FDX is Final Draft's XML format. There is no public official schema: this reader handles the
 // structure seen in real files (FinalDraft > Content > Paragraph[Type] > Text) and keeps whatever
@@ -89,13 +89,32 @@ function parseParagraph(el: Element, serializer: XMLSerializer, dualGroup?: numb
   if (Object.keys(attrs).length) p.extraAttrs = attrs;
 
   const extraXml: string[] = [];
+  let order = '';
   for (const child of childElements(el)) {
-    if (child.nodeName === 'Text') p.runs.push(parseRun(child));
-    else extraXml.push(serializer.serializeToString(child));
+    if (child.nodeName === 'Text') {
+      const run = parseRun(child);
+      if (run.text.length > 0 || run.extra) {
+        p.runs.push(run);
+        order += 'T';
+      }
+    } else {
+      extraXml.push(serializer.serializeToString(child));
+      order += 'X';
+    }
   }
   if (extraXml.length) p.extraXml = extraXml;
-  p.runs = p.runs.filter((r) => r.text.length > 0 || r.extra);
+  // Keep the order only when an unknown element came after a text run.
+  if (/T.*X/.test(order)) p.childOrder = order;
   return p;
+}
+
+function attrsOf(el: Element, skip: string[] = []): Record<string, string> | undefined {
+  const out: Record<string, string> = {};
+  for (let i = 0; i < el.attributes.length; i++) {
+    const a = el.attributes.item(i)!;
+    if (!skip.includes(a.name)) out[a.name] = a.value;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 export interface ParseResult {
@@ -110,22 +129,46 @@ export function parseFdx(xml: string, title = 'Tanpa judul'): ParseResult {
   const paragraphs: Paragraph[] = [];
   const warnings: string[] = [];
   let group = 0;
+  let pending: string[] = [];
+  const add = (p: Paragraph) => {
+    if (pending.length) {
+      p.extraBefore = pending;
+      pending = [];
+    }
+    paragraphs.push(p);
+  };
 
   for (const child of childElements(content)) {
     if (child.nodeName !== 'Paragraph') {
-      warnings.push(`Elemen <${child.nodeName}> di dalam Content dilewati.`);
+      // Unknown element directly in <Content>: kept and written back before the next paragraph.
+      pending.push(serializer.serializeToString(child));
       continue;
     }
     const dual = childElements(child).find((c) => c.nodeName === 'DualDialogue');
     if (dual) {
       group += 1;
+      const wrapper: DualWrapper = {};
+      const outerAttrs = attrsOf(child);
+      const dualAttrs = attrsOf(dual);
+      const outerExtra = childElements(child).filter((c) => c !== dual).map((c) => serializer.serializeToString(c));
+      const dualExtra = childElements(dual).filter((c) => c.nodeName !== 'Paragraph').map((c) => serializer.serializeToString(c));
+      if (outerAttrs) wrapper.outerAttrs = outerAttrs;
+      if (dualAttrs) wrapper.dualAttrs = dualAttrs;
+      if (outerExtra.length) wrapper.outerExtra = outerExtra;
+      if (dualExtra.length) wrapper.dualExtra = dualExtra;
+      let first = true;
       for (const inner of childElements(dual)) {
-        if (inner.nodeName === 'Paragraph') paragraphs.push(parseParagraph(inner, serializer, group));
+        if (inner.nodeName !== 'Paragraph') continue;
+        const p = parseParagraph(inner, serializer, group);
+        if (first && Object.keys(wrapper).length) p.dualWrapper = wrapper;
+        first = false;
+        add(p);
       }
       continue;
     }
-    paragraphs.push(parseParagraph(child, serializer));
+    add(parseParagraph(child, serializer));
   }
+  if (pending.length) warnings.push(`${pending.length} elemen yang belum dikenal Kinotura disimpan apa adanya.`);
 
   const root = doc.documentElement!;
   const elementOverrides = readElementSettings(root);
@@ -135,6 +178,7 @@ export function parseFdx(xml: string, title = 'Tanpa judul'): ParseResult {
   while (content.firstChild) content.removeChild(content.firstChild);
   const fdxShell = serializer.serializeToString(doc);
   const script: Script = { title, format: 'film', paragraphs, fdxShell };
+  if (pending.length) script.contentTail = pending;
   if (Object.keys(elementOverrides).length) script.elementOverrides = elementOverrides;
   if (Object.keys(print).length) script.print = print;
   if (titleLines.some((l) => l.text.trim())) script.titlePage = { lines: titleLines };
@@ -180,13 +224,18 @@ function readElementSettings(root: Element): Partial<Record<ElementType, Partial
   return out;
 }
 
-/** <MoresAndContinueds> → (MORE)/(CONT'D) behaviour. */
+/** <MoresAndContinueds> → (MORE)/(CONT'D) behaviour; <PageLayout><PageSize> → paper. */
 function readPrintSettings(root: Element): PrintSettings {
+  const out: PrintSettings = {};
+  const pl = childElements(root).find((e) => e.nodeName === 'PageLayout');
+  const size = pl && childElements(pl).find((e) => e.nodeName === 'PageSize');
+  if (size && Math.abs((num(size.getAttribute('Width')) ?? 8.5) - 8.27) < 0.05) out.pageSize = 'a4';
   const mc = childElements(root).find((e) => e.nodeName === 'MoresAndContinueds');
   const db = mc && childElements(mc).find((e) => e.nodeName === 'DialogueBreaks');
-  if (!db) return {};
+  if (!db) return out;
   const yes = (k: string) => (db.getAttribute(k) ?? '').toLowerCase() !== 'no';
   return {
+    ...out,
     more: yes('BottomOfPage') ? db.getAttribute('DialogueBottom') || '(MORE)' : '',
     contd: yes('TopOfNext') ? ` ${db.getAttribute('DialogueTop') || "(CONT'D)"}` : '',
     autoContd: yes('AutomaticCharacterContinueds'),
@@ -231,23 +280,35 @@ function buildParagraph(doc: Document, p: Paragraph): Element {
   el.setAttribute('Type', p.rawType ?? BASE[p.type].fdxType);
   for (const [k, v] of Object.entries(p.extraAttrs ?? {})) el.setAttribute(k, v);
 
-  for (const raw of p.extraXml ?? []) {
-    const frag = parseXml(raw).documentElement;
-    if (frag) el.appendChild(doc.importNode(frag, true));
-  }
-
   const upper = BASE[p.type].uppercase && !p.rawType;
   const runs = p.runs.length ? p.runs : [{ text: '' }];
-  for (const run of runs) {
+  const textEl = (run: Run) => {
     const t = doc.createElement('Text');
     for (const [k, v] of Object.entries(run.extra ?? {})) if (k !== 'Style') t.setAttribute(k, v);
     const style = styleOf(run);
     if (style) t.setAttribute('Style', style);
     const text = upper ? run.text.toUpperCase() : run.text;
     if (text) t.appendChild(doc.createTextNode(text));
-    el.appendChild(t);
+    return t;
+  };
+  const extras = p.extraXml ?? [];
+  // Default order: unknown elements first, then the text. With a recorded order the elements go
+  // back between the runs where they were; runs added or merged by editing fill in at the end.
+  const order = p.childOrder ?? 'X'.repeat(extras.length) + 'T'.repeat(runs.length);
+  let r = 0;
+  let x = 0;
+  for (const token of order) {
+    if (token === 'X' && x < extras.length) appendXml(doc, el, extras[x++]);
+    else if (token === 'T' && r < runs.length) el.appendChild(textEl(runs[r++]));
   }
+  while (x < extras.length) appendXml(doc, el, extras[x++]);
+  while (r < runs.length) el.appendChild(textEl(runs[r++]));
   return el;
+}
+
+function appendXml(doc: Document, parent: Element, raw: string): void {
+  const frag = parseXml(raw).documentElement;
+  if (frag) parent.appendChild(doc.importNode(frag, true));
 }
 
 const STYLE = (s: ElementSpec) =>
@@ -298,6 +359,17 @@ function writeElementSettings(doc: Document, script: Script): void {
   mc.appendChild(db);
   root.appendChild(doc.createTextNode('\n  '));
   root.appendChild(mc);
+  const pl = doc.createElement('PageLayout');
+  pl.setAttribute('TopMargin', '72');
+  pl.setAttribute('BottomMargin', '72');
+  pl.setAttribute('BreakDialogueAndActionAtSentences', 'Yes');
+  const size = doc.createElement('PageSize');
+  const a4 = p.pageSize === 'a4';
+  size.setAttribute('Height', a4 ? '11.69' : '11.00');
+  size.setAttribute('Width', a4 ? '8.27' : '8.50');
+  pl.appendChild(size);
+  root.appendChild(doc.createTextNode('\n  '));
+  root.appendChild(pl);
 }
 
 /** Replace (or add) the <TitlePage> with one built from the title fields. */
@@ -332,23 +404,40 @@ export function serializeFdx(script: Script): string {
   if (script.titlePage?.edited) writeTitlePage(doc, script);
 
   const ps = script.paragraphs;
-  for (let i = 0; i < ps.length; ) {
+  const before = (p: Paragraph) => (p.extraBefore ?? []).forEach((raw) => {
     content.appendChild(doc.createTextNode('\n    '));
+    appendXml(doc, content, raw);
+  });
+  for (let i = 0; i < ps.length; ) {
     const g = ps[i].dualGroup;
+    before(ps[i]);
+    content.appendChild(doc.createTextNode('\n    '));
     if (g === undefined) {
       content.appendChild(buildParagraph(doc, ps[i]));
       i += 1;
       continue;
     }
+    const w = ps[i].dualWrapper ?? {};
     const outer = doc.createElement('Paragraph');
+    for (const [k, v] of Object.entries(w.outerAttrs ?? {})) outer.setAttribute(k, v);
     const dual = doc.createElement('DualDialogue');
+    for (const [k, v] of Object.entries(w.dualAttrs ?? {})) dual.setAttribute(k, v);
     outer.appendChild(dual);
+    (w.outerExtra ?? []).forEach((raw) => appendXml(doc, outer, raw));
+    (w.dualExtra ?? []).forEach((raw) => appendXml(doc, dual, raw));
+    // A dual dialogue has two speakers: a third cue with the same group starts a new one.
+    let cues = 0;
     while (i < ps.length && ps[i].dualGroup === g) {
+      if (ps[i].type === 'character' && ++cues > 2) break;
       dual.appendChild(buildParagraph(doc, ps[i]));
       i += 1;
     }
     content.appendChild(outer);
   }
+  (script.contentTail ?? []).forEach((raw) => {
+    content.appendChild(doc.createTextNode('\n    '));
+    appendXml(doc, content, raw);
+  });
   content.appendChild(doc.createTextNode('\n  '));
 
   let out = new XMLSerializer().serializeToString(doc);

@@ -99,3 +99,22 @@ describe('uniqueIdsPlugin', () => {
   });
 });
 
+describe('WriterDuet-style detection', () => {
+  it('"BUDI:" + Enter becomes a cue without the colon, then dialogue', () => {
+    const s = run(stateWith([['action', 'BUDI (V.O.):']]), enterCommand);
+    expect(docToParagraphs(s.doc).map((p) => `${p.type}:${paragraphText(p)}`)).toEqual(['character:BUDI (V.O.)', 'dialogue:']);
+    expect(s.selection.$from.parent.attrs.type).toBe('dialogue');
+  });
+
+  it('"(" at the start of a dialogue line becomes a parenthetical with the cursor inside', () => {
+    const s0 = stateWith([['character', 'SARI'], ['dialogue', '(']]);
+    const s = s0.apply(autoDetect(s0)!);
+    expect(docToParagraphs(s.doc).map((p) => `${p.type}:${paragraphText(p)}`)).toEqual(['character:SARI', 'parenthetical:()']);
+    expect(s.selection.$from.parentOffset).toBe(1);
+  });
+
+  it('leaves "(" alone in action that is not part of a speech', () => {
+    expect(autoDetect(stateWith([['scene', 'INT. A - MALAM'], ['action', '(']]))).toBeUndefined();
+  });
+});
+

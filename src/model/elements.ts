@@ -1,4 +1,4 @@
-import type { ElementType, FormatId, Paragraph, Script } from './types';
+import type { ElementType, FormatId, Paragraph, PrintSettings, Script } from './types';
 
 /**
  * How one element is laid out on a US Letter page. Positions are inches from the paper's left edge,
@@ -183,6 +183,24 @@ export const PAGE = {
 };
 
 export const LINES_PER_PAGE = Math.round((PAGE.heightIn - PAGE.topIn - PAGE.bottomIn) * PAGE.linesPerInch);
+
+export interface PaperSize {
+  widthIn: number;
+  heightIn: number;
+  lines: number;
+}
+
+/**
+ * Paper geometry. A4 keeps the same margins and indents as Letter (UNVERIFIED how Final Draft
+ * fits A4): 11.69in tall gives 58 lines.
+ */
+export function paperOf(print?: Pick<PrintSettings, 'pageSize'>): PaperSize {
+  if (print?.pageSize === 'a4') {
+    const heightIn = 11.69;
+    return { widthIn: 8.27, heightIn, lines: Math.floor((heightIn - PAGE.topIn - PAGE.bottomIn) * PAGE.linesPerInch + 1e-6) };
+  }
+  return { widthIn: PAGE.widthIn, heightIn: PAGE.heightIn, lines: LINES_PER_PAGE };
+}
 
 /** Characters that fit between two positions on the 10-per-inch grid. */
 export function charsBetween(left: number, right: number): number {

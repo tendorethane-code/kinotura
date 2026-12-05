@@ -18,6 +18,8 @@ const layout = paginate(script.paragraphs, { specs: specsFor(script), print });
 const text = flag('--wm');
 const bytes = await layoutToPdf(layout, {
   title: script.title,
+  print,
+  date: '5 Desember 2026',
   titlePage: titleLines(script.titlePage),
   watermark: text ? { text, recipient: flag('--to'), date: '5 Desember 2026', style: (flag('--style') as WatermarkStyle) ?? 'pattern' } : undefined,
 });

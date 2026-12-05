@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
-import { LINES_PER_PAGE, PAGE } from '../model/elements';
-import type { Layout, Span } from '../layout/paginate';
-import type { TitleLine } from '../model/types';
+import { PAGE, paperOf } from '../model/elements';
+import { cellCount, type Layout, type Span } from '../layout/paginate';
+import type { PrintSettings, TitleLine } from '../model/types';
 
 export type WatermarkStyle = 'pattern' | 'center' | 'both';
 
@@ -22,8 +22,10 @@ export interface PdfOptions {
   title?: string;
   titlePage?: TitleLine[];
   watermark?: Watermark;
-  /** Print the page number on the first script page too (Final Draft leaves it off). */
-  numberFirstPage?: boolean;
+  /** Page size, first-page number, scene number sides, header/footer. */
+  print?: PrintSettings;
+  /** Date printed for {DATE}. */
+  date?: string;
 }
 
 const PT = 72;
@@ -76,7 +78,7 @@ function drawSpans(page: PDFPage, fonts: Fonts, spans: Span[], left: number, y: 
     if (!span.text) continue;
     const font = fontFor(fonts, span);
     page.drawText(encodable(font, span.text), { x, y, size: SIZE, font });
-    const w = [...span.text].length * CHAR;
+    const w = cellCount(span.text) * CHAR;
     if (span.underline) {
       page.drawLine({ start: { x, y: y - 1.6 }, end: { x: x + w, y: y - 1.6 }, thickness: 0.6 });
     }
@@ -89,7 +91,7 @@ function baseline(i: number, h: number): number {
   return h - PAGE.topIn * PT - i * LINE - LINE * 0.8;
 }
 
-function drawTitlePages(pdf: PDFDocument, fonts: Fonts, lines: TitleLine[], w: number, h: number, wm?: Watermark): void {
+function drawTitlePages(pdf: PDFDocument, fonts: Fonts, lines: TitleLine[], w: number, h: number, maxLines: number, wm?: Watermark): void {
   const left = 1.0;
   const right = 7.5;
   const width = Math.round((right - left) * PAGE.charsPerInch);
@@ -97,7 +99,7 @@ function drawTitlePages(pdf: PDFDocument, fonts: Fonts, lines: TitleLine[], w: n
   if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h);
   let i = 0;
   for (const line of lines) {
-    if ((line.newPage && i > 0) || i >= LINES_PER_PAGE) {
+    if ((line.newPage && i > 0) || i >= maxLines) {
       page = pdf.addPage([w, h]);
       if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h);
       i = 0;
@@ -113,7 +115,7 @@ function drawTitlePages(pdf: PDFDocument, fonts: Fonts, lines: TitleLine[], w: n
     parts.push(rest);
     for (const text of parts) {
       if (text) {
-        const len = [...text].length / PAGE.charsPerInch;
+        const len = cellCount(text) / PAGE.charsPerInch;
         const x = line.align === 'center' ? (left + right) / 2 - len / 2 : line.align === 'right' ? right - len : left;
         drawSpans(page, fonts, [{ text, bold: line.bold, italic: line.italic, underline: line.underline }], x, baseline(i, h));
       }
@@ -136,17 +138,28 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     boldItalic: await pdf.embedFont(StandardFonts.CourierBoldOblique),
     mark: await pdf.embedFont(StandardFonts.HelveticaBold),
   };
-  const w = PAGE.widthIn * PT;
-  const h = PAGE.heightIn * PT;
+  const print = opts.print ?? {};
+  const paper = paperOf(print);
+  const w = paper.widthIn * PT;
+  const h = paper.heightIn * PT;
   const wm = opts.watermark;
+  const sides = print.sceneNumberSides ?? 'both';
+  const fill = (tpl: string, page: number) =>
+    tpl.replace(/\{TITLE\}/gi, opts.title ?? '').replace(/\{DATE\}/gi, opts.date ?? '').replace(/\{PAGE\}/gi, String(page));
+  const centered = (p: PDFPage, text: string, y: number) => {
+    const t = encodable(fonts.regular, text);
+    p.drawText(t, { x: w / 2 - fonts.regular.widthOfTextAtSize(t, SIZE) / 2, y, size: SIZE, font: fonts.regular });
+  };
 
-  if (opts.titlePage?.some((l) => l.text.trim())) drawTitlePages(pdf, fonts, opts.titlePage, w, h, wm);
+  if (opts.titlePage?.some((l) => l.text.trim())) drawTitlePages(pdf, fonts, opts.titlePage, w, h, paper.lines, wm);
 
   layout.pages.forEach((page, idx) => {
     const p = pdf.addPage([w, h]);
     if (wm?.text) drawWatermark(p, fonts.mark, wm, w, h);
+    if (print.header?.trim()) centered(p, fill(print.header, idx + 1), h - PAGE.numberTopIn * PT - SIZE);
+    if (print.footer?.trim()) centered(p, fill(print.footer, idx + 1), 0.62 * PT);
 
-    if (idx > 0 || opts.numberFirstPage) {
+    if (idx > 0 || print.numberFirstPage) {
       const label = `${idx + 1}.`;
       p.drawText(label, {
         x: PAGE.numberRightIn * PT - fonts.regular.widthOfTextAtSize(label, SIZE),
@@ -162,9 +175,9 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
       drawSpans(p, fonts, line.spans ?? [{ text: line.text }], line.left, y);
       if (line.sceneNumber) {
         const n = encodable(fonts.regular, line.sceneNumber);
-        p.drawText(n, { x: PAGE.sceneNumberLeftIn * PT, y, size: SIZE, font: fonts.regular });
-        const afterText = (line.left + line.text.length / PAGE.charsPerInch) * PT + CHAR * 2;
-        p.drawText(n, { x: Math.max(PAGE.sceneNumberRightIn * PT, afterText), y, size: SIZE, font: fonts.regular });
+        if (sides !== 'right') p.drawText(n, { x: PAGE.sceneNumberLeftIn * PT, y, size: SIZE, font: fonts.regular });
+        const afterText = (line.left + cellCount(line.text) / PAGE.charsPerInch) * PT + CHAR * 2;
+        if (sides !== 'left') p.drawText(n, { x: Math.max(PAGE.sceneNumberRightIn * PT, afterText), y, size: SIZE, font: fonts.regular });
       }
     });
   });
@@ -228,7 +241,7 @@ function drawWatermark(p: PDFPage, font: PDFFont, wm: Watermark, w: number, h: n
   const fSize = 8;
   p.drawText(footer, {
     x: w / 2 - font.widthOfTextAtSize(footer, fSize) / 2,
-    y: 0.45 * PT,
+    y: 0.32 * PT,
     size: fSize,
     font,
     color,

@@ -54,6 +54,35 @@ dibandingkan dengan `tools/dump-layout.ts` + `tools/compare_pdf.py`:
 Temuan yang mengubah aturan: dialog yang tidak muat di dasar halaman dipindah utuh bila baris (MORE) tidak
 muat (baris itu tetap dihitung walau tidak dicetak); baris boleh pecah setelah tanda hubung ("sela-|sela").
 
+## Review GPT (kode v0.1/v0.2) dan perbaikannya di v0.3
+
+GPT membaca kode dari repo publik dan menemukan 7 cacat nyata; semua dicek ke kode dan diperbaiki dengan tes
+regresi di `tests/integrity.test.ts`:
+
+| # | Temuan | Perbaikan |
+| --- | --- | --- |
+| P3 | Elemen asing langsung di `<Content>` dibuang | Disimpan dan ditulis balik di tempatnya (`extraBefore`, `contentTail`) |
+| P4 | Atribut/elemen pembungkus `<DualDialogue>` dibuang | `dualWrapper` di paragraf pertama grup |
+| P5 | Atribut `<Text>` hilang saat copy-paste di editor | Mark `fdx` ditulis ke DOM (`data-fdx-run`) dan dibaca balik; diuji di browser |
+| P6 | Salinan dual dialogue bergabung dengan aslinya | Salinan dapat grup baru; saat simpan, maksimal 2 penutur per DualDialogue |
+| P7 | Urutan elemen asing vs `<Text>` berubah | `childOrder` dicatat bila elemen datang setelah teks |
+| P1 | Emoji/aksen bisa terpotong separuh di batas baris | Satu sel kisi = satu grafem (`Intl.Segmenter`), offset tetap UTF-16 |
+| P2 | Huruf kapital mengubah panjang (ß → SS), offset page break meleset | Kapital tanpa mengubah panjang |
+
+Gemini tidak bisa membaca repo; poin-poinnya (data basi saat split, undo/redo id, aksi 3 baris di dasar
+halaman) dicek: perilaku sudah benar atau sudah dites.
+
+## Catatan bukti (Desember 2026)
+
+- PDF `nebelholm` 18 halaman ternyata **buatan Claude di percakapan lain**, bukan alat profesional. Isinya
+  1 halaman judul + 17 halaman naskah; Kinotura v0.3 juga 17 halaman. Tidak dipakai untuk kalibrasi.
+  (Klaim "16 vs 18 karena spasi" di v0.2 dibandingkan dengan PDF ini, jadi bukan bukti.)
+- Referensi profesional yang ada: PETUNJUK TERAKHIR (WriterDuet) → 446/446 baris dengan mode WriterDuet.
+- Perlu: PDF WriterDuet untuk `Tes1.fdx` (nebelholm versi WriterDuet) sebagai referensi kedua yang lebih
+  banyak dialog, dan PDF Final Draft asli.
+- HAR WriterDuet pemilik berisi kode JavaScript WriterDuet dan token login (refresh token) di isi respons.
+  Kode WriterDuet tidak dipakai/ditiru; perilakunya dipelajari dari PDF dan setting yang terlihat.
+
 ## Pertanyaan terbuka
 
 - Apakah Final Draft menjaga elemen/atribut XML asing waktu menyimpan ulang `.fdx`? (UNVERIFIED, tes
@@ -70,6 +99,16 @@ muat (baris itu tetap dihitung walau tidak dicetak); baris boleh pecah setelah t
 - Dual dialogue masih dihitung bertumpuk di pagination (kelebihan baris), belum berdampingan.
 - Konvensi naskah Indonesia: `EXT.` vs `EKST.`, `CUT TO:` vs `POTONG KE:`. Kinotura menerima dua-duanya.
 - Keluhan pribadi pemilik terhadap Final Draft/WriterDuet: belum ada, dicatat di `docs/CATATAN-KESEL.md`.
+
+## Setting WriterDuet (dari screenshot pemilik) vs Kinotura v0.3
+
+Sudah: kertas Letter/A4, nomor halaman di halaman 1, nomor adegan kiri/kanan + mulai dari, pisah dialog/
+aksi, MORE/CONT'D, CONT'D otomatis, header/footer dengan isian, deteksi INT./EXT., TO:, nama tokoh,
+"NAMA:", "(", saran otomatis, Enter/Tab tradisional, Ctrl+angka, mode mesin tik (Pro di WriterDuet),
+watermark (Pro di WriterDuet), halaman judul, editor gelap.
+Belum: (CONTINUED) adegan atas/bawah halaman, nomor lanjutan adegan, penomoran huruf (12A) otomatis,
+kunci nomor adegan, kata sandi/kunci cetak PDF, spasi baris ketat/longgar (bukan standar), komentar,
+multikolom (AV).
 
 ## Rencana berikutnya (urutan kasar, per v0.2)
 

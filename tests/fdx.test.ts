@@ -96,6 +96,11 @@ describe('serializeFdx', () => {
     expect(back.print).toEqual({ more: '(MORE)', contd: " (CONT'D)", autoContd: true });
   });
 
+  it('writes and reads A4 paper', () => {
+    const script: Script = { title: 'A4', print: { pageSize: 'a4' }, paragraphs: [makeParagraph('action', 'x')] };
+    expect(parseFdx(serializeFdx(script)).script.print?.pageSize).toBe('a4');
+  });
+
   it('regenerates the title page when it was edited in Kinotura', () => {
     const first = parseFdx(xml).script;
     first.titlePage = { fields: { title: 'Judul Baru', author: 'Penulis Uji' }, edited: true };

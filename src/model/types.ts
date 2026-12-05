@@ -62,6 +62,19 @@ export interface PrintSettings {
    * line, like WriterDuet's PDFs (matched 446/446 lines on the owner's script).
    */
   grid?: 'standard' | 'writerduet';
+  /** Paper: US Letter (default) or A4. */
+  pageSize?: 'letter' | 'a4';
+  /** Print "1." on the first script page (WriterDuet does; Final Draft does not). */
+  numberFirstPage?: boolean;
+  sceneNumberSides?: 'both' | 'left' | 'right';
+  /** Number of the first scene when numbering automatically. */
+  sceneNumberStart?: number;
+  /** Allow dialogue / action to continue on the next page (default true). */
+  splitDialogue?: boolean;
+  splitAction?: boolean;
+  /** Header and footer text on script pages; {TITLE}, {DATE} and {PAGE} are filled in. */
+  header?: string;
+  footer?: string;
 }
 
 /** A run of text with uniform styling. */
@@ -90,6 +103,24 @@ export interface Paragraph {
   extraXml?: string[];
   /** Paragraphs sharing a dualGroup were inside one FDX <DualDialogue>. */
   dualGroup?: number;
+  /** On the first paragraph of a dual dialogue: what the FDX wrapper carried, kept for round-trip. */
+  dualWrapper?: DualWrapper;
+  /** Unknown elements that stood in <Content> just before this paragraph (raw XML, in order). */
+  extraBefore?: string[];
+  /**
+   * Order of the paragraph's children when unknown elements were interleaved with <Text>:
+   * "T" = next text run, "X" = next extraXml element. Absent when all extras came first.
+   */
+  childOrder?: string;
+}
+
+export interface DualWrapper {
+  outerAttrs?: Record<string, string>;
+  dualAttrs?: Record<string, string>;
+  /** Elements next to <DualDialogue> inside the outer <Paragraph>. */
+  outerExtra?: string[];
+  /** Non-paragraph elements inside <DualDialogue>. */
+  dualExtra?: string[];
 }
 
 export interface Script {
@@ -100,6 +131,8 @@ export interface Script {
   /** Element layout carried by an imported .fdx (ElementSettings), over the format's defaults. */
   elementOverrides?: Partial<Record<ElementType, Partial<ElementSpec>>>;
   print?: PrintSettings;
+  /** Unknown elements at the end of <Content>, after the last paragraph. */
+  contentTail?: string[];
   /**
    * The imported FDX document with an empty <Content>. Everything outside Content (title page,
    * element settings, header/footer...) is kept from here when saving back.
