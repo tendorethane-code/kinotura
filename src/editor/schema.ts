@@ -19,21 +19,44 @@ export const schema = new Schema({
         extraXml: { default: null },
         dualGroup: { default: null },
       },
+      // id and FDX data are written to the DOM too, so cut/paste inside the editor (moving a scene)
+      // keeps them. Duplicates from copy/paste are renumbered by uniqueIdsPlugin.
       parseDOM: [
         {
           tag: 'p',
-          getAttrs: (dom) => ({ type: (dom as HTMLElement).dataset.type ?? 'action', id: '' }),
+          getAttrs: (dom) => {
+            const el = dom as HTMLElement;
+            const type = el.dataset.type && el.dataset.type in ELEMENTS ? el.dataset.type : 'action';
+            let fdx: Record<string, unknown> = {};
+            try {
+              fdx = el.dataset.fdx ? JSON.parse(el.dataset.fdx) : {};
+            } catch {
+              fdx = {};
+            }
+            return {
+              type,
+              id: el.dataset.id ?? '',
+              rawType: fdx.rawType ?? null,
+              extraAttrs: fdx.extraAttrs ?? null,
+              extraXml: fdx.extraXml ?? null,
+              dualGroup: fdx.dualGroup ?? null,
+            };
+          },
         },
       ],
-      toDOM: (node) => [
-        'p',
-        {
-          class: `el el-${node.attrs.type}${node.attrs.dualGroup ? ' el-dual' : ''}`,
-          'data-type': node.attrs.type,
-          'data-label': ELEMENTS[node.attrs.type as ElementType].label,
-        },
-        0,
-      ],
+      toDOM: (node) => {
+        const { type, id, rawType, extraAttrs, extraXml, dualGroup } = node.attrs;
+        const attrs: Record<string, string> = {
+          class: `el el-${type}${dualGroup ? ' el-dual' : ''}`,
+          'data-type': type,
+          'data-label': ELEMENTS[type as ElementType].label,
+          'data-id': id,
+        };
+        if (rawType || extraAttrs || extraXml || dualGroup) {
+          attrs['data-fdx'] = JSON.stringify({ rawType, extraAttrs, extraXml, dualGroup });
+        }
+        return ['p', attrs, 0];
+      },
     },
     text: {},
   },

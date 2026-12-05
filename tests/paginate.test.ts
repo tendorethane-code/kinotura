@@ -33,6 +33,10 @@ describe('sentenceStarts', () => {
     const t = 'Pergi. Sekarang! "Kenapa?" Karena.';
     expect(sentenceStarts(t).map((i) => t.slice(i, i + 3))).toEqual(['Sek', '"Ke', 'Kar']);
   });
+  it('does not split after abbreviations, initials or text that continues in lowercase', () => {
+    const t = 'Ketemu Dr. Budi dan Pak. Joko di Jl. Sudirman. Tunggu... aku belum selesai. A. Rahman datang.';
+    expect(sentenceStarts(t).map((i) => t.slice(i, i + 6))).toEqual(['Tunggu', 'A. Rah']);
+  });
 });
 
 describe('paginate', () => {

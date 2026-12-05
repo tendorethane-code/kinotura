@@ -19,6 +19,8 @@ interface FsWindow {
 
 const fsWin = window as unknown as FsWindow;
 const FDX_TYPES = [{ description: 'Naskah Final Draft', accept: { 'text/xml': ['.fdx'] } }];
+// Android's document picker filters by MIME type and does not know .fdx: offer every file there.
+const pickerTypes = /Android/i.test(navigator.userAgent) ? {} : { types: FDX_TYPES };
 
 export const canWriteInPlace = typeof fsWin.showSaveFilePicker === 'function';
 
@@ -35,7 +37,7 @@ function isAbort(e: unknown): boolean {
 export async function pickFdx(): Promise<OpenedFile | undefined> {
   if (fsWin.showOpenFilePicker) {
     try {
-      const [handle] = await fsWin.showOpenFilePicker({ types: FDX_TYPES, multiple: false });
+      const [handle] = await fsWin.showOpenFilePicker({ ...pickerTypes, multiple: false });
       const file = await handle.getFile();
       return { name: file.name, text: await file.text(), handle };
     } catch (e) {
@@ -95,7 +97,7 @@ export async function saveFdx(text: string, name: string, handle?: FsFileHandle)
   const blob = new Blob([text], { type: 'text/xml' });
   try {
     if (!handle && fsWin.showSaveFilePicker) {
-      handle = await fsWin.showSaveFilePicker({ suggestedName: name, types: FDX_TYPES });
+      handle = await fsWin.showSaveFilePicker({ suggestedName: name, ...pickerTypes });
     }
     if (handle) {
       const w = await handle.createWritable();

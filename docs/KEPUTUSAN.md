@@ -40,8 +40,15 @@ Simpan PDF referensi dan naskah pribadi pemilik di `private/` (di-ignore git). *
 - Apakah Final Draft menjaga elemen/atribut XML asing waktu menyimpan ulang `.fdx`? (UNVERIFIED, tes
   dengan trial)
 - Nilai `Version` di `<FinalDraft>` yang ditulis Final Draft versi sekarang (sementara `4`).
-- `showOpenFilePicker` di Chrome Android: tersedia atau tidak (UNVERIFIED). Sementara Android pakai
-  impor/ekspor seperti iPad.
+- `showOpenFilePicker` di Chrome Android: GPT bilang didukung sejak Chrome 132 (ngasih sumber: dokumen
+  Chrome dan data kompatibilitas MDN), Gemini bilang jangan diandalkan. Kinotura cek dulu fiturnya ada
+  atau nggak: kalau ada dipakai (tanpa filter tipe file di Android), kalau nggak ada pakai impor/ekspor.
+  Yang terjadi beneran di HP pemilik: belum dites.
+- Pengaturan Final Draft di luar `<Content>` (MoresAndContinueds, HeaderAndFooter, PrintSettings) ikut
+  tersimpan tapi belum dipakai untuk layout/PDF Kinotura (kritik Gemini).
+- Risiko versi basi antar perangkat (tanpa sync): impor .fdx selalu bikin naskah baru, nggak menimpa.
+  Perlu penanda "terakhir diekspor" (kritik Gemini).
+- Dual dialogue masih dihitung bertumpuk di pagination (kelebihan baris), belum berdampingan.
 - Konvensi naskah Indonesia: `EXT.` vs `EKST.`, `CUT TO:` vs `POTONG KE:`. Kinotura menerima dua-duanya.
 - Keluhan pribadi pemilik terhadap Final Draft/WriterDuet: belum ada, dicatat di `docs/CATATAN-KESEL.md`.
 
@@ -52,5 +59,6 @@ Simpan PDF referensi dan naskah pribadi pemilik di `private/` (di-ignore git). *
 3. (CONT'D) otomatis saat tokoh lanjut bicara setelah aksi, dual dialogue berdampingan.
 4. Kalibrasi pagination dengan kunci jawaban Final Draft.
 5. Revision mode (warna halaman, tanda *), cari & ganti, file proyek.
-6. Profil format: series, sitkom multi-cam, teater, radio.
+6. Profil format: series, sitkom single-cam dan multi-cam (dipisah), teater, radio. Istilah (CUT TO / POTONG
+   KE, EXT. / EKST.) bisa diatur, elemennya tetap sama.
 7. v1, lalu bungkus jadi APK dan .exe.

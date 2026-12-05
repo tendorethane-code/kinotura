@@ -76,13 +76,31 @@ export function wrap(text: string, width: number, base = 0): Wrapped[] {
   return out.length ? out : [{ text: '', offset: base }];
 }
 
-/** Offsets where a new sentence starts (after . ! ? … and closing quotes/brackets). */
+/** Abbreviations that end with a period but do not end a sentence (lowercase, dots removed). */
+const ABBREVIATIONS = new Set([
+  'dr', 'mr', 'mrs', 'ms', 'st', 'jr', 'sr', 'prof', 'pak', 'bu', 'bpk', 'bp', 'tn', 'ny', 'nn', 'sdr', 'sdri',
+  'kol', 'jend', 'ir', 'hj', 'no', 'hal', 'dll', 'dsb', 'dst', 'vs', 'etc', 'eg', 'ie',
+  'jl', 'jln', 'gg', 'kab', 'kec', 'kel', 'rt', 'rw', 'tel', 'telp',
+]);
+
+/**
+ * Offsets where a new sentence starts (after . ! ? … and closing quotes/brackets). Not a sentence
+ * start: text continuing in lowercase ("Tunggu... aku"), a single period after a known
+ * abbreviation ("Dr. Budi") or after an initial ("A. Rahman").
+ */
 export function sentenceStarts(text: string): number[] {
   const out: number[] = [];
-  const re = /[.!?…]+["'”’)\]]*\s+/g;
+  const re = /([.!?…]+)["'”’)\]]*\s+/g;
   for (let m = re.exec(text); m; m = re.exec(text)) {
     const at = m.index + m[0].length;
-    if (at < text.length) out.push(at);
+    if (at >= text.length) continue;
+    if (/\p{Ll}/u.test(text[at])) continue;
+    if (m[1] === '.') {
+      const word = /[\p{L}.]+$/u.exec(text.slice(0, m.index))?.[0] ?? '';
+      const key = word.replace(/\./g, '').toLowerCase();
+      if (ABBREVIATIONS.has(key) || /^\p{L}$/u.test(key)) continue;
+    }
+    out.push(at);
   }
   return out;
 }

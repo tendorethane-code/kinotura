@@ -2,6 +2,7 @@ import { EditorState, TextSelection, type Command } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 import { autoDetect, enterCommand, setElement, tabCommand } from '../src/editor/commands';
 import { docToParagraphs, schema, scriptToDoc } from '../src/editor/schema';
+import { uniqueIdsPlugin } from '../src/editor/view';
 import { makeParagraph, paragraphText, type ElementType } from '../src/model/types';
 
 function stateWith(paras: [ElementType, string][]): EditorState {
@@ -81,3 +82,20 @@ describe('autoDetect', () => {
     expect(autoDetect(stateWith([['action', 'Internet mati lagi.']]))).toBeUndefined();
   });
 });
+
+describe('uniqueIdsPlugin', () => {
+  it('gives pasted copies and id-less paragraphs their own id, keeping the original', () => {
+    const doc = schema.node('doc', null, [
+      schema.node('para', { type: 'scene', id: 'asli' }, schema.text('INT. A - MALAM')),
+      schema.node('para', { type: 'scene', id: 'asli' }, schema.text('INT. A - MALAM')),
+      schema.node('para', { type: 'action', id: '' }, schema.text('Tempel.')),
+    ]);
+    let s = EditorState.create({ doc, schema, plugins: [uniqueIdsPlugin()] });
+    s = s.apply(s.tr.insertText('!', 2));
+    const ids = docToParagraphs(s.doc).map((p) => p.id);
+    expect(ids[0]).toBe('asli');
+    expect(new Set(ids).size).toBe(3);
+    expect(ids.every(Boolean)).toBe(true);
+  });
+});
+

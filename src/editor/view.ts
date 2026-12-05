@@ -1,11 +1,12 @@
 import { baseKeymap, toggleMark } from 'prosemirror-commands';
 import { history, redo, undo } from 'prosemirror-history';
 import { keymap } from 'prosemirror-keymap';
-import { EditorState, Plugin, PluginKey, TextSelection } from 'prosemirror-state';
+import { EditorState, Plugin, PluginKey, TextSelection, type Transaction } from 'prosemirror-state';
+import type { Node as PMNode, Slice } from 'prosemirror-model';
 import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
 import { paginate, type Layout } from '../layout/paginate';
 import { TOOLBAR_ORDER } from '../model/elements';
-import type { ElementType, Paragraph, Script } from '../model/types';
+import { newId, type ElementType, type Paragraph, type Script } from '../model/types';
 import { autoDetect, enterCommand, setElement, tabCommand } from './commands';
 import { docToParagraphs, schema, scriptToDoc } from './schema';
 
@@ -105,6 +106,48 @@ function autoDetectPlugin(): Plugin {
   });
 }
 
+/** Every paragraph gets a non-empty id that no other paragraph has (paste can bring copies). */
+export function uniqueIdsPlugin(): Plugin {
+  return new Plugin({
+    appendTransaction(trs, _old, state) {
+      if (!trs.some((t) => t.docChanged)) return null;
+      const seen = new Set<string>();
+      let tr: Transaction | null = null;
+      state.doc.forEach((node, pos) => {
+        let id = node.attrs.id as string;
+        if (!id || seen.has(id)) {
+          id = newId();
+          tr ??= state.tr;
+          tr.setNodeMarkup(pos, undefined, { ...node.attrs, id }).setMeta('addToHistory', false);
+        }
+        seen.add(id);
+      });
+      return tr;
+    },
+  });
+}
+
+/**
+ * Pasting paragraphs cut from Kinotura onto an empty line puts them in whole, with their element,
+ * id and FDX data (a moved scene keeps its Final Draft scene properties). ProseMirror would merge
+ * the first one into the empty line and keep that line's attributes instead. Text from elsewhere
+ * (no ids) is left to the default paste.
+ */
+function pasteWholeParagraphs(view: EditorView, slice: Slice): boolean {
+  const { $from, empty } = view.state.selection;
+  if (!empty || $from.parent.content.size > 0) return false;
+  const nodes: PMNode[] = [];
+  slice.content.forEach((n) => nodes.push(n));
+  if (!nodes.length || nodes.some((n) => n.type !== schema.nodes.para) || !nodes[0].attrs.id) return false;
+  if (slice.openEnd > 0 && nodes.length > 1 && nodes[nodes.length - 1].content.size === 0) nodes.pop();
+  const start = $from.before();
+  const tr = view.state.tr.replaceWith(start, $from.after(), nodes);
+  const end = start + nodes.reduce((n, node) => n + node.nodeSize, 0);
+  tr.setSelection(TextSelection.near(tr.doc.resolve(end - 1), -1));
+  view.dispatch(tr.scrollIntoView());
+  return true;
+}
+
 export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallbacks): EditorView {
   const elementKeys: Record<string, ReturnType<typeof setElement>> = {};
   TOOLBAR_ORDER.forEach((t, i) => (elementKeys[`Mod-${i + 1}`] = setElement(t)));
@@ -126,6 +169,7 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
         ...elementKeys,
       }),
       keymap(baseKeymap),
+      uniqueIdsPlugin(),
       autoDetectPlugin(),
       pagesPlugin(cb),
     ],
@@ -135,6 +179,7 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
   const view: EditorView = new EditorView(mount, {
     state,
     attributes: { class: 'script', spellcheck: 'true', autocapitalize: 'sentences', 'aria-label': 'Naskah' },
+    handlePaste: (v, _e, slice) => pasteWholeParagraphs(v, slice),
     dispatchTransaction(tr) {
       const next = view.state.apply(tr);
       view.updateState(next);
