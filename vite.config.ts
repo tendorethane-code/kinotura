@@ -1,0 +1,31 @@
+import { defineConfig } from 'vitest/config';
+import { VitePWA } from 'vite-plugin-pwa';
+
+// GitHub Pages serves the app at /kinotura/.
+export default defineConfig({
+  base: process.env.KINOTURA_BASE ?? '/kinotura/',
+  plugins: [
+    VitePWA({
+      registerType: 'autoUpdate',
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'Kinotura',
+        short_name: 'Kinotura',
+        description: 'Nulis naskah film, series, dan teater. Buka/simpan .fdx.',
+        lang: 'id',
+        theme_color: '#14141a',
+        background_color: '#14141a',
+        display: 'standalone',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+    }),
+  ],
+  test: {
+    environment: 'node',
+  },
+});

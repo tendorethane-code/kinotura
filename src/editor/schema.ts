@@ -1,0 +1,119 @@
+import { Schema, type Node as PMNode, type Mark } from 'prosemirror-model';
+import { ELEMENTS } from '../model/elements';
+import { newId, type ElementType, type Paragraph, type Run, type Script } from '../model/types';
+
+// One block node type ("para") whose `type` attribute is the screenplay element. Changing an
+// element is then a cheap attribute change, and every paragraph keeps a stable id.
+
+export const schema = new Schema({
+  nodes: {
+    doc: { content: 'para+' },
+    para: {
+      content: 'text*',
+      marks: '_',
+      attrs: {
+        type: { default: 'action' },
+        id: { default: '' },
+        rawType: { default: null },
+        extraAttrs: { default: null },
+        extraXml: { default: null },
+        dualGroup: { default: null },
+      },
+      parseDOM: [
+        {
+          tag: 'p',
+          getAttrs: (dom) => ({ type: (dom as HTMLElement).dataset.type ?? 'action', id: '' }),
+        },
+      ],
+      toDOM: (node) => [
+        'p',
+        {
+          class: `el el-${node.attrs.type}${node.attrs.dualGroup ? ' el-dual' : ''}`,
+          'data-type': node.attrs.type,
+          'data-label': ELEMENTS[node.attrs.type as ElementType].label,
+        },
+        0,
+      ],
+    },
+    text: {},
+  },
+  marks: {
+    strong: { parseDOM: [{ tag: 'strong' }, { tag: 'b' }], toDOM: () => ['strong', 0] },
+    em: { parseDOM: [{ tag: 'em' }, { tag: 'i' }], toDOM: () => ['em', 0] },
+    underline: { parseDOM: [{ tag: 'u' }], toDOM: () => ['u', 0] },
+    /** FDX <Text> attributes Kinotura does not interpret, kept for round-trip. */
+    fdx: {
+      attrs: { extra: { default: '' } },
+      excludes: '',
+      toDOM: () => ['span', { class: 'fdx-run' }, 0],
+    },
+  },
+});
+
+function runToNode(run: Run): PMNode | null {
+  if (!run.text) return null;
+  const marks: Mark[] = [];
+  if (run.bold) marks.push(schema.marks.strong.create());
+  if (run.italic) marks.push(schema.marks.em.create());
+  if (run.underline) marks.push(schema.marks.underline.create());
+  if (run.extra) marks.push(schema.marks.fdx.create({ extra: JSON.stringify(run.extra) }));
+  return schema.text(run.text, marks);
+}
+
+export function scriptToDoc(script: Script): PMNode {
+  const paras = script.paragraphs.length ? script.paragraphs : [{ id: newId(), type: 'scene' as const, runs: [] }];
+  return schema.node(
+    'doc',
+    null,
+    paras.map((p) =>
+      schema.node(
+        'para',
+        {
+          type: p.type,
+          id: p.id,
+          rawType: p.rawType ?? null,
+          extraAttrs: p.extraAttrs ?? null,
+          extraXml: p.extraXml ?? null,
+          dualGroup: p.dualGroup ?? null,
+        },
+        p.runs.map(runToNode).filter((n): n is PMNode => n !== null),
+      ),
+    ),
+  );
+}
+
+export function docToParagraphs(doc: PMNode): Paragraph[] {
+  const out: Paragraph[] = [];
+  doc.forEach((node) => {
+    const runs: Run[] = [];
+    node.forEach((t) => {
+      const run: Run = { text: t.text ?? '' };
+      for (const m of t.marks) {
+        if (m.type === schema.marks.strong) run.bold = true;
+        else if (m.type === schema.marks.em) run.italic = true;
+        else if (m.type === schema.marks.underline) run.underline = true;
+        else if (m.type === schema.marks.fdx && m.attrs.extra) run.extra = JSON.parse(m.attrs.extra);
+      }
+      const prev = runs[runs.length - 1];
+      if (prev && sameStyle(prev, run)) prev.text += run.text;
+      else runs.push(run);
+    });
+    const a = node.attrs;
+    const p: Paragraph = { id: a.id || newId(), type: a.type, runs };
+    if (a.rawType) p.rawType = a.rawType;
+    if (a.extraAttrs) p.extraAttrs = a.extraAttrs;
+    if (a.extraXml) p.extraXml = a.extraXml;
+    if (a.dualGroup) p.dualGroup = a.dualGroup;
+    out.push(p);
+  });
+  return out;
+}
+
+function sameStyle(a: Run, b: Run): boolean {
+  return (
+    !!a.bold === !!b.bold &&
+    !!a.italic === !!b.italic &&
+    !!a.underline === !!b.underline &&
+    JSON.stringify(a.extra ?? null) === JSON.stringify(b.extra ?? null)
+  );
+}

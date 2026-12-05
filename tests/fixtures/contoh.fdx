@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FinalDraft DocumentType="Script" Template="No" Version="4">
+  <Content>
+    <Paragraph Number="1" Type="Scene Heading">
+      <SceneProperties Length="1/8" Page="1" Title=""/>
+      <Text>INT. RUANG REDAKSI - MALAM</Text>
+    </Paragraph>
+    <Paragraph Type="Action">
+      <Text>Layar komputer menyala. </Text>
+      <Text Style="Bold+Underline">DINA</Text>
+      <Text> (30) menatap draf yang penuh coretan.</Text>
+    </Paragraph>
+    <Paragraph Type="Character">
+      <Text>DINA</Text>
+    </Paragraph>
+    <Paragraph Type="Parenthetical">
+      <Text>(pelan)</Text>
+    </Paragraph>
+    <Paragraph Type="Dialogue">
+      <Text Font="Courier Final Draft" Style="Italic+AllCaps">Ini bukan cerita yang sama.</Text>
+    </Paragraph>
+    <Paragraph Type="Lyrics" Alignment="Center">
+      <Text>Nyanyian dari radio tetangga</Text>
+    </Paragraph>
+    <Paragraph>
+      <DualDialogue>
+        <Paragraph Type="Character">
+          <Text>DINA</Text>
+        </Paragraph>
+        <Paragraph Type="Dialogue">
+          <Text>Sekarang!</Text>
+        </Paragraph>
+        <Paragraph Type="Character">
+          <Text>BAYU</Text>
+        </Paragraph>
+        <Paragraph Type="Dialogue">
+          <Text>Nanti!</Text>
+        </Paragraph>
+      </DualDialogue>
+    </Paragraph>
+    <Paragraph Type="Transition">
+      <Text>CUT TO:</Text>
+    </Paragraph>
+  </Content>
+  <TitlePage>
+    <Content>
+      <Paragraph Alignment="Center" Type="Title">
+        <Text>RUANG REDAKSI</Text>
+      </Paragraph>
+    </Content>
+  </TitlePage>
+  <ElementSettings Type="Action">
+    <FontSpec Font="Courier Final Draft" Size="12" Style=""/>
+  </ElementSettings>
+  <SmartType>
+    <Characters>
+      <Character>DINA</Character>
+    </Characters>
+  </SmartType>
+</FinalDraft>

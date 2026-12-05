@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#14141a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Kinotura" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <title>Kinotura</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <button id="btn-scenes" class="icon-btn" aria-label="Daftar adegan" title="Daftar adegan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+      </button>
+      <span class="brand">Kinotura</span>
+      <input id="title" class="title" aria-label="Judul naskah" spellcheck="false" />
+      <span id="status" class="status" aria-live="polite"></span>
+      <nav class="actions" aria-label="Aksi">
+        <button data-action="library">Naskah</button>
+        <button data-action="open">Buka .fdx</button>
+        <button data-action="save">Simpan .fdx</button>
+        <button data-action="pdf" class="primary">PDF</button>
+      </nav>
+      <button id="btn-menu" class="icon-btn menu-btn" aria-label="Menu" title="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
+      </button>
+    </header>
+
+    <div class="layout">
+      <aside id="scenes" class="scenes" aria-label="Adegan">
+        <div class="scenes-head">Adegan <span id="page-count"></span></div>
+        <ol id="scene-list"></ol>
+      </aside>
+      <main class="desk">
+        <div id="paper" class="paper"></div>
+      </main>
+    </div>
+
+    <nav id="toolbar" class="toolbar" aria-label="Elemen naskah"></nav>
+    <div id="toast" class="toast" role="status"></div>
+
+    <dialog id="dlg-menu" class="sheet">
+      <div class="sheet-body menu-list">
+        <button data-action="library">Naskah saya</button>
+        <button data-action="open">Buka .fdx</button>
+        <button data-action="save">Simpan .fdx</button>
+        <button data-action="pdf">Export PDF</button>
+        <button data-close class="ghost">Tutup</button>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-library" class="sheet">
+      <div class="sheet-body">
+        <div class="sheet-head">
+          <h2>Naskah saya</h2>
+          <button data-close class="ghost">Tutup</button>
+        </div>
+        <p id="persist-note" class="note" hidden></p>
+        <button id="btn-new" class="primary wide">+ Naskah baru</button>
+        <ul id="script-list" class="list"></ul>
+        <h3>Riwayat naskah ini</h3>
+        <p class="note">Disimpan otomatis tiap 5 menit selama kamu nulis (30 terakhir).</p>
+        <ul id="snapshot-list" class="list"></ul>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-pdf" class="sheet">
+      <form method="dialog" class="sheet-body" id="pdf-form">
+        <div class="sheet-head">
+          <h2>Export PDF</h2>
+          <button type="button" data-close class="ghost">Tutup</button>
+        </div>
+        <label class="check"><input type="checkbox" id="wm-on" checked /> Pakai watermark</label>
+        <div id="wm-fields">
+          <label>Tulisan watermark <input id="wm-text" value="KONFIDENSIAL" maxlength="40" /></label>
+          <label>Untuk siapa <input id="wm-to" placeholder="mis. Budi" maxlength="40" /></label>
+          <label>Ketebalan <input id="wm-opacity" type="range" min="5" max="35" value="12" /></label>
+          <p class="note">Nama penerima dicetak di tiap halaman. Kalau PDF-nya bocor, kelihatan dari siapa.</p>
+        </div>
+        <button type="submit" class="primary wide">Buat PDF</button>
+        <h3>Pernah dikirim ke</h3>
+        <ul id="share-list" class="list"></ul>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

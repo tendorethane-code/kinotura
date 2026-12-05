@@ -1,0 +1,83 @@
+import { EditorState, TextSelection, type Command } from 'prosemirror-state';
+import { describe, expect, it } from 'vitest';
+import { autoDetect, enterCommand, setElement, tabCommand } from '../src/editor/commands';
+import { docToParagraphs, schema, scriptToDoc } from '../src/editor/schema';
+import { makeParagraph, paragraphText, type ElementType } from '../src/model/types';
+
+function stateWith(paras: [ElementType, string][]): EditorState {
+  const doc = scriptToDoc({ title: 't', paragraphs: paras.map(([t, s]) => makeParagraph(t, s)) });
+  const state = EditorState.create({ doc, schema });
+  // Cursor at the end of the last paragraph.
+  return state.apply(state.tr.setSelection(TextSelection.atEnd(state.doc)));
+}
+
+function run(state: EditorState, cmd: Command): EditorState {
+  let next = state;
+  cmd(state, (tr) => (next = state.apply(tr)));
+  return next;
+}
+
+const types = (s: EditorState) => docToParagraphs(s.doc).map((p) => p.type);
+
+describe('Enter', () => {
+  it('follows the element after a character cue with dialogue', () => {
+    const s = run(stateWith([['character', 'RAKA']]), enterCommand);
+    expect(types(s)).toEqual(['character', 'dialogue']);
+    expect(s.selection.$from.parent.attrs.type).toBe('dialogue');
+  });
+
+  it('turns an empty character line back into action', () => {
+    const s = run(stateWith([['character', '']]), enterCommand);
+    expect(types(s)).toEqual(['action']);
+  });
+
+  it('recognises an all-caps action line as a character cue', () => {
+    const s = run(stateWith([['action', 'SARI (V.O.)']]), enterCommand);
+    expect(types(s)).toEqual(['character', 'dialogue']);
+  });
+
+  it('recognises a scene heading on Enter even before autoDetect ran', () => {
+    const s = run(stateWith([['action', 'INT. RUANG 4 - MALAM']]), enterCommand);
+    expect(types(s)).toEqual(['scene', 'action']);
+  });
+
+  it('gives every new paragraph its own id', () => {
+    const s = run(run(stateWith([['scene', 'INT. A - MALAM']]), enterCommand), enterCommand);
+    const ids = docToParagraphs(s.doc).map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('Tab and element buttons', () => {
+  it('cycles action → character → transition', () => {
+    let s = stateWith([['action', '']]);
+    s = run(s, tabCommand());
+    expect(types(s)).toEqual(['character']);
+    s = run(s, tabCommand());
+    expect(types(s)).toEqual(['transition']);
+    s = run(s, tabCommand(true));
+    expect(types(s)).toEqual(['character']);
+  });
+
+  it('puts the cursor inside () for a new parenthetical', () => {
+    const s = run(stateWith([['dialogue', '']]), setElement('parenthetical'));
+    expect(paragraphText(docToParagraphs(s.doc)[0])).toBe('()');
+    expect(s.selection.$from.parentOffset).toBe(1);
+  });
+});
+
+describe('autoDetect', () => {
+  it('makes "INT. " and "EKST. " scene headings', () => {
+    for (const t of ['INT. ', 'ext. ', 'EKST. ', 'INT./EXT. ']) {
+      const s = stateWith([['action', t]]);
+      const tr = autoDetect(s);
+      expect(tr && types(s.apply(tr))).toEqual(['scene']);
+    }
+  });
+
+  it('makes "POTONG KE:" a transition and leaves normal action alone', () => {
+    const s = stateWith([['action', 'POTONG KE:']]);
+    expect(types(s.apply(autoDetect(s)!))).toEqual(['transition']);
+    expect(autoDetect(stateWith([['action', 'Internet mati lagi.']]))).toBeUndefined();
+  });
+});

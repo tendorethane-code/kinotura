@@ -1,0 +1,56 @@
+# Keputusan desain Kinotura
+
+Pemilik yang memutuskan. Claude, ChatGPT, dan Gemini jadi sparring partner: pemilik nyampein (copas)
+argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNVERIFIED**.
+
+## Disepakati (Desember 2026)
+
+| # | Keputusan | Alasan singkat |
+| --- | --- | --- |
+| 1 | Nama **Kinotura** (pilihan pemilik) | Nggak ketemu produk lain dengan nama ini |
+| 2 | Kualitas target: setara atau lebih baik dari Final Draft, termasuk pagination presisi, (MORE)/(CONT'D), dual dialogue, revision mode, FDX | Permintaan pemilik |
+| 3 | File yang dipegang pemilik: **`.fdx`**. Di dalam app: model milik Kinotura (id stabil per paragraf) | Kompatibel dengan PH yang pakai Final Draft, tanpa menggantungkan data pada format yang nggak terdokumentasi |
+| 4 | Data tambahan (beat, versi adegan, watermark, log penerima) **tidak** ditaruh di `.fdx`. Nanti ada "file proyek" (zip: `.fdx` + metadata) | Belum terbukti Final Draft menjaga XML asing waktu menyimpan (UNVERIFIED) |
+| 5 | Data Final Draft yang lewat Kinotura dijaga utuh (arah FD → Kinotura → FD) | Bisa dikontrol dan dites; tes semantik, bukan byte |
+| 6 | Scope: naskah satu kolom dulu (film → series/sitkom → teater → radio). AV dua kolom (iklan) belakangan. **Novel/buku dicoret** | Novel itu prosa, bukan naskah, dan nggak cocok di FDX |
+| 7 | Sitkom/teater/radio = **profil format** di atas lapisan semantik bersama, bukan sekadar ganti margin | Kritik GPT & Gemini, diterima |
+| 8 | Selama pengembangan semua perangkat pakai versi web (PWA). **APK (HP) dan .exe (laptop) dibungkus setelah v1** | Pemilik nggak mau install ulang berulang. v1 = pemilik nyaman nulis satu naskah utuh di Kinotura |
+| 9 | iPad tetap PWA (gratis). App iOS native butuh akun Apple $99/tahun + Mac | VERIFIED (dokumentasi Apple/Tauri) |
+| 10 | Pagination dihitung di **kisi karakter** (10 cpi, 6 lpi), tidak dari ukuran tampilan | Hasil sama di semua perangkat. Apakah Final Draft juga persis begitu: UNVERIFIED, dites dengan kunci jawaban |
+| 11 | Editor berbasis ProseMirror (contenteditable), bukan canvas | Canvas = bikin ulang keyboard HP, autocorrect, seleksi dari nol |
+| 12 | Penanda halaman dihitung di luar jalur ngetik dan tidak pernah saat IME/autocorrect sedang menyusun kata | Risiko glitch keyboard HP (kritik Gemini) |
+| 13 | Simpan lokal: status "Tersimpan" baru muncul setelah transaksi IndexedDB selesai; minta `persist()`; riwayat tiap 5 menit | Kehilangan naskah = kegagalan paling fatal (kritik GPT) |
+| 14 | Watermark = **pencegah + pelacak bocor** (nama penerima per PDF), bukan bukti kepemilikan | Bukti kepemilikan: email PDF ke diri sendiri / pencatatan DJKI |
+| 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
+
+## Kunci jawaban vs Final Draft (belum dilakukan)
+
+Pemilik belum punya Final Draft. Rencana:
+1. Claude menyiapkan korpus `.fdx` uji (dialog panjang yang kepotong, judul adegan di dasar halaman,
+   parenthetical, dual dialogue, transisi, halaman judul).
+2. Pemilik pakai trial Final Draft (kalau masih ada) di laptop Windows, buka tiap file, export PDF, kirim
+   balik. Siapkan semua file dulu baru aktifkan trial.
+3. Bandingkan per baris: posisi teks, pemotongan baris, letak page break, (MORE)/(CONT'D), nomor halaman.
+   Kalibrasi `src/model/elements.ts` (margin, jarak) dari hasilnya.
+
+Simpan PDF referensi dan naskah pribadi pemilik di `private/` (di-ignore git). **Jangan pernah di-commit.**
+
+## Pertanyaan terbuka
+
+- Apakah Final Draft menjaga elemen/atribut XML asing waktu menyimpan ulang `.fdx`? (UNVERIFIED, tes
+  dengan trial)
+- Nilai `Version` di `<FinalDraft>` yang ditulis Final Draft versi sekarang (sementara `4`).
+- `showOpenFilePicker` di Chrome Android: tersedia atau tidak (UNVERIFIED). Sementara Android pakai
+  impor/ekspor seperti iPad.
+- Konvensi naskah Indonesia: `EXT.` vs `EKST.`, `CUT TO:` vs `POTONG KE:`. Kinotura menerima dua-duanya.
+- Keluhan pribadi pemilik terhadap Final Draft/WriterDuet: belum ada, dicatat di `docs/CATATAN-KESEL.md`.
+
+## Rencana berikutnya (urutan kasar)
+
+1. Uji v0.1 di HP Android, iPad, laptop. Catat yang aneh.
+2. Saran nama tokoh otomatis (SmartType), nomor adegan, halaman judul (edit + PDF), bold/italic di PDF.
+3. (CONT'D) otomatis saat tokoh lanjut bicara setelah aksi, dual dialogue berdampingan.
+4. Kalibrasi pagination dengan kunci jawaban Final Draft.
+5. Revision mode (warna halaman, tanda *), cari & ganti, file proyek.
+6. Profil format: series, sitkom multi-cam, teater, radio.
+7. v1, lalu bungkus jadi APK dan .exe.
