@@ -21,6 +21,7 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 12 | Penanda halaman dihitung di luar jalur ngetik dan tidak pernah saat IME/autocorrect sedang menyusun kata | Risiko glitch keyboard HP (kritik Gemini) |
 | 13 | Simpan lokal: status "Tersimpan" baru muncul setelah transaksi IndexedDB selesai; minta `persist()`; riwayat tiap 5 menit | Kehilangan naskah = kegagalan paling fatal (kritik GPT) |
 | 14 | Watermark = **pencegah + pelacak bocor** (nama penerima per PDF), bukan bukti kepemilikan | Bukti kepemilikan: email PDF ke diri sendiri / pencatatan DJKI |
+| 16 | Format pertama yang dipakai pemilik: **film panjang**. Prioritas: kualitas skenario film + kesamaan dengan Final Draft sebelum format lain | Jawaban pemilik |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)
