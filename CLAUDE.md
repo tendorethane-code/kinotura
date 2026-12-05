@@ -1,10 +1,13 @@
 # Kinotura
 
-Free screenwriting app (film first; later series, sitcom, stage, radio). TypeScript + Vite + ProseMirror,
+**START HERE: read `docs/SESI-LANJUTAN.md` completely before doing anything.** It is the handoff from the
+previous session: owner, protocols, status, and the ordered work queue (Antrean). Continue from it.
+
+Free screenwriting app (film, series, sitcom, stage, radio). TypeScript + Vite + ProseMirror,
 shipped as a PWA on GitHub Pages; APK (Android) and .exe (Windows) wrappers come after v1, not before.
 The owner writes in casual Indonesian; reply the same way. UI text is Indonesian.
 
-Read `docs/KEPUTUSAN.md` first: agreed decisions, the Final Draft parity plan, open questions, roadmap.
+Then read `docs/KEPUTUSAN.md`: agreed decisions, the Final Draft parity plan, open questions, roadmap.
 
 ## Working rules
 - The owner wants a sparring partner. ChatGPT and Gemini are also sparring partners: the owner relays
