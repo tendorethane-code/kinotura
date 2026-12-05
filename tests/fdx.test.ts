@@ -38,8 +38,15 @@ describe('parseFdx', () => {
     expect(scene.extraAttrs).toEqual({ Number: '1' });
     expect(scene.extraXml?.[0]).toContain('<SceneProperties');
     const lyrics = script.paragraphs[5];
-    expect(lyrics.rawType).toBe('Lyrics');
+    expect(lyrics.rawType).toBe('Catatan Kamera');
     expect(lyrics.extraAttrs).toEqual({ Alignment: 'Center' });
+  });
+
+  it('reads element settings, (MORE)/(CONT\'D) settings and the title page', () => {
+    expect(script.elementOverrides?.scene).toMatchObject({ spaceBefore: 2, uppercase: true, underline: true, left: 1.5, right: 7.5 });
+    expect(script.elementOverrides?.action).toMatchObject({ spaceBefore: 1, uppercase: false });
+    expect(script.print).toEqual({ more: '', contd: " (CONT'D)", autoContd: true });
+    expect(script.titlePage?.lines?.[0]).toMatchObject({ text: 'RUANG REDAKSI', align: 'center' });
   });
 
   it('marks dual dialogue', () => {
@@ -66,7 +73,7 @@ describe('serializeFdx', () => {
     expect(out).toContain('RUANG REDAKSI');
     expect(out).toContain('<ElementSettings Type="Action">');
     expect(out).toContain('<Character>DINA</Character>');
-    expect(out).toContain('<Paragraph Type="Lyrics" Alignment="Center">');
+    expect(out).toContain('<Paragraph Type="Catatan Kamera" Alignment="Center">');
     expect(out).toContain('<DualDialogue>');
   });
 
@@ -79,6 +86,24 @@ describe('serializeFdx', () => {
     const back = parseFdx(out).script;
     expect(back.paragraphs.map(paragraphText)).toEqual(['INT. DAPUR - PAGI', 'Air mendidih.', 'IBU']);
     expect(back.paragraphs.map((p) => p.type)).toEqual(['scene', 'action', 'character']);
+  });
+
+  it('writes element settings for a new script and reads them back', () => {
+    const script: Script = { title: 'Sitkom', format: 'sitkom', paragraphs: [makeParagraph('scene', 'INT. DAPUR - PAGI'), makeParagraph('dialogue', 'Halo.')] };
+    const back = parseFdx(serializeFdx(script)).script;
+    expect(back.elementOverrides?.dialogue).toMatchObject({ spacing: 2, right: 6 });
+    expect(back.elementOverrides?.scene).toMatchObject({ underline: true, startsNewPage: true });
+    expect(back.print).toEqual({ more: '(MORE)', contd: " (CONT'D)", autoContd: true });
+  });
+
+  it('regenerates the title page when it was edited in Kinotura', () => {
+    const first = parseFdx(xml).script;
+    first.titlePage = { fields: { title: 'Judul Baru', author: 'Penulis Uji' }, edited: true };
+    const out = serializeFdx(first);
+    expect(out.match(/<TitlePage>/g)).toHaveLength(1);
+    expect(out).toContain('JUDUL BARU');
+    expect(out).not.toContain('RUANG REDAKSI</Text>');
+    expect(parseFdx(out).script.titlePage?.lines?.some((l) => l.text === 'Penulis Uji')).toBe(true);
   });
 
   it('escapes XML special characters', () => {

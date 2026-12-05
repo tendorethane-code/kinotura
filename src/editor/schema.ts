@@ -1,5 +1,6 @@
 import { Schema, type Node as PMNode, type Mark } from 'prosemirror-model';
-import { ELEMENTS } from '../model/elements';
+import { BASE } from '../model/elements';
+import { active } from './active';
 import { newId, type ElementType, type Paragraph, type Run, type Script } from '../model/types';
 
 // One block node type ("para") whose `type` attribute is the screenplay element. Changing an
@@ -26,7 +27,7 @@ export const schema = new Schema({
           tag: 'p',
           getAttrs: (dom) => {
             const el = dom as HTMLElement;
-            const type = el.dataset.type && el.dataset.type in ELEMENTS ? el.dataset.type : 'action';
+            const type = el.dataset.type && el.dataset.type in BASE ? el.dataset.type : 'action';
             let fdx: Record<string, unknown> = {};
             try {
               fdx = el.dataset.fdx ? JSON.parse(el.dataset.fdx) : {};
@@ -46,12 +47,15 @@ export const schema = new Schema({
       ],
       toDOM: (node) => {
         const { type, id, rawType, extraAttrs, extraXml, dualGroup } = node.attrs;
+        const align = extraAttrs?.Alignment?.toLowerCase();
+        const newPage = extraAttrs?.StartsNewPage?.toLowerCase() === 'yes';
         const attrs: Record<string, string> = {
-          class: `el el-${type}${dualGroup ? ' el-dual' : ''}`,
+          class: `el el-${type}${dualGroup ? ' el-dual' : ''}${newPage ? ' el-newpage' : ''}`,
           'data-type': type,
-          'data-label': ELEMENTS[type as ElementType].label,
+          'data-label': (active.specs[type as ElementType] ?? BASE.general).label,
           'data-id': id,
         };
+        if (align === 'center' || align === 'right' || align === 'left') attrs.style = `text-align:${align}`;
         if (rawType || extraAttrs || extraXml || dualGroup) {
           attrs['data-fdx'] = JSON.stringify({ rawType, extraAttrs, extraXml, dualGroup });
         }

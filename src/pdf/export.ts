@@ -1,9 +1,12 @@
-import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib';
-import { PAGE } from '../model/elements';
-import type { Layout } from '../layout/paginate';
+import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import { LINES_PER_PAGE, PAGE } from '../model/elements';
+import type { Layout, Span } from '../layout/paginate';
+import type { TitleLine } from '../model/types';
+
+export type WatermarkStyle = 'pattern' | 'center' | 'both';
 
 export interface Watermark {
-  /** Big diagonal text, e.g. "KONFIDENSIAL". */
+  /** e.g. "KONFIDENSIAL". */
   text: string;
   /** Recipient name printed in the watermark and the footer. */
   recipient?: string;
@@ -11,18 +14,37 @@ export interface Watermark {
   date?: string;
   /** 0..1 */
   opacity?: number;
+  /** pattern = repeated over the whole page (default), center = one large mark, both. */
+  style?: WatermarkStyle;
 }
 
 export interface PdfOptions {
   title?: string;
+  titlePage?: TitleLine[];
   watermark?: Watermark;
+  /** Print the page number on the first script page too (Final Draft leaves it off). */
+  numberFirstPage?: boolean;
 }
 
 const PT = 72;
 const LINE = PT / PAGE.linesPerInch;
+const SIZE = 12;
+const CHAR = PT / PAGE.charsPerInch;
 
-/** Replace characters the built-in Courier font cannot encode (WinAnsi) with '?'. */
-function encodable(font: PDFFont, text: string, cache: Map<string, boolean>): string {
+interface Fonts {
+  regular: PDFFont;
+  bold: PDFFont;
+  italic: PDFFont;
+  boldItalic: PDFFont;
+  mark: PDFFont;
+}
+
+const encodeCache = new WeakMap<PDFFont, Map<string, boolean>>();
+
+/** Replace characters a built-in PDF font cannot encode (WinAnsi) with '?'. */
+function encodable(font: PDFFont, text: string): string {
+  let cache = encodeCache.get(font);
+  if (!cache) encodeCache.set(font, (cache = new Map()));
   let out = '';
   for (const ch of text) {
     let ok = cache.get(ch);
@@ -40,93 +62,172 @@ function encodable(font: PDFFont, text: string, cache: Map<string, boolean>): st
   return out;
 }
 
+function fontFor(f: Fonts, s: { bold?: boolean; italic?: boolean }): PDFFont {
+  if (s.bold && s.italic) return f.boldItalic;
+  if (s.bold) return f.bold;
+  if (s.italic) return f.italic;
+  return f.regular;
+}
+
+/** Draw text on the grid starting at `left` inches, line `i` of the page body. */
+function drawSpans(page: PDFPage, fonts: Fonts, spans: Span[], left: number, y: number): void {
+  let x = left * PT;
+  for (const span of spans) {
+    if (!span.text) continue;
+    const font = fontFor(fonts, span);
+    page.drawText(encodable(font, span.text), { x, y, size: SIZE, font });
+    const w = [...span.text].length * CHAR;
+    if (span.underline) {
+      page.drawLine({ start: { x, y: y - 1.6 }, end: { x: x + w, y: y - 1.6 }, thickness: 0.6 });
+    }
+    x += w;
+  }
+}
+
+function baseline(i: number, h: number): number {
+  // Baseline sits ~0.8 of the line height below the top of the line box.
+  return h - PAGE.topIn * PT - i * LINE - LINE * 0.8;
+}
+
+function drawTitlePages(pdf: PDFDocument, fonts: Fonts, lines: TitleLine[], w: number, h: number, wm?: Watermark): void {
+  const left = 1.0;
+  const right = 7.5;
+  const width = Math.round((right - left) * PAGE.charsPerInch);
+  let page = pdf.addPage([w, h]);
+  if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h);
+  let i = 0;
+  for (const line of lines) {
+    if ((line.newPage && i > 0) || i >= LINES_PER_PAGE) {
+      page = pdf.addPage([w, h]);
+      if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h);
+      i = 0;
+    }
+    // Wrap long title lines on the grid.
+    const parts: string[] = [];
+    let rest = line.text;
+    while (rest.length > width) {
+      const cut = rest.lastIndexOf(' ', width);
+      parts.push(rest.slice(0, cut > 0 ? cut : width));
+      rest = rest.slice(cut > 0 ? cut + 1 : width);
+    }
+    parts.push(rest);
+    for (const text of parts) {
+      if (text) {
+        const len = [...text].length / PAGE.charsPerInch;
+        const x = line.align === 'center' ? (left + right) / 2 - len / 2 : line.align === 'right' ? right - len : left;
+        drawSpans(page, fonts, [{ text, bold: line.bold, italic: line.italic, underline: line.underline }], x, baseline(i, h));
+      }
+      i += 1;
+    }
+  }
+}
+
 export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(opts.title ?? 'Naskah');
   pdf.setCreator('Kinotura');
   pdf.setProducer('Kinotura');
 
-  // Courier is one of the 14 standard PDF fonts: monospaced, 0.6em advance, no embedding needed.
-  const courier = await pdf.embedFont(StandardFonts.Courier);
-  const markFont = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const cache = new Map<string, boolean>();
+  // The built-in Courier faces: monospaced at exactly 0.6em (10 characters per inch at 12pt).
+  const fonts: Fonts = {
+    regular: await pdf.embedFont(StandardFonts.Courier),
+    bold: await pdf.embedFont(StandardFonts.CourierBold),
+    italic: await pdf.embedFont(StandardFonts.CourierOblique),
+    boldItalic: await pdf.embedFont(StandardFonts.CourierBoldOblique),
+    mark: await pdf.embedFont(StandardFonts.HelveticaBold),
+  };
   const w = PAGE.widthIn * PT;
   const h = PAGE.heightIn * PT;
-  const size = 12;
   const wm = opts.watermark;
-  const wmCache = new Map<string, boolean>();
+
+  if (opts.titlePage?.some((l) => l.text.trim())) drawTitlePages(pdf, fonts, opts.titlePage, w, h, wm);
 
   layout.pages.forEach((page, idx) => {
     const p = pdf.addPage([w, h]);
+    if (wm?.text) drawWatermark(p, fonts.mark, wm, w, h);
 
-    if (wm?.text) drawWatermark(p, markFont, wm, w, h, wmCache);
-
-    if (idx > 0) {
+    if (idx > 0 || opts.numberFirstPage) {
       const label = `${idx + 1}.`;
       p.drawText(label, {
-        x: PAGE.numberRightIn * PT - courier.widthOfTextAtSize(label, size),
-        y: h - PAGE.numberTopIn * PT - size,
-        size,
-        font: courier,
+        x: PAGE.numberRightIn * PT - fonts.regular.widthOfTextAtSize(label, SIZE),
+        y: h - PAGE.numberTopIn * PT - SIZE,
+        size: SIZE,
+        font: fonts.regular,
       });
     }
 
     page.lines.forEach((line, i) => {
       if (!line || !line.text) return;
-      p.drawText(encodable(courier, line.text, cache), {
-        x: line.left * PT,
-        // Baseline sits ~0.8 of the line height below the top of the line box.
-        y: h - PAGE.topIn * PT - i * LINE - LINE * 0.8,
-        size,
-        font: courier,
-      });
+      const y = baseline(i, h);
+      drawSpans(p, fonts, line.spans ?? [{ text: line.text }], line.left, y);
+      if (line.sceneNumber) {
+        const n = encodable(fonts.regular, line.sceneNumber);
+        p.drawText(n, { x: PAGE.sceneNumberLeftIn * PT, y, size: SIZE, font: fonts.regular });
+        const afterText = (line.left + line.text.length / PAGE.charsPerInch) * PT + CHAR * 2;
+        p.drawText(n, { x: Math.max(PAGE.sceneNumberRightIn * PT, afterText), y, size: SIZE, font: fonts.regular });
+      }
     });
   });
 
   return pdf.save();
 }
 
-function drawWatermark(
-  p: ReturnType<PDFDocument['addPage']>,
-  font: PDFFont,
-  wm: Watermark,
-  w: number,
-  h: number,
-  cache: Map<string, boolean>,
-): void {
+function drawWatermark(p: PDFPage, font: PDFFont, wm: Watermark, w: number, h: number): void {
   const opacity = wm.opacity ?? 0.12;
   const color = rgb(0.45, 0.45, 0.45);
-  const main = encodable(font, wm.text.toUpperCase(), cache);
-  const size = Math.min(72, (w * 1.05) / Math.max(1, font.widthOfTextAtSize(main, 1)));
-  const angle = 45;
+  const style = wm.style ?? 'pattern';
+  const angle = 35;
   const rad = (angle * Math.PI) / 180;
-  const textW = font.widthOfTextAtSize(main, size);
-  // Center the rotated text on the page.
-  const x = w / 2 - (Math.cos(rad) * textW) / 2 + (Math.sin(rad) * size) / 3;
-  const y = h / 2 - (Math.sin(rad) * textW) / 2 - (Math.cos(rad) * size) / 3;
-  p.drawText(main, { x, y, size, font, color, opacity, rotate: degrees(angle) });
 
-  if (wm.recipient) {
-    const sub = encodable(font, `UNTUK: ${wm.recipient.toUpperCase()}`, cache);
-    const subSize = size * 0.4;
-    const subW = font.widthOfTextAtSize(sub, subSize);
-    const off = size * 0.9;
-    p.drawText(sub, {
-      x: w / 2 - (Math.cos(rad) * subW) / 2 + Math.sin(rad) * off,
-      y: h / 2 - (Math.sin(rad) * subW) / 2 - Math.cos(rad) * off,
-      size: subSize,
-      font,
-      color,
-      opacity,
-      rotate: degrees(angle),
-    });
+  if (style === 'pattern' || style === 'both') {
+    // Repeat "KONFIDENSIAL · BUDI" over the whole page in a staggered grid, so cropping or
+    // covering one spot does not remove it.
+    const label = encodable(font, [wm.text.toUpperCase(), wm.recipient?.toUpperCase()].filter(Boolean).join('  ·  '));
+    const size = 15;
+    const tw = font.widthOfTextAtSize(label, size);
+    const stepX = tw + 70;
+    const stepY = 92;
+    const reach = Math.hypot(w, h);
+    let row = 0;
+    for (let y = -reach / 2; y < reach; y += stepY, row++) {
+      for (let x = -reach / 2 + (row % 2) * (stepX / 2); x < reach; x += stepX) {
+        // Rotate the grid around the page centre.
+        const cx = w / 2 + (x - w / 2) * Math.cos(rad) - (y - h / 2) * Math.sin(rad);
+        const cy = h / 2 + (x - w / 2) * Math.sin(rad) + (y - h / 2) * Math.cos(rad);
+        if (cx < -tw || cx > w + tw || cy < -tw || cy > h + tw) continue;
+        p.drawText(label, { x: cx, y: cy, size, font, color, opacity: opacity * 0.75, rotate: degrees(angle) });
+      }
+    }
   }
 
-  const footer = [wm.text, wm.recipient ? `Untuk: ${wm.recipient}` : '', wm.date ?? ''].filter(Boolean).join('  ·  ');
-  const footerText = encodable(font, footer, cache);
+  if (style === 'center' || style === 'both') {
+    const main = encodable(font, wm.text.toUpperCase());
+    const size = Math.min(72, (w * 1.05) / Math.max(1, font.widthOfTextAtSize(main, 1)));
+    const textW = font.widthOfTextAtSize(main, size);
+    const x = w / 2 - (Math.cos(rad) * textW) / 2 + (Math.sin(rad) * size) / 3;
+    const y = h / 2 - (Math.sin(rad) * textW) / 2 - (Math.cos(rad) * size) / 3;
+    p.drawText(main, { x, y, size, font, color, opacity, rotate: degrees(angle) });
+    if (wm.recipient) {
+      const sub = encodable(font, `UNTUK: ${wm.recipient.toUpperCase()}`);
+      const subSize = size * 0.4;
+      const subW = font.widthOfTextAtSize(sub, subSize);
+      const off = size * 0.9;
+      p.drawText(sub, {
+        x: w / 2 - (Math.cos(rad) * subW) / 2 + Math.sin(rad) * off,
+        y: h / 2 - (Math.sin(rad) * subW) / 2 - Math.cos(rad) * off,
+        size: subSize,
+        font,
+        color,
+        opacity,
+        rotate: degrees(angle),
+      });
+    }
+  }
+
+  const footer = encodable(font, [wm.text, wm.recipient ? `Untuk: ${wm.recipient}` : '', wm.date ?? ''].filter(Boolean).join('  ·  '));
   const fSize = 8;
-  p.drawText(footerText, {
-    x: w / 2 - font.widthOfTextAtSize(footerText, fSize) / 2,
+  p.drawText(footer, {
+    x: w / 2 - font.widthOfTextAtSize(footer, fSize) / 2,
     y: 0.45 * PT,
     size: fSize,
     font,

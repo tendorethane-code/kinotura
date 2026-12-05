@@ -1,26 +1,53 @@
 # Kinotura
 
-Aplikasi nulis naskah (skenario film dulu, nanti series, sitkom, teater, radio) yang gratis.
+Aplikasi nulis naskah gratis: film, series, sitkom, teater, radio/podcast.
 Naskah dibuka dan disimpan sebagai `.fdx`, jadi tetap bisa dibuka di Final Draft.
 
-Status: **prototipe v0.1**. Lagi diuji di HP Android, iPad, dan laptop Windows.
+Status: **v0.2**. Dites di HP Android, iPad, dan laptop Windows (ukuran layar disimulasikan di Chromium;
+perangkat asli diuji pemilik).
 
-## Yang udah bisa (v0.1)
+## Yang udah bisa (v0.2)
 
-- Editor naskah film: Adegan, Aksi, Tokoh, Kurung, Dialog, Transisi (plus Shot dan Umum dari file .fdx).
-- Ngetik ala Final Draft: Enter pindah ke elemen berikutnya (Tokoh → Dialog, Adegan → Aksi), Tab ganti
-  elemen, Ctrl+1…6 langsung pilih elemen. Di HP/iPad ada toolbar elemen di atas keyboard.
-- Deteksi otomatis: ketik `INT.` / `EXT.` / `EKST.` jadi Adegan, `CUT TO:` / `POTONG KE:` jadi Transisi,
-  baris huruf kapital semua + Enter jadi Tokoh.
-- Penanda halaman di editor, dihitung dengan kisi karakter (10 huruf/inci, 54 baris/halaman), plus aturan:
-  judul adegan nggak boleh sendirian di bawah halaman, dialog kepotong di akhir kalimat dengan `(MORE)` dan
-  `TOKOH (CONT'D)`.
-- Buka dan simpan `.fdx`. Data Final Draft yang belum dipahami Kinotura (halaman judul, setting elemen,
-  SmartType, dual dialogue, properti adegan, atribut teks) tetap ikut tersimpan.
-- Export PDF (US Letter, Courier 12pt, nomor halaman) dengan **watermark per penerima**:
-  `KONFIDENSIAL · Untuk: Budi · tanggal` di tiap halaman, dan catatan siapa pernah dikirimi.
-- Daftar adegan dengan nomor halaman, autosave lokal, riwayat otomatis tiap 5 menit (30 terakhir).
-- Jalan offline (PWA). Bisa di-install ke layar utama iPad / HP dan sebagai app di Chrome/Edge.
+**Format naskah** (dipilih waktu bikin naskah baru, bisa diganti di Pengaturan):
+Film · Series/TV (babak, akhir babak) · Sitkom multi-kamera (dialog spasi ganda, aksi kapital, adegan di
+halaman baru) · Teater/panggung (babak, adegan, tokoh di tengah, petunjuk laku) · Radio/podcast (SFX, musik).
+Konvensi format selain film itu default umum yang bisa beda antar produksi.
+
+**Nulis**
+- Ngetik ala Final Draft: Enter pindah ke elemen berikutnya, Tab ganti elemen, Ctrl+1…9 pilih elemen,
+  toolbar elemen di HP/iPad (isinya sesuai format).
+- **Saran otomatis**: nama tokoh dari naskah (paling sering dulu) + (V.O.), (O.S.)...; judul adegan:
+  INT./EXT./EKST., lokasi yang pernah dipakai, waktu (PAGI, SIANG, SORE, MALAM...); transisi (POTONG KE:,
+  CUT TO:, LAYAR GELAP....). Panah + Enter/Tab, atau tap di HP.
+- Deteksi otomatis: `INT.`/`EXT.`/`EKST.` → Adegan, `POTONG KE:`/`CUT TO:` → Transisi, baris kapital +
+  Enter → Tokoh.
+- Teks rata tengah, mulai halaman baru, bold/miring/garis bawah dari file ikut tampil.
+
+**Halaman**
+- Pagination di kisi karakter dengan setting elemen dari file `.fdx` (margin, jarak, rata, halaman baru).
+- Judul adegan nggak sendirian di bawah halaman; dialog dipotong di akhir kalimat (singkatan seperti
+  "Dr.", "Pak.", "Jl." nggak dihitung akhir kalimat); `(MORE)`/`(CONT'D)` sesuai setting file;
+  `(CONT'D)` otomatis kalau tokoh lanjut bicara setelah aksi (bisa dimatikan).
+- Lebar baris: Standar (10 huruf/inci) atau **Seperti WriterDuet** (cocok 446 dari 446 baris dengan PDF
+  WriterDuet pemilik).
+- Nomor adegan opsional (kiri dan kanan).
+
+**File**
+- Buka/simpan `.fdx` (data Final Draft yang nggak dipahami tetap tersimpan; halaman judul, setting elemen,
+  setting MORE/CONT'D dibaca). Naskah baru ditulis lengkap dengan setting elemen sesuai formatnya.
+- Buka/ekspor **Fountain** (`.fountain`), termasuk kunci halaman judul bahasa Indonesia (Judul, Kredit,
+  Penulis, Kontak...).
+- **PDF**: halaman judul, bold/miring/garis bawah, nomor halaman, nomor adegan, dan **watermark per
+  penerima** dengan gaya pola penuh satu halaman, satu besar di tengah, atau keduanya + catatan siapa
+  pernah dikirimi.
+- Halaman judul bisa diisi lewat Pengaturan naskah.
+- Autosave lokal, riwayat tiap 5 menit, jalan offline (PWA).
+
+## Belum ada (jujur)
+
+Revision mode (halaman berwarna, tanda *), kunci halaman/nomor adegan, dual dialogue berdampingan,
+naskah AV dua kolom (iklan), cari & ganti, papan beat/kartu adegan, catatan/komentar, laporan tokoh dan
+adegan, sync antar perangkat, kolaborasi, APK/.exe. Urutan rencana di `docs/KEPUTUSAN.md`.
 
 ## Penting soal data
 
@@ -46,10 +73,12 @@ Push ke `main` → GitHub Actions ngetes, build, dan deploy ke GitHub Pages
 | --- | --- |
 | `src/model/` | Model naskah milik Kinotura + spesifikasi elemen (margin, jarak, urutan Enter/Tab) |
 | `src/fdx/` | Baca/tulis `.fdx`, menjaga data yang nggak dikenal |
+| `src/fountain/` | Baca/tulis Fountain |
 | `src/layout/` | Pagination berbasis kisi karakter |
 | `src/pdf/` | Export PDF + watermark |
 | `src/editor/` | Editor (ProseMirror): skema, perintah Enter/Tab, deteksi otomatis, penanda halaman |
 | `src/storage/` | Penyimpanan lokal + riwayat |
+| `tools/` | Render PDF dan bandingkan layout dengan PDF referensi baris per baris |
 | `docs/` | Keputusan desain, rencana uji vs Final Draft, catatan keluhan pemilik |
 
 Keputusan dan alasan lengkap: [`docs/KEPUTUSAN.md`](docs/KEPUTUSAN.md).

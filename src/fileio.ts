@@ -19,8 +19,10 @@ interface FsWindow {
 
 const fsWin = window as unknown as FsWindow;
 const FDX_TYPES = [{ description: 'Naskah Final Draft', accept: { 'text/xml': ['.fdx'] } }];
+const OPEN_TYPES = [{ description: 'Naskah (.fdx, .fountain)', accept: { 'text/xml': ['.fdx'], 'text/plain': ['.fountain', '.spmd', '.txt'] } }];
 // Android's document picker filters by MIME type and does not know .fdx: offer every file there.
-const pickerTypes = /Android/i.test(navigator.userAgent) ? {} : { types: FDX_TYPES };
+const isAndroid = /Android/i.test(navigator.userAgent);
+const pickerTypes = isAndroid ? {} : { types: FDX_TYPES };
 
 export const canWriteInPlace = typeof fsWin.showSaveFilePicker === 'function';
 
@@ -37,7 +39,7 @@ function isAbort(e: unknown): boolean {
 export async function pickFdx(): Promise<OpenedFile | undefined> {
   if (fsWin.showOpenFilePicker) {
     try {
-      const [handle] = await fsWin.showOpenFilePicker({ ...pickerTypes, multiple: false });
+      const [handle] = await fsWin.showOpenFilePicker({ ...(isAndroid ? {} : { types: OPEN_TYPES }), multiple: false });
       const file = await handle.getFile();
       return { name: file.name, text: await file.text(), handle };
     } catch (e) {
@@ -110,6 +112,10 @@ export async function saveFdx(text: string, name: string, handle?: FsFileHandle)
     throw e;
   }
   return { how: await shareOrDownload(blob, name) };
+}
+
+export async function saveText(text: string, name: string, mime: string): Promise<SaveResult['how']> {
+  return shareOrDownload(new Blob([text], { type: mime }), name);
 }
 
 export async function savePdf(bytes: Uint8Array, name: string): Promise<SaveResult['how']> {

@@ -16,7 +16,11 @@ Read `docs/KEPUTUSAN.md` first: agreed decisions, the Final Draft parity plan, o
 - `.fdx` is the owner-facing file; the app's own model is canonical. Never put Kinotura-only data inside
   `.fdx`. Anything from an imported `.fdx` that Kinotura does not understand must survive a save.
 - Pagination is computed on the character grid in `src/layout/paginate.ts`, never from the DOM. Element
-  geometry lives in `src/model/elements.ts` and is unverified against Final Draft until calibrated.
+  geometry: format profiles in `src/model/elements.ts`, overridden by the imported .fdx ElementSettings and
+  paragraph attributes. Unverified against Final Draft until calibrated with Final Draft PDFs.
+- Layout regression check against a reference PDF: `npx tsx tools/dump-layout.ts x.fdx > l.json &&
+  python3 tools/compare_pdf.py ref.pdf l.json --skip <title pages>` (owner's files live in `private/`).
+  On the owner's WriterDuet PDF it must stay 446/446 with `AUTO_CONTD=off CHAR_SLACK=1`.
 - Never re-render paragraphs while an IME composition is active (`view.composing`): it breaks phone
   keyboards.
 

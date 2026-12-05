@@ -5,9 +5,10 @@ import { EditorState, Plugin, PluginKey, TextSelection, type Transaction } from 
 import type { Node as PMNode, Slice } from 'prosemirror-model';
 import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
 import { paginate, type Layout } from '../layout/paginate';
-import { TOOLBAR_ORDER } from '../model/elements';
 import { newId, type ElementType, type Paragraph, type Script } from '../model/types';
+import { active, elementCss, setActiveScript } from './active';
 import { autoDetect, enterCommand, setElement, tabCommand } from './commands';
+import { suggestPlugin } from './suggest-plugin';
 import { docToParagraphs, schema, scriptToDoc } from './schema';
 
 export interface EditorCallbacks {
@@ -54,7 +55,7 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
           return;
         }
         const paragraphs = docToParagraphs(view.state.doc);
-        const layout = paginate(paragraphs);
+        const layout = paginate(paragraphs, { specs: active.specs, print: active.print });
         const starts: number[] = [];
         view.state.doc.forEach((_n, pos) => starts.push(pos));
         const decos = layout.breaks.map((b) => {
@@ -149,12 +150,23 @@ function pasteWholeParagraphs(view: EditorView, slice: Slice): boolean {
 }
 
 export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallbacks): EditorView {
+  setActiveScript(script);
+  let style = document.getElementById('kinotura-elements');
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'kinotura-elements';
+    document.head.appendChild(style);
+  }
+  style.textContent = elementCss(active.specs);
+  document.body.dataset.format = active.profile.id;
+
   const elementKeys: Record<string, ReturnType<typeof setElement>> = {};
-  TOOLBAR_ORDER.forEach((t, i) => (elementKeys[`Mod-${i + 1}`] = setElement(t)));
+  active.profile.toolbar.slice(0, 9).forEach((t, i) => (elementKeys[`Mod-${i + 1}`] = setElement(t)));
 
   const state = EditorState.create({
     doc: scriptToDoc(script),
     plugins: [
+      suggestPlugin(),
       history(),
       keymap({
         Enter: enterCommand,

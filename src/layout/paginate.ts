@@ -1,18 +1,28 @@
-import { ELEMENTS, LINES_PER_PAGE, charsPerLine } from '../model/elements';
-import { paragraphText, type ElementType, type Paragraph } from '../model/types';
+import { BASE, LINES_PER_PAGE, characterName, charsBetween, paragraphSpec, type ElementSpec, type Specs } from '../model/elements';
+import type { ElementType, Paragraph, PrintSettings } from '../model/types';
 
-// Pagination on an integer character grid: a line holds charsPerLine(type) characters (10 per inch)
-// and a page holds LINES_PER_PAGE lines (6 per inch). It never measures rendered text, so every
-// device computes the same page breaks.
+// Pagination on an integer character grid: a line holds the characters that fit between an
+// element's margins at 10 per inch, a page holds LINES_PER_PAGE lines (6 per inch). It never
+// measures rendered text, so every device computes the same page breaks.
 //
-// Rules implemented (from Final Draft's public docs; exact tie-breaking is UNVERIFIED):
+// Rules (from Final Draft's public docs and the owner's reference PDFs; exact tie-breaking is
+// UNVERIFIED against Final Draft itself):
 // - a scene heading is never left alone at the bottom of a page;
-// - dialogue splits only at a sentence end, with (MORE) at the bottom and CHARACTER (CONT'D) on top
-//   of the next page; a parenthetical stays with the dialogue that follows it;
+// - dialogue splits only at a sentence end, with (MORE) at the bottom and the cue repeated with
+//   (CONT'D) on the next page (both texts come from the file's settings, either can be off);
+//   a parenthetical stays with the dialogue that follows it;
 // - action splits at a sentence end only if at least 2 lines stay on each page, else it moves whole;
-// - blank lines before an element are dropped at the top of a page.
+// - blank lines before an element are dropped at the top of a page;
+// - an element (or paragraph) marked "starts new page" begins a new page.
 
 export type LineKind = ElementType | 'more';
+
+export interface Span {
+  text: string;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+}
 
 export interface Line {
   text: string;
@@ -23,6 +33,10 @@ export interface Line {
   /** Character offset in the paragraph's text where this line starts; -1 for added text. */
   offset: number;
   synthetic?: boolean;
+  /** The text split by style, for the PDF. */
+  spans?: Span[];
+  /** Scene number printed in the margins of a scene heading's first line. */
+  sceneNumber?: string;
 }
 
 export interface Page {
@@ -42,6 +56,18 @@ export interface Layout {
   breaks: PageBreak[];
 }
 
+export interface LayoutOptions {
+  specs?: Specs;
+  print?: PrintSettings;
+  /**
+   * Extra characters allowed per line. 0 = strict 10 characters per inch (standard Courier 12pt).
+   * WriterDuet's PDFs fit one more (its glyphs print ~3% narrower); used to calibrate against them.
+   */
+  charSlack?: number;
+}
+
+let slack = 0;
+
 export const MORE = '(MORE)';
 export const CONTD = " (CONT'D)";
 
@@ -50,7 +76,8 @@ interface Wrapped {
   offset: number;
 }
 
-export function wrap(text: string, width: number, base = 0): Wrapped[] {
+/** Word-wrap on the grid. The first line may have its own width (hanging or first-line indent). */
+export function wrap(text: string, width: number, base = 0, firstWidth = width): Wrapped[] {
   const out: Wrapped[] = [];
   let segStart = 0;
   for (const seg of text.split('\n')) {
@@ -61,12 +88,22 @@ export function wrap(text: string, width: number, base = 0): Wrapped[] {
       while (i < seg.length) {
         while (i > 0 && seg[i] === ' ') i++;
         if (i >= seg.length) break;
-        if (seg.length - i <= width) {
+        const w = out.length === 0 ? firstWidth : width;
+        if (seg.length - i <= w) {
           out.push({ text: seg.slice(i).trimEnd(), offset: base + segStart + i });
           break;
         }
-        const space = seg.lastIndexOf(' ', i + width);
-        const cut = space > i ? space : i + width;
+        // Break at the last space that fits, or right after a hyphen ("sela-|sela"), whichever is
+        // later; a word longer than the line is cut.
+        const space = seg.lastIndexOf(' ', i + w);
+        const hyphen = seg.lastIndexOf('-', i + w - 1);
+        const afterHyphen = hyphen > i && /\p{L}/u.test(seg[hyphen - 1] ?? '') && /\p{L}/u.test(seg[hyphen + 1] ?? '') ? hyphen + 1 : -1;
+        if (afterHyphen > space) {
+          out.push({ text: seg.slice(i, afterHyphen), offset: base + segStart + i });
+          i = afterHyphen;
+          continue;
+        }
+        const cut = space > i ? space : i + w;
         out.push({ text: seg.slice(i, cut).trimEnd(), offset: base + segStart + i });
         i = space > i ? cut + 1 : cut;
       }
@@ -105,26 +142,88 @@ export function sentenceStarts(text: string): number[] {
   return out;
 }
 
+interface StyleRange {
+  from: number;
+  to: number;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+}
+
 interface Piece {
   para: number;
   type: ElementType;
+  spec: ElementSpec;
+  /** Text as printed (uppercased where the element or run says so). */
   text: string;
+  styles: StyleRange[];
+  sceneNumber?: string;
 }
 
-function displayText(p: Paragraph): string {
-  const t = paragraphText(p);
-  return ELEMENTS[p.type].uppercase && !p.rawType ? t.toUpperCase() : t;
+function makePiece(p: Paragraph, para: number, specs: Specs): Piece {
+  const spec = paragraphSpec(specs, p);
+  let text = '';
+  const styles: StyleRange[] = [];
+  for (const r of p.runs) {
+    const caps = spec.uppercase || /(^|\+)AllCaps(\+|$)/i.test(r.extra?.Style ?? '');
+    const t = caps ? r.text.toUpperCase() : r.text;
+    styles.push({
+      from: text.length,
+      to: text.length + t.length,
+      bold: !!(spec.bold || r.bold),
+      italic: !!(spec.italic || r.italic),
+      underline: !!(spec.underline || r.underline),
+    });
+    text += t;
+  }
+  return { para, type: p.type, spec, text, styles };
 }
 
+function spansFor(piece: Piece, offset: number, length: number): Span[] {
+  const end = offset + length;
+  const out: Span[] = [];
+  for (const s of piece.styles) {
+    const a = Math.max(s.from, offset);
+    const b = Math.min(s.to, end);
+    if (a < b) out.push({ text: piece.text.slice(a, b), bold: s.bold, italic: s.italic, underline: s.underline });
+  }
+  // Text beyond the runs (an appended "(CONT'D)") keeps the element's own style.
+  const covered = out.reduce((n, s) => n + s.text.length, 0);
+  if (covered < length) {
+    out.push({ text: piece.text.slice(offset + covered, end), bold: piece.spec.bold, italic: piece.spec.italic, underline: piece.spec.underline });
+  }
+  return out;
+}
+
+function lineLeft(spec: ElementSpec, text: string, first: boolean): number {
+  const left = first ? spec.left + spec.firstIndent : spec.left;
+  if (spec.align === 'right') return spec.right - text.length / 10;
+  if (spec.align === 'center') return (left + spec.right) / 2 - text.length / 20;
+  return left;
+}
+
+/** Lines of a piece (or of the part of its text starting at `base`). */
 function toLines(piece: Piece, text = piece.text, base = 0): Line[] {
-  const spec = ELEMENTS[piece.type];
-  return wrap(text, charsPerLine(piece.type), base).map((w) => ({
-    text: w.text,
-    left: spec.align === 'right' ? spec.right - w.text.length / 10 : spec.left,
-    kind: piece.type,
-    para: piece.para,
-    offset: w.offset,
-  }));
+  const { spec } = piece;
+  const isStart = base === 0;
+  const width = charsBetween(spec.left, spec.right) + slack;
+  const firstWidth = (isStart ? charsBetween(spec.left + spec.firstIndent, spec.right) : charsBetween(spec.left, spec.right)) + slack;
+  const out: Line[] = [];
+  wrap(text, width, base, firstWidth).forEach((w, i) => {
+    if (i > 0 && spec.spacing >= 2) {
+      out.push({ text: '', left: spec.left, kind: piece.type, para: piece.para, offset: w.offset, synthetic: true });
+    }
+    out.push({
+      text: w.text,
+      left: lineLeft(spec, w.text, isStart && i === 0),
+      kind: piece.type,
+      para: piece.para,
+      offset: w.offset,
+      spans: spansFor(piece, w.offset, w.text.length),
+      sceneNumber: isStart && i === 0 ? piece.sceneNumber : undefined,
+    });
+  });
+  return out;
 }
 
 /** The two halves of a paragraph split at a sentence start. */
@@ -137,14 +236,27 @@ type Unit =
   | { kind: 'speech'; character: Piece; parts: Piece[] }
   | { kind: 'other'; piece: Piece };
 
-function buildUnits(paragraphs: Paragraph[]): Unit[] {
-  const pieces: Piece[] = paragraphs.map((p, i) => ({ para: i, type: p.type, text: displayText(p) }));
+function buildUnits(paragraphs: Paragraph[], specs: Specs, print: PrintSettings): Unit[] {
+  const pieces = paragraphs.map((p, i) => makePiece(p, i, specs));
   const units: Unit[] = [];
+  let sceneCount = 0;
+  let lastSpeaker = '';
   for (let i = 0; i < pieces.length; i++) {
     const piece = pieces[i];
+    if (piece.type === 'scene') {
+      sceneCount += 1;
+      if (print.sceneNumbers) piece.sceneNumber = paragraphs[i].extraAttrs?.Number || String(sceneCount);
+    }
+    if (piece.type === 'scene' || piece.type === 'act') lastSpeaker = '';
+
     if (piece.type === 'character') {
+      const name = characterName(piece.text);
+      if (print.autoContd !== false && name && name === lastSpeaker && !/\(CONT['’]?D\)/i.test(piece.text)) {
+        piece.text += CONTD;
+      }
+      lastSpeaker = name;
       const parts: Piece[] = [];
-      while (i + 1 < pieces.length && (pieces[i + 1].type === 'dialogue' || pieces[i + 1].type === 'parenthetical')) {
+      while (i + 1 < pieces.length && ['dialogue', 'parenthetical', 'lyrics'].includes(pieces[i + 1].type)) {
         parts.push(pieces[++i]);
       }
       units.push({ kind: 'speech', character: piece, parts });
@@ -157,8 +269,8 @@ function buildUnits(paragraphs: Paragraph[]): Unit[] {
   return units;
 }
 
-function firstType(u: Unit): ElementType {
-  return u.kind === 'speech' ? 'character' : u.piece.type;
+function firstPiece(u: Unit): Piece {
+  return u.kind === 'speech' ? u.character : u.piece;
 }
 
 /** Fewest lines of a unit that must follow a scene heading on the same page. */
@@ -186,8 +298,8 @@ class Pager {
   get empty(): boolean {
     return this.cur.lines.length === 0;
   }
-  spaceBefore(type: ElementType): number {
-    return this.empty ? 0 : ELEMENTS[type].spaceBefore;
+  spaceBefore(spec: ElementSpec): number {
+    return this.empty ? 0 : spec.spaceBefore;
   }
   newPage(): void {
     if (!this.empty) this.pages.push({ lines: [] });
@@ -198,23 +310,27 @@ class Pager {
   push(lines: Line[]): void {
     for (const l of lines) {
       if (this.remaining <= 0) this.pages.push({ lines: [] });
+      // A spacer line (double spacing) is never the first line of a page.
+      if (this.empty && l.synthetic && !l.text) continue;
       this.cur.lines.push(l);
     }
   }
 }
 
 function placeHeading(pager: Pager, piece: Piece, next: Unit | undefined): void {
+  if (piece.spec.startsNewPage) pager.newPage();
   const lines = toLines(piece);
-  const s = pager.spaceBefore(piece.type);
-  const after = next ? ELEMENTS[firstType(next)].spaceBefore + minLines(next) : 0;
+  const s = pager.spaceBefore(piece.spec);
+  const after = next ? firstPiece(next).spec.spaceBefore + minLines(next) : 0;
   if (!pager.empty && s + lines.length + after > pager.remaining) pager.newPage();
-  pager.blank(pager.spaceBefore(piece.type));
+  pager.blank(pager.spaceBefore(piece.spec));
   pager.push(lines);
 }
 
 function placeOther(pager: Pager, piece: Piece): void {
+  if (piece.spec.startsNewPage) pager.newPage();
   const lines = toLines(piece);
-  const s = pager.spaceBefore(piece.type);
+  const s = pager.spaceBefore(piece.spec);
   if (s + lines.length <= pager.remaining) {
     pager.blank(s);
     pager.push(lines);
@@ -241,15 +357,19 @@ function placeOther(pager: Pager, piece: Piece): void {
   pager.push(lines);
 }
 
-function contdLines(character: Piece): Line[] {
+function contdLines(character: Piece, contd: string): Line[] {
   const already = /\(CONT['’]?D\)/i.test(character.text);
-  return toLines(character, already ? character.text : character.text + CONTD).map((l) => ({ ...l, synthetic: true }));
+  const text = already || !contd ? character.text : character.text + contd;
+  return toLines({ ...character, text, sceneNumber: undefined }).map((l) => ({ ...l, synthetic: true }));
 }
 
-function placeSpeech(pager: Pager, character: Piece, parts: Piece[]): void {
+function placeSpeech(pager: Pager, character: Piece, parts: Piece[], print: PrintSettings): void {
+  if (character.spec.startsNewPage) pager.newPage();
+  const more = print.more ?? MORE;
+  const contd = print.contd ?? CONTD;
   const charLines = toLines(character);
   const partLines = parts.map((p) => toLines(p));
-  const s = pager.spaceBefore('character');
+  const s = pager.spaceBefore(character.spec);
   const total = s + charLines.length + partLines.reduce((n, l) => n + l.length, 0);
 
   if (total <= pager.remaining) {
@@ -260,7 +380,8 @@ function placeSpeech(pager: Pager, character: Piece, parts: Piece[]): void {
   }
 
   if (!pager.empty) {
-    // Room for the top half: cue + parts + the (MORE) line.
+    // Room for the top half: cue + parts + the (MORE) line. The line is kept free even when no
+    // (MORE) is printed: WriterDuet's output does the same (owner's reference PDF).
     const avail = pager.remaining - s - 1;
     let best: { top: Line[]; bottom: Line[] } | undefined;
     let acc = 0;
@@ -268,7 +389,7 @@ function placeSpeech(pager: Pager, character: Piece, parts: Piece[]): void {
     for (let k = 0; k < parts.length; k++) {
       const above = partLines.slice(0, k).flat();
       // Break between parts, never right after a parenthetical.
-      if (k > 0 && dialogueAbove && parts[k - 1].type === 'dialogue' && charLines.length + acc <= avail) {
+      if (k > 0 && dialogueAbove && parts[k - 1].type !== 'parenthetical' && charLines.length + acc <= avail) {
         const cand = { top: above, bottom: partLines.slice(k).flat() };
         if (!best || cand.top.length > best.top.length) best = cand;
       }
@@ -286,13 +407,15 @@ function placeSpeech(pager: Pager, character: Piece, parts: Piece[]): void {
       acc += partLines[k].length;
     }
     if (best && best.bottom.length > 0) {
-      const more: Line = { text: MORE, left: ELEMENTS.character.left, kind: 'more', para: character.para, offset: -1, synthetic: true };
       pager.blank(s);
       pager.push(charLines);
       pager.push(best.top);
-      pager.push([more]);
+      if (more) {
+        const spec = { ...character.spec, firstIndent: 0 };
+        pager.push([{ text: more, left: lineLeft(spec, more, false), kind: 'more', para: character.para, offset: -1, synthetic: true }]);
+      }
       pager.newPage();
-      pager.push(contdLines(character));
+      pager.push(contdLines(character, contd));
       pager.push(best.bottom);
       return;
     }
@@ -303,12 +426,15 @@ function placeSpeech(pager: Pager, character: Piece, parts: Piece[]): void {
   partLines.forEach((l) => pager.push(l));
 }
 
-export function paginate(paragraphs: Paragraph[]): Layout {
-  const units = buildUnits(paragraphs);
+export function paginate(paragraphs: Paragraph[], opts: LayoutOptions = {}): Layout {
+  const specs = opts.specs ?? BASE;
+  const print = opts.print ?? {};
+  slack = opts.charSlack ?? (print.grid === 'writerduet' ? 1 : 0);
+  const units = buildUnits(paragraphs, specs, print);
   const pager = new Pager();
   units.forEach((u, k) => {
     if (u.kind === 'heading') placeHeading(pager, u.piece, units[k + 1]);
-    else if (u.kind === 'speech') placeSpeech(pager, u.character, u.parts);
+    else if (u.kind === 'speech') placeSpeech(pager, u.character, u.parts, print);
     else placeOther(pager, u.piece);
   });
 

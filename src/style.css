@@ -72,7 +72,7 @@ button { cursor: pointer; }
 .icon-btn { padding: 7px; display: grid; place-items: center; }
 .icon-btn svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
 .icon-btn svg circle { fill: currentColor; stroke: none; }
-.menu-btn { display: none; }
+.menu-btn { display: grid; }
 
 /* ---------- layout ---------- */
 .layout {
@@ -124,13 +124,7 @@ button { cursor: pointer; }
   caret-color: var(--accent);
 }
 .script p.el { position: relative; margin: 0; width: 36em; min-height: 1em; }
-.script p.el-scene, .script p.el-action, .script p.el-character, .script p.el-transition, .script p.el-shot { margin-top: 1em; }
 .script > p.el:first-child { margin-top: 0; }
-.script p.el-scene, .script p.el-character, .script p.el-transition, .script p.el-shot { text-transform: uppercase; }
-.script p.el-character { margin-left: 12em; width: 22.5em; }
-.script p.el-parenthetical { margin-left: 9em; width: 15em; }
-.script p.el-dialogue { margin-left: 6em; width: 21em; }
-.script p.el-transition { margin-left: 24em; width: 12em; text-align: right; }
 .script p.el-dual { box-shadow: -0.6em 0 0 -0.45em var(--accent); }
 
 /* Element name as placeholder on an empty line. */
@@ -141,6 +135,9 @@ button { cursor: pointer; }
   font-family: var(--ui); font-size: 0.8em; font-weight: 400; text-transform: none; line-height: 1.25em;
 }
 .script p.el-transition:has(> br:only-child)::before { left: auto; right: 0; }
+.script p.el:has(> br:only-child)::before { text-indent: 0; }
+/* Text centred by the element or the paragraph: centre the placeholder too. */
+.script p.el[style*='center']:has(> br:only-child)::before, body[data-format='teater'] .script p.el-character:has(> br:only-child)::before { left: 0; right: 0; text-align: center; }
 
 /* Page breaks */
 .pagebreak {
@@ -191,7 +188,7 @@ dialog::backdrop { background: rgb(10 10 14 / 0.5); backdrop-filter: blur(2px); 
 .sheet h3 { margin: 8px 0 0; font-size: 14px; color: var(--muted); font-weight: 600; }
 .sheet label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .sheet label.check { flex-direction: row; align-items: center; gap: 8px; }
-.sheet input:not([type]), .sheet input[type='text'] {
+.sheet input:not([type]), .sheet input[type='text'], .sheet select, .sheet textarea {
   padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg);
 }
 .sheet input[type='range'] { accent-color: var(--accent); }
@@ -239,19 +236,45 @@ dialog::backdrop { background: rgb(10 10 14 / 0.5); backdrop-filter: blur(2px); 
 /* ---------- phone: no paper margins, indents scaled to the screen ---------- */
 @media (max-width: 640px) {
   .actions, .status { display: none; }
-  .menu-btn { display: grid; }
+
   .brand { display: none; }
   .desk { font-size: 16px; padding: 0 0 calc(var(--toolbar-h) + var(--kb) + 40px); }
   .paper { width: auto; min-height: 100%; border-radius: 0; box-shadow: none; padding: 16px 16px 40px; }
   .script { line-height: 1.4em; }
   .script p.el { width: auto; }
-  .script p.el-character { margin-left: 34%; width: auto; }
-  .script p.el-parenthetical { margin-left: 22%; margin-right: 18%; width: auto; }
-  .script p.el-dialogue { margin-left: 12%; margin-right: 8%; width: auto; }
-  .script p.el-transition { margin-left: 0; width: auto; }
   .pagebreak { margin: 0.8em -16px; height: 1.6em; }
   .pagebreak::after { right: 16px; }
   .pagebreak-inline { margin: 0.5em 0; }
   .pagebreak-inline::after { right: 0; }
   .toolbar { justify-content: flex-start; }
 }
+
+
+/* ---------- SmartType suggestions ---------- */
+.suggest {
+  position: fixed; z-index: 40; min-width: 180px; max-width: min(420px, calc(100vw - 16px));
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+  padding: 4px; display: flex; flex-direction: column;
+}
+.suggest[hidden] { display: none; }
+.suggest button {
+  text-align: left; border: 0; background: none; border-radius: 7px;
+  padding: 8px 10px; font-family: var(--mono); font-size: 14px; color: inherit;
+}
+.suggest button.active, .suggest button:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* ---------- format choice and title page fields ---------- */
+.formats { display: grid; gap: 8px; }
+.format {
+  display: flex !important; flex-direction: row !important; gap: 10px; align-items: flex-start;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; cursor: pointer;
+}
+.format:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.format input { accent-color: var(--accent); margin-top: 3px; }
+.format span { display: flex; flex-direction: column; gap: 2px; }
+.format small { color: var(--muted); font-size: 12.5px; }
+.fields { display: grid; gap: 10px; }
+.sheet textarea { font: inherit; resize: vertical; }
+.sheet select { width: 100%; }

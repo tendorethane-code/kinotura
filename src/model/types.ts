@@ -1,5 +1,7 @@
 // Semantic model of a script. The app owns this model; .fdx is an import/export contract.
 
+import type { ElementSpec } from './elements';
+
 export type ElementType =
   | 'scene'
   | 'action'
@@ -8,7 +10,59 @@ export type ElementType =
   | 'dialogue'
   | 'transition'
   | 'shot'
-  | 'general';
+  | 'general'
+  | 'act'
+  | 'endact'
+  | 'lyrics'
+  | 'sfx'
+  | 'music';
+
+export type FormatId = 'film' | 'series' | 'sitkom' | 'teater' | 'radio';
+
+/** Title page as fields the writer fills in (Kinotura's own form, Fountain keys). */
+export interface TitleFields {
+  title?: string;
+  credit?: string;
+  author?: string;
+  source?: string;
+  draftDate?: string;
+  contact?: string;
+  notes?: string;
+}
+
+/** One line of a title page, top to bottom; an empty text is a blank line. */
+export interface TitleLine {
+  text: string;
+  align: 'left' | 'center' | 'right';
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  /** Starts a new title page. */
+  newPage?: boolean;
+}
+
+export interface TitlePage {
+  fields?: TitleFields;
+  /** Lines from an imported file (.fdx TitlePage). Replaced when the writer edits the fields. */
+  lines?: TitleLine[];
+  /** True once edited in Kinotura: the .fdx TitlePage is regenerated from `fields` on save. */
+  edited?: boolean;
+}
+
+export interface PrintSettings {
+  sceneNumbers?: boolean;
+  /** Text at the bottom of a page where dialogue breaks; empty = none. */
+  more?: string;
+  /** Added to the character cue at the top of the next page; empty = none. */
+  contd?: string;
+  /** "(CONT'D)" when a character speaks again after only action in the same scene. */
+  autoContd?: boolean;
+  /**
+   * Characters per line: 'standard' = 10 per inch (Courier 12pt); 'writerduet' fits one more per
+   * line, like WriterDuet's PDFs (matched 446/446 lines on the owner's script).
+   */
+  grid?: 'standard' | 'writerduet';
+}
 
 /** A run of text with uniform styling. */
 export interface Run {
@@ -40,7 +94,12 @@ export interface Paragraph {
 
 export interface Script {
   title: string;
+  format?: FormatId;
   paragraphs: Paragraph[];
+  titlePage?: TitlePage;
+  /** Element layout carried by an imported .fdx (ElementSettings), over the format's defaults. */
+  elementOverrides?: Partial<Record<ElementType, Partial<ElementSpec>>>;
+  print?: PrintSettings;
   /**
    * The imported FDX document with an empty <Content>. Everything outside Content (title page,
    * element settings, header/footer...) is kept from here when saving back.

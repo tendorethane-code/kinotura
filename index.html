@@ -21,8 +21,9 @@
       <span id="status" class="status" aria-live="polite"></span>
       <nav class="actions" aria-label="Aksi">
         <button data-action="library">Naskah</button>
-        <button data-action="open">Buka .fdx</button>
+        <button data-action="open">Buka</button>
         <button data-action="save">Simpan .fdx</button>
+        <button data-action="settings">Pengaturan</button>
         <button data-action="pdf" class="primary">PDF</button>
       </nav>
       <button id="btn-menu" class="icon-btn menu-btn" aria-label="Menu" title="Menu">
@@ -46,8 +47,11 @@
     <dialog id="dlg-menu" class="sheet">
       <div class="sheet-body menu-list">
         <button data-action="library">Naskah saya</button>
-        <button data-action="open">Buka .fdx</button>
+        <button data-action="new">Naskah baru</button>
+        <button data-action="open">Buka .fdx / .fountain</button>
         <button data-action="save">Simpan .fdx</button>
+        <button data-action="fountain">Ekspor Fountain</button>
+        <button data-action="settings">Pengaturan naskah</button>
         <button data-action="pdf">Export PDF</button>
         <button data-close class="ghost">Tutup</button>
       </div>
@@ -74,8 +78,17 @@
           <h2>Export PDF</h2>
           <button type="button" data-close class="ghost">Tutup</button>
         </div>
+        <label class="check"><input type="checkbox" id="pdf-numbers" /> Nomor adegan</label>
+        <label class="check" id="pdf-title-row"><input type="checkbox" id="pdf-title" checked /> Sertakan halaman judul</label>
         <label class="check"><input type="checkbox" id="wm-on" checked /> Pakai watermark</label>
         <div id="wm-fields">
+          <label>Gaya watermark
+            <select id="wm-style">
+              <option value="pattern">Pola penuh satu halaman</option>
+              <option value="both">Pola + satu besar di tengah</option>
+              <option value="center">Satu besar di tengah</option>
+            </select>
+          </label>
           <label>Tulisan watermark <input id="wm-text" value="KONFIDENSIAL" maxlength="40" /></label>
           <label>Untuk siapa <input id="wm-to" placeholder="mis. Budi" maxlength="40" /></label>
           <label>Ketebalan <input id="wm-opacity" type="range" min="5" max="35" value="12" /></label>
@@ -84,6 +97,43 @@
         <button type="submit" class="primary wide">Buat PDF</button>
         <h3>Pernah dikirim ke</h3>
         <ul id="share-list" class="list"></ul>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-new" class="sheet">
+      <form method="dialog" class="sheet-body" id="new-form">
+        <div class="sheet-head">
+          <h2>Naskah baru</h2>
+          <button type="button" data-close class="ghost">Tutup</button>
+        </div>
+        <label>Judul <input id="new-title" placeholder="Judul naskah" maxlength="120" /></label>
+        <div class="formats" id="new-formats" role="radiogroup" aria-label="Format"></div>
+        <button type="submit" class="primary wide">Buat</button>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-settings" class="sheet">
+      <form method="dialog" class="sheet-body" id="settings-form">
+        <div class="sheet-head">
+          <h2>Pengaturan naskah</h2>
+          <button type="button" data-close class="ghost">Tutup</button>
+        </div>
+        <h3>Format</h3>
+        <div class="formats" id="set-formats" role="radiogroup" aria-label="Format"></div>
+        <p class="note" id="set-format-note" hidden>Ganti format membuang setting elemen yang ikut dari file .fdx.</p>
+        <h3>Halaman</h3>
+        <label class="check"><input type="checkbox" id="set-numbers" /> Nomor adegan (di PDF dan daftar adegan)</label>
+        <label class="check"><input type="checkbox" id="set-contd" /> (CONT'D) otomatis kalau tokoh lanjut bicara setelah aksi</label>
+        <label class="check"><input type="checkbox" id="set-more" /> (MORE) dan (CONT'D) waktu dialog terpotong halaman</label>
+        <label>Lebar baris
+          <select id="set-grid">
+            <option value="standard">Standar: 10 huruf per inci (Courier 12pt)</option>
+            <option value="writerduet">Seperti WriterDuet (1 huruf lebih per baris)</option>
+          </select>
+        </label>
+        <h3>Halaman judul</h3>
+        <div id="set-title-fields" class="fields"></div>
+        <button type="submit" class="primary wide">Simpan pengaturan</button>
       </form>
     </dialog>
 

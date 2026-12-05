@@ -1,5 +1,6 @@
 import { TextSelection, type Command, type EditorState, type Transaction } from 'prosemirror-state';
-import { ELEMENTS, looksLikeCharacterCue, looksLikeSceneHeading, looksLikeTransition } from '../model/elements';
+import { looksLikeCharacterCue, looksLikeSceneHeading, looksLikeTransition } from '../model/elements';
+import { active } from './active';
 import { newId, type ElementType } from '../model/types';
 import { schema } from './schema';
 
@@ -51,7 +52,7 @@ export const enterCommand: Command = (state, dispatch) => {
   // Recognise the line before leaving it: fast typing or a paste can beat the autoDetect pass.
   let detected: ElementType | undefined;
   if (type === 'action' || type === 'general') {
-    if (looksLikeSceneHeading(text)) detected = 'scene';
+    if (active.profile.sceneAutoDetect && looksLikeSceneHeading(text)) detected = 'scene';
     else if (looksLikeTransition(text)) detected = 'transition';
     else if (atEnd && type === 'action' && looksLikeCharacterCue(text)) detected = 'character';
   }
@@ -59,7 +60,7 @@ export const enterCommand: Command = (state, dispatch) => {
     tr.setNodeMarkup(start, undefined, { ...node.attrs, type: detected });
     type = detected;
   }
-  let nextType: ElementType = atEnd ? ELEMENTS[type].next : type;
+  let nextType: ElementType = atEnd ? active.specs[type].next : type;
   // A parenthetical typed as "(...)" ends at its closing bracket: continue with dialogue.
   if (!atEnd && type === 'parenthetical' && text.endsWith(')') && offset === node.content.size - 1) {
     nextType = 'dialogue';
@@ -76,8 +77,12 @@ export function tabCommand(reverse = false): Command {
   return (state, dispatch) => {
     const { node, start } = currentPara(state);
     const type = node.attrs.type as ElementType;
-    const back = (Object.keys(ELEMENTS) as ElementType[]).find((k) => ELEMENTS[k].tab === type);
-    const next: ElementType = reverse ? back ?? 'action' : ELEMENTS[type].tab;
+    const specs = active.specs;
+    const order = active.profile.toolbar;
+    const back = order.find((k) => specs[k].tab === type);
+    let next: ElementType = reverse ? back ?? 'action' : specs[type].tab;
+    // Stay within the elements this format uses.
+    if (!order.includes(next)) next = order[(order.indexOf(type) + 1) % order.length] ?? 'action';
     if (dispatch) dispatch(applyType(state.tr, start, next));
     return true;
   };
@@ -93,7 +98,7 @@ export function autoDetect(state: EditorState): Transaction | undefined {
   if (node.attrs.type !== 'action' && node.attrs.type !== 'general') return undefined;
   const text = node.textContent;
   let type: ElementType | undefined;
-  if (looksLikeSceneHeading(text)) type = 'scene';
+  if (active.profile.sceneAutoDetect && looksLikeSceneHeading(text)) type = 'scene';
   else if (looksLikeTransition(text)) type = 'transition';
   if (!type) return undefined;
   return state.tr.setNodeMarkup(start, undefined, { ...node.attrs, type });

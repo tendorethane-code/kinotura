@@ -1,0 +1,74 @@
+import { LINES_PER_PAGE } from './elements';
+import type { TitleFields, TitleLine, TitlePage } from './types';
+
+export const TITLE_FIELD_LABELS: Record<keyof TitleFields, string> = {
+  title: 'Judul',
+  credit: 'Kredit (mis. "ditulis oleh")',
+  author: 'Penulis',
+  source: 'Berdasarkan (sumber)',
+  draftDate: 'Draf / tanggal',
+  contact: 'Kontak',
+  notes: 'Catatan',
+};
+
+const blank = (): TitleLine => ({ text: '', align: 'center' });
+
+/**
+ * A conventional title page: title a third of the way down, credit and author under it, draft
+ * date and contact at the bottom left. One TitleLine per printed line.
+ */
+export function titleLinesFromFields(f: TitleFields): TitleLine[] {
+  const top: TitleLine[] = Array.from({ length: 18 }, blank);
+  const center = (text: string, extra: Partial<TitleLine> = {}) =>
+    text.split('\n').forEach((t) => top.push({ text: t, align: 'center', ...extra }));
+  if (f.title) center(f.title.toUpperCase(), { bold: true });
+  if (f.credit) {
+    top.push(blank());
+    center(f.credit);
+  }
+  if (f.author) {
+    top.push(blank());
+    center(f.author);
+  }
+  if (f.source) {
+    top.push(blank(), blank());
+    center(f.source);
+  }
+  if (f.notes) {
+    top.push(blank(), blank());
+    center(f.notes);
+  }
+  const bottom: TitleLine[] = [];
+  for (const block of [f.draftDate, f.contact]) {
+    if (!block) continue;
+    if (bottom.length) bottom.push({ text: '', align: 'left' });
+    block.split('\n').forEach((t) => bottom.push({ text: t, align: 'left' }));
+  }
+  const fill = Math.max(1, LINES_PER_PAGE - top.length - bottom.length);
+  return [...top, ...Array.from({ length: bottom.length ? fill : 0 }, blank), ...bottom];
+}
+
+export function hasTitlePage(tp?: TitlePage): boolean {
+  if (!tp) return false;
+  if (tp.edited || !tp.lines) return !!tp.fields && Object.values(tp.fields).some((v) => v && v.trim());
+  return tp.lines.some((l) => l.text.trim());
+}
+
+/** Lines to print for a title page: the edited fields, else the imported lines. */
+export function titleLines(tp?: TitlePage): TitleLine[] {
+  if (!tp) return [];
+  if (tp.edited || !tp.lines) return tp.fields ? titleLinesFromFields(tp.fields) : [];
+  return tp.lines;
+}
+
+/** Best-effort fields from imported title page lines (first non-empty line is the title...). */
+export function fieldsFromLines(lines: TitleLine[]): TitleFields {
+  const texts = lines.map((l) => l.text.trim()).filter(Boolean);
+  const f: TitleFields = {};
+  if (texts[0]) f.title = texts[0];
+  if (texts[1]) f.credit = texts[1];
+  if (texts[2]) f.author = texts[2];
+  const rest = texts.slice(3);
+  if (rest.length) f.notes = rest.join('\n');
+  return f;
+}

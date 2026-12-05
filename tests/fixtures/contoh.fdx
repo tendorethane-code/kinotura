@@ -19,7 +19,7 @@
     <Paragraph Type="Dialogue">
       <Text Font="Courier Final Draft" Style="Italic+AllCaps">Ini bukan cerita yang sama.</Text>
     </Paragraph>
-    <Paragraph Type="Lyrics" Alignment="Center">
+    <Paragraph Type="Catatan Kamera" Alignment="Center">
       <Text>Nyanyian dari radio tetangga</Text>
     </Paragraph>
     <Paragraph>
@@ -51,7 +51,15 @@
   </TitlePage>
   <ElementSettings Type="Action">
     <FontSpec Font="Courier Final Draft" Size="12" Style=""/>
+    <ParagraphSpec Alignment="Left" FirstIndent="0.00" LeftIndent="1.50" RightIndent="7.50" SpaceBefore="12" Spacing="1" StartsNewPage="No"/>
   </ElementSettings>
+  <ElementSettings Type="Scene Heading">
+    <FontSpec Font="Courier Final Draft" Size="12" Style="AllCaps+Underline"/>
+    <ParagraphSpec Alignment="Left" FirstIndent="0.00" LeftIndent="1.50" RightIndent="7.50" SpaceBefore="24" Spacing="1" StartsNewPage="No"/>
+  </ElementSettings>
+  <MoresAndContinueds>
+    <DialogueBreaks AutomaticCharacterContinueds="Yes" BottomOfPage="No" DialogueBottom="" DialogueTop="" TopOfNext="Yes"/>
+  </MoresAndContinueds>
   <SmartType>
     <Characters>
       <Character>DINA</Character>

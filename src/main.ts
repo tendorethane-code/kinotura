@@ -8,10 +8,13 @@ import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
 import { createEditor, jumpToParagraph, setElementInView } from './editor/view';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
-import { pickFdx, safeFileName, saveFdx, savePdf, type FsFileHandle } from './fileio';
+import { active } from './editor/active';
+import { parseFountain, serializeFountain } from './fountain/fountain';
+import { pickFdx, safeFileName, saveFdx, savePdf, saveText, type FsFileHandle } from './fileio';
 import { paginate, type Layout } from './layout/paginate';
-import { ELEMENTS, TOOLBAR_ORDER } from './model/elements';
-import { newId, paragraphText, type ElementType, type Paragraph, type Script } from './model/types';
+import { FORMAT_ORDER, PROFILES, specsFor } from './model/elements';
+import { TITLE_FIELD_LABELS, fieldsFromLines, hasTitlePage, titleLines } from './model/titlepage';
+import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script, type TitleFields } from './model/types';
 import { emptyScript, sampleScript } from './sample';
 import {
   SNAPSHOT_EVERY_MS,
@@ -111,12 +114,13 @@ function renderToolbar(active?: ElementType): void {
 }
 
 function buildToolbar(): void {
-  TOOLBAR_ORDER.forEach((type, i) => {
+  toolbar.replaceChildren();
+  active.profile.toolbar.forEach((type, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.type = type;
-    b.textContent = ELEMENTS[type].label;
-    b.title = `${ELEMENTS[type].label} (Ctrl+${i + 1})`;
+    b.textContent = active.specs[type].label;
+    b.title = `${active.specs[type].label} (Ctrl+${i + 1})`;
     // Keep focus (and the on-screen keyboard) in the editor.
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('click', () => view && setElementInView(view, type));
@@ -140,7 +144,9 @@ function renderScenes(): void {
     n += 1;
     const li = document.createElement('li');
     const b = document.createElement('button');
-    b.innerHTML = `<span class="num">${n}</span><span class="txt"></span><span class="pg">${pages.get(i) ?? ''}</span>`;
+    const label = current?.script.print?.sceneNumbers ? p.extraAttrs?.Number || String(n) : String(n);
+    b.innerHTML = `<span class="num"></span><span class="txt"></span><span class="pg">${pages.get(i) ?? ''}</span>`;
+    (b.querySelector('.num') as HTMLElement).textContent = label;
     (b.querySelector('.txt') as HTMLElement).textContent = paragraphText(p).toUpperCase() || '(adegan tanpa judul)';
     b.addEventListener('click', () => {
       if (view) jumpToParagraph(view, i);
@@ -163,7 +169,7 @@ function openInEditor(rec: StoredScript): void {
   localStorage.setItem(LAST_KEY, rec.id);
   view?.destroy();
   paper.replaceChildren();
-  view = createEditor(paper, rec.script, {
+  view = createEditor(paper, { ...rec.script, format: rec.script.format ?? 'film' }, {
     onChange(ps) {
       paragraphs = ps;
       scheduleSave();
@@ -175,6 +181,7 @@ function openInEditor(rec: StoredScript): void {
       renderScenes();
     },
   });
+  buildToolbar();
   setStatus('Tersimpan');
   view.focus();
 }
@@ -197,13 +204,16 @@ async function actionOpen(): Promise<void> {
   try {
     const f = await pickFdx();
     if (!f) return;
-    if (!/\.fdx$/i.test(f.name) && !f.text.includes('<FinalDraft')) {
-      say('File ini bukan .fdx (Final Draft).');
+    const base = f.name.replace(/\.(fdx|fountain|spmd|txt)$/i, '');
+    const isFdx = /\.fdx$/i.test(f.name) || f.text.trimStart().startsWith('<?xml') || f.text.includes('<FinalDraft');
+    const isFountain = /\.(fountain|spmd|txt)$/i.test(f.name);
+    if (!isFdx && !isFountain) {
+      say('Kinotura bisa membuka .fdx (Final Draft) dan .fountain.');
       return;
     }
-    const { script, warnings } = parseFdx(f.text, f.name.replace(/\.fdx$/i, ''));
+    const { script, warnings } = isFdx ? parseFdx(f.text, base) : parseFountain(f.text, base);
     await createAndOpen(script);
-    if (f.handle) handles.set(current!.id, f.handle);
+    if (f.handle && isFdx) handles.set(current!.id, f.handle);
     say(warnings.length ? `Dibuka, dengan catatan: ${warnings[0]}` : `“${script.title}” dibuka.`);
   } catch (e) {
     say(e instanceof FdxError ? e.message : `Gagal membuka file: ${(e as Error).message}`, 6000);
@@ -300,8 +310,119 @@ function renderShares(): void {
 
 function actionPdf(): void {
   renderShares();
+  $<HTMLInputElement>('#pdf-numbers').checked = !!current?.script.print?.sceneNumbers;
+  $('#pdf-title-row').hidden = !hasTitlePage(current?.script.titlePage);
   dlgPdf.showModal();
 }
+
+async function actionFountain(): Promise<void> {
+  if (!current) return;
+  await flushSave();
+  const how = await saveText(serializeFountain(currentScript()), `${safeFileName(current.title)}.fountain`, 'text/plain');
+  if (how !== 'cancelled') say(how === 'shared' ? 'File .fountain dibagikan.' : 'File .fountain diunduh.');
+}
+
+// ---------- new script and settings ----------
+
+const dlgNew = $<HTMLDialogElement>('#dlg-new');
+const dlgSettings = $<HTMLDialogElement>('#dlg-settings');
+
+function renderFormats(container: HTMLElement, name: string, selected: FormatId): void {
+  container.replaceChildren(
+    ...FORMAT_ORDER.map((id) => {
+      const p = PROFILES[id];
+      const label = document.createElement('label');
+      label.className = 'format';
+      label.innerHTML = `<input type="radio" name="${name}" value="${id}"><span><strong></strong><small></small></span>`;
+      (label.querySelector('strong') as HTMLElement).textContent = p.label;
+      (label.querySelector('small') as HTMLElement).textContent = p.description;
+      (label.querySelector('input') as HTMLInputElement).checked = id === selected;
+      return label;
+    }),
+  );
+}
+
+function chosenFormat(container: HTMLElement): FormatId {
+  return ((container.querySelector('input:checked') as HTMLInputElement | null)?.value as FormatId) ?? 'film';
+}
+
+function actionNew(): void {
+  renderFormats($('#new-formats'), 'new-format', 'film');
+  $<HTMLInputElement>('#new-title').value = '';
+  dlgLibrary.close();
+  dlgNew.showModal();
+}
+
+$('#new-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const format = chosenFormat($('#new-formats'));
+  const title = $<HTMLInputElement>('#new-title').value.trim() || 'Naskah baru';
+  dlgNew.close();
+  await createAndOpen(emptyScript(title, format));
+});
+
+const TITLE_KEYS = Object.keys(TITLE_FIELD_LABELS) as (keyof TitleFields)[];
+
+function actionSettings(): void {
+  if (!current) return;
+  const s = current.script;
+  renderFormats($('#set-formats'), 'set-format', s.format ?? 'film');
+  $('#set-format-note').hidden = !s.elementOverrides;
+  $<HTMLInputElement>('#set-numbers').checked = !!s.print?.sceneNumbers;
+  $<HTMLInputElement>('#set-contd').checked = s.print?.autoContd !== false;
+  $<HTMLInputElement>('#set-more').checked = (s.print?.more ?? '(MORE)') !== '';
+  $<HTMLSelectElement>('#set-grid').value = s.print?.grid ?? 'standard';
+  const fields: TitleFields = s.titlePage?.fields ?? (s.titlePage?.lines ? fieldsFromLines(s.titlePage.lines) : { title: current.title });
+  const box = $('#set-title-fields');
+  box.replaceChildren(
+    ...TITLE_KEYS.map((k) => {
+      const label = document.createElement('label');
+      label.textContent = TITLE_FIELD_LABELS[k];
+      const multi = k === 'contact' || k === 'notes';
+      const input = document.createElement(multi ? 'textarea' : 'input') as HTMLInputElement | HTMLTextAreaElement;
+      input.name = k;
+      input.value = fields[k] ?? '';
+      if (multi) (input as HTMLTextAreaElement).rows = 3;
+      label.appendChild(input);
+      return label;
+    }),
+  );
+  dlgSettings.showModal();
+}
+
+$('#settings-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!current) return;
+  await flushSave();
+  const s = currentScript();
+  const format = chosenFormat($('#set-formats'));
+  if (format !== (s.format ?? 'film')) {
+    s.format = format;
+    delete s.elementOverrides;
+  }
+  const more = $<HTMLInputElement>('#set-more').checked;
+  s.print = {
+    ...s.print,
+    sceneNumbers: $<HTMLInputElement>('#set-numbers').checked,
+    autoContd: $<HTMLInputElement>('#set-contd').checked,
+    more: more ? s.print?.more || '(MORE)' : '',
+    contd: more ? s.print?.contd || " (CONT'D)" : '',
+    grid: $<HTMLSelectElement>('#set-grid').value as 'standard' | 'writerduet',
+  };
+  const fields: TitleFields = {};
+  for (const k of TITLE_KEYS) {
+    const v = ($('#set-title-fields').querySelector(`[name="${k}"]`) as HTMLInputElement).value.trim();
+    if (v) fields[k] = v;
+  }
+  const before = JSON.stringify(s.titlePage?.fields ?? (s.titlePage?.lines ? fieldsFromLines(s.titlePage.lines) : { title: current.title }));
+  if (JSON.stringify(fields) !== before) s.titlePage = { ...s.titlePage, fields, edited: true };
+  current.script = s;
+  current.updatedAt = Date.now();
+  await putScript(current);
+  dlgSettings.close();
+  openInEditor(current);
+  say('Pengaturan disimpan.');
+});
 
 const wmOn = $<HTMLInputElement>('#wm-on');
 wmOn.addEventListener('change', () => ($('#wm-fields').hidden = !wmOn.checked));
@@ -314,10 +435,19 @@ $('#pdf-form').addEventListener('submit', async (e) => {
   const to = $<HTMLInputElement>('#wm-to').value.trim();
   const opacity = Number($<HTMLInputElement>('#wm-opacity').value) / 100;
   const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-  const watermark = wmOn.checked && text ? { text, recipient: to || undefined, date, opacity } : undefined;
+  const style = $<HTMLSelectElement>('#wm-style').value as 'pattern' | 'center' | 'both';
+  const watermark = wmOn.checked && text ? { text, recipient: to || undefined, date, opacity, style } : undefined;
+  const numbers = $<HTMLInputElement>('#pdf-numbers').checked;
+  if (numbers !== !!current.script.print?.sceneNumbers) {
+    current.script.print = { ...current.script.print, sceneNumbers: numbers };
+    dirty = true;
+  }
   try {
     const { layoutToPdf } = await import('./pdf/export');
-    const bytes = await layoutToPdf(paginate(paragraphs), { title: current.title, watermark });
+    const s = currentScript();
+    const layout = paginate(paragraphs, { specs: specsFor(s), print: s.print });
+    const withTitle = $<HTMLInputElement>('#pdf-title').checked && hasTitlePage(s.titlePage);
+    const bytes = await layoutToPdf(layout, { title: current.title, watermark, titlePage: withTitle ? titleLines(s.titlePage) : undefined });
     const base = safeFileName(current.title);
     const how = await savePdf(bytes, watermark && to ? `${base} - untuk ${safeFileName(to)}.pdf` : `${base}.pdf`);
     if (how === 'cancelled') return;
@@ -335,8 +465,11 @@ $('#pdf-form').addEventListener('submit', async (e) => {
 
 const ACTIONS: Record<string, () => unknown> = {
   library: actionLibrary,
+  new: actionNew,
   open: actionOpen,
   save: actionSave,
+  fountain: actionFountain,
+  settings: actionSettings,
   pdf: actionPdf,
 };
 
@@ -356,10 +489,7 @@ document.querySelectorAll('dialog').forEach((d) =>
 );
 $('#btn-menu').addEventListener('click', () => dlgMenu.showModal());
 $('#btn-scenes').addEventListener('click', () => document.body.classList.toggle('scenes-open'));
-$('#btn-new').addEventListener('click', async () => {
-  dlgLibrary.close();
-  await createAndOpen(emptyScript());
-});
+$('#btn-new').addEventListener('click', actionNew);
 
 window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -383,7 +513,6 @@ if (vv) {
 // ---------- start ----------
 
 async function start(): Promise<void> {
-  buildToolbar();
   const persisted = await requestPersistence().catch(() => 'unsupported' as const);
   if (persisted !== true) {
     const note = $('#persist-note');

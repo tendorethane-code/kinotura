@@ -1,37 +1,172 @@
-import type { ElementType } from './types';
+import type { ElementType, FormatId, Paragraph, Script } from './types';
 
 /**
- * Layout of each element on a US Letter page, in inches from the left edge of the paper.
- * Values follow the common screenplay convention. They are NOT yet verified against Final Draft's
- * own output: calibrate them with reference PDFs exported by Final Draft (see docs/KEPUTUSAN.md).
+ * How one element is laid out on a US Letter page. Positions are inches from the paper's left edge,
+ * spaceBefore is in blank lines, spacing is the line spacing (2 = double-spaced).
+ *
+ * Film values match the ElementSettings that Final Draft-compatible files carry (seen in an .fdx the
+ * owner exported). Other formats follow common conventions, which vary between productions: they
+ * are UNVERIFIED defaults, and an imported .fdx always overrides them with its own settings.
  */
 export interface ElementSpec {
   fdxType: string;
   label: string;
   left: number;
   right: number;
-  /** Blank lines before the element (dropped at the top of a page). */
+  /** Extra indent of the first line (negative = hanging, e.g. the "(" of a parenthetical). */
+  firstIndent: number;
   spaceBefore: number;
+  spacing: number;
   uppercase: boolean;
-  align: 'left' | 'right';
+  underline: boolean;
+  bold: boolean;
+  italic: boolean;
+  align: 'left' | 'right' | 'center';
+  startsNewPage: boolean;
   /** Element created by Enter at the end of this element. */
   next: ElementType;
-  /** Element this one becomes with Tab when the paragraph is empty. */
+  /** Element this one becomes with Tab. */
   tab: ElementType;
 }
 
-export const ELEMENTS: Record<ElementType, ElementSpec> = {
-  scene: { fdxType: 'Scene Heading', label: 'Adegan', left: 1.5, right: 7.5, spaceBefore: 1, uppercase: true, align: 'left', next: 'action', tab: 'action' },
-  action: { fdxType: 'Action', label: 'Aksi', left: 1.5, right: 7.5, spaceBefore: 1, uppercase: false, align: 'left', next: 'action', tab: 'character' },
-  character: { fdxType: 'Character', label: 'Tokoh', left: 3.5, right: 7.25, spaceBefore: 1, uppercase: true, align: 'left', next: 'dialogue', tab: 'transition' },
-  parenthetical: { fdxType: 'Parenthetical', label: 'Kurung', left: 3.0, right: 5.5, spaceBefore: 0, uppercase: false, align: 'left', next: 'dialogue', tab: 'dialogue' },
-  dialogue: { fdxType: 'Dialogue', label: 'Dialog', left: 2.5, right: 6.0, spaceBefore: 0, uppercase: false, align: 'left', next: 'action', tab: 'parenthetical' },
-  transition: { fdxType: 'Transition', label: 'Transisi', left: 5.5, right: 7.5, spaceBefore: 1, uppercase: true, align: 'right', next: 'scene', tab: 'scene' },
-  shot: { fdxType: 'Shot', label: 'Shot', left: 1.5, right: 7.5, spaceBefore: 1, uppercase: true, align: 'left', next: 'action', tab: 'action' },
-  general: { fdxType: 'General', label: 'Umum', left: 1.5, right: 7.5, spaceBefore: 0, uppercase: false, align: 'left', next: 'general', tab: 'action' },
+export type Specs = Record<ElementType, ElementSpec>;
+
+function spec(o: Partial<ElementSpec> & Pick<ElementSpec, 'fdxType' | 'label' | 'next' | 'tab'>): ElementSpec {
+  return {
+    left: 1.5,
+    right: 7.5,
+    firstIndent: 0,
+    spaceBefore: 1,
+    spacing: 1,
+    uppercase: false,
+    underline: false,
+    bold: false,
+    italic: false,
+    align: 'left',
+    startsNewPage: false,
+    ...o,
+  };
+}
+
+/** Feature-film screenplay: the base every format starts from. */
+export const BASE: Specs = {
+  scene: spec({ fdxType: 'Scene Heading', label: 'Adegan', spaceBefore: 2, uppercase: true, next: 'action', tab: 'action' }),
+  action: spec({ fdxType: 'Action', label: 'Aksi', next: 'action', tab: 'character' }),
+  character: spec({ fdxType: 'Character', label: 'Tokoh', left: 3.5, right: 7.25, uppercase: true, next: 'dialogue', tab: 'transition' }),
+  parenthetical: spec({ fdxType: 'Parenthetical', label: 'Kurung', left: 3.0, right: 5.5, firstIndent: -0.1, spaceBefore: 0, next: 'dialogue', tab: 'dialogue' }),
+  dialogue: spec({ fdxType: 'Dialogue', label: 'Dialog', left: 2.5, right: 5.94, spaceBefore: 0, next: 'action', tab: 'parenthetical' }),
+  transition: spec({ fdxType: 'Transition', label: 'Transisi', right: 7.0, align: 'right', uppercase: true, next: 'scene', tab: 'scene' }),
+  shot: spec({ fdxType: 'Shot', label: 'Shot', spaceBefore: 2, uppercase: true, next: 'action', tab: 'action' }),
+  general: spec({ fdxType: 'General', label: 'Umum', spaceBefore: 0, next: 'general', tab: 'action' }),
+  act: spec({ fdxType: 'New Act', label: 'Babak', left: 1.0, right: 7.57, align: 'center', uppercase: true, underline: true, startsNewPage: true, next: 'scene', tab: 'endact' }),
+  endact: spec({ fdxType: 'End of Act', label: 'Akhir babak', align: 'center', uppercase: true, underline: true, spaceBefore: 2, next: 'act', tab: 'act' }),
+  lyrics: spec({ fdxType: 'Lyrics', label: 'Lirik', left: 2.5, right: 5.94, spaceBefore: 0, italic: true, next: 'lyrics', tab: 'dialogue' }),
+  // UNVERIFIED: Final Draft has no standard type name for these; written as custom types.
+  sfx: spec({ fdxType: 'SFX', label: 'SFX', uppercase: true, underline: true, next: 'action', tab: 'music' }),
+  music: spec({ fdxType: 'Music', label: 'Musik', uppercase: true, underline: true, next: 'action', tab: 'sfx' }),
 };
 
-export const TOOLBAR_ORDER: ElementType[] = ['scene', 'action', 'character', 'parenthetical', 'dialogue', 'transition'];
+export interface FormatProfile {
+  id: FormatId;
+  label: string;
+  description: string;
+  overrides: Partial<Record<ElementType, Partial<ElementSpec>>>;
+  toolbar: ElementType[];
+  /** "INT. " / "EXT. " turns a line into a scene heading. Off for stage plays. */
+  sceneAutoDetect: boolean;
+}
+
+const FILM_TOOLBAR: ElementType[] = ['scene', 'action', 'character', 'parenthetical', 'dialogue', 'transition', 'shot'];
+
+export const PROFILES: Record<FormatId, FormatProfile> = {
+  film: {
+    id: 'film',
+    label: 'Film',
+    description: 'Skenario film panjang atau pendek (format standar Final Draft).',
+    overrides: {},
+    toolbar: FILM_TOOLBAR,
+    sceneAutoDetect: true,
+  },
+  series: {
+    id: 'series',
+    label: 'Series / TV',
+    description: 'Seperti film, ditambah babak (cold open, act) dan akhir babak.',
+    overrides: {},
+    toolbar: [...FILM_TOOLBAR, 'act', 'endact'],
+    sceneAutoDetect: true,
+  },
+  sitkom: {
+    id: 'sitkom',
+    label: 'Sitkom multi-kamera',
+    description: 'Dialog spasi ganda, aksi huruf kapital, judul adegan bergaris bawah dan mulai di halaman baru.',
+    overrides: {
+      scene: { underline: true, startsNewPage: true, spaceBefore: 0 },
+      action: { uppercase: true },
+      dialogue: { right: 6.0, spacing: 2 },
+      shot: { underline: true },
+    },
+    toolbar: ['act', 'scene', 'action', 'character', 'parenthetical', 'dialogue', 'transition', 'endact'],
+    sceneAutoDetect: true,
+  },
+  teater: {
+    id: 'teater',
+    label: 'Teater / panggung',
+    description: 'Babak dan adegan, nama tokoh di tengah, dialog selebar halaman, petunjuk laku menjorok.',
+    overrides: {
+      scene: { align: 'center', underline: true, next: 'action' },
+      character: { left: 1.5, right: 7.5, align: 'center', next: 'dialogue' },
+      dialogue: { left: 1.5, right: 7.5, next: 'character' },
+      parenthetical: { left: 2.5, right: 6.5 },
+      action: { label: 'Petunjuk laku', left: 3.25, right: 7.5, italic: true, tab: 'character' },
+    },
+    toolbar: ['act', 'scene', 'action', 'character', 'parenthetical', 'dialogue', 'transition'],
+    sceneAutoDetect: false,
+  },
+  radio: {
+    id: 'radio',
+    label: 'Radio / podcast',
+    description: 'Naskah audio: isyarat SFX dan musik, tokoh dan dialog seperti skenario.',
+    overrides: {
+      action: { label: 'Deskripsi' },
+    },
+    toolbar: ['scene', 'action', 'sfx', 'music', 'character', 'parenthetical', 'dialogue', 'transition'],
+    sceneAutoDetect: true,
+  },
+};
+
+export const FORMAT_ORDER: FormatId[] = ['film', 'series', 'sitkom', 'teater', 'radio'];
+
+export function profileOf(script: Pick<Script, 'format'>): FormatProfile {
+  return PROFILES[script.format ?? 'film'] ?? PROFILES.film;
+}
+
+/** Specs of a script: base, then its format profile, then the settings its .fdx carried. */
+export function specsFor(script: Pick<Script, 'format' | 'elementOverrides'>): Specs {
+  const profile = profileOf(script);
+  const out = {} as Specs;
+  for (const type of Object.keys(BASE) as ElementType[]) {
+    out[type] = { ...BASE[type], ...profile.overrides[type], ...script.elementOverrides?.[type] };
+  }
+  return out;
+}
+
+/** The spec of one paragraph: its element, adjusted by layout attributes it carries in the .fdx. */
+export function paragraphSpec(specs: Specs, p: Paragraph): ElementSpec {
+  const base = specs[p.type] ?? specs.general;
+  const a = p.extraAttrs;
+  if (!a) return base;
+  const out = { ...base };
+  const num = (k: string) => (a[k] !== undefined && a[k] !== '' && !Number.isNaN(Number(a[k])) ? Number(a[k]) : undefined);
+  const align = a.Alignment?.toLowerCase();
+  if (align === 'left' || align === 'right' || align === 'center') out.align = align;
+  out.left = num('LeftIndent') ?? out.left;
+  out.right = num('RightIndent') ?? out.right;
+  out.firstIndent = num('FirstIndent') ?? out.firstIndent;
+  const sb = num('SpaceBefore');
+  if (sb !== undefined) out.spaceBefore = Math.round(sb / 12);
+  if (a.StartsNewPage) out.startsNewPage = a.StartsNewPage.toLowerCase() === 'yes';
+  return out;
+}
 
 export const PAGE = {
   widthIn: 8.5,
@@ -43,16 +178,22 @@ export const PAGE = {
   /** Page number sits at the top right, 0.5in from the top edge. */
   numberTopIn: 0.5,
   numberRightIn: 7.5,
+  sceneNumberLeftIn: 0.75,
+  sceneNumberRightIn: 7.38,
 };
 
 export const LINES_PER_PAGE = Math.round((PAGE.heightIn - PAGE.topIn - PAGE.bottomIn) * PAGE.linesPerInch);
 
-export function charsPerLine(type: ElementType): number {
-  const s = ELEMENTS[type];
-  return Math.round((s.right - s.left) * PAGE.charsPerInch);
+/** Characters that fit between two positions on the 10-per-inch grid. */
+export function charsBetween(left: number, right: number): number {
+  return Math.max(1, Math.floor((right - left) * PAGE.charsPerInch + 1e-6));
 }
 
-const BY_FDX = new Map(Object.entries(ELEMENTS).map(([k, v]) => [v.fdxType.toLowerCase(), k as ElementType]));
+export function charsPerLine(type: ElementType, specs: Specs = BASE): number {
+  return charsBetween(specs[type].left, specs[type].right);
+}
+
+const BY_FDX = new Map(Object.entries(BASE).map(([k, v]) => [v.fdxType.toLowerCase(), k as ElementType]));
 
 export function elementFromFdx(fdxType: string | null): ElementType | undefined {
   if (!fdxType) return undefined;
@@ -84,3 +225,12 @@ export function looksLikeCharacterCue(text: string): boolean {
   if (looksLikeSceneHeading(t)) return false;
   return true;
 }
+
+/** "SARI (V.O.)" → "SARI": the character's name without extensions. */
+export function characterName(cue: string): string {
+  return cue.replace(/\(.*?\)/g, '').replace(/\^$/, '').trim().toUpperCase();
+}
+
+// Kept for older call sites: the film specs.
+export const ELEMENTS = BASE;
+export const TOOLBAR_ORDER = FILM_TOOLBAR;

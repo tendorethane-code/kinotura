@@ -1,6 +1,7 @@
 import { DOMParser, XMLSerializer, type Document, type Element, type Node } from '@xmldom/xmldom';
-import { ELEMENTS, elementFromFdx } from '../model/elements';
-import { newId, type Paragraph, type Run, type Script } from '../model/types';
+import { BASE, elementFromFdx, profileOf, specsFor, type ElementSpec } from '../model/elements';
+import { titleLinesFromFields } from '../model/titlepage';
+import { newId, type ElementType, type Paragraph, type PrintSettings, type Run, type Script, type TitleLine } from '../model/types';
 
 // FDX is Final Draft's XML format. There is no public official schema: this reader handles the
 // structure seen in real files (FinalDraft > Content > Paragraph[Type] > Text) and keeps whatever
@@ -126,9 +127,94 @@ export function parseFdx(xml: string, title = 'Tanpa judul'): ParseResult {
     paragraphs.push(parseParagraph(child, serializer));
   }
 
+  const root = doc.documentElement!;
+  const elementOverrides = readElementSettings(root);
+  const print = readPrintSettings(root);
+  const titleLines = readTitlePage(root);
+
   while (content.firstChild) content.removeChild(content.firstChild);
   const fdxShell = serializer.serializeToString(doc);
-  return { script: { title, paragraphs, fdxShell }, warnings };
+  const script: Script = { title, format: 'film', paragraphs, fdxShell };
+  if (Object.keys(elementOverrides).length) script.elementOverrides = elementOverrides;
+  if (Object.keys(print).length) script.print = print;
+  if (titleLines.some((l) => l.text.trim())) script.titlePage = { lines: titleLines };
+  return { script, warnings };
+}
+
+const num = (v: string | null) => (v !== null && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : undefined);
+
+/** <ElementSettings Type="..."> → layout of each element as this file defines it. */
+function readElementSettings(root: Element): Partial<Record<ElementType, Partial<ElementSpec>>> {
+  const out: Partial<Record<ElementType, Partial<ElementSpec>>> = {};
+  for (const es of childElements(root).filter((e) => e.nodeName === 'ElementSettings')) {
+    const type = elementFromFdx(es.getAttribute('Type'));
+    if (!type) continue;
+    const o: Partial<ElementSpec> = {};
+    const ps = childElements(es).find((e) => e.nodeName === 'ParagraphSpec');
+    if (ps) {
+      const left = num(ps.getAttribute('LeftIndent'));
+      const right = num(ps.getAttribute('RightIndent'));
+      const first = num(ps.getAttribute('FirstIndent'));
+      const sb = num(ps.getAttribute('SpaceBefore'));
+      const spacing = num(ps.getAttribute('Spacing'));
+      const align = ps.getAttribute('Alignment')?.toLowerCase();
+      if (left !== undefined) o.left = left;
+      if (right !== undefined && right > 0) o.right = right;
+      if (first !== undefined) o.firstIndent = first;
+      if (sb !== undefined) o.spaceBefore = Math.round(sb / 12);
+      if (spacing !== undefined) o.spacing = spacing;
+      if (align === 'left' || align === 'right' || align === 'center') o.align = align;
+      const snp = ps.getAttribute('StartsNewPage');
+      if (snp) o.startsNewPage = snp.toLowerCase() === 'yes';
+    }
+    const fs = childElements(es).find((e) => e.nodeName === 'FontSpec');
+    if (fs && fs.hasAttribute('Style')) {
+      const style = (fs.getAttribute('Style') ?? '').toLowerCase().split('+');
+      o.uppercase = style.includes('allcaps');
+      o.underline = style.includes('underline');
+      o.bold = style.includes('bold');
+      o.italic = style.includes('italic');
+    }
+    out[type] = o;
+  }
+  return out;
+}
+
+/** <MoresAndContinueds> → (MORE)/(CONT'D) behaviour. */
+function readPrintSettings(root: Element): PrintSettings {
+  const mc = childElements(root).find((e) => e.nodeName === 'MoresAndContinueds');
+  const db = mc && childElements(mc).find((e) => e.nodeName === 'DialogueBreaks');
+  if (!db) return {};
+  const yes = (k: string) => (db.getAttribute(k) ?? '').toLowerCase() !== 'no';
+  return {
+    more: yes('BottomOfPage') ? db.getAttribute('DialogueBottom') || '(MORE)' : '',
+    contd: yes('TopOfNext') ? ` ${db.getAttribute('DialogueTop') || "(CONT'D)"}` : '',
+    autoContd: yes('AutomaticCharacterContinueds'),
+  };
+}
+
+/** <TitlePage><Content><Paragraph>... → one line per paragraph. */
+function readTitlePage(root: Element): TitleLine[] {
+  const tp = childElements(root).find((e) => e.nodeName === 'TitlePage');
+  const content = tp && childElements(tp).find((e) => e.nodeName === 'Content');
+  if (!content) return [];
+  return childElements(content)
+    .filter((e) => e.nodeName === 'Paragraph')
+    .map((p) => {
+      const texts = childElements(p).filter((e) => e.nodeName === 'Text');
+      const style = texts.map((t) => (t.getAttribute('Style') ?? '').toLowerCase()).join('+');
+      const align = (p.getAttribute('Alignment') ?? 'left').toLowerCase();
+      const line: TitleLine = {
+        text: texts.map((t) => t.textContent ?? '').join(''),
+        align: align === 'center' || align === 'right' ? align : 'left',
+      };
+      if (style.includes('allcaps')) line.text = line.text.toUpperCase();
+      if (style.includes('bold')) line.bold = true;
+      if (style.includes('italic')) line.italic = true;
+      if (style.includes('underline')) line.underline = true;
+      if ((p.getAttribute('StartsNewPage') ?? '').toLowerCase() === 'yes') line.newPage = true;
+      return line;
+    });
 }
 
 function styleOf(run: Run): string | undefined {
@@ -142,7 +228,7 @@ function styleOf(run: Run): string | undefined {
 
 function buildParagraph(doc: Document, p: Paragraph): Element {
   const el = doc.createElement('Paragraph');
-  el.setAttribute('Type', p.rawType ?? ELEMENTS[p.type].fdxType);
+  el.setAttribute('Type', p.rawType ?? BASE[p.type].fdxType);
   for (const [k, v] of Object.entries(p.extraAttrs ?? {})) el.setAttribute(k, v);
 
   for (const raw of p.extraXml ?? []) {
@@ -150,7 +236,7 @@ function buildParagraph(doc: Document, p: Paragraph): Element {
     if (frag) el.appendChild(doc.importNode(frag, true));
   }
 
-  const upper = ELEMENTS[p.type].uppercase && !p.rawType;
+  const upper = BASE[p.type].uppercase && !p.rawType;
   const runs = p.runs.length ? p.runs : [{ text: '' }];
   for (const run of runs) {
     const t = doc.createElement('Text');
@@ -164,10 +250,86 @@ function buildParagraph(doc: Document, p: Paragraph): Element {
   return el;
 }
 
+const STYLE = (s: ElementSpec) =>
+  [s.uppercase && 'AllCaps', s.bold && 'Bold', s.italic && 'Italic', s.underline && 'Underline'].filter(Boolean).join('+');
+
+/** ElementSettings for a script made in Kinotura, so Final Draft shows its format the same way. */
+function writeElementSettings(doc: Document, script: Script): void {
+  const root = doc.documentElement!;
+  const specs = specsFor(script);
+  const types = new Set<ElementType>([...profileOf(script).toolbar, 'general', ...script.paragraphs.map((p) => p.type)]);
+  for (const type of types) {
+    const s = specs[type];
+    const es = doc.createElement('ElementSettings');
+    es.setAttribute('Type', s.fdxType);
+    const fs = doc.createElement('FontSpec');
+    for (const [k, v] of Object.entries({ AdornmentStyle: '0', Background: '#FFFFFFFFFFFF', Color: '#000000000000', Font: 'Courier Final Draft', RevisionID: '0', Size: '12', Style: STYLE(s) })) fs.setAttribute(k, v);
+    const ps = doc.createElement('ParagraphSpec');
+    const attrs = {
+      Alignment: s.align[0].toUpperCase() + s.align.slice(1),
+      FirstIndent: s.firstIndent.toFixed(2),
+      Leading: 'Regular',
+      LeftIndent: s.left.toFixed(2),
+      RightIndent: s.right.toFixed(2),
+      SpaceBefore: String(s.spaceBefore * 12),
+      Spacing: String(s.spacing),
+      StartsNewPage: s.startsNewPage ? 'Yes' : 'No',
+    };
+    for (const [k, v] of Object.entries(attrs)) ps.setAttribute(k, v);
+    const bh = doc.createElement('Behavior');
+    bh.setAttribute('PaginateAs', s.fdxType);
+    bh.setAttribute('ReturnKey', specs[s.next].fdxType);
+    es.appendChild(fs);
+    es.appendChild(ps);
+    es.appendChild(bh);
+    root.appendChild(doc.createTextNode('\n  '));
+    root.appendChild(es);
+  }
+  const p = script.print ?? {};
+  const mc = doc.createElement('MoresAndContinueds');
+  const db = doc.createElement('DialogueBreaks');
+  const more = p.more ?? '(MORE)';
+  const contd = (p.contd ?? " (CONT'D)").trim();
+  db.setAttribute('AutomaticCharacterContinueds', p.autoContd === false ? 'No' : 'Yes');
+  db.setAttribute('BottomOfPage', more ? 'Yes' : 'No');
+  db.setAttribute('DialogueBottom', more);
+  db.setAttribute('TopOfNext', contd ? 'Yes' : 'No');
+  db.setAttribute('DialogueTop', contd);
+  mc.appendChild(db);
+  root.appendChild(doc.createTextNode('\n  '));
+  root.appendChild(mc);
+}
+
+/** Replace (or add) the <TitlePage> with one built from the title fields. */
+function writeTitlePage(doc: Document, script: Script): void {
+  const root = doc.documentElement!;
+  for (const old of childElements(root).filter((e) => e.nodeName === 'TitlePage')) root.removeChild(old);
+  const tp = doc.createElement('TitlePage');
+  const content = doc.createElement('Content');
+  for (const line of titleLinesFromFields(script.titlePage?.fields ?? {})) {
+    const p = doc.createElement('Paragraph');
+    p.setAttribute('Alignment', line.align[0].toUpperCase() + line.align.slice(1));
+    p.setAttribute('LeftIndent', '1.00');
+    p.setAttribute('RightIndent', '7.50');
+    p.setAttribute('Type', 'General');
+    const t = doc.createElement('Text');
+    const style = [line.bold && 'Bold', line.italic && 'Italic', line.underline && 'Underline'].filter(Boolean).join('+');
+    if (style) t.setAttribute('Style', style);
+    if (line.text) t.appendChild(doc.createTextNode(line.text));
+    p.appendChild(t);
+    content.appendChild(p);
+  }
+  tp.appendChild(content);
+  root.appendChild(doc.createTextNode('\n  '));
+  root.appendChild(tp);
+}
+
 export function serializeFdx(script: Script): string {
   const doc = parseXml(script.fdxShell ?? DEFAULT_SHELL);
   const content = findContent(doc);
   while (content.firstChild) content.removeChild(content.firstChild);
+  if (!script.fdxShell) writeElementSettings(doc, script);
+  if (script.titlePage?.edited) writeTitlePage(doc, script);
 
   const ps = script.paragraphs;
   for (let i = 0; i < ps.length; ) {

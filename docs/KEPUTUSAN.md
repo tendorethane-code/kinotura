@@ -22,6 +22,10 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 13 | Simpan lokal: status "Tersimpan" baru muncul setelah transaksi IndexedDB selesai; minta `persist()`; riwayat tiap 5 menit | Kehilangan naskah = kegagalan paling fatal (kritik GPT) |
 | 14 | Watermark = **pencegah + pelacak bocor** (nama penerima per PDF), bukan bukti kepemilikan | Bukti kepemilikan: email PDF ke diri sendiri / pencatatan DJKI |
 | 16 | Format pertama yang dipakai pemilik: **film panjang**. Prioritas: kualitas skenario film + kesamaan dengan Final Draft sebelum format lain | Jawaban pemilik |
+| 17 | Profil format: film, series, sitkom multi-kamera, teater, radio/podcast. AV dua kolom (iklan) belum: butuh editor berbentuk tabel | Permintaan pemilik; urutan dari jawaban "film panjang dulu" |
+| 18 | Layout per paragraf = profil format → setting elemen dari .fdx (ElementSettings) → atribut paragraf (Alignment, LeftIndent, StartsNewPage...) | File pemilik membawa setting sendiri; harus dihormati |
+| 19 | (MORE)/(CONT'D) dan (CONT'D) otomatis ikut setting file (MoresAndContinueds) | WriterDuet ternyata tidak menerapkan (CONT'D) otomatis walau file bilang Yes; Kinotura ikut setting (perilaku Final Draft, UNVERIFIED), bisa dimatikan |
+| 20 | Lebar baris default 10 huruf/inci; opsi "Seperti WriterDuet" (+1 huruf per baris) | PDF WriterDuet dicetak Chromium dengan huruf ±0,097 in (bukan 0,1 in). Dengan opsi itu layout cocok 446/446 baris dan 16/16 halaman. Mana yang dipakai Final Draft: UNVERIFIED |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)
@@ -35,6 +39,20 @@ Pemilik belum punya Final Draft. Rencana:
    Kalibrasi `src/model/elements.ts` (margin, jarak) dari hasilnya.
 
 Simpan PDF referensi dan naskah pribadi pemilik di `private/` (di-ignore git). **Jangan pernah di-commit.**
+
+## Hasil uji vs WriterDuet (5 Des 2026)
+
+Naskah pemilik (PETUNJUK TERAKHIR, .fdx + PDF dari WriterDuet; file di `private/`, tidak di-commit),
+dibandingkan dengan `tools/dump-layout.ts` + `tools/compare_pdf.py`:
+
+| Varian | Halaman sama | Baris identik (halaman, baris, posisi) |
+| --- | --- | --- |
+| v0.1 (sebelum) | 16 vs 18 di naskah lain | – |
+| v0.2, standar, (CONT'D) otomatis on | 16/16 | 84,3% |
+| v0.2, lebar ala WriterDuet, (CONT'D) otomatis off | 16/16 | **100% (446/446)** |
+
+Temuan yang mengubah aturan: dialog yang tidak muat di dasar halaman dipindah utuh bila baris (MORE) tidak
+muat (baris itu tetap dihitung walau tidak dicetak); baris boleh pecah setelah tanda hubung ("sela-|sela").
 
 ## Pertanyaan terbuka
 
@@ -53,7 +71,18 @@ Simpan PDF referensi dan naskah pribadi pemilik di `private/` (di-ignore git). *
 - Konvensi naskah Indonesia: `EXT.` vs `EKST.`, `CUT TO:` vs `POTONG KE:`. Kinotura menerima dua-duanya.
 - Keluhan pribadi pemilik terhadap Final Draft/WriterDuet: belum ada, dicatat di `docs/CATATAN-KESEL.md`.
 
-## Rencana berikutnya (urutan kasar)
+## Rencana berikutnya (urutan kasar, per v0.2)
+
+1. Pemilik uji v0.2 di HP, iPad, laptop dengan naskah asli.
+2. Revision mode (warna halaman, tanda *, kunci halaman, nomor adegan terkunci A/B).
+3. Dual dialogue berdampingan (editor dan PDF), mode baca halaman.
+4. Cari & ganti, papan beat / kartu adegan, catatan.
+5. Naskah AV dua kolom (iklan, video korporat).
+6. Laporan tokoh/adegan, statistik.
+7. Kalibrasi dengan PDF Final Draft asli (trial).
+8. v1 → bungkus APK dan .exe.
+
+## Rencana lama (v0.1)
 
 1. Uji v0.1 di HP Android, iPad, laptop. Catat yang aneh.
 2. Saran nama tokoh otomatis (SmartType), nomor adegan, halaman judul (edit + PDF), bold/italic di PDF.
