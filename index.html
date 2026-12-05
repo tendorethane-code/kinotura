@@ -41,6 +41,28 @@
       </main>
     </div>
 
+    <div id="findbar" class="floatbar" hidden>
+      <input id="find-q" placeholder="Cari" aria-label="Cari" />
+      <input id="find-r" placeholder="Ganti dengan" aria-label="Ganti dengan" />
+      <label class="mini"><input type="checkbox" id="find-case" /> Aa</label>
+      <span id="find-count" class="count"></span>
+      <button data-find="prev" title="Sebelumnya">↑</button>
+      <button data-find="next" title="Berikutnya">↓</button>
+      <button data-find="one">Ganti</button>
+      <button data-find="all">Semua</button>
+      <button data-find="close" class="ghost" aria-label="Tutup">✕</button>
+    </div>
+
+    <div id="readbar" class="floatbar" hidden>
+      <button id="read-play" class="primary">▶ Baca dari kursor</button>
+      <button id="read-pause">⏸</button>
+      <button id="read-stop">■</button>
+      <label class="mini">Cepat <input id="read-rate" type="range" min="6" max="16" value="10" /></label>
+      <label class="mini"><input type="checkbox" id="read-actions" checked /> Aksi</label>
+      <label class="mini"><input type="checkbox" id="read-headings" /> Judul adegan</label>
+      <button id="read-close" class="ghost" aria-label="Tutup">✕</button>
+    </div>
+
     <nav id="toolbar" class="toolbar" aria-label="Elemen naskah"></nav>
     <div id="toast" class="toast" role="status"></div>
 
@@ -51,6 +73,10 @@
         <button data-action="open">Buka .fdx / .fountain</button>
         <button data-action="save">Simpan .fdx</button>
         <button data-action="fountain">Ekspor Fountain</button>
+        <button data-action="find">Cari &amp; ganti</button>
+        <button data-action="report">Laporan naskah</button>
+        <button data-action="read">Baca naskah (suara)</button>
+        <button data-action="revision">Mode revisi</button>
         <button data-action="settings">Pengaturan naskah</button>
         <button data-action="pdf">Export PDF</button>
         <button data-close class="ghost">Tutup</button>
@@ -125,6 +151,7 @@
         <label class="check"><input type="checkbox" id="set-numbers" /> Nomor adegan (di PDF dan daftar adegan)</label>
         <label class="check"><input type="checkbox" id="set-contd" /> (CONT'D) otomatis kalau tokoh lanjut bicara setelah aksi</label>
         <label class="check"><input type="checkbox" id="set-more" /> (MORE) dan (CONT'D) waktu dialog terpotong halaman</label>
+        <label class="check"><input type="checkbox" id="set-repeatcue" /> Ulangi nama tokoh di halaman berikutnya waktu dialog terpotong</label>
         <label>Ukuran kertas
           <select id="set-paper">
             <option value="letter">US Letter (standar industri film)</option>
@@ -147,10 +174,10 @@
         <label>Header <input id="set-header" placeholder="mis. {TITLE} — Draf 2" maxlength="80" /></label>
         <label>Footer <input id="set-footer" placeholder="mis. {DATE}" maxlength="80" /></label>
         <p class="note">{TITLE} = judul, {DATE} = tanggal cetak, {PAGE} = nomor halaman.</p>
-        <label>Lebar baris
+        <label>Gaya halaman
           <select id="set-grid">
-            <option value="standard">Standar: 10 huruf per inci (Courier 12pt)</option>
-            <option value="writerduet">Seperti WriterDuet (1 huruf lebih per baris)</option>
+            <option value="standard">Standar Final Draft: 10 huruf per inci (Courier 12pt)</option>
+            <option value="writerduet">Seperti WriterDuet (lebar baris dan aturan potong halaman WriterDuet)</option>
           </select>
         </label>
         <h3>Halaman judul</h3>
@@ -167,6 +194,39 @@
           </select>
         </label>
         <button type="submit" class="primary wide">Simpan pengaturan</button>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-report" class="sheet wide-sheet">
+      <div class="sheet-body">
+        <div class="sheet-head">
+          <h2>Laporan naskah</h2>
+          <button data-close class="ghost">Tutup</button>
+        </div>
+        <div id="report-summary" class="summary"></div>
+        <div class="tabs" role="tablist">
+          <button data-tab="scenes" class="active">Adegan</button>
+          <button data-tab="characters">Tokoh</button>
+          <button data-tab="locations">Lokasi</button>
+        </div>
+        <div id="report-table" class="table-wrap"></div>
+        <button id="report-csv" class="wide">Unduh CSV (buka di Excel / Google Sheets)</button>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-revision" class="sheet">
+      <form method="dialog" class="sheet-body" id="revision-form">
+        <div class="sheet-head">
+          <h2>Mode revisi</h2>
+          <button type="button" data-close class="ghost">Tutup</button>
+        </div>
+        <p class="note">Selama mode revisi aktif, setiap paragraf yang diubah ditandai dengan warna set revisi dan
+          diberi tanda * di margin kanan PDF, seperti revisi naskah produksi (Final Draft).</p>
+        <label class="check"><input type="checkbox" id="rev-active" /> Mode revisi aktif</label>
+        <label>Set revisi <select id="rev-set"></select></label>
+        <p class="note" id="rev-count"></p>
+        <button type="submit" class="primary wide">Simpan</button>
+        <button type="button" id="rev-clear" class="wide danger">Selesaikan revisi (hapus semua tanda)</button>
       </form>
     </dialog>
 

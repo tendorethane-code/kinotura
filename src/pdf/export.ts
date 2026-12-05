@@ -2,6 +2,7 @@ import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } 
 import { PAGE, paperOf } from '../model/elements';
 import { cellCount, type Layout, type Span } from '../layout/paginate';
 import type { PrintSettings, TitleLine } from '../model/types';
+import { revisionSet } from '../model/revisions';
 
 export type WatermarkStyle = 'pattern' | 'center' | 'both';
 
@@ -167,6 +168,19 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
         size: SIZE,
         font: fonts.regular,
       });
+    }
+
+    // Revised lines: an asterisk in the right margin (Final Draft puts it at 7.75in), and the
+    // revision named in the header of the page.
+    const revs = new Set<number>();
+    page.lines.forEach((line, i) => {
+      if (!line?.revision || !line.text) return;
+      revs.add(line.revision);
+      p.drawText('*', { x: Math.min(7.75, paper.widthIn - 0.4) * PT, y: baseline(i, h), size: SIZE, font: fonts.regular });
+    });
+    if (revs.size) {
+      const label = encodable(fonts.regular, `Revisi ${revisionSet(Math.max(...revs))?.label ?? ''} ${opts.date ?? ''}`.trim());
+      p.drawText(label, { x: 1.5 * PT, y: h - PAGE.numberTopIn * PT - SIZE, size: 10, font: fonts.regular });
     }
 
     page.lines.forEach((line, i) => {

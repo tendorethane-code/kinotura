@@ -6,7 +6,12 @@ import './style.css';
 
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
-import { createEditor, jumpToParagraph, setElementInView } from './editor/view';
+import { createEditor, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
+import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
+import { TableRead, castFor, speechSupported } from './editor/tableread';
+import { setRevisionMode } from './editor/active';
+import { REVISION_SETS } from './model/revisions';
+import { buildReport, formatEighths, reportCsv, type Report } from './reports';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
 import { active } from './editor/active';
 import { applyTheme, prefs, setPrefs } from './editor/prefs';
@@ -372,6 +377,7 @@ function actionSettings(): void {
   $<HTMLInputElement>('#set-numbers').checked = !!s.print?.sceneNumbers;
   $<HTMLInputElement>('#set-contd').checked = s.print?.autoContd !== false;
   $<HTMLInputElement>('#set-more').checked = (s.print?.more ?? '(MORE)') !== '';
+  $<HTMLInputElement>('#set-repeatcue').checked = s.print?.repeatCue !== false;
   $<HTMLSelectElement>('#set-grid').value = s.print?.grid ?? 'standard';
   $<HTMLSelectElement>('#set-paper').value = s.print?.pageSize ?? 'letter';
   $<HTMLInputElement>('#set-firstnum').checked = !!s.print?.numberFirstPage;
@@ -422,6 +428,7 @@ $('#settings-form').addEventListener('submit', async (e) => {
     more: more ? s.print?.more || '(MORE)' : '',
     contd: more ? s.print?.contd || " (CONT'D)" : '',
     grid: $<HTMLSelectElement>('#set-grid').value as 'standard' | 'writerduet',
+    repeatCue: $<HTMLInputElement>('#set-repeatcue').checked,
     pageSize: $<HTMLSelectElement>('#set-paper').value as 'letter' | 'a4',
     numberFirstPage: $<HTMLInputElement>('#set-firstnum').checked,
     sceneNumberSides: $<HTMLSelectElement>('#set-sides').value as 'both' | 'left' | 'right',
@@ -491,7 +498,203 @@ $('#pdf-form').addEventListener('submit', async (e) => {
   }
 });
 
+// ---------- find & replace ----------
+
+const findbar = $('#findbar');
+const findQ = $<HTMLInputElement>('#find-q');
+const findR = $<HTMLInputElement>('#find-r');
+const findCase = $<HTMLInputElement>('#find-case');
+
+function updateFindCount(): void {
+  if (!view) return;
+  setFindHighlight(view, findbar.hidden ? '' : findQ.value, findCase.checked);
+  const n = findAll(view.state.doc, findQ.value, findCase.checked).length;
+  $('#find-count').textContent = findQ.value ? `${n} hasil` : '';
+}
+
+function actionFind(): void {
+  findbar.hidden = false;
+  const sel = view ? view.state.doc.textBetween(view.state.selection.from, view.state.selection.to) : '';
+  if (sel && sel.length < 60) findQ.value = sel;
+  findQ.focus();
+  findQ.select();
+  updateFindCount();
+}
+
+findQ.addEventListener('input', updateFindCount);
+findCase.addEventListener('change', updateFindCount);
+findQ.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    findStep(e.shiftKey ? 'prev' : 'next');
+  }
+  if (e.key === 'Escape') findStep('close');
+});
+
+function findStep(kind: string): void {
+  if (!view) return;
+  const q = findQ.value;
+  if (kind === 'close') {
+    findbar.hidden = true;
+    updateFindCount();
+    view.focus();
+    return;
+  }
+  if (!q) return;
+  let tr;
+  if (kind === 'next' || kind === 'prev') tr = selectNext(view.state, q, findCase.checked, kind === 'prev');
+  else if (kind === 'one') tr = replaceCurrent(view.state, q, findR.value, findCase.checked);
+  else if (kind === 'all') {
+    const r = replaceAll(view.state, q, findR.value, findCase.checked);
+    if (r.count) view.dispatch(r.tr);
+    say(r.count ? `${r.count} diganti.` : 'Tidak ada yang cocok.');
+    updateFindCount();
+    return;
+  }
+  if (tr) {
+    view.dispatch(tr);
+    const dom = view.domAtPos(view.state.selection.from).node as HTMLElement;
+    (dom.nodeType === 1 ? dom : dom.parentElement)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } else say('Tidak ditemukan.');
+  updateFindCount();
+}
+
+document.querySelectorAll<HTMLButtonElement>('[data-find]').forEach((b) => {
+  b.addEventListener('pointerdown', (e) => e.preventDefault());
+  b.addEventListener('click', () => findStep(b.dataset.find!));
+});
+
+// ---------- report ----------
+
+const dlgReport = $<HTMLDialogElement>('#dlg-report');
+let report: Report | undefined;
+let reportTab = 'scenes';
+
+function table(head: string[], rows: (string | number)[][], mono: number[] = []): string {
+  const esc = (v: string | number) => String(v).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+  return `<table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows
+    .map((r) => `<tr>${r.map((c, i) => `<td${mono.includes(i) ? ' class="mono"' : ''}>${esc(c)}</td>`).join('')}</tr>`)
+    .join('')}</tbody></table>`;
+}
+
+function renderReport(): void {
+  if (!report) return;
+  const r = report;
+  $('#report-summary').innerHTML = [
+    ['Halaman', r.pages],
+    ['Perkiraan durasi', `± ${r.minutes} menit`],
+    ['Adegan', r.scenes.length],
+    ['Tokoh bicara', r.characters.length],
+    ['Lokasi', r.locations.length],
+    ['Kata', r.words],
+  ]
+    .map(([k, v]) => `<div><strong>${v}</strong>${k}</div>`)
+    .join('');
+  const box = $('#report-table');
+  if (reportTab === 'scenes') box.innerHTML = table(['#', 'Adegan', 'Hal.', 'Panjang', 'Tokoh'], r.scenes.map((x) => [x.number, x.heading, x.page, formatEighths(x.eighths), x.characters.join(', ')]), [1]);
+  else if (reportTab === 'characters') box.innerHTML = table(['Tokoh', 'Dialog', 'Kata', 'Adegan', 'Muncul pertama'], r.characters.map((c) => [c.name, c.speeches, c.words, c.scenes, `hal. ${c.firstPage}`]), [0]);
+  else box.innerHTML = table(['Lokasi', 'INT/EXT', 'Waktu', 'Adegan'], r.locations.map((l) => [l.location, l.setting, l.times.join(', '), l.scenes]), [0]);
+  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === reportTab));
+}
+
+async function actionReport(): Promise<void> {
+  if (!current) return;
+  await flushSave();
+  const s = currentScript();
+  const l = paginate(paragraphs, { specs: specsFor(s), print: s.print });
+  report = buildReport(paragraphs, l, s.print);
+  renderReport();
+  dlgReport.showModal();
+}
+
+document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) =>
+  b.addEventListener('click', () => {
+    reportTab = b.dataset.tab!;
+    renderReport();
+  }),
+);
+$('#report-csv').addEventListener('click', async () => {
+  if (!report || !current) return;
+  // BOM so Excel reads UTF-8 correctly.
+  await saveText('\uFEFF' + reportCsv(report), `${safeFileName(current.title)} - laporan.csv`, 'text/csv');
+});
+
+// ---------- table read ----------
+
+const readbar = $('#readbar');
+const reader = new TableRead({
+  rate: 1,
+  readHeadings: false,
+  readActions: true,
+  readParentheticals: false,
+  onParagraph: (i) => view && setReading(view, i),
+});
+
+function actionRead(): void {
+  if (!speechSupported()) {
+    say('Perangkat/browser ini tidak punya fitur suara (Web Speech).', 5000);
+    return;
+  }
+  speechSynthesis.getVoices();
+  readbar.hidden = false;
+}
+
+$('#read-play').addEventListener('click', () => {
+  if (!view) return;
+  reader.configure({ readActions: $<HTMLInputElement>('#read-actions').checked, readHeadings: $<HTMLInputElement>('#read-headings').checked });
+  const from = view.state.selection.$from.index(0);
+  reader.start(paragraphs, from, castFor(paragraphs));
+});
+$('#read-pause').addEventListener('click', () => (speechSynthesis.paused ? reader.resume() : reader.pause()));
+$('#read-stop').addEventListener('click', () => reader.stop());
+$('#read-close').addEventListener('click', () => {
+  reader.stop();
+  readbar.hidden = true;
+});
+$<HTMLInputElement>('#read-rate').addEventListener('input', (e) => reader.setRate(Number((e.target as HTMLInputElement).value) / 10));
+
+// ---------- revision mode ----------
+
+const dlgRevision = $<HTMLDialogElement>('#dlg-revision');
+$<HTMLSelectElement>('#rev-set').innerHTML = REVISION_SETS.map((r) => `<option value="${r.id}">${r.id}. ${r.label}</option>`).join('');
+
+function actionRevision(): void {
+  if (!current) return;
+  const rm = current.script.revisionMode ?? { active: false, set: 1 };
+  $<HTMLInputElement>('#rev-active').checked = rm.active;
+  $<HTMLSelectElement>('#rev-set').value = String(rm.set);
+  const n = paragraphs.filter((p) => p.revision).length;
+  $('#rev-count').textContent = n ? `${n} paragraf bertanda revisi.` : 'Belum ada paragraf bertanda revisi.';
+  dlgRevision.showModal();
+}
+
+$('#revision-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!current) return;
+  const rm = { active: $<HTMLInputElement>('#rev-active').checked, set: Number($<HTMLSelectElement>('#rev-set').value) };
+  current.script = { ...currentScript(), revisionMode: rm };
+  setRevisionMode(rm);
+  dirty = true;
+  await flushSave();
+  dlgRevision.close();
+  say(rm.active ? `Mode revisi aktif: ${REVISION_SETS.find((r) => r.id === rm.set)?.label}.` : 'Mode revisi mati.');
+});
+
+$('#rev-clear').addEventListener('click', async () => {
+  if (!current || !confirm('Hapus semua tanda revisi? Teksnya tidak berubah.')) return;
+  await flushSave();
+  current.script = { ...currentScript(), paragraphs: paragraphs.map(({ revision: _r, ...p }) => p) };
+  await putScript(current);
+  dlgRevision.close();
+  openInEditor(current);
+  say('Semua tanda revisi dihapus.');
+});
+
 const ACTIONS: Record<string, () => unknown> = {
+  find: actionFind,
+  report: actionReport,
+  read: actionRead,
+  revision: actionRevision,
   library: actionLibrary,
   new: actionNew,
   open: actionOpen,
@@ -523,6 +726,10 @@ window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
     e.preventDefault();
     void actionSave();
+  }
+  if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'f' || e.key.toLowerCase() === 'h')) {
+    e.preventDefault();
+    actionFind();
   }
 });
 

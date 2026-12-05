@@ -7,11 +7,17 @@ import type { PrintSettings, Script } from '../model/types';
 let specs: Specs = BASE;
 let profile: FormatProfile = PROFILES.film;
 let print: PrintSettings = {};
+let revision: Script['revisionMode'];
 
-export function setActiveScript(s: Pick<Script, 'format' | 'elementOverrides' | 'print'>): void {
+export function setActiveScript(s: Pick<Script, 'format' | 'elementOverrides' | 'print' | 'revisionMode'>): void {
   specs = specsFor(s);
   profile = profileOf(s);
   print = s.print ?? {};
+  revision = s.revisionMode;
+}
+
+export function setRevisionMode(r: Script['revisionMode']): void {
+  revision = r;
 }
 
 export const active = {
@@ -23,6 +29,9 @@ export const active = {
   },
   get print(): PrintSettings {
     return print;
+  },
+  get revision(): Script['revisionMode'] {
+    return revision;
   },
 };
 

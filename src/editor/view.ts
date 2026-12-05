@@ -10,6 +10,7 @@ import { active, elementCss, setActiveScript } from './active';
 import { autoDetect, enterCommand, setElement, tabCommand } from './commands';
 import { prefs } from './prefs';
 import { suggestPlugin } from './suggest-plugin';
+import { findAll } from './find';
 import { docToParagraphs, schema, scriptToDoc } from './schema';
 
 export interface EditorCallbacks {
@@ -167,6 +168,111 @@ function pasteWholeParagraphs(view: EditorView, slice: Slice): boolean {
   return true;
 }
 
+/**
+ * Revision mode: every paragraph a transaction touches gets the current revision set, the way Final
+ * Draft marks revised lines with an asterisk.
+ */
+export function revisionPlugin(): Plugin {
+  return new Plugin({
+    appendTransaction(trs, _old, state) {
+      const rm = active.revision;
+      if (!rm?.active) return null;
+      let ranges: [number, number][] = [];
+      for (const t of trs) {
+        if (!t.docChanged || t.getMeta('revisionMark')) {
+          ranges = ranges.map(([a, b]) => [t.mapping.map(a, -1), t.mapping.map(b, 1)]);
+          continue;
+        }
+        ranges = ranges.map(([a, b]) => [t.mapping.map(a, -1), t.mapping.map(b, 1)]);
+        t.steps.forEach((step, i) => {
+          const rest = t.mapping.slice(i + 1);
+          step.getMap().forEach((_os, _oe, ns, ne) => ranges.push([rest.map(ns, -1), rest.map(ne, 1)]));
+        });
+      }
+      if (!ranges.length) return null;
+      const touched = new Set<number>();
+      const size = state.doc.content.size;
+      for (const [a, b] of ranges) {
+        const from = state.doc.resolve(Math.max(0, Math.min(a, size))).index(0);
+        const to = state.doc.resolve(Math.max(0, Math.min(Math.max(a, b), size))).index(0);
+        for (let k = from; k <= Math.min(to, state.doc.childCount - 1); k++) touched.add(k);
+      }
+      let tr: Transaction | null = null;
+      let k = 0;
+      state.doc.forEach((node, pos) => {
+        if (touched.has(k) && node.attrs.revision !== rm.set) {
+          tr ??= state.tr.setMeta('revisionMark', true);
+          tr.setNodeMarkup(pos, undefined, { ...node.attrs, revision: rm.set });
+        }
+        k += 1;
+      });
+      return tr;
+    },
+  });
+}
+
+interface FindState {
+  query: string;
+  caseSensitive: boolean;
+}
+const findKey = new PluginKey<FindState>('find');
+
+/** Highlights every match of the find bar, and the selected one more strongly. */
+function findPlugin(): Plugin<FindState> {
+  return new Plugin<FindState>({
+    key: findKey,
+    state: {
+      init: () => ({ query: '', caseSensitive: false }),
+      apply: (tr, prev) => (tr.getMeta(findKey) as FindState | undefined) ?? prev,
+    },
+    props: {
+      decorations(state) {
+        const f = findKey.getState(state);
+        if (!f?.query) return null;
+        const { from, to } = state.selection;
+        const decos = findAll(state.doc, f.query, f.caseSensitive).map((m) =>
+          Decoration.inline(m.from, m.to, { class: m.from === from && m.to === to ? 'find-hit find-current' : 'find-hit' }),
+        );
+        return DecorationSet.create(state.doc, decos);
+      },
+    },
+  });
+}
+
+export function setFindHighlight(view: EditorView, query: string, caseSensitive: boolean): void {
+  view.dispatch(view.state.tr.setMeta(findKey, { query, caseSensitive }).setMeta('addToHistory', false));
+}
+
+const readingKey = new PluginKey<number | null>('reading');
+
+/** Highlights the paragraph being read aloud. */
+function readingPlugin(): Plugin<number | null> {
+  return new Plugin<number | null>({
+    key: readingKey,
+    state: {
+      init: () => null,
+      apply: (tr, prev) => (tr.getMeta(readingKey) !== undefined ? (tr.getMeta(readingKey) as number | null) : prev),
+    },
+    props: {
+      decorations(state) {
+        const idx = readingKey.getState(state);
+        if (idx === null || idx === undefined || idx >= state.doc.childCount) return null;
+        let pos = 0;
+        for (let i = 0; i < idx; i++) pos += state.doc.child(i).nodeSize;
+        return DecorationSet.create(state.doc, [Decoration.node(pos, pos + state.doc.child(idx).nodeSize, { class: 'reading' })]);
+      },
+    },
+  });
+}
+
+export function setReading(view: EditorView, index: number | null): void {
+  view.dispatch(view.state.tr.setMeta(readingKey, index).setMeta('addToHistory', false));
+  if (index !== null) {
+    const dom = view.dom.children[index] as HTMLElement | undefined;
+    dom?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+}
+
 export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallbacks): EditorView {
   setActiveScript(script);
   let style = document.getElementById('kinotura-elements');
@@ -200,6 +306,9 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
       }),
       keymap(baseKeymap),
       uniqueIdsPlugin(),
+      revisionPlugin(),
+      readingPlugin(),
+      findPlugin(),
       autoDetectPlugin(),
       pagesPlugin(cb),
     ],

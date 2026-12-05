@@ -6,8 +6,8 @@ import { paginate } from '../src/layout/paginate';
 import { specsFor } from '../src/model/elements';
 
 const { script } = parseFdx(readFileSync(process.argv[2], 'utf8'));
-const print = { ...script.print, ...(process.env.AUTO_CONTD === 'off' ? { autoContd: false } : {}) };
-const layout = paginate(script.paragraphs, { specs: specsFor(script), print, charSlack: Number(process.env.CHAR_SLACK ?? 0) });
+const print = { ...script.print, ...(process.env.AUTO_CONTD === 'off' ? { autoContd: false } : {}), ...(process.env.WD === '1' ? { grid: 'writerduet' as const } : {}) };
+const layout = paginate(script.paragraphs, { specs: specsFor(script), print, ...(process.env.CHAR_SLACK ? { charSlack: Number(process.env.CHAR_SLACK) } : {}) });
 const out = layout.pages.map((p) =>
   p.lines.map((l, i) => (l && l.text ? { line: i, x: Number(l.left.toFixed(2)), text: l.text } : null)).filter(Boolean),
 );

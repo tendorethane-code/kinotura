@@ -12,11 +12,15 @@ def pdf_lines(pdf, skip):
     for pg in out.split('<page ')[1:][skip:]:
         lines = []
         for m in re.finditer(r'<line xMin="([\d.]+)" yMin="([\d.]+)"[^>]*>(.*?)</line>', pg, re.S):
-            text = ' '.join(html.unescape(w) for w in re.findall(r'>([^<]*)</word>', m.group(3)))
             line = round((float(m.group(2)) - 72) / 12)
             if line < 0:  # page number in the header
                 continue
-            lines.append({'line': line, 'x': float(m.group(1)) / 72, 'text': text})
+            # Scene numbers sit in the margins (left of 1.3in, right of 7.3in): not part of the text.
+            words = [(float(x) / 72, html.unescape(w)) for x, w in re.findall(r'<word xMin="([\d.]+)"[^>]*>([^<]*)</word>', m.group(3))]
+            words = [(x, w) for x, w in words if 1.3 <= x < 7.3]
+            if not words:
+                continue
+            lines.append({'line': line, 'x': words[0][0], 'text': ' '.join(w for _, w in words)})
         lines.sort(key=lambda l: l['line'])
         pages.append(lines)
     return pages

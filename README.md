@@ -3,10 +3,10 @@
 Aplikasi nulis naskah gratis: film, series, sitkom, teater, radio/podcast.
 Naskah dibuka dan disimpan sebagai `.fdx`, jadi tetap bisa dibuka di Final Draft.
 
-Status: **v0.3**. Dites di HP Android, iPad, dan laptop Windows (ukuran layar disimulasikan di Chromium;
+Status: **v0.4**. Dites di HP Android, iPad, dan laptop Windows (ukuran layar disimulasikan di Chromium;
 perangkat asli diuji pemilik).
 
-## Yang udah bisa (v0.3)
+## Yang udah bisa (v0.4)
 
 **Format naskah** (dipilih waktu bikin naskah baru, bisa diganti di Pengaturan):
 Film · Series/TV (babak, akhir babak) · Sitkom multi-kamera (dialog spasi ganda, aksi kapital, adegan di
@@ -25,13 +25,24 @@ Konvensi format selain film itu default umum yang bisa beda antar produksi.
   selalu di tengah layar), tema terang/gelap/ikut perangkat.
 - Teks rata tengah, mulai halaman baru, bold/miring/garis bawah dari file ikut tampil.
 
+**Fitur Pro** (di Final Draft/WriterDuet berbayar)
+- **Cari & ganti** (Ctrl+F), semua hasil disorot.
+- **Laporan naskah**: adegan (halaman, panjang 1/8 halaman, tokoh), tokoh (jumlah dialog, kata, adegan,
+  muncul pertama), lokasi (INT/EXT, waktu), perkiraan durasi; unduh CSV.
+- **Baca naskah dengan suara**: tiap tokoh suaranya beda, narator untuk aksi, baris yang dibaca disorot
+  (pakai suara bawaan perangkat; kualitas dan suara bahasa Indonesia tergantung perangkat).
+- **Mode revisi**: set warna (Biru, Merah muda, Kuning, ...), paragraf yang diubah ditandai, PDF memberi
+  `*` di margin kanan dan nama revisi di header, tersimpan di .fdx sebagai RevisionID Final Draft.
+- Watermark per penerima dan mode mesin tik (Pro di WriterDuet).
+
 **Halaman**
 - Pagination di kisi karakter dengan setting elemen dari file `.fdx` (margin, jarak, rata, halaman baru).
 - Judul adegan nggak sendirian di bawah halaman; dialog dipotong di akhir kalimat (singkatan seperti
   "Dr.", "Pak.", "Jl." nggak dihitung akhir kalimat); `(MORE)`/`(CONT'D)` sesuai setting file;
   `(CONT'D)` otomatis kalau tokoh lanjut bicara setelah aksi (bisa dimatikan).
-- Lebar baris: Standar (10 huruf/inci) atau **Seperti WriterDuet** (cocok 446 dari 446 baris dengan PDF
-  WriterDuet pemilik).
+- Gaya halaman: Standar Final Draft (10 huruf/inci) atau **Seperti WriterDuet** (lebar baris + aturan
+  potong halaman WriterDuet): identik baris per baris dengan dua PDF WriterDuet pemilik (446/446 dan
+  538/538 baris).
 - Nomor adegan opsional: kiri, kanan, atau dua-duanya; mulai dari nomor berapa pun.
 - Kertas US Letter atau **A4**; nomor halaman di halaman 1 (opsional); header/footer dengan {TITLE},
   {DATE}, {PAGE}; dialog/aksi boleh atau nggak boleh berlanjut ke halaman berikutnya.
@@ -49,8 +60,8 @@ Konvensi format selain film itu default umum yang bisa beda antar produksi.
 
 ## Belum ada (jujur)
 
-Revision mode (halaman berwarna, tanda *), kunci halaman/nomor adegan, (CONTINUED) antar halaman untuk
-adegan, kata sandi/kunci cetak PDF, dual dialogue berdampingan,
+Kunci halaman/nomor adegan (12A), (CONTINUED) antar halaman untuk adegan, kata sandi/kunci cetak PDF,
+dual dialogue berdampingan, kartu adegan/papan beat, catatan, bandingkan draf, breakdown produksi,
 naskah AV dua kolom (iklan), cari & ganti, papan beat/kartu adegan, catatan/komentar, laporan tokoh dan
 adegan, sync antar perangkat, kolaborasi, APK/.exe. Urutan rencana di `docs/KEPUTUSAN.md`.
 

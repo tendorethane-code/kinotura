@@ -1,5 +1,6 @@
 import { DOMParser, XMLSerializer, type Document, type Element, type Node } from '@xmldom/xmldom';
 import { BASE, elementFromFdx, profileOf, specsFor, type ElementSpec } from '../model/elements';
+import { REVISION_SETS } from '../model/revisions';
 import { titleLinesFromFields } from '../model/titlepage';
 import { newId, type DualWrapper, type ElementType, type Paragraph, type PrintSettings, type Run, type Script, type TitleLine } from '../model/types';
 
@@ -103,6 +104,17 @@ function parseParagraph(el: Element, serializer: XMLSerializer, dualGroup?: numb
     }
   }
   if (extraXml.length) p.extraXml = extraXml;
+  // Final Draft marks revised text with RevisionID on its runs: Kinotura keeps it per paragraph.
+  let rev = 0;
+  for (const run of p.runs) {
+    const id = Number(run.extra?.RevisionID ?? 0);
+    if (id > rev) rev = id;
+    if (run.extra && 'RevisionID' in run.extra) {
+      delete run.extra.RevisionID;
+      if (!Object.keys(run.extra).length) delete run.extra;
+    }
+  }
+  if (rev > 0) p.revision = rev;
   // Keep the order only when an unknown element came after a text run.
   if (/T.*X/.test(order)) p.childOrder = order;
   return p;
@@ -156,6 +168,10 @@ export function parseFdx(xml: string, title = 'Tanpa judul'): ParseResult {
       if (dualAttrs) wrapper.dualAttrs = dualAttrs;
       if (outerExtra.length) wrapper.outerExtra = outerExtra;
       if (dualExtra.length) wrapper.dualExtra = dualExtra;
+      const outerOrder = childElements(child).map((c) => (c === dual ? 'D' : 'X')).join('');
+      const dualOrder = childElements(dual).map((c) => (c.nodeName === 'Paragraph' ? 'P' : 'X')).join('');
+      if (outerExtra.length && outerOrder !== 'D' + 'X'.repeat(outerExtra.length)) wrapper.outerOrder = outerOrder;
+      if (dualExtra.length && !/^X*P*$/.test(dualOrder)) wrapper.dualOrder = dualOrder;
       let first = true;
       for (const inner of childElements(dual)) {
         if (inner.nodeName !== 'Paragraph') continue;
@@ -238,6 +254,9 @@ function readPrintSettings(root: Element): PrintSettings {
     ...out,
     more: yes('BottomOfPage') ? db.getAttribute('DialogueBottom') || '(MORE)' : '',
     contd: yes('TopOfNext') ? ` ${db.getAttribute('DialogueTop') || "(CONT'D)"}` : '',
+    // WriterDuet writes TopOfNext="No" when "add character on next page" is off, and then prints
+    // no cue at all (owner's PDF). How Final Draft reads it: UNVERIFIED.
+    repeatCue: yes('TopOfNext'),
     autoContd: yes('AutomaticCharacterContinueds'),
   };
 }
@@ -287,6 +306,7 @@ function buildParagraph(doc: Document, p: Paragraph): Element {
     for (const [k, v] of Object.entries(run.extra ?? {})) if (k !== 'Style') t.setAttribute(k, v);
     const style = styleOf(run);
     if (style) t.setAttribute('Style', style);
+    if (p.revision) t.setAttribute('RevisionID', String(p.revision));
     const text = upper ? run.text.toUpperCase() : run.text;
     if (text) t.appendChild(doc.createTextNode(text));
     return t;
@@ -354,11 +374,26 @@ function writeElementSettings(doc: Document, script: Script): void {
   db.setAttribute('AutomaticCharacterContinueds', p.autoContd === false ? 'No' : 'Yes');
   db.setAttribute('BottomOfPage', more ? 'Yes' : 'No');
   db.setAttribute('DialogueBottom', more);
-  db.setAttribute('TopOfNext', contd ? 'Yes' : 'No');
+  db.setAttribute('TopOfNext', contd && p.repeatCue !== false ? 'Yes' : 'No');
   db.setAttribute('DialogueTop', contd);
   mc.appendChild(db);
   root.appendChild(doc.createTextNode('\n  '));
   root.appendChild(mc);
+  if (script.paragraphs.some((x) => x.revision)) {
+    const revs = doc.createElement('Revisions');
+    revs.setAttribute('ActiveSet', String(script.revisionMode?.set ?? 1));
+    revs.setAttribute('RevisionMode', script.revisionMode?.active ? 'Yes' : 'No');
+    revs.setAttribute('Location', '7.75');
+    for (const r of REVISION_SETS) {
+      const el = doc.createElement('Revision');
+      el.setAttribute('ID', String(r.id));
+      el.setAttribute('Name', r.fdxName);
+      el.setAttribute('Mark', '*');
+      revs.appendChild(el);
+    }
+    root.appendChild(doc.createTextNode('\n  '));
+    root.appendChild(revs);
+  }
   const pl = doc.createElement('PageLayout');
   pl.setAttribute('TopMargin', '72');
   pl.setAttribute('BottomMargin', '72');
@@ -418,20 +453,39 @@ export function serializeFdx(script: Script): string {
       continue;
     }
     const w = ps[i].dualWrapper ?? {};
+    // A dual dialogue has two speakers: a third cue with the same group starts a new one.
+    const group: Paragraph[] = [];
+    let cues = 0;
+    while (i < ps.length && ps[i].dualGroup === g) {
+      if (ps[i].type === 'character' && ++cues > 2) break;
+      group.push(ps[i]);
+      i += 1;
+    }
     const outer = doc.createElement('Paragraph');
     for (const [k, v] of Object.entries(w.outerAttrs ?? {})) outer.setAttribute(k, v);
     const dual = doc.createElement('DualDialogue');
     for (const [k, v] of Object.entries(w.dualAttrs ?? {})) dual.setAttribute(k, v);
-    outer.appendChild(dual);
-    (w.outerExtra ?? []).forEach((raw) => appendXml(doc, outer, raw));
-    (w.dualExtra ?? []).forEach((raw) => appendXml(doc, dual, raw));
-    // A dual dialogue has two speakers: a third cue with the same group starts a new one.
-    let cues = 0;
-    while (i < ps.length && ps[i].dualGroup === g) {
-      if (ps[i].type === 'character' && ++cues > 2) break;
-      dual.appendChild(buildParagraph(doc, ps[i]));
-      i += 1;
+    // Children go back in their recorded order; paragraphs added or removed by editing fill in.
+    const dx = w.dualExtra ?? [];
+    let pi = 0;
+    let xi = 0;
+    for (const t of w.dualOrder ?? 'X'.repeat(dx.length) + 'P'.repeat(group.length)) {
+      if (t === 'P' && pi < group.length) dual.appendChild(buildParagraph(doc, group[pi++]));
+      else if (t === 'X' && xi < dx.length) appendXml(doc, dual, dx[xi++]);
     }
+    while (xi < dx.length) appendXml(doc, dual, dx[xi++]);
+    while (pi < group.length) dual.appendChild(buildParagraph(doc, group[pi++]));
+    const ox = w.outerExtra ?? [];
+    let oi = 0;
+    let placed = false;
+    for (const t of w.outerOrder ?? 'D' + 'X'.repeat(ox.length)) {
+      if (t === 'D' && !placed) {
+        outer.appendChild(dual);
+        placed = true;
+      } else if (t === 'X' && oi < ox.length) appendXml(doc, outer, ox[oi++]);
+    }
+    if (!placed) outer.appendChild(dual);
+    while (oi < ox.length) appendXml(doc, outer, ox[oi++]);
     content.appendChild(outer);
   }
   (script.contentTail ?? []).forEach((raw) => {

@@ -55,6 +55,8 @@ export interface PrintSettings {
   more?: string;
   /** Added to the character cue at the top of the next page; empty = none. */
   contd?: string;
+  /** Repeat the character cue at the top of the page where a speech continues (default true). */
+  repeatCue?: boolean;
   /** "(CONT'D)" when a character speaks again after only action in the same scene. */
   autoContd?: boolean;
   /**
@@ -103,6 +105,8 @@ export interface Paragraph {
   extraXml?: string[];
   /** Paragraphs sharing a dualGroup were inside one FDX <DualDialogue>. */
   dualGroup?: number;
+  /** Revision set that last changed this paragraph (Final Draft RevisionID); absent = not revised. */
+  revision?: number;
   /** On the first paragraph of a dual dialogue: what the FDX wrapper carried, kept for round-trip. */
   dualWrapper?: DualWrapper;
   /** Unknown elements that stood in <Content> just before this paragraph (raw XML, in order). */
@@ -121,6 +125,10 @@ export interface DualWrapper {
   outerExtra?: string[];
   /** Non-paragraph elements inside <DualDialogue>. */
   dualExtra?: string[];
+  /** Order inside the outer <Paragraph>: "D" = the DualDialogue, "X" = next outerExtra. */
+  outerOrder?: string;
+  /** Order inside <DualDialogue>: "P" = next paragraph, "X" = next dualExtra. */
+  dualOrder?: string;
 }
 
 export interface Script {
@@ -131,6 +139,8 @@ export interface Script {
   /** Element layout carried by an imported .fdx (ElementSettings), over the format's defaults. */
   elementOverrides?: Partial<Record<ElementType, Partial<ElementSpec>>>;
   print?: PrintSettings;
+  /** Revision mode: when active, every edited paragraph is marked with the current set. */
+  revisionMode?: { active: boolean; set: number };
   /** Unknown elements at the end of <Content>, after the last paragraph. */
   contentTail?: string[];
   /**

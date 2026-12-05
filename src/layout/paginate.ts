@@ -37,6 +37,8 @@ export interface Line {
   spans?: Span[];
   /** Scene number printed in the margins of a scene heading's first line. */
   sceneNumber?: string;
+  /** Revision set of the paragraph (printed as * in the right margin). */
+  revision?: number;
 }
 
 export interface Page {
@@ -79,15 +81,35 @@ interface Wrapped {
 // Characters vs cells: one grid cell is one user-perceived character (grapheme), so an emoji,
 // a letter with a combining accent or a ZWJ sequence is never cut in half. Offsets stay in UTF-16
 // units, which is what the editor uses for positions.
-const COMPLEX = /[\uD800-\uDFFF\u0300-\u036F\u1AB0-\u1AFF\u20D0-\u20FF\u200D\uFE00-\uFE0F]/;
+// Fast path only where it is provably safe: below U+0300 there are no combining marks, surrogates
+// or joiners, so each UTF-16 unit is one grapheme. Anything else goes through Intl.Segmenter
+// (Chrome 87+, Safari 14.1+, Firefox 125+: every browser Kinotura targets).
+const SIMPLE = /^[\u0000-\u02FF]*$/;
 const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : undefined;
+// Fallback approximation without Intl.Segmenter: a code point plus any combining marks, variation
+// selectors, emoji modifiers and ZWJ-joined code points that follow it.
+const EXTEND = /^(\p{M}|[\uFE00-\uFE0F]|\p{Emoji_Modifier})$/u;
+
+/** Cell starts without Intl.Segmenter (approximation, see EXTEND). Exported for tests. */
+export function fallbackCellStarts(s: string): number[] {
+  const out: number[] = [];
+  const cps = [...s];
+  let i = 0;
+  for (let k = 0; k < cps.length; k++) {
+    const joined = k > 0 && (EXTEND.test(cps[k]) || cps[k] === '\u200D' || cps[k - 1] === '\u200D');
+    if (!joined) out.push(i);
+    i += cps[k].length;
+  }
+  out.push(s.length);
+  return out;
+}
 
 /** UTF-16 index where each cell starts, plus the string length at the end; undefined = 1 unit per cell. */
 function cellStarts(s: string): number[] | undefined {
-  if (!COMPLEX.test(s)) return undefined;
+  if (SIMPLE.test(s)) return undefined;
+  if (!segmenter) return fallbackCellStarts(s);
   const out: number[] = [];
-  if (segmenter) for (const g of segmenter.segment(s)) out.push(g.index);
-  else for (let i = 0; i < s.length; i += s.codePointAt(i)! > 0xffff ? 2 : 1) out.push(i);
+  for (const g of segmenter.segment(s)) out.push(g.index);
   out.push(s.length);
   return out;
 }
@@ -166,6 +188,7 @@ const ABBREVIATIONS = new Set([
   'dr', 'mr', 'mrs', 'ms', 'st', 'jr', 'sr', 'prof', 'pak', 'bu', 'bpk', 'bp', 'tn', 'ny', 'nn', 'sdr', 'sdri',
   'kol', 'jend', 'ir', 'hj', 'no', 'hal', 'dll', 'dsb', 'dst', 'vs', 'etc', 'eg', 'ie',
   'jl', 'jln', 'gg', 'kab', 'kec', 'kel', 'rt', 'rw', 'tel', 'telp',
+  'pt', 'cv', 'tbk', 'sh', 'se', 'mm', 'mt', 'drs', 'dra', 'h', 'us', 'uk', 'jkt',
 ]);
 
 /**
@@ -183,7 +206,8 @@ export function sentenceStarts(text: string): number[] {
     if (m[1] === '.') {
       const word = /[\p{L}.]+$/u.exec(text.slice(0, m.index))?.[0] ?? '';
       const key = word.replace(/\./g, '').toLowerCase();
-      if (ABBREVIATIONS.has(key) || /^\p{L}$/u.test(key)) continue;
+      // Known abbreviation, a single initial ("A."), or a dotted initialism ("U.S.", "S.H.").
+      if (ABBREVIATIONS.has(key) || /^\p{L}$/u.test(key) || /^(\p{L}\.)+\p{L}$/u.test(word)) continue;
     }
     out.push(at);
   }
@@ -206,6 +230,7 @@ interface Piece {
   text: string;
   styles: StyleRange[];
   sceneNumber?: string;
+  revision?: number;
 }
 
 function makePiece(p: Paragraph, para: number, specs: Specs): Piece {
@@ -224,7 +249,7 @@ function makePiece(p: Paragraph, para: number, specs: Specs): Piece {
     });
     text += t;
   }
-  return { para, type: p.type, spec, text, styles };
+  return { para, type: p.type, spec, text, styles, revision: p.revision };
 }
 
 function spansFor(piece: Piece, offset: number, length: number): Span[] {
@@ -270,6 +295,7 @@ function toLines(piece: Piece, text = piece.text, base = 0): Line[] {
       offset: w.offset,
       spans: spansFor(piece, w.offset, w.text.length),
       sceneNumber: isStart && i === 0 ? piece.sceneNumber : undefined,
+      revision: piece.revision,
     });
   });
   return out;
@@ -413,14 +439,67 @@ function contdLines(character: Piece, contd: string): Line[] {
   return toLines({ ...character, text, sceneNumber: undefined }).map((l) => ({ ...l, synthetic: true }));
 }
 
-function placeSpeech(pager: Pager, character: Piece, parts: Piece[], print: PrintSettings): void {
+interface SpeechRules {
+  more: string;
+  contd: string;
+  /** Repeat the character cue at the top of the next page. */
+  repeatCue: boolean;
+  /** WriterDuet-compatible breaking (see placeSpeech). */
+  wd: boolean;
+}
+
+function moreLine(character: Piece, more: string): Line {
+  const spec = { ...character.spec, firstIndent: 0 };
+  return { text: more, left: lineLeft(spec, more, false), kind: 'more', para: character.para, offset: -1, synthetic: true };
+}
+
+/** Continue a speech on new pages: (MORE) at each bottom, the cue (CONT'D) at each top. */
+function continueSpeech(pager: Pager, character: Piece, rest: Line[], r: SpeechRules): void {
+  let i = 0;
+  for (;;) {
+    pager.newPage();
+    if (r.repeatCue) pager.push(contdLines(character, r.contd));
+    const left = rest.length - i;
+    if (left <= pager.remaining) {
+      pager.push(rest.slice(i));
+      return;
+    }
+    // Longer than a page: cut after the last line that ends a sentence (never after a
+    // parenthetical), else where the page is full.
+    const room = Math.max(1, pager.remaining - (r.more ? 1 : 0));
+    let cut = 0;
+    for (let k = room; k >= 1; k--) {
+      const l = rest[i + k - 1];
+      if (l && l.kind !== 'parenthetical' && /[.!?…]["'”’)\]]*$/.test(l.text)) {
+        cut = k;
+        break;
+      }
+    }
+    if (cut === 0) cut = room;
+    pager.push(rest.slice(i, i + cut));
+    i += cut;
+    if (r.more) pager.push([moreLine(character, r.more)]);
+  }
+}
+
+/**
+ * Place a character cue with its parentheticals and dialogue. When it does not fit, the speech is
+ * split at the break that fills the page most:
+ * - between paragraphs, or inside a dialogue paragraph at a sentence start;
+ * - Final Draft convention (default): never right after a parenthetical, and a line is kept for
+ *   (MORE) even when no (MORE) is printed;
+ * - WriterDuet mode (fitted to the owner's two WriterDuet PDFs; the rules are inferred from three
+ *   breaks, not documented by WriterDuet): a parenthetical may end the page, no line is kept for
+ *   (MORE) when (MORE) is off, and the first dialogue paragraph after the cue is never split
+ *   inside (the speech moves whole instead).
+ */
+function placeSpeech(pager: Pager, character: Piece, parts: Piece[], print: PrintSettings, r: SpeechRules): void {
   if (character.spec.startsNewPage) pager.newPage();
-  const more = print.more ?? MORE;
-  const contd = print.contd ?? CONTD;
   const charLines = toLines(character);
   const partLines = parts.map((p) => toLines(p));
   const s = pager.spaceBefore(character.spec);
-  const total = s + charLines.length + partLines.reduce((n, l) => n + l.length, 0);
+  const body = partLines.reduce((n, l) => n + l.length, 0);
+  const total = s + charLines.length + body;
 
   if (total <= pager.remaining) {
     pager.blank(s);
@@ -429,51 +508,56 @@ function placeSpeech(pager: Pager, character: Piece, parts: Piece[], print: Prin
     return;
   }
 
-  if (!pager.empty && print.splitDialogue !== false) {
-    // Room for the top half: cue + parts + the (MORE) line. The line is kept free even when no
-    // (MORE) is printed: WriterDuet's output does the same (owner's reference PDF).
-    const avail = pager.remaining - s - 1;
+  // A speech taller than a whole page is split even when it starts on an empty page.
+  const tooTall = charLines.length + body > pager.lines;
+  if ((!pager.empty || tooTall) && print.splitDialogue !== false) {
+    const reserve = r.wd && !r.more ? 0 : 1;
+    const availInside = pager.remaining - s - reserve;
+    const availBetween = pager.remaining - s - reserve;
     let best: { top: Line[]; bottom: Line[] } | undefined;
     let acc = 0;
     let dialogueAbove = false;
     for (let k = 0; k < parts.length; k++) {
       const above = partLines.slice(0, k).flat();
-      // Break between parts, never right after a parenthetical.
-      if (k > 0 && dialogueAbove && parts[k - 1].type !== 'parenthetical' && charLines.length + acc <= avail) {
+      if (k > 0 && dialogueAbove && (r.wd || parts[k - 1].type !== 'parenthetical') && charLines.length + acc <= availBetween) {
         const cand = { top: above, bottom: partLines.slice(k).flat() };
         if (!best || cand.top.length > best.top.length) best = cand;
       }
-      // Break inside a dialogue paragraph at a sentence start.
-      if (parts[k].type === 'dialogue') {
+      if (parts[k].type === 'dialogue' && !(r.wd && !dialogueAbove)) {
         for (const at of sentenceStarts(parts[k].text)) {
           const [pre, post] = splitAt(parts[k], at);
-          if (charLines.length + acc + pre.length <= avail) {
+          if (charLines.length + acc + pre.length <= availInside) {
             const cand = { top: [...above, ...pre], bottom: [...post, ...partLines.slice(k + 1).flat()] };
             if (!best || cand.top.length > best.top.length) best = cand;
           }
         }
-        dialogueAbove = true;
       }
+      if (parts[k].type === 'dialogue') dialogueAbove = true;
       acc += partLines[k].length;
     }
     if (best && best.bottom.length > 0) {
       pager.blank(s);
       pager.push(charLines);
       pager.push(best.top);
-      if (more) {
-        const spec = { ...character.spec, firstIndent: 0 };
-        pager.push([{ text: more, left: lineLeft(spec, more, false), kind: 'more', para: character.para, offset: -1, synthetic: true }]);
-      }
-      pager.newPage();
-      pager.push(contdLines(character, contd));
-      pager.push(best.bottom);
+      if (r.more) pager.push([moreLine(character, r.more)]);
+      continueSpeech(pager, character, best.bottom, r);
       return;
     }
   }
 
   pager.newPage();
+  const all = partLines.flat();
+  if (charLines.length + all.length <= pager.remaining) {
+    pager.push(charLines);
+    pager.push(all);
+    return;
+  }
+  // No sentence break fits: fill the page line by line, then continue with (MORE)/(CONT'D).
   pager.push(charLines);
-  partLines.forEach((l) => pager.push(l));
+  const room = Math.max(1, pager.remaining - (r.more ? 1 : 0));
+  pager.push(all.slice(0, room));
+  if (r.more) pager.push([moreLine(character, r.more)]);
+  continueSpeech(pager, character, all.slice(room), r);
 }
 
 export function paginate(paragraphs: Paragraph[], opts: LayoutOptions = {}): Layout {
@@ -482,9 +566,15 @@ export function paginate(paragraphs: Paragraph[], opts: LayoutOptions = {}): Lay
   slack = opts.charSlack ?? (print.grid === 'writerduet' ? 1 : 0);
   const units = buildUnits(paragraphs, specs, print);
   const pager = new Pager(paperOf(print).lines);
+  const rules: SpeechRules = {
+    more: print.more ?? MORE,
+    contd: print.contd ?? CONTD,
+    repeatCue: print.repeatCue !== false,
+    wd: print.grid === 'writerduet',
+  };
   units.forEach((u, k) => {
     if (u.kind === 'heading') placeHeading(pager, u.piece, units[k + 1]);
-    else if (u.kind === 'speech') placeSpeech(pager, u.character, u.parts, print);
+    else if (u.kind === 'speech') placeSpeech(pager, u.character, u.parts, print, rules);
     else placeOther(pager, u.piece, print);
   });
 

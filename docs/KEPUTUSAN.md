@@ -83,6 +83,24 @@ halaman) dicek: perilaku sudah benar atau sudah dites.
 - HAR WriterDuet pemilik berisi kode JavaScript WriterDuet dan token login (refresh token) di isi respons.
   Kode WriterDuet tidak dipakai/ditiru; perilakunya dipelajari dari PDF dan setting yang terlihat.
 
+## Referensi WriterDuet kedua (v0.4)
+
+`Tes1.fdx` (nebelholm, ekspor WriterDuet) + PDF-nya dari WriterDuet. Setelah alat banding mengabaikan nomor
+adegan di margin: halaman 1–13 identik; sisanya beda di potongan dialog. Aturan WriterDuet yang
+disimpulkan dari tiga potongan dialog di dua naskah (bukan dokumentasi WriterDuet):
+
+1. Kurung (`(beat)`) boleh di baris terakhir halaman.
+2. Kalau "(MORE)" mati, tidak ada baris yang dicadangkan untuknya.
+3. Paragraf dialog pertama setelah nama tokoh tidak dipotong di tengah; ucapan dipindah utuh.
+4. `TopOfNext="No"` (opsi "Tambahkan karakter di halaman berikutnya" mati) = nama tokoh tidak diulang.
+
+Hasil mode WriterDuet: PETUNJUK 446/446, nebelholm 538/538. Mode standar tetap konvensi Final Draft
+(kurung ikut dialognya, satu baris untuk (MORE), nama tokoh diulang).
+
+`(CONT'D)` otomatis: WriterDuet tidak mencetaknya di dua PDF itu, walau opsinya dicentang dan ada kasus
+jelas (OPA (V.O.) → aksi → OPA (V.O.)). Dugaan: WriterDuet menambahkannya saat mengetik (jadi teks),
+bukan saat mencetak; naskah impor tidak kena. Belum dicek.
+
 ## Pertanyaan terbuka
 
 - Apakah Final Draft menjaga elemen/atribut XML asing waktu menyimpan ulang `.fdx`? (UNVERIFIED, tes
@@ -109,6 +127,19 @@ watermark (Pro di WriterDuet), halaman judul, editor gelap.
 Belum: (CONTINUED) adegan atas/bawah halaman, nomor lanjutan adegan, penomoran huruf (12A) otomatis,
 kunci nomor adegan, kata sandi/kunci cetak PDF, spasi baris ketat/longgar (bukan standar), komentar,
 multikolom (AV).
+
+## Fitur Pro/Premium: sudah vs berikutnya (per v0.4)
+
+Sudah: watermark per penerima, mode mesin tik, cari & ganti, laporan (adegan/tokoh/lokasi/durasi, CSV),
+baca naskah bersuara per tokoh, mode revisi (set warna, *, RevisionID), halaman judul, nomor adegan,
+A4, header/footer, profil format (series, sitkom, teater, radio), Fountain.
+
+Berikutnya (urutan usulan): kartu adegan + papan beat (urutkan adegan dengan seret), dual dialogue
+berdampingan, catatan/komentar (ScriptNote FDX), kunci nomor adegan (12A) dan halaman (A/B),
+(CONTINUED) adegan, bandingkan dua draf, dialog alternatif (Alternates Final Draft), outline/sekuens,
+breakdown produksi (tag properti/kostum/lokasi + laporan), profil tokoh, target kata/halaman.
+Butuh server (tidak gratis tanpa biaya hosting): kolaborasi realtime, sync awan. PDF berpassword butuh
+pustaka enkripsi PDF (pdf-lib tidak punya).
 
 ## Rencana berikutnya (urutan kasar, per v0.2)
 

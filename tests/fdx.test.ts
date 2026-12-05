@@ -45,7 +45,7 @@ describe('parseFdx', () => {
   it('reads element settings, (MORE)/(CONT\'D) settings and the title page', () => {
     expect(script.elementOverrides?.scene).toMatchObject({ spaceBefore: 2, uppercase: true, underline: true, left: 1.5, right: 7.5 });
     expect(script.elementOverrides?.action).toMatchObject({ spaceBefore: 1, uppercase: false });
-    expect(script.print).toEqual({ more: '', contd: " (CONT'D)", autoContd: true });
+    expect(script.print).toEqual({ more: '', contd: " (CONT'D)", autoContd: true, repeatCue: true });
     expect(script.titlePage?.lines?.[0]).toMatchObject({ text: 'RUANG REDAKSI', align: 'center' });
   });
 
@@ -93,7 +93,7 @@ describe('serializeFdx', () => {
     const back = parseFdx(serializeFdx(script)).script;
     expect(back.elementOverrides?.dialogue).toMatchObject({ spacing: 2, right: 6 });
     expect(back.elementOverrides?.scene).toMatchObject({ underline: true, startsNewPage: true });
-    expect(back.print).toEqual({ more: '(MORE)', contd: " (CONT'D)", autoContd: true });
+    expect(back.print).toEqual({ more: '(MORE)', contd: " (CONT'D)", autoContd: true, repeatCue: true });
   });
 
   it('writes and reads A4 paper', () => {

@@ -20,7 +20,8 @@ Read `docs/KEPUTUSAN.md` first: agreed decisions, the Final Draft parity plan, o
   paragraph attributes. Unverified against Final Draft until calibrated with Final Draft PDFs.
 - Layout regression check against a reference PDF: `npx tsx tools/dump-layout.ts x.fdx > l.json &&
   python3 tools/compare_pdf.py ref.pdf l.json --skip <title pages>` (owner's files live in `private/`).
-  On the owner's WriterDuet PDF it must stay 446/446 with `AUTO_CONTD=off CHAR_SLACK=1`.
+  With `AUTO_CONTD=off WD=1` the owner's two WriterDuet PDFs must stay 446/446 (petunjuk) and 538/538
+  (nebelholm-writerduet, `--skip 2`).
 - Never re-render paragraphs while an IME composition is active (`view.composing`): it breaks phone
   keyboards.
 

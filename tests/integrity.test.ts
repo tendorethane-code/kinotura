@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parseFdx, serializeFdx } from '../src/fdx/fdx';
 import { docToParagraphs, schema, scriptToDoc } from '../src/editor/schema';
 import { uniqueIdsPlugin } from '../src/editor/view';
-import { MORE, cellCount, paginate, sentenceStarts, upperKeepLength, wrap, type Line } from '../src/layout/paginate';
+import { CONTD, MORE, cellCount, fallbackCellStarts, paginate, sentenceStarts, upperKeepLength, wrap, type Line } from '../src/layout/paginate';
 import { LINES_PER_PAGE } from '../src/model/elements';
 import { makeParagraph, paragraphText, type ElementType } from '../src/model/types';
 
@@ -145,5 +145,62 @@ describe('Pagination edge cases from the reviews', () => {
   it('keeps empty paragraphs and explicit line breaks on the grid', () => {
     const { pages } = paginate([P('action', 'Satu\n\nDua'), P('action', '')]);
     expect(pages[0].lines.map((l) => (l ? l.text : null))).toEqual(['Satu', '', 'Dua', null, '']);
+  });
+});
+
+describe('Second GPT review (v0.3)', () => {
+  it('keeps the order of unknown children around and inside <DualDialogue>', () => {
+    const out = roundTrip(fdx('<Paragraph Type="Action"><ExtraBefore/><DualDialogue><NoteBefore/><Paragraph Type="Character"><Text>ALICE</Text></Paragraph><NoteAfter/><Paragraph Type="Character"><Text>BOB</Text></Paragraph></DualDialogue><ExtraAfter/></Paragraph>'));
+    expect(out).toMatch(/<ExtraBefore\/><DualDialogue><NoteBefore\/><Paragraph Type="Character"><Text>ALICE<\/Text><\/Paragraph><NoteAfter\/><Paragraph Type="Character"><Text>BOB<\/Text><\/Paragraph><\/DualDialogue><ExtraAfter\/>/);
+  });
+
+  it('never splits graphemes of other scripts (Devanagari, Thai, Hebrew, kana)', () => {
+    for (const g of ['कि', 'กำ', 'שָׁ', 'か\u3099']) {
+      const lines = wrap(`${g}X`, 1);
+      expect(lines.map((l) => l.text)).toEqual([g, 'X']);
+    }
+  });
+
+  it('keeps combining marks and ZWJ sequences together without Intl.Segmenter', () => {
+    for (const g of ['e\u0301', 'कि', '👩‍👩‍👧', '👍🏽']) {
+      expect(fallbackCellStarts(`${g}X`)).toEqual([0, g.length, g.length + 1]);
+    }
+  });
+
+  it('continues a speech longer than a page with (MORE) and the cue on every page, from an empty page', () => {
+    const { pages } = paginate([P('character', 'BUDI'), P('dialogue', 'aku '.repeat(1500).trim())]);
+    expect(pages.length).toBeGreaterThan(2);
+    pages.forEach((page, i) => {
+      const lines = real(page.lines);
+      if (i > 0) expect(lines[0].text).toBe(`BUDI${CONTD}`);
+      if (i < pages.length - 1) expect(lines[lines.length - 1].text).toBe(MORE);
+    });
+  });
+
+  it('does not end a sentence inside "U.S." or "S.H."', () => {
+    const t = 'Dia bergabung dengan U.S. Army pada tahun itu. Ahmad, S.H. Datang. Mereka pergi.';
+    expect(sentenceStarts(t).map((i) => t.slice(i, i + 7))).toEqual(['Ahmad, ', 'Mereka ']);
+  });
+});
+
+describe('WriterDuet mode (inferred from the owner\'s two WriterDuet PDFs)', () => {
+  const fill = (n: number) => P('action', Array.from({ length: n }, (_, i) => `Baris ${String(i).padStart(2, '0')} ${'x'.repeat(50)}.`).join(' '));
+  const wd = { grid: 'writerduet' as const, more: '', contd: '', repeatCue: false };
+
+  it('may leave a parenthetical at the bottom and repeats no cue when told not to', () => {
+    const paras = [fill(50), P('character', 'OPA'), P('dialogue', 'Selamat malam.'), P('parenthetical', '(beat)'), P('dialogue', 'Tiga puluh dua tahun.')];
+    const { pages } = paginate(paras, { print: wd });
+    expect(real(pages[0].lines).slice(-1)[0].text).toBe('(beat)');
+    expect(real(pages[1].lines)[0].text).toBe('Tiga puluh dua tahun.');
+    // Final Draft convention: the parenthetical moves with its dialogue and the cue repeats.
+    const fd = paginate(paras, { print: { more: '', contd: " (CONT'D)" } });
+    expect(real(fd.pages[1].lines).map((l) => l.text).slice(0, 2)).toEqual(["OPA (CONT'D)", '(beat)']);
+  });
+
+  it('moves a speech whole rather than splitting its first dialogue paragraph', () => {
+    const paras = [fill(50), P('character', 'MBAH'), P('dialogue', 'Jam di pojok itu nggak pernah bohong. Petunjuk yang baik harus jujur soal kapan dia dibuat.')];
+    const { pages } = paginate(paras, { print: wd });
+    expect(real(pages[1].lines)[0].text).toBe('MBAH');
+    expect(real(pages[0].lines).slice(-1)[0].kind).toBe('action');
   });
 });
