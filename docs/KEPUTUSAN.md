@@ -26,6 +26,9 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 18 | Layout per paragraf = profil format → setting elemen dari .fdx (ElementSettings) → atribut paragraf (Alignment, LeftIndent, StartsNewPage...) | File pemilik membawa setting sendiri; harus dihormati |
 | 19 | (MORE)/(CONT'D) dan (CONT'D) otomatis ikut setting file (MoresAndContinueds) | WriterDuet ternyata tidak menerapkan (CONT'D) otomatis walau file bilang Yes; Kinotura ikut setting (perilaku Final Draft, UNVERIFIED), bisa dimatikan |
 | 20 | Lebar baris default 10 huruf/inci; opsi "Seperti WriterDuet" (+1 huruf per baris) | PDF WriterDuet dicetak Chromium dengan huruf ±0,097 in (bukan 0,1 in). Dengan opsi itu layout cocok 446/446 baris dan 16/16 halaman. Mana yang dipakai Final Draft: UNVERIFIED |
+| 21 | Tampilan **halaman** (seperti PDF/Page View Final Draft) bawaan di iPad/laptop; tampilan **alir** bawaan di HP; bisa diganti per perangkat. Zoom = ganti ukuran huruf (bukan scale), saat mencubit pakai transform | Permintaan pemilik (v0.5). Teks pas-lebar di HP cuma ±7 px, jadi alir tetap bawaan HP |
+| 22 | Dual dialogue: berdampingan saat dibaca, bertumpuk saat kursor di dalamnya; tidak dipotong antar halaman | Perilaku Final Draft (panduan FD13 §1.9.18, VERIFIED); dua kolom contenteditable rawan di keyboard HP |
+| 23 | Kartu adegan menulis `SceneProperties` hanya bila kartunya diubah | Title VERIFIED di file Final Draft; Summary/Color UNVERIFIED, jadi file yang tidak diubah tetap persis |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)
@@ -138,7 +141,11 @@ jadi tidak dipakai. WriterDuet: halaman harga dan blog resmi (cuplikan pencarian
   tersimpan tapi belum dipakai untuk layout/PDF Kinotura (kritik Gemini).
 - Risiko versi basi antar perangkat (tanpa sync): impor .fdx selalu bikin naskah baru, nggak menimpa.
   Perlu penanda "terakhir diekspor" (kritik Gemini).
-- Dual dialogue masih dihitung bertumpuk di pagination (kelebihan baris), belum berdampingan.
+- Lebar kolom dual dialogue (sekarang 1.5–4.4 in dan 4.6–7.5 in) belum dicek dengan PDF Final Draft.
+- Bentuk `<Summary>` dan atribut `Color` di `<SceneProperties>` untuk kartu adegan: UNVERIFIED (tes dengan
+  trial Final Draft: buka file Kinotura yang kartunya diisi).
+- Kecepatan di HP asli: diukur di Chromium dengan CPU 4x lebih lambat (naskah 131 halaman: median ketukan
+  ±35–50 ms, jeda pagination ±60–80 ms di luar jalur ngetik). Perlu dicoba pemilik di HP-nya.
 - Konvensi naskah Indonesia: `EXT.` vs `EKST.`, `CUT TO:` vs `POTONG KE:`. Kinotura menerima dua-duanya.
 - Keluhan pribadi pemilik terhadap Final Draft/WriterDuet: belum ada, dicatat di `docs/CATATAN-KESEL.md`.
 
@@ -152,14 +159,14 @@ Belum: (CONTINUED) adegan atas/bawah halaman, nomor lanjutan adegan, penomoran h
 kunci nomor adegan, kata sandi/kunci cetak PDF, spasi baris ketat/longgar (bukan standar), komentar,
 multikolom (AV).
 
-## Fitur Pro/Premium: sudah vs berikutnya (per v0.4)
+## Fitur Pro/Premium: sudah vs berikutnya (per v0.5)
 
 Sudah: watermark per penerima, mode mesin tik, cari & ganti, laporan (adegan/tokoh/lokasi/durasi, CSV),
-baca naskah bersuara per tokoh, mode revisi (set warna, *, RevisionID), halaman judul, nomor adegan,
-A4, header/footer, profil format (series, sitkom, teater, radio), Fountain.
+baca naskah bersuara per tokoh, mode revisi (set warna, *, RevisionID per potongan, <Revisions>), halaman
+judul, nomor adegan, A4, header/footer, profil format (series, sitkom, teater, radio), Fountain,
+**tampilan halaman + zoom, kartu adegan (seret untuk mengurutkan), dual dialogue berdampingan** (v0.5).
 
-Berikutnya (urutan usulan): kartu adegan + papan beat (urutkan adegan dengan seret), dual dialogue
-berdampingan, catatan/komentar (ScriptNote FDX), kunci nomor adegan (12A) dan halaman (A/B),
+Berikutnya (urutan usulan): papan beat, catatan/komentar (ScriptNote FDX), kunci nomor adegan (12A) dan halaman (A/B),
 (CONTINUED) adegan, bandingkan dua draf, dialog alternatif (Alternates Final Draft), outline/sekuens,
 breakdown produksi (tag properti/kostum/lokasi + laporan), profil tokoh, target kata/halaman.
 Butuh server (tidak gratis tanpa biaya hosting): kolaborasi realtime, sync awan. PDF berpassword butuh

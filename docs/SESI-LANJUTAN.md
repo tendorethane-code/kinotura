@@ -1,6 +1,6 @@
 # Serah-terima sesi (MULAI DI SINI)
 
-Terakhir diperbarui: 2026-12-05, akhir sesi pertama (v0.4 live). Sesi berikutnya: baca file ini sampai
+Terakhir diperbarui: 2026-12-08, akhir sesi kedua (v0.5 live). Sesi berikutnya: baca file ini sampai
 habis, lalu `CLAUDE.md` dan `docs/KEPUTUSAN.md`, lalu kerjakan **Antrean** dari atas.
 
 Transkrip lengkap sesi pertama (disaring, tanpa isi file naskah/email) ada di repo **private**
@@ -49,13 +49,13 @@ dari `ccr-62300ff0-4ggaor` pada 2026-12-05; dua branch itu isinya sama).
 
 | Repo | Branch | Status |
 | --- | --- | --- |
-| `tendorethane-code/kinotura` (publik, GitHub Pages) | `main` | v0.4 live di https://tendorethane-code.github.io/kinotura/ ; push ke main = tes + deploy otomatis |
+| `tendorethane-code/kinotura` (publik, GitHub Pages) | `main` | v0.5 live di https://tendorethane-code.github.io/kinotura/ ; push ke main = tes + deploy otomatis |
 | `tendorethane-code/making-something` (private) | `ccr-62300ff0-4ggaor` | baris Kinotura di README, catatan di CLAUDE.md, transkrip sesi di `sesi/` |
 | `tendorethane-code/bookmarklet-decrypt` (private, Recon Kit) | `claude/laporan-har-identitas` | laporan kebocoran data identitas di pembersih HAR (belum ada PR, belum ada perbaikan kode) |
 
 Sesi cloud baru: lampirkan repo yang dibutuhkan dengan `add_repo` (kinotura untuk kerja utama).
 
-## 3. Yang sudah ada (v0.4)
+## 3. Yang sudah ada (v0.5)
 
 Lihat README untuk daftar lengkap. Inti:
 - Editor ProseMirror; format film, series, sitkom multi-kamera, teater, radio/podcast; toolbar per format;
@@ -75,48 +75,50 @@ Lihat README untuk daftar lengkap. Inti:
 - Fitur Pro: cari & ganti, laporan (adegan/tokoh/lokasi/durasi, CSV), baca naskah bersuara (Web Speech),
   mode revisi (set warna), mode mesin tik, tema terang/gelap.
 - Simpan lokal IndexedDB + riwayat tiap 5 menit; tidak ada sync antar perangkat (pindah lewat .fdx).
-- 95 tes otomatis (`npm test`).
+- v0.5 (sesi 2026-12-08): mode revisi diperbaiki (lihat tabel review GPT v0.4 di bawah), tampilan
+  halaman seperti PDF + zoom (cubit/Ctrl+scroll/tombol), editor lebih ringan (pagination di Web Worker),
+  kartu adegan (seret untuk mengurutkan), dual dialogue berdampingan (Ctrl+D), opsi .fdx "Break Dialogue
+  and Action at Sentences", riset panduan Final Draft 13 (di `docs/KEPUTUSAN.md`).
+- 121 tes otomatis (`npm test`).
 
-## 4. Antrean (kerjakan berurutan; semuanya permintaan pemilik di akhir sesi pertama)
+## 4. Antrean (kerjakan berurutan)
 
-1. **Review GPT v0.4 (3 temuan, GPT bilang VERIFIED; cek dulu ke kode):**
-   - `revisionPlugin()` (`src/editor/view.ts`) tidak menandai perubahan tanpa pergeseran posisi
-     (ganti jenis elemen via setNodeMarkup, tambah/hapus bold). Perbaiki: bandingkan paragraf lama vs baru
-     (atribut/mark) selain StepMap. Tes: Aksi → Adegan, bold on/off.
-   - Paragraf FDX dengan beberapa RevisionID berbeda dilebur ke ID tertinggi (`parseParagraph` di
-     `src/fdx/fdx.ts`). Perbaiki: simpan RevisionID per run (atau rentang), tulis balik apa adanya; tes
-     round-trip `RevisionID="1"` + `RevisionID="2"`.
-   - `<Revisions>` di .fdx impor tidak dibaca ke `script.revisionMode`, dan shell impor tidak diperbarui
-     saat set aktif diubah. Perbaiki: `readRevisionMode`, perbarui `<Revisions>` di shell (jaga atribut
-     dan anak yang tidak dikenal).
-   - Gemini (tanpa akses kode) menebak: seleksi lintas paragraf, undo/redo, split/merge, ganti-semua dalam
-     mode revisi, berhenti di tengah baca naskah. Uji, jangan diterima mentah.
-2. **Kartu adegan** (seperti tab "Kartu" WriterDuet, buat versi lebih nyaman): satu kartu per adegan
-   (judul, ringkasan dari aksi pertama atau catatan, halaman, panjang 1/8, tokoh), urutkan ulang adegan
-   dengan seret (pindah blok paragraf), warna/label, papan beat opsional. Harus enak di HP dan iPad.
-3. **Dual dialogue berdampingan**: perintah buat/batalkan dual (dua ucapan berurutan), tampil dua kolom di
-   editor, PDF dua kolom (lebar kolom kira-kira 2.5" masing-masing, tinggi = kolom terpanjang),
-   pagination menghitung tinggi maksimum dua kolom. Data sudah ada (`dualGroup`, `dualWrapper`).
-4. **Riset Final Draft dan WriterDuet** (pemilik minta riset beneran, pakai WebSearch/web-fetch): daftar
-   fitur Pro/Premium keduanya, perilaku pagination yang terdokumentasi, format ElementSettings, lalu
-   perbarui `docs/KEPUTUSAN.md` (tandai sumber; VERIFIED hanya dengan sumber).
-5. **Setelan default terbaik siap pakai** (pemilik: "nyaman, siap pakai"): usulkan dan terapkan default
-   (mis. format film, Letter, nomor adegan on/off, CONT'D, saran on, deteksi on, tema ikut perangkat,
-   watermark default) dengan alasan; tanyakan pilihan yang memang selera lewat AskUserQuestion.
-6. **Panel proyek seperti WriterDuet** (screenshot pemilik): rel kiri ikon (Dokumen, Kartu, Komentar,
-   Analisis, Alat) + daftar dokumen proyek (naskah, Private Pad/catatan pribadi, Halaman Judul, + Tambah
-   dokumen). Buat versi Kinotura yang lebih nyaman: satu proyek bisa punya beberapa dokumen (naskah,
-   catatan, bible tokoh, outline), panel bisa disembunyikan, ramah HP.
-7. **Keamanan PDF** (Pro di WriterDuet): kata sandi buka, cegah cetak, cegah salin. pdf-lib tidak bisa
-   enkripsi: cari pustaka enkripsi PDF yang jalan di browser (cek lisensi dan ukuran), atau jelaskan batas.
-   Ingatkan: pembatasan cetak/salin di PDF bisa diakali; watermark per penerima tetap lapisan utama.
-8. Fitur Pro berikutnya (dari daftar di KEPUTUSAN): catatan/komentar (ScriptNote), kunci nomor adegan
-   (12A) dan halaman, (CONTINUED), bandingkan draf, dialog alternatif, breakdown produksi, profil tokoh,
-   target kata/halaman.
-9. **Repo bookmarklet-decrypt**: pemilik perlu memutuskan apakah email yang memang isi halaman situs ikut
+Selesai di sesi 2026-12-08: review GPT v0.4 (mode revisi), kartu adegan, dual dialogue berdampingan, riset
+Final Draft (panduan FD13), plus permintaan baru pemilik: tampilan halaman seperti PDF + zoom, dan kinerja.
+
+Hasil review GPT v0.4 (dicek dengan tes yang gagal di kode lama, `tests/revision.test.ts`):
+| Klaim | Hasil |
+| --- | --- |
+| GPT: ganti elemen tidak ditandai | Setengah salah: paragrafnya ketanda, tapi paragraf **sesudahnya** ikut ketanda (salah). Diperbaiki |
+| GPT: bold on/off tidak ditandai | Benar. Diperbaiki |
+| GPT: RevisionID campuran dilebur | Benar. Sekarang dijaga per potongan teks |
+| GPT: `<Revisions>` impor tidak dibaca/diperbarui | Benar. Diperbaiki; dibuat bila file belum punya |
+| Gemini: undo/redo | Benar (tanda nyangkut di 2 paragraf setelah undo). Diperbaiki |
+| Gemini: split/merge, seleksi lintas paragraf, ganti-semua | Salah: sudah benar di kode lama (dites) |
+| Gemini: berhenti di tengah baca naskah | Tidak relevan: baca naskah tidak mengubah dokumen |
+| Temuan sendiri | Enter di akhir baris menandai baris itu (salah); paragraf dihapus utuh tidak menandai apa pun (FD menandai) |
+
+Berikutnya:
+1. **Setelan default terbaik siap pakai** (pemilik: "nyaman, siap pakai"): usulkan dan terapkan default
+   (format film, Letter, nomor adegan, CONT'D, saran, deteksi, tema ikut perangkat, watermark default,
+   tampilan halaman/alir) dengan alasan; tanyakan yang selera lewat AskUserQuestion.
+2. **Panel proyek seperti WriterDuet**: rel kiri ikon (Dokumen, Kartu, Komentar, Analisis, Alat) + daftar
+   dokumen proyek (naskah, catatan pribadi, halaman judul, + tambah dokumen). Satu proyek beberapa dokumen,
+   panel bisa disembunyikan, ramah HP. Kartu adegan sudah ada: sambungkan ke rel ini.
+3. **Keamanan PDF** (kata sandi buka, cegah cetak/salin): pdf-lib tidak bisa enkripsi; cari pustaka yang
+   jalan di browser (lisensi, ukuran) atau jelaskan batas. Watermark tetap lapisan utama.
+4. Fitur Pro berikutnya (panduan FD13): papan beat, catatan/komentar (ScriptNote), kunci halaman + halaman
+   A/B + nomor adegan terkunci (12A) + Omit Scene, (CONTINUED) adegan, warna halaman revisi di PDF,
+   bandingkan draf (Script Compare), dialog alternatif (Add Alt), breakdown/tagging, profil tokoh, target
+   halaman, header/footer di tampilan halaman.
+5. Kinerja lanjutan bila pemilik merasa lag di HP-nya: jeda setelah pagination (±60–80 ms di CPU 4x
+   lebih lambat) bisa dikurangi dengan memperbarui widget halaman secara bertahap.
+6. **Repo bookmarklet-decrypt**: pemilik perlu memutuskan apakah email yang memang isi halaman situs ikut
    dihapus; lalu perbaiki `src/lib/secrets.js` (kategori identitas akun), `leftoverSecrets`, tes dengan
-   `test/fixtures/firebase-login.har.json`, versi 0.2.1 + CHANGELOG. Ikuti CLAUDE.md dan LANJUTAN.md repo
-   itu.
+   `test/fixtures/firebase-login.har.json`, versi 0.2.1 + CHANGELOG. Ikuti CLAUDE.md dan LANJUTAN.md repo itu.
+
+Yang perlu dicek pemilik/GPT (UNVERIFIED): lebar kolom dual dialogue, `<Summary>`/`Color` di
+`SceneProperties`, kecepatan di HP asli, cubit-zoom di iPad Safari (diuji hanya di emulasi Chromium).
 
 Tugas pemilik (ingatkan bila relevan): trial Final Draft untuk PDF referensi; cek apakah WriterDuet
 menambah (CONT'D) saat mengetik; uji Kinotura di HP/iPad/laptop asli; putuskan soal server untuk
@@ -131,6 +133,8 @@ regresi, minta pemilik mengunggah ulang lalu taruh di `private/` (di-ignore git)
 - `nebelholm-writerduet.fdx` (pemilik menyebutnya Tes1.fdx) + `nebelholm-writerduet.pdf` (PDF WriterDuet,
   2 halaman judul).
 - PDF/FDX nebelholm buatan Claude di percakapan lain: **bukan referensi profesional**, jangan dipakai.
+  Pemilik mengunggah `Nebelholm_Draf_1.fdx` (versi itu, 384 paragraf, 17 halaman) di sesi 2026-12-08: dipakai
+  hanya untuk uji tampilan/kinerja (digandakan 4x/8x = 66/131 halaman), bukan kalibrasi.
 
 Regresi:
 ```bash
@@ -158,6 +162,7 @@ ditambahkan saat mengetik).
 `src/fountain/fountain.ts` · `src/layout/paginate.ts` · `src/pdf/export.ts` · `src/editor/` (schema,
 commands, view = plugin halaman/id unik/revisi/baca/cari, suggest + suggest-plugin, find, tableread,
 active = profil aktif, prefs = preferensi perangkat) · `src/reports.ts` · `src/storage/db.ts` ·
-`src/main.ts` (UI) · `tools/` (dump-layout, compare_pdf.py, render-pdf) · `tests/` (vitest).
+`src/editor/zoom.ts` (tampilan halaman/alir + zoom) · `src/editor/scenes.ts` + `src/cards.ts` (kartu adegan) ·
+`src/layout/paginate.worker.ts` (pagination di worker) · `src/main.ts` (UI) · `tools/` (dump-layout, compare_pdf.py, render-pdf) · `tests/` (vitest).
 Uji UI: `KINOTURA_BASE=/ npx vite build --outDir <dir>` + `vite preview`, Playwright di ukuran HP
 (Pixel 7), iPad, desktop, dan mode gelap. Di emulasi HP, taruh kursor lewat Range DOM, bukan End/Ctrl+End.
