@@ -19,6 +19,9 @@
       <span class="brand">Kinotura</span>
       <input id="title" class="title" aria-label="Judul naskah" spellcheck="false" />
       <span id="status" class="status" aria-live="polite"></span>
+      <button id="btn-cards" class="icon-btn" aria-label="Kartu adegan" title="Kartu adegan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="3" y="13" width="8" height="7" rx="1.5" /><rect x="13" y="13" width="8" height="7" rx="1.5" /></svg>
+      </button>
       <button id="btn-view" class="icon-btn" aria-label="Tampilan halaman" title="Tampilan: halaman / alir" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /><path d="M10 12h5M10 15h5M10 18h3" /></svg>
       </button>
@@ -48,6 +51,15 @@
         <button type="button" id="zoom-in" aria-label="Perbesar">+</button>
       </div>
     </div>
+
+    <section id="cards" class="cards" aria-label="Kartu adegan" hidden>
+      <div class="cards-head">
+        <h2>Kartu adegan <span class="cards-count"></span></h2>
+        <p class="note">Seret ⠿ untuk mengurutkan. Ketuk judul untuk membuka adegannya.</p>
+        <button type="button" class="cards-close ghost">Tutup</button>
+      </div>
+      <div class="cards-scroll"><div class="cards-grid"></div></div>
+    </section>
 
     <div id="findbar" class="floatbar" hidden>
       <input id="find-q" placeholder="Cari" aria-label="Cari" />
@@ -81,6 +93,7 @@
         <button data-action="open">Buka .fdx / .fountain</button>
         <button data-action="save">Simpan .fdx</button>
         <button data-action="fountain">Ekspor Fountain</button>
+        <button data-action="cards">Kartu adegan</button>
         <button data-action="find">Cari &amp; ganti</button>
         <button data-action="report">Laporan naskah</button>
         <button data-action="read">Baca naskah (suara)</button>

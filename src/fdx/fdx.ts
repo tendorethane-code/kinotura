@@ -2,7 +2,7 @@ import { DOMParser, XMLSerializer, type Document, type Element, type Node } from
 import { BASE, elementFromFdx, profileOf, specsFor, type ElementSpec } from '../model/elements';
 import { REVISION_SETS } from '../model/revisions';
 import { titleLinesFromFields } from '../model/titlepage';
-import { newId, type DualWrapper, type ElementType, type Paragraph, type PrintSettings, type Run, type Script, type TitleLine } from '../model/types';
+import { newId, type DualWrapper, type ElementType, type Paragraph, type PrintSettings, type Run, type SceneCard, type Script, type TitleLine } from '../model/types';
 
 // FDX is Final Draft's XML format. There is no public official schema: this reader handles the
 // structure seen in real files (FinalDraft > Content > Paragraph[Type] > Text) and keeps whatever
@@ -75,6 +75,66 @@ function parseRun(text: Element): Run {
   return run;
 }
 
+/** #RRRRGGGGBBBB (Final Draft, 16 bits per channel) or #RRGGBB → #rrggbb. */
+function colorFromFdx(v: string | null): string | undefined {
+  const m = /^#([0-9a-f]{12}|[0-9a-f]{6})$/i.exec(v ?? '');
+  if (!m) return undefined;
+  const h = m[1].toLowerCase();
+  return h.length === 6 ? `#${h}` : `#${h.slice(0, 2)}${h.slice(4, 6)}${h.slice(8, 10)}`;
+}
+const colorToFdx = (c: string) => `#${[1, 3, 5].map((i) => c.slice(i, i + 2).toUpperCase().repeat(2)).join('')}`;
+
+/**
+ * <SceneProperties Title Color><Summary><Paragraph><Text>… → scene card. Title is in files Final Draft
+ * wrote (VERIFIED); Summary and Color follow other FDX tools (UNVERIFIED against Final Draft).
+ */
+function readSceneCard(sp: Element): SceneCard | undefined {
+  const card: SceneCard = {};
+  const title = sp.getAttribute('Title');
+  if (title) card.title = title;
+  const color = colorFromFdx(sp.getAttribute('Color'));
+  if (color && color !== '#ffffff' && color !== '#000000') card.color = color;
+  const sum = childElements(sp).find((c) => c.nodeName === 'Summary');
+  if (sum) {
+    const text = childElements(sum)
+      .filter((c) => c.nodeName === 'Paragraph')
+      .map((par) => childElements(par).filter((t) => t.nodeName === 'Text').map((t) => t.textContent ?? '').join(''))
+      .join('\n')
+      .trim();
+    if (text) card.summary = text;
+  }
+  return Object.keys(card).length ? card : undefined;
+}
+
+/** The scene heading's SceneProperties with the card written in (other attributes and children kept). */
+function writeSceneCard(doc: Document, p: Paragraph): string[] {
+  const extra = [...(p.extraXml ?? [])];
+  const at = extra.findIndex((x) => /^<SceneProperties[\s/>]/.test(x));
+  const sp = at >= 0 ? parseXml(extra[at]).documentElement! : doc.createElement('SceneProperties');
+  const card = p.card ?? {};
+  if (card.title) sp.setAttribute('Title', card.title);
+  else if (sp.hasAttribute('Title')) sp.setAttribute('Title', '');
+  if (card.color) sp.setAttribute('Color', colorToFdx(card.color));
+  else sp.removeAttribute('Color');
+  for (const old of childElements(sp).filter((c) => c.nodeName === 'Summary')) sp.removeChild(old);
+  if (card.summary?.trim()) {
+    const sum = sp.ownerDocument!.createElement('Summary');
+    for (const line of card.summary.trim().split('\n')) {
+      const par = sp.ownerDocument!.createElement('Paragraph');
+      par.setAttribute('Type', 'Action');
+      const t = sp.ownerDocument!.createElement('Text');
+      t.appendChild(sp.ownerDocument!.createTextNode(line));
+      par.appendChild(t);
+      sum.appendChild(par);
+    }
+    sp.appendChild(sum);
+  }
+  const xml = new XMLSerializer().serializeToString(sp);
+  if (at >= 0) extra[at] = xml;
+  else extra.unshift(xml);
+  return extra;
+}
+
 function parseParagraph(el: Element, serializer: XMLSerializer, dualGroup?: number): Paragraph {
   const fdxType = el.getAttribute('Type');
   const known = elementFromFdx(fdxType);
@@ -104,6 +164,11 @@ function parseParagraph(el: Element, serializer: XMLSerializer, dualGroup?: numb
     }
   }
   if (extraXml.length) p.extraXml = extraXml;
+  if (known === 'scene') {
+    const sp = childElements(el).find((c) => c.nodeName === 'SceneProperties');
+    const card = sp && readSceneCard(sp);
+    if (card) p.card = card;
+  }
   // Final Draft marks revised text with RevisionID on its runs. When every run has the same one it
   // becomes the paragraph's revision; when they differ, each run keeps its own (written back as is)
   // and the paragraph shows the latest.
@@ -319,10 +384,12 @@ function buildParagraph(doc: Document, p: Paragraph): Element {
     if (text) t.appendChild(doc.createTextNode(text));
     return t;
   };
-  const extras = p.extraXml ?? [];
+  const newProps = !!p.card?.edited && !(p.extraXml ?? []).some((x) => /^<SceneProperties[\s/>]/.test(x));
+  const extras = p.card?.edited ? writeSceneCard(doc, p) : p.extraXml ?? [];
+  const childOrder = newProps && p.childOrder ? `X${p.childOrder}` : p.childOrder;
   // Default order: unknown elements first, then the text. With a recorded order the elements go
   // back between the runs where they were; runs added or merged by editing fill in at the end.
-  const order = p.childOrder ?? 'X'.repeat(extras.length) + 'T'.repeat(runs.length);
+  const order = childOrder ?? 'X'.repeat(extras.length) + 'T'.repeat(runs.length);
   let r = 0;
   let x = 0;
   for (const token of order) {

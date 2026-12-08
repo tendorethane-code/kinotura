@@ -6,6 +6,8 @@ import { paragraphText, type Paragraph, type PrintSettings } from './model/types
 // length in eighths, characters with speeches and words, locations, and an estimated running time.
 
 export interface SceneRow {
+  /** Index of the scene heading paragraph. */
+  para: number;
   number: string;
   heading: string;
   page: number;
@@ -89,7 +91,7 @@ export function buildReport(paragraphs: Paragraph[], layout: Layout, print: Prin
     const text = paragraphText(p);
     words += countWords(text);
     if (p.type === 'scene') {
-      current = { number: p.extraAttrs?.Number || String(scenes.length + 1), heading: text.toUpperCase(), page: firstPage.get(i) ?? 1, eighths: 0, characters: [] };
+      current = { para: i, number: p.extraAttrs?.Number || String(scenes.length + 1), heading: text.toUpperCase(), page: firstPage.get(i) ?? 1, eighths: 0, characters: [] };
       scenes.push(current);
       sceneLines.push(0);
       const { setting, location, time } = parseHeading(text);

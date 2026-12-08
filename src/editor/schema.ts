@@ -24,6 +24,7 @@ export const schema = new Schema({
         extraBefore: { default: null },
         childOrder: { default: null },
         revision: { default: null },
+        card: { default: null },
       },
       // id and FDX data are written to the DOM too, so cut/paste inside the editor (moving a scene)
       // keeps them. Duplicates from copy/paste are renumbered by uniqueIdsPlugin.
@@ -50,12 +51,13 @@ export const schema = new Schema({
               extraBefore: fdx.extraBefore ?? null,
               childOrder: fdx.childOrder ?? null,
               revision: el.dataset.rev ? Number(el.dataset.rev) : null,
+              card: fdx.card ?? null,
             };
           },
         },
       ],
       toDOM: (node) => {
-        const { type, id, rawType, extraAttrs, extraXml, dualGroup, dualWrapper, extraBefore, childOrder, revision } = node.attrs;
+        const { type, id, rawType, extraAttrs, extraXml, dualGroup, dualWrapper, extraBefore, childOrder, revision, card } = node.attrs;
         const align = extraAttrs?.Alignment?.toLowerCase();
         const newPage = extraAttrs?.StartsNewPage?.toLowerCase() === 'yes';
         const attrs: Record<string, string> = {
@@ -69,8 +71,9 @@ export const schema = new Schema({
           attrs['data-rev'] = String(revision);
           attrs.style = `${attrs.style ? attrs.style + ';' : ''}--rev:${revisionSet(revision)?.color ?? '#888'}`;
         }
-        if (rawType || extraAttrs || extraXml || dualGroup || dualWrapper || extraBefore || childOrder) {
-          attrs['data-fdx'] = JSON.stringify({ rawType, extraAttrs, extraXml, dualGroup, dualWrapper, extraBefore, childOrder });
+        if (card?.color) attrs.style = `${attrs.style ? attrs.style + ';' : ''}--card:${card.color}`;
+        if (rawType || extraAttrs || extraXml || dualGroup || dualWrapper || extraBefore || childOrder || card) {
+          attrs['data-fdx'] = JSON.stringify({ rawType, extraAttrs, extraXml, dualGroup, dualWrapper, extraBefore, childOrder, card });
         }
         return ['p', attrs, 0];
       },
@@ -129,6 +132,7 @@ export function scriptToDoc(script: Script): PMNode {
           extraBefore: p.extraBefore ?? null,
           childOrder: p.childOrder ?? null,
           revision: p.revision ?? null,
+          card: p.card ?? null,
         },
         p.runs.map(runToNode).filter((n): n is PMNode => n !== null),
       ),
@@ -165,6 +169,7 @@ export function docToParagraphs(doc: PMNode): Paragraph[] {
     if (a.extraBefore) p.extraBefore = a.extraBefore;
     if (a.childOrder) p.childOrder = a.childOrder;
     if (a.revision) p.revision = a.revision;
+    if (a.card) p.card = a.card;
     out.push(p);
   });
   return out;

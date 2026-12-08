@@ -270,7 +270,7 @@ function pasteWholeParagraphs(view: EditorView, slice: Slice): boolean {
 function sameParagraph(a: PMNode, b: PMNode): boolean {
   if (!a.content.eq(b.content)) return false;
   for (const k of Object.keys(a.attrs)) {
-    if (k === 'revision') continue;
+    if (k === 'revision' || k === 'card') continue; // a card note is not a script revision
     if (JSON.stringify(a.attrs[k]) !== JSON.stringify(b.attrs[k])) return false;
   }
   return true;

@@ -17,6 +17,7 @@ import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
 import { active } from './editor/active';
 import { applyTheme, prefs, setPrefs } from './editor/prefs';
 import { initZoom, isPageView } from './editor/zoom';
+import { initCards } from './cards';
 import { parseFountain, serializeFountain } from './fountain/fountain';
 import { pickFdx, safeFileName, saveFdx, savePdf, saveText, type FsFileHandle } from './fileio';
 import { paginate, type Layout } from './layout/paginate';
@@ -90,6 +91,18 @@ for (const [id, fn] of [['#zoom-in', () => zoom.step(1)], ['#zoom-out', () => zo
   b.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the keyboard up
   b.addEventListener('click', fn);
 }
+
+// ---------- scene cards ----------
+
+const cards = initCards($('#cards'), {
+  view: () => view,
+  paragraphs: () => paras(),
+  layout: () => layout,
+  print: () => current?.script.print ?? {},
+  jump: (i) => view && jumpToParagraph(view, i),
+  say: (m) => say(m),
+});
+$('#btn-cards').addEventListener('click', () => (cards.isOpen() ? cards.close() : cards.open()));
 
 // ---------- feedback ----------
 
@@ -240,6 +253,7 @@ function openInEditor(rec: StoredScript): void {
     onCursor: renderToolbar,
     onLayout(l) {
       layout = l;
+      cards.refresh();
       renderScenes();
     },
   });
@@ -751,6 +765,7 @@ const ACTIONS: Record<string, () => unknown> = {
   report: actionReport,
   read: actionRead,
   revision: actionRevision,
+  cards: () => cards.open(),
   library: actionLibrary,
   new: actionNew,
   open: actionOpen,

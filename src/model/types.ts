@@ -118,6 +118,17 @@ export interface Paragraph {
    * "T" = next text run, "X" = next extraXml element. Absent when all extras came first.
    */
   childOrder?: string;
+  /** Scene card of a scene heading (Final Draft index card): title, summary, colour. */
+  card?: SceneCard;
+}
+
+export interface SceneCard {
+  title?: string;
+  summary?: string;
+  /** #rrggbb */
+  color?: string;
+  /** Changed in Kinotura: the .fdx SceneProperties is updated on save (otherwise kept as it was). */
+  edited?: boolean;
 }
 
 export interface DualWrapper {
