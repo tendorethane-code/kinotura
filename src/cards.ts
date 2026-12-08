@@ -34,13 +34,13 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
   const count = root.querySelector<HTMLElement>('.cards-count')!;
   let menuFor: string | null = null;
 
+  let renderGen = 0;
   const render = () => {
     const ps = host.paragraphs();
     const layout = host.layout();
     const rows = layout ? buildReport(ps, layout, host.print()).scenes : [];
     count.textContent = rows.length ? `${rows.length} scenes` : '';
-    const frag = document.createDocumentFragment();
-    rows.forEach((row, k) => {
+    const makeCard = (row: (typeof rows)[number], k: number): HTMLElement => {
       const p = ps[row.para];
       const card: SceneCard = p.card ?? {};
       // Summary placeholder: the first action of the scene.
@@ -77,9 +77,25 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
       el.querySelector('.card-meta')!.textContent = `hal. ${row.page} · ${formatEighths(row.eighths)}`;
       el.querySelector('.card-cast')!.textContent = row.characters.join(', ');
       if (menuFor === p.id) el.appendChild(menu(card, k, rows.length));
-      frag.appendChild(el);
-    });
+      return el;
+    };
+    // A feature-length script has 200+ scenes: building every card at once froze the phone for half a second
+    // (measured). The first cards appear at once, the rest follow in small batches between frames.
+    const gen = ++renderGen;
+    const FIRST = 20;
+    const BATCH = 40;
+    const frag = document.createDocumentFragment();
+    rows.slice(0, FIRST).forEach((row, k) => frag.appendChild(makeCard(row, k)));
     grid.replaceChildren(frag);
+    let next = FIRST;
+    const more = () => {
+      if (gen !== renderGen || next >= rows.length) return;
+      const f = document.createDocumentFragment();
+      for (const end = Math.min(rows.length, next + BATCH); next < end; next++) f.appendChild(makeCard(rows[next], next));
+      grid.appendChild(f);
+      setTimeout(more, 0);
+    };
+    setTimeout(more, 0);
     if (!rows.length) grid.innerHTML = '<p class="cards-empty">Belum ada scene. Tulis judul scene (INT./EXT.) di naskah, kartunya muncul di sini.</p>';
   };
 

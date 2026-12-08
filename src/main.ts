@@ -1000,7 +1000,9 @@ async function actionReport(): Promise<void> {
   if (!current) return;
   await flushSave();
   const s = currentScript();
-  const l = paginate(paras(), { specs: specsFor(s), print: s.print });
+  // The editor already holds an up-to-date layout of this script: reuse it instead of paginating 100+ pages
+  // again on every open (that made the report slow to appear on phones).
+  const l = layout ?? paginate(paras(), { specs: specsFor(s), print: s.print });
   report = buildReport(paras(), l, s.print);
   renderReport();
   dlgReport.showModal();

@@ -220,6 +220,10 @@ memperlambat (beda dgn angka sesi lama ±50 ms: kondisi mesin). :has() dan kartu
 Tetap terasa di HP lambat → BERIKUTNYA: profil per ketukan (dugaan: revisionPlugin/uniqueIds/dekorasi halaman O(n)
 per transaksi), tanyakan pemilik lag-nya di mana (mengetik, scroll, zoom, buka panel). BELUM: pengatur overlay tunggal.
 
+Ukur buka panel (openperf.cjs, Pixel 7, CPU 4×, 131 hal./240 scene), sebelum → sesudah: Cards 430–690 → 160–190 ms
+(render bertahap 20 + 40/batch, content-visibility pada kartu), Laporan 280–550 → ~220 ms (pakai layout editor, tidak
+paginate ulang), menu ~60–100 ms, Pengaturan ~100 ms. Sisa biaya dialog = hitung ulang gaya seluruh naskah di belakang
+dialog modal (tanpa editor: 30–60 ms) → kandidat berikutnya (UNVERIFIED penyebab persis: inert/top layer).
 Jawaban pemilik (dialog): lag paling terasa saat **buka panel/dialog**; isi pengganti "Naskah terbaru": minta ide lain yang
 berguna, inovatif, kreatif, efektif (belum memilih).
 
