@@ -1,6 +1,6 @@
 # Serah-terima sesi (MULAI DI SINI)
 
-Terakhir diperbarui: 2026-12-08, akhir sesi kedua (v0.5 live). Sesi berikutnya: baca file ini sampai
+Terakhir diperbarui: 2026-12-08, akhir sesi kedua (v0.6 live). Daftar lengkap sampai final: `docs/ROADMAP.md`. Sesi berikutnya: baca file ini sampai
 habis, lalu `CLAUDE.md` dan `docs/KEPUTUSAN.md`, lalu kerjakan **Antrean** dari atas.
 
 Transkrip lengkap sesi pertama (disaring, tanpa isi file naskah/email) ada di repo **private**
@@ -49,7 +49,7 @@ dari `ccr-62300ff0-4ggaor` pada 2026-12-05; dua branch itu isinya sama).
 
 | Repo | Branch | Status |
 | --- | --- | --- |
-| `tendorethane-code/kinotura` (publik, GitHub Pages) | `main` | v0.5 live di https://tendorethane-code.github.io/kinotura/ ; push ke main = tes + deploy otomatis |
+| `tendorethane-code/kinotura` (publik, GitHub Pages) | `main` | v0.6 live di https://tendorethane-code.github.io/kinotura/ ; push ke main = tes + deploy otomatis |
 | `tendorethane-code/making-something` (private) | `ccr-62300ff0-4ggaor` | baris Kinotura di README, catatan di CLAUDE.md, transkrip sesi di `sesi/` |
 | `tendorethane-code/bookmarklet-decrypt` (private, Recon Kit) | `claude/laporan-har-identitas` | laporan kebocoran data identitas di pembersih HAR (belum ada PR, belum ada perbaikan kode) |
 
@@ -79,7 +79,11 @@ Lihat README untuk daftar lengkap. Inti:
   halaman seperti PDF + zoom (cubit/Ctrl+scroll/tombol), editor lebih ringan (pagination di Web Worker),
   kartu adegan (seret untuk mengurutkan), dual dialogue berdampingan (Ctrl+D), opsi .fdx "Break Dialogue
   and Action at Sentences", riset panduan Final Draft 13 (di `docs/KEPUTUSAN.md`).
-- 121 tes otomatis (`npm test`).
+- v0.6: temuan review GPT v0.5 (IME + revisi, Summary kartu, dual kepanjangan, worker gagal, anchor
+  cubit), uji pemilik (zoom tanpa keyboard, kunci ketik, nomor adegan/halaman di editor, dual lebih
+  jelas), kerapian (menu, pengaturan dengan penjelasan, sambutan + tema, kartu berwarna).
+- Regresi WriterDuet dicek ulang dengan file pemilik (diunggah 2026-12-08): 446/446 dan 538/538.
+- 124 tes otomatis (`npm test`).
 
 ## 4. Antrean (kerjakan berurutan)
 
@@ -98,7 +102,7 @@ Hasil review GPT v0.4 (dicek dengan tes yang gagal di kode lama, `tests/revision
 | Gemini: berhenti di tengah baca naskah | Tidak relevan: baca naskah tidak mengubah dokumen |
 | Temuan sendiri | Enter di akhir baris menandai baris itu (salah); paragraf dihapus utuh tidak menandai apa pun (FD menandai) |
 
-Berikutnya:
+Berikutnya: urutan ditentukan pemilik dari `docs/ROADMAP.md` (item bertanda (v1) dulu). Daftar lama:
 1. **Setelan default terbaik siap pakai** (pemilik: "nyaman, siap pakai"): usulkan dan terapkan default
    (format film, Letter, nomor adegan, CONT'D, saran, deteksi, tema ikut perangkat, watermark default,
    tampilan halaman/alir) dengan alasan; tanyakan yang selera lewat AskUserQuestion.
