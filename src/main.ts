@@ -399,10 +399,11 @@ function renderScenes(): void {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.dataset.para = String(it.i);
-    b.innerHTML = '<span class="num"></span><span class="txt"></span><span class="pg"></span>';
+    b.innerHTML = '<span class="num"></span><span class="sc-body"><span class="txt"></span><span class="pg"></span></span>';
     (b.querySelector('.num') as HTMLElement).textContent = it.label;
     (b.querySelector('.txt') as HTMLElement).textContent = it.text;
-    (b.querySelector('.pg') as HTMLElement).textContent = it.page;
+    (b.querySelector('.pg') as HTMLElement).textContent = it.page ? `Halaman ${it.page}` : '';
+    b.title = `${it.text}${it.page ? ` (mulai di halaman ${it.page})` : ''}`;
     li.appendChild(b);
     frag.appendChild(li);
   }
@@ -1079,6 +1080,29 @@ document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) =>
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((b) =>
   b.addEventListener('click', () => (b.closest('dialog') as HTMLDialogElement).close()),
 );
+// Android Chrome sometimes leaves part of a scrolled dialog unpainted (seen on the owner's phone after picking a
+// format; not reproducible in desktop emulation). After a change, an opened/closed section or a scroll, nudge
+// the dialog to repaint on the next frame. Root cause UNVERIFIED; this is a workaround.
+if (matchMedia('(pointer: coarse)').matches) {
+  document.querySelectorAll<HTMLDialogElement>('dialog').forEach((d) => {
+    let queued = false;
+    const kick = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        d.style.outline = '1px solid transparent';
+        requestAnimationFrame(() => {
+          d.style.outline = '';
+          queued = false;
+        });
+      });
+    };
+    d.addEventListener('change', kick);
+    d.addEventListener('toggle', kick, true);
+    d.addEventListener('scroll', kick, { capture: true, passive: true });
+  });
+}
+
 document.querySelectorAll('dialog').forEach((d) =>
   d.addEventListener('click', (e) => {
     if (e.target === d) d.close();

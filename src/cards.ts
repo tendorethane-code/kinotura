@@ -230,7 +230,8 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
     railBtn()?.setAttribute('aria-pressed', 'false');
     root.hidden = true;
     document.body.classList.remove('cards-open');
-    host.view()?.focus();
+    // On touch screens focusing the editor pops the keyboard up: only refocus with a mouse/trackpad.
+    if (matchMedia('(pointer: fine)').matches) host.view()?.focus();
   }
   root.querySelector('.cards-close')!.addEventListener('click', close);
   root.addEventListener('keydown', (e) => {

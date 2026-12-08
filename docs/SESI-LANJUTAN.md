@@ -217,6 +217,12 @@ terbit (sumber quoteunquoteapps.com/highland-pro/highland-format); importer defe
 GPT: tidak ada bug Chromium yang persis cocok; layer promotion bisa memperburuk. Gemini: mekanisme tile/select = dugaan.
 Saran: satu state machine untuk overlay HP (drawer, Cards, dialog) daripada closeCards ad-hoc; tes renumber undo/redo/ekspor.
 
+Status 01:55: (3) ✅ laci HP terbuka DI ATAS Cards (rel saja, Cards tetap & tersorot; pilih item lain baru Cards tutup;
+tutup Cards tidak memfokus editor di layar sentuh → keyboard tidak muncul); (4) ✅ daftar Scenes: badge nomor + "Halaman N";
+(1) 🟡 penangkal ke-2: translateZ dibuang (GPT: bisa memperburuk), dialog "disenggol" repaint setelah change/toggle/scroll
+di layar sentuh, deskripsi format hanya untuk format terpilih (dialog lebih pendek) — tetap UNVERIFIED sampai dicek pemilik;
+(2) ⬜ desain ulang panel Dokumen, daftar Pengaturan, Laporan: BERIKUTNYA; (5) dijawab di chat (tabel fitur FD).
+
 **PESAN PEMILIK 2026-12-09 ~01:10 WIB (5 screenshot HP + file PEMULIHAN-KONTEKS-kinotura_1.md):**
 Pemilik marah: Claude menganggap enteng pemadatan, lupa kerjaan & protes sebelumnya. File pemulihan (dibuat sesi lain dari
 list_events, 2113 event) ada di uploads sesi: `6af07cc8-PEMULIHAN-KONTEKS-kinotura_1.md`; isinya pesan pemilik apa
