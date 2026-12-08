@@ -117,6 +117,11 @@ Varian lengan clapper sudah dibuat dan dikirim: `docs/desain/kinotura-logo-k-cla
 K1 Clapper Penuh (dua lengan bergaris, terbuka dari engsel), K2 Clapper Atas (bawah polos), K3 Clapper Lebar (tongkat
 lebih tebal, bingkai tipis), K4 tanpa bingkai. Rekomendasi gw: **K3** untuk ikon app; untuk favicon 16px pakai versi
 lengan polos (logo responsif) karena garis clapper jadi noise di 16px. Menunggu pilihan pemilik.
+**LOGO FINAL DIPILIH: K2 "Clapper Atas"** (K Kursor: batang I-beam krem, lengan atas tongkat clapper amber bergaris,
+lengan bawah amber polos, dalam sudut bingkai krem; SVG di `docs/desain/logo-k-clapper.html`, entri K2). Untuk 16px
+pertimbangkan versi lengan polos (B×C 1) bila garis jadi noise. **Fitur struktur dikerjakan SETELAH pass desain**;
+pemilik mau SEMUA: Peta Cerita + Target vs Nyata, Jejak Tokoh + statistik, Structure Lines + Beat Board,
+Inklusivitas (traits & grafik), dan bertanya "apalagi?". Pemilik sedang meneruskan blok GPT/Gemini soal fitur struktur.
 **PERMINTAAN BARU pemilik (2026-12-08):** fitur struktur ala Final Draft 13 tapi "versi kita, lebih enak, mudah
 dimengerti, inovatif, terobosan": **Navigator 2.0** (outline langsung di navigator, edit judul scene, statistik
 inklusivitas), **Character Development Tools** (screen time per tokoh, seberapa sering tokoh berinteraksi, suara
