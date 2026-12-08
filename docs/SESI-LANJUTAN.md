@@ -151,6 +151,8 @@ Inklusivitas (traits & grafik), dan bertanya "apalagi?". Pemilik sedang menerusk
   kemiripan isi, item yatim jangan dihapus (minta tautkan ulang); scrubber `touch-action: none`; Drive: `baseRevision`
   + `lastSyncedHash`. Pertanyaan Gemini (belum dijawab): cold open & ghost beat; rekonsiliasi impor ulang; pemisahan
   token tema UI dari kertas/PDF.
+Hasil riset struktur + produksi: `docs/RISET-STRUKTUR-PRODUKSI.md` (FD13 Quick Start + produk + panduan;
+StudioBinder; Movie Magic Scheduling). GPT benar soal urutan token Style (VERIFIED: `styleOf()` urutan tetap).
 **PERMINTAAN BARU pemilik (2026-12-08):** fitur struktur ala Final Draft 13 tapi "versi kita, lebih enak, mudah
 dimengerti, inovatif, terobosan": **Navigator 2.0** (outline langsung di navigator, edit judul scene, statistik
 inklusivitas), **Character Development Tools** (screen time per tokoh, seberapa sering tokoh berinteraksi, suara
