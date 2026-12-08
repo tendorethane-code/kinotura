@@ -208,7 +208,7 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
 
 Status 02:20: ✅ panel Dokumen diisi kartu proyek (format, disimpan kapan, halaman/scene/tokoh/±menit) + "Naskah terbaru"
 (3 naskah lain, sekali ketuk buka); ✅ Pengaturan: opsi on/off jadi saklar di baris; label tema seragam "Ikut perangkat".
-SISA: Laporan versi HP (daftar kartu), pengatur overlay tunggal (state + tes transisi + tombol Back), sisa teks UI.
+✅ Laporan di HP: baris tabel jadi kartu (nomor badge, judul, label: nilai). SISA: pengatur overlay tunggal (state + tes transisi + tombol Back), sisa teks UI.
 **PESAN PEMILIK 2026-12-09 ~02:20 WIB:** panel Dokumen (bagian bawah kosong) dan Pengaturan → Tampilan "kurang sreg,
 terlalu kosong, sepi" → isi dengan informasi yang berguna (ringkasan naskah, naskah terbaru) dan kontrol yang lebih kaya
 (saklar). "gas" = lanjut: Laporan versi HP, satu pengatur overlay, sisa teks UI.
