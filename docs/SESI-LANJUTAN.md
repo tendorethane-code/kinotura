@@ -122,6 +122,35 @@ lengan bawah amber polos, dalam sudut bingkai krem; SVG di `docs/desain/logo-k-c
 pertimbangkan versi lengan polos (B×C 1) bila garis jadi noise. **Fitur struktur dikerjakan SETELAH pass desain**;
 pemilik mau SEMUA: Peta Cerita + Target vs Nyata, Jejak Tokoh + statistik, Structure Lines + Beat Board,
 Inklusivitas (traits & grafik), dan bertanya "apalagi?". Pemilik sedang meneruskan blok GPT/Gemini soal fitur struktur.
+**PERMINTAAN BARU pemilik (2026-12-08, lanjutan):**
+- Pemilik menegur: **riset harus benar-benar** (situs resmi Final Draft, semua halaman terkait, sumber lain), bukan
+  hanya dari panduan PDF. FD13 memang versi baru. Minta **prompt lengkap untuk Gemini** supaya Gemini merangkum
+  seluruh isi video YouTube Final Draft (Gemini bisa membaca video YT).
+- Fitur produksi baru yang diminta: **Script Breakdown** (untuk astrada/AD), **Call Sheet**, **Shooting Schedule**.
+  Konsekuensi: **format impor/ekspor dan jenis file harus lebih luas** (riset format: Movie Magic Scheduling .sex
+  yang diekspor FD13, CSV, .docx, PDF impor, Celtx/Fade In/Highland, dll.).
+- Pemilik setuju arah: "kita menciptakan solusi dan inovasi dari masalah tsb".
+- **Review GPT (commit 04eaaaf):** VERIFIED skor nomor scene khusus PDF, coret (catatan: urutan token Style gabungan
+  bisa berubah, jangan klaim byte-for-byte), data Kinotura-only, Hal. baru di ucapan. **Temuan terbuka:**
+  `serializeFountain()` menulis `===` sebelum dialog/parens bila StartsNewPage impor menempel di bagian ucapan;
+  harus dinormalisasi ke cue saat serialisasi (tanpa mengubah model, tanpa `===` ganda) + 2 tes. Tes Kapital + revisi
+  (6 kasus), matriks ekspor 7 kombinasi + notes kosong/panjang, semua mati = tidak ekspor, batal = tidak ada pesan
+  sukses. Saran desain: token semantik, hierarki layar, state interaksi, tipografi naskah tidak boleh tersentuh huruf UI.
+  Urutan GPT: perbaiki Fountain → tes Kapital/revisi → matriks ekspor → pass desain.
+- **Review GPT soal struktur:** interaksi tokoh = VERIFIED sebagai fitur iklan FD13 (video Navigator 2.0 + halaman
+  Quick Start finaldraft.com/learn/final-draft-quick-start), cara hitungnya UNVERIFIED; KB FD: Beat yang dikirim ke
+  naskah jadi Outline 1 + Summary; Outline Editor → Outline 1/2/3 + Outline Body. Jangan reverse-engineer skema Beat
+  Board; .kinotura yang otoritatif. Act jangan disimpan sebagai rentang indeks scene: pakai ID stabil + relasi
+  eksplisit, rentang halaman diturunkan. Co-occurrence = "co-presence", bukan interaksi; screen time = perkiraan
+  (jelaskan metodenya). Setup/payoff: tautan manual dulu, bukan deteksi otomatis. Kronologi = metadata opsional.
+  Outline 1/2/3 impor tetap paragraf naskah; konversi ke beat hanya eksplisit (pratinjau + undo). HP: ketuk-pilih +
+  tombol pindah, seret hanya tambahan. Rilis struktur pertama: Story Map, Beat Board (planned vs actual), Character
+  Navigator dasar, structure lines di margin editor.
+- **Gemini:** act/sequence sebagai penanda awal `startSceneId | null` (null = cold open sebelum scene pertama), beat
+  `linkedSceneIds[]` + `targetPages`; impor ulang .fdx: cocokkan ID stabil lalu judul scene + urutan kemunculan +
+  kemiripan isi, item yatim jangan dihapus (minta tautkan ulang); scrubber `touch-action: none`; Drive: `baseRevision`
+  + `lastSyncedHash`. Pertanyaan Gemini (belum dijawab): cold open & ghost beat; rekonsiliasi impor ulang; pemisahan
+  token tema UI dari kertas/PDF.
 **PERMINTAAN BARU pemilik (2026-12-08):** fitur struktur ala Final Draft 13 tapi "versi kita, lebih enak, mudah
 dimengerti, inovatif, terobosan": **Navigator 2.0** (outline langsung di navigator, edit judul scene, statistik
 inklusivitas), **Character Development Tools** (screen time per tokoh, seberapa sering tokoh berinteraksi, suara
