@@ -1,3 +1,4 @@
+import { confirmDialog, promptDialog } from './ask';
 // The writing room around the script: an icon rail (Dokumen, Adegan, Kartu, Laporan, Atur), a side
 // panel, and documents other than the script (title page, private pad, any note). WriterDuet's
 // project panel was the reference; here it is one panel at a time and works as a drawer on a phone.
@@ -125,8 +126,8 @@ export function initWorkspace(host: WorkspaceHost) {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-doc]');
     if (b) show(b.dataset.doc!);
   });
-  $('#doc-add').addEventListener('click', () => {
-    const name = prompt('Nama dokumen baru (mis. Bible tokoh, Outline, Riset):', 'Dokumen baru');
+  $('#doc-add').addEventListener('click', async () => {
+    const name = await promptDialog({ title: 'Dokumen baru', message: 'Beri nama dokumennya, misalnya Bible tokoh, Outline, atau Riset.', value: '', placeholder: 'Nama dokumen', ok: 'Buat' });
     if (!name?.trim()) return;
     const doc: NoteDoc = { id: newId(), title: name.trim().slice(0, 60), text: '', updatedAt: Date.now() };
     host.setNotes([...notes(), doc]);
@@ -178,9 +179,10 @@ export function initWorkspace(host: WorkspaceHost) {
   docTitle.addEventListener('input', () => {
     if (openDoc !== 'title' && openDoc !== 'script') save(openDoc, { title: docTitle.value.trim() || 'Tanpa nama' });
   });
-  $('#doc-delete').addEventListener('click', () => {
+  $('#doc-delete').addEventListener('click', async () => {
     const doc = notes().find((n) => n.id === openDoc);
-    if (!doc || doc.kind === 'private' || !confirm(`Hapus dokumen “${doc.title}”?`)) return;
+    if (!doc || doc.kind === 'private') return;
+    if (!(await confirmDialog({ title: 'Hapus dokumen?', message: `“${doc.title}” akan dihapus dari proyek ini.`, ok: 'Hapus', danger: true }))) return;
     host.setNotes(notes().filter((n) => n.id !== doc.id));
     host.say('Dokumen dihapus.');
     show('script');

@@ -234,6 +234,11 @@ new/revision) jadi LAYAR PENUH, satu scroller (dialog), tanpa sudut bulat/scroll
 repaint dihapus. Penyebab persis tetap UNVERIFIED → minta pemilik uji ulang. Bahasa Pengaturan ditulis ulang (profesional,
 natural). BERIKUTNYA: ide panel Dokumen 1 "Lanjut nulis" + 3 "Cek kesehatan naskah", pass bahasa seluruh UI, dialog cepat.
 
+Status 02:55: ✅ ikon kotak format di tengah (penyebab: aturan lama `.format span` membuat kotak ikon jadi flex kolom;
+diuji: selisih pusat 0,0 px); ✅ dialog sendiri `src/ask.ts` (confirmDialog/promptDialog) menggantikan semua
+confirm()/prompt() (hapus naskah, pulihkan versi, hapus tanda revisi, dokumen baru, hapus dokumen); ✅ kalimat WriterDuet
+ditulis ulang. BERIKUTNYA: panel Dokumen "Lanjut nulis" + "Cek kesehatan naskah"; pass bahasa seluruh UI; laporan tunggu
+layout terbaru (revision counter, latest-request-wins); reset scroll dialog saat dibuka ulang.
 **PESAN PEMILIK 2026-12-09 ~02:55 WIB:** ✅ dialog kosong di HP SUDAH AMAN setelah layar penuh satu scroller (diuji
 pemilik). Sisa: (1) kalimat "Pilih WriterDuet hanya bila..." masih kurang disukai; (2) ikon dalam kotak tidak di tengah
 (daftar format, dll.) — "masa lu gak notice"; (3) dialog bawaan browser (prompt "tendorethane-code.github.io menyatakan",

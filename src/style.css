@@ -1170,3 +1170,19 @@ kbd { min-width: 1.9em; padding: 3px 7px; font-size: 12.5px; }
     box-shadow: 0 1px 0 var(--line);
   }
 }
+
+/* Icon boxes: an older ".format span" rule turned the icon box into a column and pushed the icon to the top-left. */
+.format .fmt-ic, .list .lib-ic, .recent .lib-ic { display: grid; place-items: center; flex-direction: initial; gap: 0; }
+
+/* Our confirm / prompt dialog (replaces the browser's). */
+dialog.ask-sheet { width: min(400px, calc(100vw - 32px)); border-radius: 18px; }
+.ask-sheet .sheet-body { gap: 10px; padding: 20px; }
+.ask-sheet h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.ask-msg { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.ask-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 16px var(--ui); margin-top: 4px; }
+.ask-input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 1px; border-color: transparent; }
+.ask-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.ask-actions button { padding: 12px; border-radius: 12px; font: 600 15px var(--ui); }
+.ask-actions .ghost { background: var(--bg); border: 1px solid var(--line); color: var(--ink); }
+.ask-actions .primary { background: var(--accent-grad); border: 1px solid var(--accent-edge); color: var(--accent-ink); }
+.ask-actions .danger-fill { background: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 80%, #000); color: #fff; }

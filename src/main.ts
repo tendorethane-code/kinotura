@@ -32,6 +32,7 @@ import { FORMAT_ORDER, PROFILES, specsFor } from './model/elements';
 import { hasTitlePage } from './model/titlepage';
 import { pdfParts, type PdfContent } from './pdf/compose';
 import { isMac, shortcutGroups } from './shortcuts';
+import { confirmDialog } from './ask';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
 import { emptyScript, sampleScript } from './sample';
 import {
@@ -533,7 +534,7 @@ async function renderLibrary(): Promise<void> {
       dlgLibrary.close();
     });
     li.querySelector('.danger')!.addEventListener('click', async () => {
-      if (!confirm(`Hapus “${rec.title}” dari perangkat ini? Riwayatnya ikut terhapus.`)) return;
+      if (!(await confirmDialog({ title: 'Hapus naskah?', message: `“${rec.title}” akan dihapus dari perangkat ini, termasuk riwayat versinya. Tindakan ini tidak bisa dibatalkan.`, ok: 'Hapus', danger: true }))) return;
       await deleteScript(rec.id);
       if (rec.id === current?.id) {
         const rest = await listScripts();
@@ -578,7 +579,7 @@ async function renderHistory(): Promise<void> {
     (row.querySelector('.hist-time') as HTMLElement).textContent = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     (row.querySelector('.hist-meta') as HTMLElement).textContent = `${n} paragraf${older ? ` · ${diff === 0 ? 'jumlah sama' : diff > 0 ? `+${diff}` : `${diff}`}` : ''}`;
     row.querySelector('button')!.addEventListener('click', async () => {
-      if (!current || !confirm('Pulihkan versi ini? Versi sekarang disimpan dulu ke riwayat.')) return;
+      if (!current || !(await confirmDialog({ title: 'Pulihkan versi ini?', message: 'Versi yang sedang terbuka disimpan dulu ke riwayat, jadi tidak ada yang hilang.', ok: 'Pulihkan' }))) return;
       await flushSave();
       await addSnapshot(current.id, currentScript());
       current.script = { ...s.script, title: current.title };
@@ -1089,7 +1090,7 @@ $('#revision-form').addEventListener('submit', async (e) => {
 });
 
 $('#rev-clear').addEventListener('click', async () => {
-  if (!current || !confirm('Hapus semua tanda revisi? Teksnya tidak berubah.')) return;
+  if (!current || !(await confirmDialog({ title: 'Hapus semua tanda revisi?', message: 'Hanya tandanya yang dihapus. Isi naskah tidak berubah.', ok: 'Hapus tanda', danger: true }))) return;
   await flushSave();
   current.script = { ...currentScript(), paragraphs: paras().map(clearRevision) };
   await putScript(current);
