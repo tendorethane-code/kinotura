@@ -205,7 +205,12 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
    (pindah ke cue; tes gagal di kode lama), tes Kapital + revisi (lolos di kode lama: tidak ada bug), matriks PDF lewat
    `src/pdf/compose.ts` `pdfParts()` (isi kosong = tidak ekspor, pesan jelas). Dulu: bug `===` Fountain pada bagian ucapan; tes Kapital + mode revisi;
    matriks tes ekspor PDF.
-1. Pass desain (logo K2 Clapper Atas, Amber Malam, Inter, token semantik UI terpisah dari kertas/PDF, semua layar,
+1. 🟡 Pass desain, batch 1 SELESAI: logo K2 di `public/` (icon.svg, 192/512, maskable 512, apple-touch 180; sumber
+   generator di scratchpad, bentuk = entri K2 di `docs/desain/logo-k-clapper.html`), merek di bar atas + sambutan,
+   huruf Inter (latin 400–700, @fontsource/inter), token aksen (`--accent*`, `--accent-grad`, `--cream`), cincin fokus
+   amber. SISA: rapikan semua layar satu per satu (pengaturan, laporan, cards, naskah saya, dialog), setelan default
+   terbaik, lembar pintasan keyboard, tes "PDF sama di semua tema UI", cek 390/820/desktop/gelap. Dulu:
+   Pass desain (logo K2 Clapper Atas, Amber Malam, Inter, token semantik UI terpisah dari kertas/PDF, semua layar,
    default, lembar pintasan).
 2. Fitur struktur: Story Map + target vs nyata, Beat Board, Character Navigator (co-presence, screen time perkiraan,
    suara), structure lines, inklusivitas/traits, template struktur, grafik tempo, setup/payoff manual.

@@ -3,20 +3,27 @@
 
 :root {
   --bg: #ecebe7;
-  --chrome: #14141a;
+  --chrome: #16161c;
   --chrome-ink: #f3f1ec;
   --chrome-muted: #9a978f;
   --paper: #ffffff;
   --ink: #1b1b1f;
   --muted: #8a877f;
   --line: #d9d6cf;
-  --accent: #e3a33b;
+  /* Brand "Amber Malam": amber accent on warm near-black chrome, cream ink. */
+  --accent: #e8a33b;
+  --accent-hi: #f0b44c;
+  --accent-lo: #e09b2d;
+  --accent-edge: #d18f25;
+  --accent-grad: linear-gradient(180deg, var(--accent-hi), var(--accent-lo));
   --accent-ink: #1b1406;
+  --cream: #fbf7ef;
   --danger: #c2412d;
   --radius: 10px;
   --kb: 0px;
   --toolbar-h: 52px;
-  --ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* UI chrome only. The script paper always uses --mono (Courier Prime): page geometry never depends on --ui. */
+  --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: 'Courier Prime', 'Courier New', Courier, monospace;
   color-scheme: light dark;
 }
@@ -61,7 +68,8 @@ button { cursor: pointer; }
   background: var(--chrome); color: var(--chrome-ink);
   z-index: 20;
 }
-.brand { font-weight: 700; letter-spacing: 0.02em; color: var(--accent); white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: -0.01em; color: var(--chrome-ink); white-space: nowrap; font-size: 15px; }
+.brand-mark { width: 26px; height: 26px; border-radius: 7px; box-shadow: 0 0 0 1px #ffffff14; flex: none; }
 .title {
   flex: 1; min-width: 0;
   background: transparent; border: 1px solid transparent; border-radius: 8px;
@@ -723,7 +731,7 @@ body.doc-open .desk, body.doc-open .zoombar, body.doc-open .toolbar { display: n
 .topbar { background: linear-gradient(180deg, #1d1d25 0%, #15151b 100%); border-bottom: 1px solid #0b0b0f; box-shadow: 0 1px 0 #ffffff08 inset; }
 .actions button, .icon-btn { background: #24242d; border: 1px solid #30303b; box-shadow: 0 1px 0 #ffffff0d inset; transition: background .15s, border-color .15s; }
 .actions button:hover, .icon-btn:hover { background: #2c2c37; border-color: #3a3a46; }
-.actions .primary { background: linear-gradient(180deg, #f0b44c, #e09b2d); border-color: #d18f25; box-shadow: 0 1px 0 #ffffff40 inset, 0 1px 2px rgb(0 0 0 / .3); }
+.actions .primary { background: var(--accent-grad); border-color: var(--accent-edge); box-shadow: 0 1px 0 #ffffff40 inset, 0 1px 2px rgb(0 0 0 / .3); }
 body.is-desktop #btn-view { display: none; }
 
 /* ---------- element bar: icon over name, two groups ---------- */
@@ -753,7 +761,7 @@ body.tb-top .toast, body.tb-top.paper-shown .toast { bottom: 70px; }
 .toolbar button .ic circle { fill: none; }
 .toolbar button span { white-space: nowrap; }
 .toolbar button:hover { background: #25252e; color: #f3f1ec; }
-.toolbar button.active { background: linear-gradient(180deg, #f0b44c, #e09b2d); color: #1b1406; font-weight: 700; box-shadow: 0 1px 0 #ffffff40 inset; }
+.toolbar button.active { background: var(--accent-grad); color: var(--accent-ink); font-weight: 700; box-shadow: 0 1px 0 #ffffff40 inset; }
 .toolbar button[aria-pressed='true'].tb-rev { color: var(--accent); }
 .toolbar .tb-letter { font: 700 19px/22px Georgia, 'Times New Roman', serif; height: 22px; }
 .toolbar .tb-i .tb-letter { font-style: italic; }
@@ -842,8 +850,8 @@ body.tb-bottom .rail { padding-bottom: calc(var(--toolbar-h) + env(safe-area-ins
 .export-wrap { position: relative; flex: none; }
 .export-btn {
   display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 11px; border-radius: 10px;
-  border: 1px solid #d18f25; color: #1b1406; font-weight: 650; font-size: 14px;
-  background: linear-gradient(180deg, #f0b44c, #e09b2d); box-shadow: 0 1px 0 #ffffff40 inset, 0 1px 2px rgb(0 0 0 / .3);
+  border: 1px solid var(--accent-edge); color: var(--accent-ink); font-weight: 650; font-size: 14px;
+  background: var(--accent-grad); box-shadow: 0 1px 0 #ffffff40 inset, 0 1px 2px rgb(0 0 0 / .3);
 }
 .export-btn .ic { width: 18px; height: 18px; }
 .export-btn:hover { filter: brightness(1.05); }
@@ -898,7 +906,7 @@ dialog.export-sheet { width: min(560px, calc(100vw - 16px)); }
 .readbar { gap: 8px; padding: 8px 10px; align-items: center; }
 .rb-main {
   display: inline-flex; align-items: center; gap: 8px; border-radius: 999px !important; padding: 8px 16px 8px 12px !important;
-  border: 0 !important; color: #1b1406; font-weight: 650; background: linear-gradient(180deg, #f0b44c, #e09b2d) !important;
+  border: 0 !important; color: var(--accent-ink); font-weight: 650; background: var(--accent-grad) !important;
 }
 .rb-main .ic { width: 18px; height: 18px; fill: currentColor; }
 .readbar .ib .ic { width: 20px; height: 20px; }
@@ -941,3 +949,10 @@ dialog.export-sheet { width: min(560px, calc(100vw - 16px)); }
 .tp-box { container-type: inline-size; min-width: 0; }
 .tp-box .tp-preview { font-size: calc(100cqw / 51); width: 51em; min-height: 66em; }
 .toolbar .tb-s .tb-letter { text-decoration: line-through; }
+
+/* ================= design pass: brand (logo K, Amber Malam, Inter) ================= */
+body { font-feature-settings: 'cv11', 'ss01'; -webkit-font-smoothing: antialiased; }
+.welcome-mark { display: block; width: 64px; height: 64px; border-radius: 16px; margin: 4px 0 14px; box-shadow: 0 6px 18px rgb(0 0 0 / .25); }
+/* One focus ring everywhere: amber, visible on light and dark, never the browser's black box. */
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 80%, transparent); outline-offset: 2px; }
+.script:focus-visible, .ProseMirror:focus-visible { outline: none; }
