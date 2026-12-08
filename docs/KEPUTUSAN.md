@@ -43,6 +43,17 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 35 | Tampilan alir hanya di HP; iPad dan laptop selalu halaman | Usul Claude, setelah pemilik bingung dengan pita "Halaman 2" di iPad |
 | 36 | Semua ikon digambar sendiri (src/icons.ts), tanpa emoji/simbol huruf | Permintaan pemilik |
 | 37 | Istilah naskah pakai English (Scene, Action, Character, Parenthetical/Parens, Dialogue, Transition, Shot, General, Lyrics, New Act, End Act, Stage Direction, Scenes, Cards); tombol umum dan penjelasan tetap Indonesia. Opsi bahasa EN/ID lengkap di akhir, sebelum v1 | Pilihan pemilik 8 Des 2026 |
+| 38 | **Nomor halaman 1 kembali bawaan MATI** (pemilik berubah pikiran 9 Des), menyala hanya bila dinyalakan | Mengganti keputusan 34; sama dengan Final Draft |
+| 39 | Identitas: logo **K2 "Clapper Atas"** (batang K = kursor, lengan atas tongkat clapper), palet **Amber Malam**, huruf UI **Inter** | Pilihan pemilik 8–9 Des |
+| 40 | Default naskah baru: **Letter**, nomor scene **mati** sampai produksi, pergantian halaman **standar Final Draft** | Pilihan pemilik; A4 ±7% lebih sedikit halaman (131 vs 122) |
+| 41 | Halaman judul: versi draf/tanggal **kanan bawah**, kontak **kiri bawah** (blok bertumpuk, belum sebaris) | Konvensi umum (blog Final Draft, Celtx, StudioBinder); pilihan pemilik |
+| 42 | Di HP, dialog panjang = **layar penuh, satu area scroll** (tanpa sudut bulat + scroll bersarang) | Dialog kosong di Android pemilik hilang setelah ini; akar masalah UNVERIFIED |
+| 43 | Tidak ada dialog/pemilih bawaan browser di UI (confirm/prompt → `src/ask.ts`; `<select>` → segmen/chip) | Permintaan pemilik ("jelek") |
+| 44 | Urungkan/Ulangi = tombol mengambang kanan bawah di atas bar zoom | Permintaan pemilik |
+| 45 | Laci HP terbuka **di atas** Cards (Cards tetap); Cards tutup hanya saat memilih item lain | Alur kerja pemilik; GPT mengoreksi usul sebelumnya |
+| 46 | Panel Dokumen: kartu proyek + **Lanjut nulis** + **Cek kesehatan naskah**; "Naskah terbaru" dihapus | Pilihan pemilik (ide 1 + 3) |
+| 47 | Urutan kerja: sisa kualitas/desain → fitur struktur (Story Map dll.) → fitur produksi (breakdown, jadwal, call sheet) | Keputusan pemilik 8–9 Des |
+| 48 | Bahasa UI: Indonesia profesional, natural, tidak kaku; istilah naskah English | Permintaan pemilik |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

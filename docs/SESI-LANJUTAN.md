@@ -1,6 +1,6 @@
 # Serah-terima sesi (MULAI DI SINI)
 
-Terakhir diperbarui: 2026-12-08, akhir sesi kedua (v0.9 + coret, commit 04eaaaf, live). Daftar lengkap sampai
+Terakhir diperbarui: 2026-12-09 ±04.00 WIB (commit 4013fa8, live). Bagian ★ di bawah adalah ringkasan terbaru. Daftar lengkap sampai
 final: `docs/ROADMAP.md` (tunjukkan isinya ke pemilik di chat, pemilik tidak membuka repo/Markdown). Sesi
 berikutnya: baca file ini sampai habis, lalu `CLAUDE.md` dan `docs/KEPUTUSAN.md` (keputusan 21–37), lalu lanjut
 dari **bagian 3 "Percakapan yang sedang berjalan"**.
@@ -11,6 +11,70 @@ branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
 - sesi kedua (2026-12-06 s.d. 08): `sesi/2026-12-08-kinotura/transkrip.md`, plus `alat/` (skrip Playwright
   `pw/*.cjs`, `serve.sh`, penyaring transkrip `filt.py`, teks panduan resmi Final Draft 13
   `fd13-panduan-final-draft.txt` untuk riset fitur).
+
+## ★ MULAI DI SINI: KONSOLIDASI 2026-12-09 ±04.00 WIB (paling baru; menggantikan bagian lain bila bertentangan)
+
+**Status:** live = commit `4013fa8` (main + `ccr-727eba7d-ycxmfd`), deploy sukses, **156 tes** lolos, typecheck bersih.
+Regresi WriterDuet terakhir dijalankan di `aad026b`: 446/446 + 538/538; setelah itu TIDAK ada perubahan pagination (jalankan
+ulang bila menyentuh `src/layout/`). File pemilik di `private/` (gitignored) hilang bila container baru → minta unggah ulang.
+Transkrip sesi ini: making-something `sesi/2026-12-08-kinotura/transkrip.md` (branch `ccr-727eba7d-ycxmfd`). Pemilik juga
+punya file pemulihan `PEMULIHAN-KONTEKS-kinotura_1.md` (di uploads sesi; dibuat sesi lain dari list_events).
+
+### Aturan kerja (dari teguran pemilik; WAJIB)
+1. Jangan pernah bilang "gw kabarin nanti": Claude hanya bekerja selama gilirannya. Kerjakan sampai satu bagian selesai, lalu
+   lapor; bila berhenti, katakan terus terang dan minta "gas".
+2. Setelah pemadatan: baca file ini SAMPAI HABIS, lalu transkrip, lalu buka gambar di `/root/.claude/uploads/<sesi>/` yang
+   dirujuk pesan pemilik. Tunjukkan bukti sudah membaca. Pemilik sangat sensitif soal kehilangan konteks.
+3. Desain/visual/UI-UX/kelancaran = prioritas pemilik: "harus bagus, nggak flat, nggak alay". Ikon buatan sendiri, tanpa
+   emoji, rata tengah. Tidak ada dialog bawaan browser (pakai `src/ask.ts`). Tidak ada pemilih native `<select>` di layar
+   yang dilihat pemilik (pakai `.seg`/chip).
+4. **Semua perangkat setiap kali**: HP 390–412 px (Pixel 7), iPad Pro M4 11" (1210×834) dan 13" (1376×1032) mendatar DAN
+   tegak, laptop 1366, desktop Windows/Mac; mode terang & gelap. "Kecolongan di iPad karena benerin HP" tidak boleh terulang.
+   Skrip uji: making-something `sesi/2026-12-08-kinotura/alat/pw/` (d15.cjs = cek tumpang-tindih lintas perangkat).
+5. Ukur sebelum mengklaim (Playwright, tes yang gagal di kode lama, perf.cjs/openperf.cjs). Tandai VERIFIED/UNVERIFIED.
+   Video dari pemilik: pecah per frame dengan ffmpeg (fps=2, tile) dan tonton SAMPAI HABIS.
+6. Bahasa UI: Indonesia profesional, natural, tidak kaku; kalimat utuh, tanda baca & kapital rapi; istilah naskah English.
+7. Pemilik tidak membuka repo: semua status, langkah uji, dan pilihan ditunjukkan di chat (AskUserQuestion untuk pilihan).
+   Akhiri balasan dengan blok "Pesan buat GPT & Gemini (copas)". GPT membaca source GitHub langsung; Gemini menebak.
+8. Push ke main diizinkan; selalu tunggu deploy sukses sebelum bilang "live".
+
+### Keputusan desain & default (final)
+Logo K2 "Clapper Atas" (public/icon*.png/svg); palet Amber Malam; huruf UI Inter (naskah Courier Prime); default Letter,
+nomor scene mati, pergantian halaman standar Final Draft, nomor halaman 1 MATI; halaman judul: versi draf/tanggal kanan bawah,
+kontak kiri bawah (placeholder "Production House / © tahun / Email · Telepon"); Urungkan/Ulangi = tombol mengambang kanan
+bawah di atas bar zoom; di HP dialog panjang layar penuh (satu scroller; perbaikan dialog kosong Android TERBUKTI di HP pemilik,
+akar masalah UNVERIFIED); Pengaturan pakai akordeon sendiri + segmen; menu ⋯ berlogo; panel Dokumen: kartu proyek + Lanjut nulis
++ Cek kesehatan naskah; Riwayat versi = dialog sendiri; laci HP terbuka DI ATAS Cards; Laporan di HP = kartu.
+
+### ANTREAN (urut; kerjakan dari atas)
+A. Sisa kualitas & desain (sekarang)
+ 1. Tes fake-timer race posisi "Lanjut nulis" (A→B→A sebelum 800 ms); `renderResume()` kecil setelah tulis posisi (label
+    tidak basi saat panel terbuka, tanpa menjalankan cek kesehatan); fallback bila paragraf tersimpan sudah tidak ada.
+ 2. Sorot scene di panel Scenes: kursor sebelum scene pertama harus menghapus sorotan; uji setelah daftar dibangun ulang.
+ 3. Cek perangkat: iPad tegak, iPad 13" mendatar (toolbar tidak terbagi → rata kiri; pertimbangkan tengah), laptop
+    Windows/Mac nyata (pemilik). Tanyakan pemilik apakah tombol Urungkan/Ulangi mengambang mengganggu teks di alir HP.
+ 4. Pass bahasa seluruh UI yang belum: Ekspor, Cards, Laporan, Sambutan, toast/pesan, keadaan kosong, Revisi, Baca, Cari.
+ 5. Lag buka-pertama panel/dialog: rekam trace CDP (Recalculate Style/Layout/Paint, pertama vs berikutnya) sebelum
+    mengubah apa pun. Inter dimuat saat idle (dipasang, efek UNVERIFIED); content-visibility pada editor DITOLAK.
+ 6. Laporan: tunggu layout terbaru bila naskah kotor (revision counter, latest-request-wins, tanpa loop tak terbatas).
+ 7. Dialog: reset scrollTop saat dibuka ulang (hanya saat benar-benar dibuka).
+ 8. Tes `ask.ts`: dialog bertumpuk di atas dialog lain, dua panggilan serentak, opener terlepas, buka-tutup cepat, IME nyata.
+ 9. Pengatur overlay tunggal (closed | cards | drawer(prev) | dialog(prev)) + tes transisi, tombol Back Android, rotasi.
+ 10. Tes gaya terhitung kotak ikon (display grid, place-items) + tes PDF posisi teks halaman judul kanan/kiri.
+ 11. (Opsional, bila pemilik minta) draf/tanggal sebaris dengan kontak: butuh segmen kiri/kanan per baris + bukti FDX asli.
+B. Fitur struktur (setelah A): Story Map + target vs nyata, Beat Board, Character Navigator (co-presence, screen time perkiraan,
+   suara per tokoh), structure lines, traits/inklusivitas, template struktur, grafik tempo, setup/payoff manual. Model data:
+   ID scene stabil, act/sequence = penanda awal (null = cold open), beat = record dengan linkedSceneIds + targetPages, disimpan
+   di .kinotura (bukan .fdx). Riset: `docs/RISET-STRUKTUR-PRODUKSI.md`.
+C. Fitur produksi (setelah B): breakdown (tag, cast ID), stripboard + day break + DOOD, call sheet (snapshot dari jadwal),
+   3 status peringatan (jadwal berubah / naskah berubah / call sheet basi), ekspor CSV/PDF/.ics; .sex/.mmsx ditunda.
+D. Antrean lama: keamanan PDF; komentar (ScriptNote); ganti nama tokoh; file proyek .kinotura + pengingat cadangan; sync
+   Google Drive (drive.file, berhenti saat konflik); **organisir naskah: folder/proyek** (permintaan pemilik); format lebih
+   luas (OSF/Fade In, Highland defensif, impor PDF dengan tahap tinjau, .docx, .txt, CSV, .ics); bandingkan versi; kamus nama
+   tokoh; dialog alternatif; writing stats/target/sprint; lock pages/omit/12A; warna halaman revisi; (CONTINUED); header/
+   footer di editor; tips dalam app; aksesibilitas; bahasa EN/ID; persiapan trial Final Draft 30 hari (bukan Suite 5 hari).
+E. Menunggu pemilik: hasil uji di HP/iPad/laptop; balasan GPT/Gemini; ringkasan video YouTube Final Draft dari Gemini (prompt
+   sudah diberikan); isi artikel kb.finaldraft.com bila ingin (situs menolak akses otomatis).
 
 ## 0. Prompt yang dipakai pemilik untuk melanjutkan
 

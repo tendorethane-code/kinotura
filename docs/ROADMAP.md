@@ -1,6 +1,6 @@
 # Peta jalan Kinotura sampai final
 
-Terakhir diperbarui: 2026-12-08 (v0.7; v0.8–0.9 + coret sudah live, tabel belum dihitung ulang: lihat SESI-LANJUTAN bagian 2–4). Sedang jalan: pass desain menyeluruh. ✅ selesai · 🟡 sebagian · ⬜ belum · 🔒 butuh pemilik (alat/keputusan).
+Terakhir diperbarui: 2026-12-09 (live 4013fa8, 156 tes). Tabel di bawah masih hitungan v0.7; status terbaru dan antrean lengkap ada di `docs/SESI-LANJUTAN.md` bagian ★.
 
 **v1** = pemilik nyaman menulis satu naskah film utuh di Kinotura (HP, iPad, laptop). Setelah v1: APK dan .exe.
 

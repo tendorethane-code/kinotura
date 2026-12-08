@@ -14,6 +14,9 @@ Then read `docs/KEPUTUSAN.md`: agreed decisions, the Final Draft parity plan, op
   their messages. Evaluate their claims on evidence, mark technical claims VERIFIED (source or test) or
   UNVERIFIED, and give the owner a copy-paste block when replying to them. The owner decides.
 - When asking the owner to choose, use the choice dialog (AskUserQuestion), not a wall of text.
+- Never promise to "report back later": work only happens during your turn. After any context compaction, reread
+  `docs/SESI-LANJUTAN.md` (section ★) fully before acting. Check every UI change on phone, iPad Pro M4 11"/13" (both
+  orientations), laptop and dark mode; no native browser dialogs or `<select>` pickers in owner-facing UI.
 - The owner never opens the repo or Markdown files: show status, the work list (`docs/ROADMAP.md`) and
   step-by-step test instructions in chat. The owner relays to ChatGPT/Gemini, checks the live site and decides.
 - The owner's scripts, reference PDFs and Final Draft files never go into git (`private/` is ignored).
