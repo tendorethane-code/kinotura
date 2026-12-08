@@ -234,6 +234,12 @@ new/revision) jadi LAYAR PENUH, satu scroller (dialog), tanpa sudut bulat/scroll
 repaint dihapus. Penyebab persis tetap UNVERIFIED → minta pemilik uji ulang. Bahasa Pengaturan ditulis ulang (profesional,
 natural). BERIKUTNYA: ide panel Dokumen 1 "Lanjut nulis" + 3 "Cek kesehatan naskah", pass bahasa seluruh UI, dialog cepat.
 
+**PESAN PEMILIK 2026-12-09 ~02:55 WIB:** ✅ dialog kosong di HP SUDAH AMAN setelah layar penuh satu scroller (diuji
+pemilik). Sisa: (1) kalimat "Pilih WriterDuet hanya bila..." masih kurang disukai; (2) ikon dalam kotak tidak di tengah
+(daftar format, dll.) — "masa lu gak notice"; (3) dialog bawaan browser (prompt "tendorethane-code.github.io menyatakan",
+juga confirm/alert) jelek → ganti dialog sendiri. GPT: sebut mitigasi perangkat, bukan akar masalah; uji tutup-buka,
+keyboard, rotasi; laporan: latest-request-wins. Gemini: reset scrollTop saat dialog dibuka ulang; header sticky + safe area.
+
 **PESAN PEMILIK 2026-12-09 ~02:35 WIB (2 gambar + video a21518e8-1000275235.mp4):** bahasa UI harus profesional tapi
 tidak kaku, natural, mudah dimengerti ("nama gw dipertaruhkan"); teks penjelasan "Cara menghitung baris" dilingkari;
 setelah scroll ke paling bawah Pengaturan ada ruang kosong besar di bawah "Simpan pengaturan"; ide panel Dokumen yang
