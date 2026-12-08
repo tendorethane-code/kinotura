@@ -940,3 +940,4 @@ dialog.export-sheet { width: min(560px, calc(100vw - 16px)); }
 .tp-preview { max-width: 100%; }
 .tp-box { container-type: inline-size; min-width: 0; }
 .tp-box .tp-preview { font-size: calc(100cqw / 51); width: 51em; min-height: 66em; }
+.toolbar .tb-s .tb-letter { text-decoration: line-through; }

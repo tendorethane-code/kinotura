@@ -87,6 +87,10 @@ export interface Run {
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;
+  /** Struck through (Final Draft "Strike out"). */
+  strike?: boolean;
+  /** The FDX Style token it was read as, when not "Strikeout" (kept on save). */
+  strikeToken?: string;
   /**
    * Attributes of the FDX <Text> element we do not interpret (Font, Size, Color, unknown Style
    * tokens...). Kept so a file round-trips through Kinotura without losing them.

@@ -90,6 +90,9 @@ function drawSpans(page: PDFPage, fonts: Fonts, spans: Span[], left: number, y: 
     if (span.underline) {
       page.drawLine({ start: { x, y: y - 1.6 }, end: { x: x + w, y: y - 1.6 }, thickness: 0.6 });
     }
+    if (span.strike) {
+      page.drawLine({ start: { x, y: y + 3.4 }, end: { x: x + w, y: y + 3.4 }, thickness: 0.7 });
+    }
     x += w;
   }
 }

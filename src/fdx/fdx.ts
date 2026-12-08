@@ -16,7 +16,7 @@ const DEFAULT_SHELL = `<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
   <Content></Content>
 </FinalDraft>`;
 
-const BIU = new Set(['bold', 'italic', 'underline']);
+const BIU = new Set(['bold', 'italic', 'underline', 'strikeout', 'strikethrough']);
 const ELEMENT_NODE = 1;
 
 function parseXml(xml: string): Document {
@@ -67,7 +67,12 @@ function parseRun(text: Element): Run {
       if (k === 'bold') run.bold = true;
       else if (k === 'italic') run.italic = true;
       else if (k === 'underline') run.underline = true;
-      else rest.push(token);
+      // Final Draft's strike-out: "Strikeout" per one FDX tool, "Strikethrough" per another (UNVERIFIED
+      // which Final Draft writes). Both are read; the spelling read is written back.
+      else if (k === 'strikeout' || k === 'strikethrough') {
+        run.strike = true;
+        if (token !== 'Strikeout') run.strikeToken = token;
+      } else rest.push(token);
     }
     if (rest.length) extra.Style = rest.join('+');
   }
@@ -370,6 +375,7 @@ function styleOf(run: Run): string | undefined {
   if (run.bold) tokens.push('Bold');
   if (run.italic) tokens.push('Italic');
   if (run.underline) tokens.push('Underline');
+  if (run.strike) tokens.push(run.strikeToken ?? 'Strikeout');
   if (run.extra?.Style) tokens.push(...run.extra.Style.split('+').filter((t) => !BIU.has(t.toLowerCase())));
   return tokens.length ? tokens.join('+') : undefined;
 }

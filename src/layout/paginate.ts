@@ -22,6 +22,7 @@ export interface Span {
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;
+  strike?: boolean;
 }
 
 export interface Line {
@@ -224,6 +225,7 @@ interface StyleRange {
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;
+  strike?: boolean;
 }
 
 interface Piece {
@@ -250,6 +252,7 @@ function makePiece(p: Paragraph, para: number, specs: Specs): Piece {
       bold: !!(spec.bold || r.bold),
       italic: !!(spec.italic || r.italic),
       underline: !!(spec.underline || r.underline),
+      strike: r.strike || undefined,
     });
     text += t;
   }
@@ -262,7 +265,7 @@ function spansFor(piece: Piece, offset: number, length: number): Span[] {
   for (const s of piece.styles) {
     const a = Math.max(s.from, offset);
     const b = Math.min(s.to, end);
-    if (a < b) out.push({ text: piece.text.slice(a, b), bold: s.bold, italic: s.italic, underline: s.underline });
+    if (a < b) out.push({ text: piece.text.slice(a, b), bold: s.bold, italic: s.italic, underline: s.underline, strike: s.strike });
   }
   // Text beyond the runs (an appended "(CONT'D)") keeps the element's own style.
   const covered = out.reduce((n, s) => n + s.text.length, 0);

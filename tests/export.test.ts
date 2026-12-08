@@ -60,3 +60,49 @@ describe('writing tools', () => {
     expect(docToParagraphs(s.doc)[1].extraAttrs).toBeUndefined();
   });
 });
+
+describe('strike out (Final Draft "Strike out")', () => {
+  const fdxDoc = (style: string) => `<?xml version="1.0" encoding="UTF-8"?>
+<FinalDraft DocumentType="Script" Template="No" Version="5"><Content><Paragraph Type="Action"><Text>Dia </Text><Text Style="${style}">tidak</Text><Text> datang.</Text></Paragraph></Content></FinalDraft>`;
+  it('reads Strikeout and Strikethrough, writes back the spelling it read', async () => {
+    const { parseFdx, serializeFdx } = await import('../src/fdx/fdx');
+    for (const token of ['Strikeout', 'Strikethrough', 'Bold+Strikeout']) {
+      const sc = parseFdx(fdxDoc(token)).script;
+      expect(sc.paragraphs[0].runs[1].strike).toBe(true);
+      // Through the editor too.
+      const again = serializeFdx({ ...sc, paragraphs: docToParagraphs(scriptToDoc(sc)) });
+      expect(again).toContain(`<Text Style="${token}">tidak</Text>`);
+    }
+  });
+  it('a new strike is written as Strikeout and drawn in the PDF', async () => {
+    const { serializeFdx } = await import('../src/fdx/fdx');
+    let s = EditorState.create({ doc: scriptToDoc({ title: 't', paragraphs: [makeParagraph('action', 'coret ini')] }), schema });
+    s = s.apply(s.tr.addMark(1, 6, schema.marks.strike.create()));
+    const ps = docToParagraphs(s.doc);
+    expect(serializeFdx({ title: 't', paragraphs: ps })).toContain('<Text Style="Strikeout">coret</Text>');
+    const line = paginate(ps).pages[0].lines.find((l) => l)!;
+    expect(line.spans?.[0]).toMatchObject({ text: 'coret', strike: true });
+  });
+});
+
+describe('new page inside a speech goes to its cue', () => {
+  it('Halaman baru on a dialogue line marks the character cue', () => {
+    let s = EditorState.create({ doc: scriptToDoc({ title: 't', paragraphs: [makeParagraph('action', 'Satu.'), makeParagraph('character', 'ANI'), makeParagraph('dialogue', 'Halo.')] }), schema });
+    const pos = s.doc.child(0).nodeSize + s.doc.child(1).nodeSize + 2;
+    s = s.apply(s.tr.setSelection(TextSelection.create(s.doc, pos)));
+    toggleNewPage(s, (tr) => (s = s.apply(tr)));
+    const ps = docToParagraphs(s.doc);
+    expect(ps[1].extraAttrs?.StartsNewPage).toBe('Yes');
+    expect(ps[2].extraAttrs).toBeUndefined();
+    expect(paginate(ps).pages.length).toBe(2);
+  });
+});
+
+describe('Kinotura-only data stays out of .fdx (GPT review v0.9)', () => {
+  it('notes and extra documents are absent after save and re-import', async () => {
+    const { parseFdx, serializeFdx } = await import('../src/fdx/fdx');
+    const xml = serializeFdx({ title: 't', paragraphs: [makeParagraph('action', 'Halo.')], notes: [{ id: 'private', title: 'Catatan pribadi', text: 'RAHASIA', kind: 'private' }, { id: 'x', title: 'Bible', text: 'TOKOH' }] });
+    expect(xml).not.toMatch(/RAHASIA|TOKOH|Bible/);
+    expect(parseFdx(xml).script.notes).toBeUndefined();
+  });
+});

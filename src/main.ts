@@ -6,11 +6,11 @@ import './style.css';
 
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
-import { createEditor, relayout, runEdit, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
+import { createEditor, runEdit, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
 import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
 import { TableRead, castFor, speechSupported } from './editor/tableread';
-import { setActivePrint, setRevisionMode } from './editor/active';
+import { setRevisionMode } from './editor/active';
 import { REVISION_SETS, clearRevision } from './model/revisions';
 import { buildReport, formatEighths, reportCsv, type Report } from './reports';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
@@ -331,6 +331,7 @@ function buildToolbar(): void {
     btn('tb-tool tb-b', 'general', 'Tebal', 'Tebal (Ctrl+B)', () => view && runEdit(view, 'bold')),
     btn('tb-tool tb-i', 'general', 'Miring', 'Miring (Ctrl+I)', () => view && runEdit(view, 'italic')),
     btn('tb-tool tb-u', 'general', 'Garis', 'Garis bawah (Ctrl+U)', () => view && runEdit(view, 'underline')),
+    btn('tb-tool tb-s', 'general', 'Coret', 'Coret (Ctrl+Shift+X)', () => view && runEdit(view, 'strike')),
     btn('tb-tool', 'undo', 'Urungkan', 'Urungkan (Ctrl+Z)', () => view && runEdit(view, 'undo')),
     btn('tb-tool', 'redo', 'Ulangi', 'Ulangi (Ctrl+Y)', () => view && runEdit(view, 'redo')),
     dual,
@@ -341,7 +342,7 @@ function buildToolbar(): void {
     btn('tb-tool', 'read', 'Baca', 'Baca naskah dengan suara', () => ACTIONS.read()),
   );
   // B / I / U show the letter itself instead of an icon.
-  for (const [cls, ch] of [['.tb-b', 'B'], ['.tb-i', 'I'], ['.tb-u', 'U']] as const) tools.querySelector(cls)!.querySelector('svg')!.outerHTML = `<b class="tb-letter">${ch}</b>`;
+  for (const [cls, ch] of [['.tb-b', 'B'], ['.tb-i', 'I'], ['.tb-u', 'U'], ['.tb-s', 'S']] as const) tools.querySelector(cls)!.querySelector('svg')!.outerHTML = `<b class="tb-letter">${ch}</b>`;
   toolbar.append(sw, els, tools);
   applyToolbarGroup();
 }
@@ -736,9 +737,10 @@ document.querySelectorAll<HTMLInputElement>('input[name="ex-type"]').forEach((r)
 const wmOn = $<HTMLInputElement>('#wm-on');
 wmOn.addEventListener('change', syncExportForm);
 
-async function makePdf(o: { title: boolean; script: boolean; notes: boolean; watermark?: import('./pdf/export').Watermark }): Promise<Uint8Array> {
+async function makePdf(o: { title: boolean; script: boolean; notes: boolean; watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean }): Promise<Uint8Array> {
   const { layoutToPdf } = await import('./pdf/export');
-  const s = currentScript();
+  const base = currentScript();
+  const s = o.sceneNumbers === undefined ? base : { ...base, print: { ...base.print, sceneNumbers: o.sceneNumbers } };
   const layout = paginate(paras(), { specs: specsFor(s), print: s.print });
   const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
   return layoutToPdf(o.script ? layout : { pages: [], breaks: [] }, {
@@ -790,13 +792,8 @@ $('#export-form').addEventListener('submit', async (e) => {
       say(how === 'shared' ? 'File .fountain dibagikan.' : 'File .fountain diunduh.');
       return;
     }
+    // This PDF only: the script's own setting (Pengaturan → Nomor adegan) is not changed.
     const numbers = $<HTMLInputElement>('#pdf-numbers').checked;
-    if (numbers !== !!current.script.print?.sceneNumbers) {
-      current.script.print = { ...current.script.print, sceneNumbers: numbers };
-      setActivePrint(current.script.print);
-      relayout();
-      dirty = true;
-    }
     const text = $<HTMLInputElement>('#wm-text').value.trim();
     const to = $<HTMLInputElement>('#wm-to').value.trim();
     const watermark =
@@ -809,7 +806,7 @@ $('#export-form').addEventListener('submit', async (e) => {
             style: $<HTMLSelectElement>('#wm-style').value as 'pattern' | 'center' | 'both',
           }
         : undefined;
-    const o = { title: $<HTMLInputElement>('#ex-title').checked, script: $<HTMLInputElement>('#ex-script').checked, notes: $<HTMLInputElement>('#ex-notes').checked, watermark };
+    const o = { title: $<HTMLInputElement>('#ex-title').checked, script: $<HTMLInputElement>('#ex-script').checked, notes: $<HTMLInputElement>('#ex-notes').checked, watermark, sceneNumbers: numbers };
     if (!o.title && !o.script && !o.notes) {
       say('Pilih minimal satu isi: halaman judul, naskah, atau catatan.');
       return;

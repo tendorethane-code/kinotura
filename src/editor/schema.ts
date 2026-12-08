@@ -84,6 +84,11 @@ export const schema = new Schema({
     strong: { parseDOM: [{ tag: 'strong' }, { tag: 'b' }], toDOM: () => ['strong', 0] },
     em: { parseDOM: [{ tag: 'em' }, { tag: 'i' }], toDOM: () => ['em', 0] },
     underline: { parseDOM: [{ tag: 'u' }], toDOM: () => ['u', 0] },
+    strike: {
+      attrs: { token: { default: '' } },
+      parseDOM: [{ tag: 's', getAttrs: (d) => ({ token: (d as HTMLElement).dataset.token ?? '' }) }, { tag: 'del' }, { tag: 'strike' }],
+      toDOM: (m) => ['s', m.attrs.token ? { 'data-token': m.attrs.token } : {}, 0],
+    },
     /** FDX <Text> attributes Kinotura does not interpret, kept for round-trip. */
     fdx: {
       attrs: { extra: { default: '' } },
@@ -109,6 +114,7 @@ function runToNode(run: Run): PMNode | null {
   if (run.bold) marks.push(schema.marks.strong.create());
   if (run.italic) marks.push(schema.marks.em.create());
   if (run.underline) marks.push(schema.marks.underline.create());
+  if (run.strike) marks.push(schema.marks.strike.create({ token: run.strikeToken ?? '' }));
   if (run.extra) marks.push(schema.marks.fdx.create({ extra: JSON.stringify(run.extra) }));
   return schema.text(run.text, marks);
 }
@@ -150,6 +156,10 @@ export function docToParagraphs(doc: PMNode): Paragraph[] {
         if (m.type === schema.marks.strong) run.bold = true;
         else if (m.type === schema.marks.em) run.italic = true;
         else if (m.type === schema.marks.underline) run.underline = true;
+        else if (m.type === schema.marks.strike) {
+          run.strike = true;
+          if (m.attrs.token) run.strikeToken = m.attrs.token;
+        }
         else if (m.type === schema.marks.fdx && m.attrs.extra) {
           const extra = safeJson(m.attrs.extra);
           if (extra && typeof extra === 'object') run.extra = extra as Record<string, string>;
@@ -188,6 +198,8 @@ function sameStyle(a: Run, b: Run): boolean {
     !!a.bold === !!b.bold &&
     !!a.italic === !!b.italic &&
     !!a.underline === !!b.underline &&
+    !!a.strike === !!b.strike &&
+    (a.strikeToken ?? '') === (b.strikeToken ?? '') &&
     JSON.stringify(a.extra ?? null) === JSON.stringify(b.extra ?? null)
   );
 }

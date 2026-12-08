@@ -219,7 +219,17 @@ export const upperCaseSelection: Command = (state, dispatch) => {
 
 /** Final Draft "Starts New Page" on the paragraph at the cursor (on/off). */
 export const toggleNewPage: Command = (state, dispatch) => {
-  const { node, start } = currentPara(state);
+  let { node, start } = currentPara(state);
+  // Inside a speech the page break belongs to its cue (pagination keeps a speech together).
+  if (SPEECH_PART.includes(node.attrs.type)) {
+    const i = state.selection.$from.index(0);
+    const sp = speechAt(state.doc, i);
+    if (sp) {
+      start = 0;
+      for (let k = 0; k < sp[0]; k++) start += state.doc.child(k).nodeSize;
+      node = state.doc.child(sp[0]);
+    }
+  }
   const attrs = { ...(node.attrs.extraAttrs ?? {}) } as Record<string, string>;
   const on = attrs.StartsNewPage?.toLowerCase() === 'yes';
   if (on) delete attrs.StartsNewPage;
