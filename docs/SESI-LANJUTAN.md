@@ -220,6 +220,9 @@ memperlambat (beda dgn angka sesi lama ±50 ms: kondisi mesin). :has() dan kartu
 Tetap terasa di HP lambat → BERIKUTNYA: profil per ketukan (dugaan: revisionPlugin/uniqueIds/dekorasi halaman O(n)
 per transaksi), tanyakan pemilik lag-nya di mana (mengetik, scroll, zoom, buka panel). BELUM: pengatur overlay tunggal.
 
+Jawaban pemilik (dialog): lag paling terasa saat **buka panel/dialog**; isi pengganti "Naskah terbaru": minta ide lain yang
+berguna, inovatif, kreatif, efektif (belum memilih).
+
 **PESAN PEMILIK 2026-12-09 ~02:25 WIB (8 gambar + video uploads d90da42c-1000275231.mp4):**
 1. "Naskah terbaru" di panel Dokumen TIDAK perlu (hapus); tanya fitur lain apa yang pantas di situ.
 2. Lembar pintasan: desain kurang; di HP tampil Ctrl saja, "Mac gimana?" → tampilkan pilihan Windows/Mac.
