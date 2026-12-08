@@ -1,7 +1,7 @@
 import { LINES_PER_PAGE } from './elements';
 import type { TitleFields, TitleLine, TitlePage } from './types';
 
-/** In the order they appear on the printed cover: centred block top to bottom, then the bottom-left block. */
+/** In the order they appear on the printed cover: centred block top to bottom, then draft/date (bottom right) and contact (bottom left). */
 export const TITLE_FIELD_LABELS: Record<keyof TitleFields, string> = {
   title: 'Judul',
   credit: 'Kredit',
@@ -16,7 +16,7 @@ const blank = (): TitleLine => ({ text: '', align: 'center' });
 
 /**
  * A conventional title page: title a third of the way down, credit and author under it, draft
- * date and contact at the bottom left. One TitleLine per printed line.
+ * draft/date at the bottom right and contact at the bottom left. One TitleLine per printed line.
  */
 export function titleLinesFromFields(f: TitleFields, lines = LINES_PER_PAGE): TitleLine[] {
   const top: TitleLine[] = Array.from({ length: 18 }, blank);

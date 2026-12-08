@@ -33,6 +33,7 @@ import { hasTitlePage } from './model/titlepage';
 import { pdfParts, type PdfContent } from './pdf/compose';
 import { isMac, shortcutGroups } from './shortcuts';
 import { confirmDialog } from './ask';
+import { checkScript } from './health';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
 import { emptyScript, sampleScript } from './sample';
 import {
@@ -392,6 +393,7 @@ function renderScenes(): void {
   });
   const total = layout.pages.length;
   renderProjectCard(total, n);
+  renderDocsExtras();
   // Rebuilding a long list on every pause in typing is what makes a phone stutter: skip if unchanged.
   const key = `${total}\u0001${items.map((x) => `${x.i}\u0002${x.label}\u0002${x.text}\u0002${x.page}`).join('\u0001')}`;
   if (key === scenesKey) return;
@@ -436,7 +438,10 @@ function openInEditor(rec: StoredScript): void {
     onChange() {
       scheduleSave();
     },
-    onCursor: renderToolbar,
+    onCursor: () => {
+      renderToolbar();
+      rememberPosition();
+    },
     onLayout(l) {
       layout = l;
       cards.refresh();
@@ -505,6 +510,50 @@ function fmtTime(t: number): string {
   return new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
+/** Where the writer was, per script, so the Dokumen panel can offer "Lanjut nulis" on any device session. */
+let posTimer = 0;
+function rememberPosition(): void {
+  window.clearTimeout(posTimer);
+  posTimer = window.setTimeout(() => {
+    if (!view || !current) return;
+    localStorage.setItem(`kinotura:pos:${current.id}`, String(view.state.selection.$head.index(0)));
+  }, 800);
+}
+
+/** "Lanjut nulis" + "Cek kesehatan naskah" in the Dokumen panel; computed only while the panel is visible. */
+function renderDocsExtras(): void {
+  const card = document.getElementById('proj-card');
+  if (!current || !view || !card || card.offsetParent === null) return;
+  const ps = paras();
+  const report = layout ? buildReport(ps, layout, currentScript().print) : undefined;
+  // Lanjut nulis
+  const at = Number(localStorage.getItem(`kinotura:pos:${current.id}`) ?? -1);
+  const resume = $('#resume');
+  const scene = report?.scenes.filter((x) => x.para <= at).at(-1);
+  resume.hidden = !(at > 0 && at < ps.length);
+  if (!resume.hidden) {
+    $('#resume-where').textContent = scene ? `Scene ${scene.number} · hal. ${scene.page}` : 'Awal naskah';
+    $('#resume-what').textContent = scene?.heading ?? paragraphText(ps[at]).slice(0, 60);
+    resume.onclick = () => {
+      jumpToParagraph(view!, at);
+      workspace.closeOverlay();
+    };
+  }
+  // Cek kesehatan naskah
+  const issues = checkScript(ps, report?.scenes ?? []);
+  const box = $('#health');
+  const head = `<div class="health-head"><span class="health-ic ${issues.length ? 'warn' : 'ok'}">${icon(issues.length ? 'find' : 'check')}</span><span><b>Cek kesehatan naskah</b><small>${issues.length ? `${issues.length} hal perlu dicek` : 'Tidak ada masalah yang terdeteksi'}</small></span></div>`;
+  box.innerHTML = head + (issues.length ? `<ul>${issues.slice(0, 8).map((_, k) => `<li><button type="button" data-k="${k}"></button></li>`).join('')}</ul>${issues.length > 8 ? `<p class="health-more">dan ${issues.length - 8} lainnya</p>` : ''}` : '');
+  box.querySelectorAll<HTMLButtonElement>('button[data-k]').forEach((b) => {
+    const x = issues[Number(b.dataset.k)];
+    b.textContent = x.text;
+    b.addEventListener('click', () => {
+      jumpToParagraph(view!, x.para);
+      workspace.closeOverlay();
+    });
+  });
+}
+
 /** Top of the Dokumen panel: what this script is, at a glance. */
 function renderProjectCard(pages: number, scenes: number): void {
   if (!current) return;
@@ -515,7 +564,8 @@ function renderProjectCard(pages: number, scenes: number): void {
   const minutes = pages;
   $('#proj-card').innerHTML =
     `<div class="pc-top"><span class="pc-ic">${icon(FORMAT_ICON[format])}</span><span class="pc-t"><b></b><small>${PROFILES[format].label} · disimpan ${fmtTime(current.updatedAt ?? Date.now())}</small></span></div>` +
-    `<div class="pc-stats"><span><b>${pages}</b>halaman</span><span><b>${scenes}</b>scene</span><span><b>${cues.size}</b>tokoh</span><span><b>±${minutes}</b>menit</span></div>`;
+    `<div class="pc-stats"><span><b>${pages}</b>halaman</span><span><b>${scenes}</b>scene</span><span><b>${cues.size}</b>tokoh</span><span><b>±${minutes}</b>menit</span></div>` +
+    `<button type="button" id="resume" class="resume" hidden><span class="resume-ic">${icon('play')}</span><span class="resume-t"><b>Lanjut nulis</b><small id="resume-where"></small><span id="resume-what"></span></span></button>`;
   ($('#proj-card .pc-t b') as HTMLElement).textContent = current.title || 'Tanpa judul';
 }
 
@@ -1188,7 +1238,11 @@ document.querySelectorAll('dialog').forEach((d) =>
   }),
 );
 $('#btn-menu').addEventListener('click', () => dlgMenu.showModal());
-$('#btn-scenes').addEventListener('click', () => workspace.toggleDrawer());
+$('#btn-scenes').addEventListener('click', () => {
+  workspace.toggleDrawer();
+  setTimeout(renderDocsExtras, 0);
+});
+document.querySelector('.rail [data-pane="docs"]')?.addEventListener('click', () => setTimeout(renderDocsExtras, 0));
 $('#btn-new').addEventListener('click', actionNew);
 
 const dlgKeys = $<HTMLDialogElement>('#dlg-keys');

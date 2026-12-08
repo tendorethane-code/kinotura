@@ -28,6 +28,10 @@ function open(o: AskOptions, input?: { value: string; placeholder?: string }): P
       field.value = input.value;
       field.placeholder = input.placeholder ?? '';
     }
+    // Enter that only confirms a word on a phone keyboard (IME composition) must not submit the dialog.
+    field?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault();
+    });
     let result: string | null = null;
     d.querySelector('form')!.addEventListener('submit', () => {
       result = field ? field.value : 'ok';

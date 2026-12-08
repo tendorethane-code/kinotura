@@ -182,3 +182,16 @@ describe('title page bottom blocks', () => {
     expect(filled.filter((l) => l.align === 'right').map((l) => l.text)).toEqual(['Draf 1', '13 Januari']);
   });
 });
+
+describe('title page alignment through .fdx', () => {
+  it('an edited title page writes Alignment Right/Left and reads them back', async () => {
+    const { serializeFdx, parseFdx } = await import('../src/fdx/fdx');
+    const xml = serializeFdx({ title: 't', paragraphs: [P('action', 'Halo.')], titlePage: { fields: { title: 'JUDUL', draftDate: 'Draf 1', contact: 'nama@contoh.id' }, edited: true } });
+    const tp = xml.slice(xml.indexOf('<TitlePage>'), xml.indexOf('</TitlePage>'));
+    expect(tp).toMatch(/Alignment="Right"[^>]*>\s*<Text[^>]*>Draf 1</);
+    expect(tp).toMatch(/Alignment="Left"[^>]*>\s*<Text[^>]*>nama@contoh\.id</);
+    const back = parseFdx(xml).script.titlePage?.lines?.filter((l) => l.text.trim()) ?? [];
+    expect(back.find((l) => l.text === 'Draf 1')?.align).toBe('right');
+    expect(back.find((l) => l.text === 'nama@contoh.id')?.align).toBe('left');
+  });
+});

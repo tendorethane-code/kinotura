@@ -1214,3 +1214,30 @@ dialog.ask-sheet { width: min(400px, calc(100vw - 32px)); border-radius: 18px; }
   body.view-flow .script p.el-scene { padding-right: 2.4em; }
   .tp-box { max-width: 100%; }
 }
+
+/* Lanjut nulis: the last place you wrote, inside the project card. */
+.resume { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 0; text-align: left; background: var(--accent-grad); color: var(--accent-ink); box-shadow: 0 1px 0 #ffffff40 inset, 0 2px 6px rgb(0 0 0 / .15); }
+.resume[hidden] { display: none; }
+.resume-ic { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / .12); }
+.resume-ic svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+.resume-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.resume-t b { font-size: 14.5px; }
+.resume-t small { font-size: 12px; opacity: .8; }
+#resume-what { font: 600 11.5px/1.3 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+
+/* Cek kesehatan naskah */
+.health { margin: 12px 0 4px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); }
+.health:empty { display: none; }
+.health-head { display: flex; align-items: center; gap: 10px; }
+.health-head > span:last-child { display: flex; flex-direction: column; line-height: 1.25; }
+.health-head b { font-size: 14.5px; }
+.health-head small { color: var(--muted); font-size: 12.5px; }
+.health-ic { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; }
+.health-ic svg { width: 18px; height: 18px; }
+.health-ic.ok { background: color-mix(in srgb, #3aa66b 18%, transparent); color: #2f8f5b; }
+.health-ic.warn { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-lo); }
+.health ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; }
+.health li + li { border-top: 1px solid var(--line); }
+.health li button { width: 100%; text-align: left; border: 0; background: none; color: var(--ink); padding: 9px 2px; font-size: 13.5px; line-height: 1.4; }
+.health li button:hover { color: var(--accent-lo); }
+.health-more { margin: 6px 2px 0; color: var(--muted); font-size: 12.5px; }

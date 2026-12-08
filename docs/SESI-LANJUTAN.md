@@ -247,6 +247,12 @@ halaman judul: "emang begitu? apa gak salah? kayak dibatasi" (blok kiri bawah: v
 GPT/Gemini: tes dialog bertumpuk, Enter saat IME (isComposing/keyCode 229), opener terhapus, 2 permintaan bersamaan,
 trace CDP sebelum optimasi; jangan "optimization theater".
 
+Status 03:25: ✅ "Lanjut nulis" (tombol di kartu proyek; posisi kursor per naskah disimpan di localStorage
+`kinotura:pos:<id>`, ketuk → loncat ke paragraf + tutup laci) dan ✅ "Cek kesehatan naskah" (`src/health.ts`, 4 tes: nama tokoh
+mirip/salah ketik, scene > 5 hal., tokoh tanpa dialog, dialog tanpa tokoh, scene heading kosong; ketuk → loncat), dihitung
+hanya saat panel Dokumen terlihat. Naskah pemilik (nebelholm WD, petunjuk): 0 masalah. ✅ penjaga IME di promptDialog,
+✅ tes FDX halaman judul (Alignment Right/Left + baca balik), komentar basi diperbaiki, placeholder Kontak "Nama / Nomor
+telepon / Email". 156 tes. BELUM: trace CDP buka-pertama, tes dialog bertumpuk/serentak/opener terlepas, pass bahasa UI.
 **PESAN PEMILIK ~03:25 WIB:** dialog kosong & fitur baru sudah dicek: "keren"; tanya isi blok kontak kiri bawah (boleh
 beberapa baris? standar industri?); "gas". GPT (baca source e68ed11): TitleLine sudah mendukung right, tidak perlu model baru;
 FDX Alignment="Right" ditulis (interop Final Draft UNVERIFIED); minta tes FDX + PDF nyata untuk halaman judul; komentar basi di
