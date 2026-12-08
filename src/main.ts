@@ -384,7 +384,7 @@ function renderScenes(): void {
     items.push({
       i,
       label: numbered ? p.extraAttrs?.Number || String(n) : String(n),
-      text: paragraphText(p).toUpperCase() || '(adegan tanpa judul)',
+      text: paragraphText(p).toUpperCase() || '(scene tanpa judul)',
       page: String(pages.get(i) ?? ''),
     });
   });
@@ -1126,7 +1126,7 @@ async function start(): Promise<void> {
   if (persisted !== true) {
     const note = $('#persist-note');
     note.hidden = false;
-    note.textContent = 'Browser belum menjamin penyimpanan permanen di perangkat ini. Rajin-rajin ekspor ke .fdx (tombol Ekspor) sebagai cadangan.';
+    note.textContent = 'Cadangan: browser belum menjamin naskah tersimpan permanen di perangkat ini. Sesekali ekspor ke .fdx (tombol Ekspor) biar aman.';
   }
   const all = await listScripts();
   const last = localStorage.getItem(LAST_KEY);

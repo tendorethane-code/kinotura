@@ -569,8 +569,8 @@ dialog.menu-sheet { width: min(560px, calc(100vw - 16px)); max-height: min(88vh,
 .set-sec[open] { padding-bottom: 12px; }
 .set-sec > summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 15px; list-style: none; display: flex; align-items: baseline; gap: 6px; }
 .set-sec > summary::-webkit-details-marker { display: none; }
-.set-sec > summary::after { content: '▾'; margin-left: auto; color: var(--muted); transition: transform .15s; }
-.set-sec:not([open]) > summary::after { transform: rotate(-90deg); }
+.set-sec > summary::after { content: ''; margin-left: auto; align-self: center; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+.set-sec:not([open]) > summary::after { transform: rotate(-45deg); }
 .set-sec > summary small { color: var(--muted); font-weight: 400; font-size: 12.5px; }
 .set-sec > :not(summary) + :not(summary) { margin-top: 10px; }
 .sheet label.check { align-items: flex-start; }
@@ -973,3 +973,8 @@ kbd {
   border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line);
 }
 dialog.keys-sheet { width: min(900px, 94vw); max-width: none; }
+
+/* Native checkboxes, radios and sliders in the brand colour. */
+input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--accent-lo); }
+/* Backup reminder: a calm notice, not an error. */
+#persist-note { color: var(--ink); background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.45; }

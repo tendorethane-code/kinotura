@@ -155,7 +155,7 @@ export function reportCsv(r: Report): string {
     ['Character', 'Jumlah dialogue', 'Kata', 'Scenes', 'Muncul pertama (hal.)'],
     ...r.characters.map((c) => [c.name, c.speeches, c.words, c.scenes, c.firstPage]),
     [],
-    ['Lokasi', 'INT/EXT', 'Waktu', 'Jumlah adegan'],
+    ['Lokasi', 'INT/EXT', 'Waktu', 'Jumlah scene'],
     ...r.locations.map((l) => [l.location, l.setting, l.times.join(', '), l.scenes]),
   ];
   return rows.map((row) => row.map(csvCell).join(',')).join('\n') + '\n';

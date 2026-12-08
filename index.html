@@ -13,7 +13,7 @@
   </head>
   <body>
     <header class="topbar">
-      <button id="btn-scenes" class="icon-btn" aria-label="Panel: dokumen, adegan, kartu" title="Panel"><i data-ic="menu"></i></button>
+      <button id="btn-scenes" class="icon-btn" aria-label="Panel: dokumen, scenes, cards" title="Panel"><i data-ic="menu"></i></button>
       <span class="brand"><img class="brand-mark" src="icon.svg" alt="" width="26" height="26" />Kinotura</span>
       <input id="title" class="title" aria-label="Judul naskah" spellcheck="false" />
       <span id="status" class="status" aria-live="polite"></span>
@@ -228,7 +228,7 @@
         </section>
 
         <section class="ex-opts" data-for="fdx" hidden>
-          <p class="note">Format Final Draft. Bisa dibuka juga di WriterDuet dan aplikasi lain. Isinya naskah, halaman judul, kartu adegan, revisi, dan setelan halaman. Catatan pribadi dan dokumen tambahan nggak ikut, karena itu cuma ada di Kinotura.</p>
+          <p class="note">Format Final Draft. Bisa dibuka juga di WriterDuet dan aplikasi lain. Isinya naskah, halaman judul, cards, revisi, dan setelan halaman. Catatan pribadi dan dokumen tambahan nggak ikut, karena itu cuma ada di Kinotura.</p>
           <p class="note" id="ex-inplace" hidden>Naskah ini dibuka dari file di perangkat ini: file aslinya akan ditimpa.</p>
         </section>
 
@@ -267,7 +267,7 @@
             <label class="theme-opt"><input type="radio" name="pref-theme" value="system" /><span class="sw sw-system"></span>Ikut HP/laptop</label>
           </div>
           <label class="check"><input type="checkbox" id="pref-suggest" /> <span>Saran otomatis <small>nama tokoh, lokasi, waktu, transisi saat mengetik</small></span></label>
-          <label class="check"><input type="checkbox" id="pref-detect" /> <span>Deteksi otomatis <small>ketik INT./EXT. jadi judul adegan, NAMA: jadi tokoh, "(" jadi kurung</small></span></label>
+          <label class="check"><input type="checkbox" id="pref-detect" /> <span>Deteksi otomatis <small>ketik INT./EXT. jadi judul scene, NAMA: jadi tokoh, "(" jadi kurung</small></span></label>
           <label class="check"><input type="checkbox" id="pref-typewriter" /> <span>Mode mesin tik <small>baris yang diketik selalu di tengah layar</small></span></label>
           <label>Letak toolbar elemen
             <select id="pref-tbpos">
@@ -303,8 +303,8 @@
         </details>
 
         <details class="set-sec">
-          <summary>Nomor adegan</summary>
-          <label class="check"><input type="checkbox" id="set-numbers" /> <span>Tampilkan nomor adegan <small>di margin naskah, PDF, dan daftar adegan; biasanya untuk naskah produksi</small></span></label>
+          <summary>Nomor scene</summary>
+          <label class="check"><input type="checkbox" id="set-numbers" /> <span>Tampilkan nomor scene <small>di margin naskah, PDF, dan daftar Scenes; biasanya untuk naskah produksi</small></span></label>
           <div class="row2">
             <label>Letak
               <select id="set-sides">
@@ -321,7 +321,7 @@
           <summary>Dialog &amp; aksi di batas halaman</summary>
           <label class="check"><input type="checkbox" id="set-more" /> <span>(MORE) dan (CONT'D) <small>saat dialog terpotong halaman: (MORE) di bawah, NAMA (CONT'D) di atas halaman berikutnya</small></span></label>
           <label class="check"><input type="checkbox" id="set-repeatcue" /> <span>Ulangi nama tokoh di halaman berikutnya</span></label>
-          <label class="check"><input type="checkbox" id="set-contd" /> <span>(CONT'D) otomatis <small>kalau tokoh bicara lagi setelah aksi, di adegan yang sama</small></span></label>
+          <label class="check"><input type="checkbox" id="set-contd" /> <span>(CONT'D) otomatis <small>kalau tokoh bicara lagi setelah aksi, di scene yang sama</small></span></label>
           <label class="check"><input type="checkbox" id="set-splitdlg" /> <span>Dialog boleh terpotong ke halaman berikutnya <small>matikan: dialog panjang pindah utuh</small></span></label>
           <label class="check"><input type="checkbox" id="set-splitact" /> <span>Aksi boleh terpotong ke halaman berikutnya</span></label>
         </details>

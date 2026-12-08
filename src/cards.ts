@@ -59,13 +59,13 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
       if (card.color) el.style.setProperty('--card', card.color);
       el.innerHTML = `
         <header>
-          <button type="button" class="card-drag" aria-label="Seret untuk memindah adegan" title="Seret untuk memindah">${icon('drag')}</button>
+          <button type="button" class="card-drag" aria-label="Seret untuk memindah scene" title="Seret untuk memindah">${icon('drag')}</button>
           <span class="card-no"></span>
-          <button type="button" class="card-head" title="Buka adegan ini di naskah"></button>
+          <button type="button" class="card-head" title="Buka scene ini di naskah"></button>
           <button type="button" class="card-more" aria-label="Pilihan kartu" title="Warna, pindah">${icon('more')}</button>
         </header>
         <input class="card-title" placeholder="+ judul card" maxlength="80" aria-label="Judul kartu" />
-        <textarea class="card-sum" rows="3" aria-label="Ringkasan adegan"></textarea>
+        <textarea class="card-sum" rows="3" aria-label="Ringkasan scene"></textarea>
         <footer><span class="card-meta"></span><span class="card-cast"></span></footer>`;
       el.querySelector('.card-no')!.textContent = row.number;
       el.querySelector('.card-head')!.textContent = row.heading || '(scene tanpa heading)';
@@ -73,14 +73,14 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
       title.value = card.title ?? '';
       const sum = el.querySelector<HTMLTextAreaElement>('.card-sum')!;
       sum.value = card.summary ?? '';
-      sum.placeholder = firstAction ? firstAction.slice(0, 160) : 'Ringkasan adegan…';
+      sum.placeholder = firstAction ? firstAction.slice(0, 160) : 'Ringkasan scene…';
       el.querySelector('.card-meta')!.textContent = `hal. ${row.page} · ${formatEighths(row.eighths)}`;
       el.querySelector('.card-cast')!.textContent = row.characters.join(', ');
       if (menuFor === p.id) el.appendChild(menu(card, k, rows.length));
       frag.appendChild(el);
     });
     grid.replaceChildren(frag);
-    if (!rows.length) grid.innerHTML = '<p class="cards-empty">Belum ada adegan. Tulis judul adegan (INT./EXT.) di naskah, kartunya muncul di sini.</p>';
+    if (!rows.length) grid.innerHTML = '<p class="cards-empty">Belum ada scene. Tulis judul scene (INT./EXT.) di naskah, kartunya muncul di sini.</p>';
   };
 
   const menu = (card: SceneCard, k: number, n: number) => {
