@@ -16,6 +16,11 @@ export function setActiveScript(s: Pick<Script, 'format' | 'elementOverrides' | 
   revision = s.revisionMode;
 }
 
+/** Print settings changed outside the settings dialog (e.g. scene numbers from the PDF dialog). */
+export function setActivePrint(p: PrintSettings): void {
+  print = p;
+}
+
 export function setRevisionMode(r: Script['revisionMode']): void {
   revision = r;
 }

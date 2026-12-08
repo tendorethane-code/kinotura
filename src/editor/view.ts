@@ -37,6 +37,27 @@ interface BreakInfo {
   left?: number;
 }
 
+function sceneNumberWidget(n: string, sides: 'both' | 'left' | 'right'): HTMLElement {
+  const el = document.createElement('span');
+  el.className = 'sn-wrap';
+  el.contentEditable = 'false';
+  el.setAttribute('aria-hidden', 'true');
+  for (const side of ['left', 'right'] as const) {
+    if (sides !== 'both' && sides !== side) continue;
+    const s = document.createElement('span');
+    s.className = `sn sn-${side}`;
+    s.textContent = n;
+    el.appendChild(s);
+  }
+  return el;
+}
+
+/** Lay out again now (print settings changed without a document change). */
+export function relayout(): void {
+  relayoutHooks.forEach((f) => f());
+}
+const relayoutHooks = new Set<() => void>();
+
 function addedLine(l: Line, cls: string): HTMLElement {
   const d = document.createElement('div');
   d.className = cls;
@@ -120,7 +141,20 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
           info.left = active.specs[types[b.para] as ElementType]?.left;
           return Decoration.widget(start + 1 + b.offset, () => pageBreakWidget(info, true), { side: -1, key: `pbi${sig}-${start}-${b.offset}` });
         });
+        // Scene numbers in the margins (when the script numbers scenes), like the PDF.
+        const pr = active.print;
+        if (pr.sceneNumbers) {
+          const sides = pr.sceneNumberSides ?? 'both';
+          for (const pg of layout.pages) {
+            for (const l of pg.lines) {
+              if (!l?.sceneNumber || starts[l.para] === undefined) continue;
+              const n = l.sceneNumber;
+              decos.push(Decoration.widget(starts[l.para] + 1, () => sceneNumberWidget(n, sides), { side: -1, key: `sn-${n}-${sides}`, ignoreSelection: true }));
+            }
+          }
+        }
         view.dispatch(view.state.tr.setMeta(pagesKey, DecorationSet.create(doc, decos)).setMeta('addToHistory', false));
+        view.dom.closest('.paper')?.classList.toggle('number-first', !!pr.numberFirstPage);
         cb.onLayout(layout);
       };
       let worker = layoutWorker();
@@ -130,6 +164,8 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
         schedule(0);
       };
       workerFailed.add(onWorkerFailed);
+      const onRelayout = () => schedule(0);
+      relayoutHooks.add(onRelayout);
       const onMessage = (e: MessageEvent<{ seq: number; layout: Layout }>) => {
         const doc = pending.get(e.data.seq);
         if (!doc) return;
@@ -172,6 +208,7 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
           if (timer !== undefined) window.clearTimeout(timer);
           worker?.removeEventListener('message', onMessage);
           workerFailed.delete(onWorkerFailed);
+          relayoutHooks.delete(onRelayout);
         },
       };
     },
@@ -522,6 +559,45 @@ function dualWidget(view: EditorView, r: DualGroupRange): HTMLElement {
   return el;
 }
 
+/** Shown above a dual dialogue while it is being edited (stacked): what it is and how to leave. */
+function dualEditBar(view: EditorView, r: DualGroupRange): HTMLElement {
+  const el = document.createElement('div');
+  el.className = 'dual-bar';
+  el.contentEditable = 'false';
+  const label = document.createElement('span');
+  label.textContent = 'Dialog berdampingan · sedang diedit (dicetak dua kolom)';
+  const done = document.createElement('button');
+  done.type = 'button';
+  done.textContent = 'Selesai';
+  const split = document.createElement('button');
+  split.type = 'button';
+  split.textContent = 'Pisahkan';
+  el.append(label, done, split);
+  const press = (e: Event, fn: () => void) => {
+    e.preventDefault();
+    e.stopPropagation();
+    fn();
+  };
+  const finish = () => {
+    // Caret to the end of the paragraph after the dual dialogue (or of the last one).
+    const end = Math.min(r.to, view.state.doc.content.size);
+    const $after = view.state.doc.resolve(end);
+    const next = $after.nodeAfter;
+    const pos = next ? end + 1 + next.content.size : end - 1;
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)).scrollIntoView());
+    view.focus();
+  };
+  done.addEventListener('pointerdown', (e) => press(e, finish));
+  split.addEventListener('pointerdown', (e) =>
+    press(e, () => {
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, r.from + 1)));
+      toggleDual(view.state, view.dispatch);
+      view.focus();
+    }),
+  );
+  return el;
+}
+
 /** Final Draft shows dual dialogue side by side and stacks it while you edit it: same here. */
 function dualPlugin(): Plugin {
   return new Plugin({
@@ -534,6 +610,7 @@ function dualPlugin(): Plugin {
         for (const r of groups) {
           if (from <= r.to && to >= r.from) {
             for (const p of r.paras) decos.push(Decoration.node(p.pos, p.pos + p.node.nodeSize, { class: 'dual-editing' }));
+            decos.push(Decoration.widget(r.from, (view) => dualEditBar(view, r), { side: -1, key: `dualbar-${r.from}`, ignoreSelection: true, stopEvent: () => true }));
             continue;
           }
           const sig = r.paras.map((p) => `${p.node.attrs.type}:${p.node.textContent}`).join('|');

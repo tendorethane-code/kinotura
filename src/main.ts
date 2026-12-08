@@ -6,11 +6,11 @@ import './style.css';
 
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
-import { createEditor, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
+import { createEditor, relayout, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
 import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
 import { TableRead, castFor, speechSupported } from './editor/tableread';
-import { setRevisionMode } from './editor/active';
+import { setActivePrint, setRevisionMode } from './editor/active';
 import { REVISION_SETS, clearRevision } from './model/revisions';
 import { buildReport, formatEighths, reportCsv, type Report } from './reports';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
@@ -85,6 +85,22 @@ viewBtn.addEventListener('click', () => {
   zoom.toggleView();
   say(isPageView() ? 'Tampilan halaman: cubit dua jari atau pakai − / + untuk zoom.' : 'Tampilan alir.');
   view?.focus();
+});
+// Lock typing: read and zoom without the keyboard coming up on every tap (this session only).
+let typingLocked = false;
+const lockBtn = $<HTMLButtonElement>('#zoom-lock');
+function applyLock(): void {
+  view?.setProps({ editable: () => !typingLocked });
+  document.body.classList.toggle('typing-locked', typingLocked);
+  lockBtn.setAttribute('aria-pressed', String(typingLocked));
+}
+lockBtn.addEventListener('pointerdown', (e) => e.preventDefault());
+lockBtn.addEventListener('click', () => {
+  typingLocked = !typingLocked;
+  if (typingLocked) (document.activeElement as HTMLElement | null)?.blur();
+  applyLock();
+  say(typingLocked ? 'Ketik dikunci: halaman cuma dibaca, keyboard nggak muncul. Ketuk gembok lagi untuk menulis.' : 'Bisa menulis lagi.');
+  if (!typingLocked) view?.focus();
 });
 for (const [id, fn] of [['#zoom-in', () => zoom.step(1)], ['#zoom-out', () => zoom.step(-1)], ['#zoom-fit', () => zoom.fit()]] as const) {
   const b = $<HTMLButtonElement>(id);
@@ -162,10 +178,17 @@ window.addEventListener('pagehide', () => void flushSave());
 // ---------- editor ----------
 
 function renderToolbar(active?: ElementType): void {
-  toolbar.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+  toolbar.querySelectorAll<HTMLButtonElement>('button[data-type]').forEach((b) => {
     b.classList.toggle('active', b.dataset.type === active);
     b.setAttribute('aria-pressed', String(b.dataset.type === active));
   });
+  // Dual dialogue is offered where it applies: on a speech.
+  const dual = toolbar.querySelector<HTMLButtonElement>('.tb-dual');
+  if (dual) {
+    dual.hidden = !(active === 'character' || active === 'dialogue' || active === 'parenthetical');
+    const inDual = !!view?.state.selection.$from.parent.attrs.dualGroup;
+    dual.textContent = inDual ? 'Pisahkan dual' : 'Berdampingan';
+  }
 }
 
 function buildToolbar(): void {
@@ -181,6 +204,15 @@ function buildToolbar(): void {
     b.addEventListener('click', () => view && setElementInView(view, type));
     toolbar.appendChild(b);
   });
+  const d = document.createElement('button');
+  d.type = 'button';
+  d.className = 'tb-dual';
+  d.title = 'Dialog berdampingan: ucapan ini + ucapan berikutnya dicetak dua kolom (Ctrl+D)';
+  d.textContent = 'Berdampingan';
+  d.hidden = true;
+  d.addEventListener('pointerdown', (e) => e.preventDefault());
+  d.addEventListener('click', () => ACTIONS.dual());
+  toolbar.appendChild(d);
 }
 
 function pageOfParagraph(l: Layout): Map<number, number> {
@@ -259,7 +291,8 @@ function openInEditor(rec: StoredScript): void {
   });
   buildToolbar();
   setStatus('Tersimpan');
-  view.focus();
+  applyLock();
+  if (!typingLocked) view.focus();
 }
 
 async function createAndOpen(script: Script): Promise<void> {
@@ -545,6 +578,8 @@ $('#pdf-form').addEventListener('submit', async (e) => {
   const numbers = $<HTMLInputElement>('#pdf-numbers').checked;
   if (numbers !== !!current.script.print?.sceneNumbers) {
     current.script.print = { ...current.script.print, sceneNumbers: numbers };
+    setActivePrint(current.script.print);
+    relayout();
     dirty = true;
   }
   try {
@@ -771,6 +806,7 @@ const ACTIONS: Record<string, () => unknown> = {
     const was = !!view.state.selection.$from.parent.attrs.dualGroup;
     if (!toggleDualInView(view)) say('Taruh kursor di ucapan tokoh yang langsung diikuti ucapan tokoh lain.', 4500);
     else say(was ? 'Dialog berdampingan dibatalkan.' : 'Dua ucapan dibuat berdampingan. Ketuk untuk mengedit.');
+    renderToolbar(view.state.selection.$from.parent.attrs.type);
   },
   library: actionLibrary,
   new: actionNew,

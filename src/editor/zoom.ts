@@ -107,12 +107,17 @@ export function initZoom(ui: ZoomUi): { apply(): void; step(dir: 1 | -1): void; 
 
   let t0 = 0;
   let mid = { x: 0, y: 0 };
+  /** Was the editor focused (keyboard up) when the pinch began? */
+  let hadFocus = false;
+  let pinched = false;
   const dist = (e: TouchEvent) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
   desk.addEventListener(
     'touchstart',
     (e) => {
       if (e.touches.length !== 2 || !paperShown()) return;
       t0 = dist(e);
+      hadFocus = !!document.activeElement?.closest('.ProseMirror');
+      pinched = true;
       mid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
       startLive(mid.x, mid.y);
     },
@@ -131,9 +136,16 @@ export function initZoom(ui: ZoomUi): { apply(): void; step(dir: 1 | -1): void; 
   );
   const touchEnd = (e: TouchEvent) => {
     if (live && e.touches.length < 2) endLive(mid.x, mid.y);
+    if (!pinched) return;
+    // Lifting the fingers after a pinch is not a tap on the text: no caret, no keyboard.
+    e.preventDefault();
+    if (e.touches.length === 0) {
+      pinched = false;
+      if (!hadFocus) setTimeout(() => (document.activeElement as HTMLElement | null)?.closest('.ProseMirror') && (document.activeElement as HTMLElement).blur(), 0);
+    }
   };
-  desk.addEventListener('touchend', touchEnd);
-  desk.addEventListener('touchcancel', touchEnd);
+  desk.addEventListener('touchend', touchEnd, { passive: false });
+  desk.addEventListener('touchcancel', touchEnd, { passive: false });
   // Safari: its own page zoom would fight ours.
   desk.addEventListener('gesturestart', (e) => e.preventDefault());
 

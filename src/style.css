@@ -481,3 +481,42 @@ body.view-page .pagebreak + .dual-view { margin-top: 0; }
   body.view-flow .dual-view .d-character { margin-left: 22%; }
   body.view-flow .dual-view .d-parenthetical { margin-left: 10%; margin-right: 6%; }
 }
+
+/* ---------- scene numbers and page 1 number in the editor (like the PDF) ---------- */
+.script .sn-wrap { position: static; }
+.script .sn { position: absolute; top: 0; font-family: var(--mono); font-weight: 400; font-style: normal; text-decoration: none; color: var(--muted); user-select: none; pointer-events: none; }
+.script .sn-left { left: -4.5em; }
+.script .sn-right { left: 35.3em; }
+.paper { position: relative; }
+.paper.number-first::before { content: '1.'; position: absolute; top: 3em; right: 6em; font-family: var(--mono); color: var(--muted); }
+@media (max-width: 640px) {
+  body.view-flow .script .sn-left { left: -1.6em; font-size: 0.72em; top: 0.3em; }
+  body.view-flow .script .sn-right { display: none; }
+  body.view-flow .paper.number-first::before { display: none; }
+}
+.script p.el-scene[style*='--card']::before { content: none; }
+.script p.el-scene[style*='--card'] { box-shadow: -0.7em 0 0 -0.45em var(--card); }
+
+/* ---------- lock typing ---------- */
+#zoom-lock svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; }
+#zoom-lock[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
+#zoom-lock[aria-pressed='false'] .shackle { transform: translate(3px, -1px) rotate(-12deg); transform-origin: 16px 11px; }
+body.typing-locked .script { caret-color: transparent; cursor: default; }
+
+/* dual dialogue: edit bar and toolbar chip */
+.dual-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 1em 0 -0.4em; width: 36em; max-width: 100%;
+  font-family: var(--ui); font-size: 13px; line-height: 1.3; color: var(--muted);
+}
+.dual-bar span { flex: 1; min-width: 12em; }
+.dual-bar button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.dual-bar button:first-of-type { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.dual-view { position: relative; }
+.dual-view::after {
+  content: 'berdampingan · ketuk untuk edit'; position: absolute; right: 0; top: -1.3em;
+  font-family: var(--ui); font-size: 11px; line-height: 1; color: var(--muted); opacity: 0; transition: opacity .15s;
+}
+.dual-view:hover::after { opacity: 1; }
+@media (hover: none) { .dual-view::after { opacity: 0.8; } }
+.toolbar .tb-dual { border-style: dashed; }
+.toolbar .tb-dual[hidden] { display: none; }
