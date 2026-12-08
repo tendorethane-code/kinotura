@@ -214,7 +214,7 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
 1. 🟡 Pass desain, batch 1 SELESAI: logo K2 di `public/` (icon.svg, 192/512, maskable 512, apple-touch 180; sumber
    generator di scratchpad, bentuk = entri K2 di `docs/desain/logo-k-clapper.html`), merek di bar atas + sambutan,
    huruf Inter (latin 400–700, @fontsource/inter), token aksen (`--accent*`, `--accent-grad`, `--cream`), cincin fokus
-   amber. Batch 2 SELESAI: lembar pintasan keyboard (`src/shortcuts.ts`, dari data keymap yang sama; menu ⋯ "Pintasan keyboard" + Ctrl/⌘ + /). SISA: rapikan semua layar satu per satu (pengaturan, laporan, cards, naskah saya, dialog), setelan default
+   amber. Batch 2 SELESAI: lembar pintasan keyboard (`src/shortcuts.ts`, dari data keymap yang sama; menu ⋯ "Pintasan keyboard" + Ctrl/⌘ + /). Default DIPUTUSKAN pemilik (2026-12-08): kertas Letter (A4 ~7% lebih sedikit halaman: Nebelholm×8 131 vs 122), nomor scene mati sampai produksi, gaya baris standar Final Draft, plus CONT'D otomatis, (MORE), ulang cue, saran, deteksi, tema ikut perangkat, toolbar auto: semuanya SUDAH default di kode, tidak ada yang diubah. SISA: rapikan semua layar satu per satu (pengaturan, laporan, cards, naskah saya, dialog), setelan default
    terbaik, lembar pintasan keyboard, tes "PDF sama di semua tema UI", cek 390/820/desktop/gelap. Dulu:
    Pass desain (logo K2 Clapper Atas, Amber Malam, Inter, token semantik UI terpisah dari kertas/PDF, semua layar,
    default, lembar pintasan).
