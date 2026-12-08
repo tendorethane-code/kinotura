@@ -111,6 +111,16 @@ film bersproket), C2 Bidik & Rekam (bingkai krem + titik rekam + kursor amber), 
 tokoh/dialog + kursor), B×C 1 K Kursor (batang K = I-beam, lengan amber, dalam bingkai), B×C 2 Bingkai Clapper
 (kotak dengan tutup clapper + kursor). Rekomendasi gw: **B×C 1** (unik, gabung tulis + kamera, kebaca di 16px),
 cadangan B3. Kelemahan jujur: B×C 2 terbaca "kotak", C3 terlalu rinci di 16px. Menunggu pilihan pemilik.
+**PILIHAN LOGO (2026-12-08):** pemilik pilih **B×C 1 "K Kursor"**, dengan revisi: **lengan amber K dibuat seperti
+tongkat clapper** (bergaris, "keren"). Buat varian itu lalu minta konfirmasi sebelum diterapkan.
+**PERMINTAAN BARU pemilik (2026-12-08):** fitur struktur ala Final Draft 13 tapi "versi kita, lebih enak, mudah
+dimengerti, inovatif, terobosan": **Navigator 2.0** (outline langsung di navigator, edit judul scene, statistik
+inklusivitas), **Character Development Tools** (screen time per tokoh, seberapa sering tokoh berinteraksi, suara
+per tokoh untuk baca naskah), **Beat Board yang bisa diatur tampilannya**, **Structure Lines** (warna untuk
+outline/act/sequence/scene, tampil di atas naskah: 3 baris Outline 1 Acts / 2 Sequences / 3 Scenes + penggaris
+halaman + strip judul scene, lihat screenshot pemilik FD13), plus komentar berwarna per peran (contoh popup
+"Producer") dan kolaborasi chat. Pemilik mengirim 5 screenshot FD dan link YouTube (tidak bisa ditonton dari sini).
+Riset dari panduan FD13 (`fd13-panduan-final-draft.txt` di making-something alat/) lalu usulkan versi Kinotura.
 Pemilik sangat khawatir memori hilang saat pemadatan: selalu simpan + push sebelum batas konteks, dan baca
 transkrip penuh bila diminta.
 
