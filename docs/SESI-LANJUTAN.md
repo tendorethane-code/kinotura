@@ -14,7 +14,7 @@ branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
 
 ## ★ MULAI DI SINI: KONSOLIDASI 2026-12-09 ±04.00 WIB (paling baru; menggantikan bagian lain bila bertentangan)
 
-**Status:** live = commit `4013fa8` (main + `ccr-727eba7d-ycxmfd`), deploy sukses, **156 tes** lolos, typecheck bersih.
+**Status:** kode terakhir = commit `4013fa8`; sesudahnya hanya commit dokumen (lihat `git log`). main = `ccr-727eba7d-ycxmfd`, deploy sukses, **156 tes** lolos, typecheck bersih.
 Regresi WriterDuet terakhir dijalankan di `aad026b`: 446/446 + 538/538; setelah itu TIDAK ada perubahan pagination (jalankan
 ulang bila menyentuh `src/layout/`). File pemilik di `private/` (gitignored) hilang bila container baru → minta unggah ulang.
 Transkrip sesi ini: making-something `sesi/2026-12-08-kinotura/transkrip.md` (branch `ccr-727eba7d-ycxmfd`). Pemilik juga
