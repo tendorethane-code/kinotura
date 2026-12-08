@@ -260,6 +260,9 @@ const TITLE_OUT: [keyof TitleFields, string][] = [
 ];
 
 /** Write Fountain with the standard (English) title-page keys so other apps read it. */
+const SPEECH_PARTS: string[] = ['dialogue', 'parenthetical', 'lyrics'];
+const startsNewPage = (p: Paragraph): boolean => p.extraAttrs?.StartsNewPage?.toLowerCase() === 'yes';
+
 export function serializeFountain(script: Script): string {
   const blocks: string[] = [];
   const tp = script.titlePage;
@@ -278,7 +281,13 @@ export function serializeFountain(script: Script): string {
     const t = emphasis(p);
     const plain = paragraphText(p);
     const lines: string[] = [];
-    if (p.extraAttrs?.StartsNewPage?.toLowerCase() === 'yes') blocks.push('===');
+    // A forced break on any part of a speech is written once, before its cue (Fountain's === cannot sit
+    // between a cue and its dialogue). The model itself is not changed.
+    let breakHere = startsNewPage(p);
+    if (p.type === 'character') {
+      for (let k = i + 1; k < ps.length && SPEECH_PARTS.includes(ps[k].type); k++) if (startsNewPage(ps[k])) breakHere = true;
+    }
+    if (breakHere) blocks.push('===');
     switch (p.type) {
       case 'scene':
         lines.push(looksLikeSceneHeading(plain) ? t.toUpperCase() : `.${t.toUpperCase()}`);
@@ -291,7 +300,7 @@ export function serializeFountain(script: Script): string {
         const cue = plain.toUpperCase();
         const second = p.dualGroup !== undefined && ps.slice(0, i).some((q) => q.dualGroup === p.dualGroup && q.type === 'character');
         lines.push((/\p{Ll}/u.test(plain) || !/\p{Lu}/u.test(plain) ? `@${plain}` : cue) + (second ? ' ^' : ''));
-        while (i + 1 < ps.length && ['dialogue', 'parenthetical', 'lyrics'].includes(ps[i + 1].type)) {
+        while (i + 1 < ps.length && SPEECH_PARTS.includes(ps[i + 1].type)) {
           const d = ps[++i];
           lines.push(d.type === 'lyrics' ? `~${emphasis(d)}` : emphasis(d) || ' ');
         }

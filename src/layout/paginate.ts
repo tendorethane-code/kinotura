@@ -473,7 +473,7 @@ function dualRows(u: Extract<Unit, { kind: 'dual' }>): Line[] {
  * (with (MORE)/(CONT'D)), never split silently.
  */
 function placeDual(pager: Pager, u: Extract<Unit, { kind: 'dual' }>, print: PrintSettings, r: SpeechRules): void {
-  if (u.character.spec.startsNewPage) pager.newPage();
+  if (u.stacked.some((sp) => speechStartsNewPage(sp.character, sp.parts))) pager.newPage();
   const rows = dualRows(u);
   if (u.character.spec.spaceBefore + rows.length > pager.lines) {
     for (const sp of u.stacked) placeSpeech(pager, sp.character, sp.parts, print, r);
@@ -585,8 +585,16 @@ function continueSpeech(pager: Pager, character: Piece, rest: Line[], r: SpeechR
  *   (MORE) when (MORE) is off, and the first dialogue paragraph after the cue is never split
  *   inside (the speech moves whole instead).
  */
+/**
+ * A forced page break anywhere in a speech (an imported StartsNewPage on its dialogue or parenthetical)
+ * moves the whole speech, cue included: a page never starts between a cue and its lines.
+ */
+function speechStartsNewPage(character: Piece, parts: Piece[]): boolean {
+  return character.spec.startsNewPage || parts.some((p) => p.spec.startsNewPage);
+}
+
 function placeSpeech(pager: Pager, character: Piece, parts: Piece[], print: PrintSettings, r: SpeechRules): void {
-  if (character.spec.startsNewPage) pager.newPage();
+  if (speechStartsNewPage(character, parts)) pager.newPage();
   const charLines = toLines(character);
   const partLines = parts.map((p) => toLines(p));
   const s = pager.spaceBefore(character.spec);

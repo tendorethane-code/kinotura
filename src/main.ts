@@ -24,7 +24,8 @@ import { parseFountain, serializeFountain } from './fountain/fountain';
 import { pickFdx, safeFileName, saveFdx, savePdf, saveText, type FsFileHandle } from './fileio';
 import { paginate, type Layout } from './layout/paginate';
 import { FORMAT_ORDER, PROFILES, specsFor } from './model/elements';
-import { hasTitlePage, titleLines } from './model/titlepage';
+import { hasTitlePage } from './model/titlepage';
+import { pdfParts, type PdfContent } from './pdf/compose';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
 import { emptyScript, sampleScript } from './sample';
 import {
@@ -737,20 +738,16 @@ document.querySelectorAll<HTMLInputElement>('input[name="ex-type"]').forEach((r)
 const wmOn = $<HTMLInputElement>('#wm-on');
 wmOn.addEventListener('change', syncExportForm);
 
-async function makePdf(o: { title: boolean; script: boolean; notes: boolean; watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean }): Promise<Uint8Array> {
+/** Null when the chosen content would print nothing (see pdfParts). */
+async function makePdf(o: PdfContent & { watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean }): Promise<Uint8Array | null> {
   const { layoutToPdf } = await import('./pdf/export');
   const base = currentScript();
   const s = o.sceneNumbers === undefined ? base : { ...base, print: { ...base.print, sceneNumbers: o.sceneNumbers } };
-  const layout = paginate(paras(), { specs: specsFor(s), print: s.print });
+  const parts = pdfParts(s, o);
+  if (!parts) return null;
+  const layout = parts.script ? paginate(paras(), { specs: specsFor(s), print: s.print }) : { pages: [], breaks: [] };
   const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-  return layoutToPdf(o.script ? layout : { pages: [], breaks: [] }, {
-    title: current!.title,
-    watermark: o.watermark,
-    print: s.print,
-    date,
-    titlePage: o.title && hasTitlePage(s.titlePage) ? titleLines(s.titlePage) : undefined,
-    notes: o.notes ? (s.notes ?? []).filter((n) => n.text.trim()).map((n) => ({ title: n.title, text: n.text })) : undefined,
-  });
+  return layoutToPdf(layout, { title: current!.title, watermark: o.watermark, print: s.print, date, titlePage: parts.titlePage, notes: parts.notes });
 }
 
 /** One tap: title page + script, no watermark, file named after the script. */
@@ -759,6 +756,7 @@ async function quickPdf(): Promise<void> {
   await flushSave();
   try {
     const bytes = await makePdf({ title: true, script: true, notes: false });
+    if (!bytes) return;
     const how = await savePdf(bytes, `${safeFileName(current.title)}.pdf`);
     if (how !== 'cancelled') say(how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.');
   } catch (err) {
@@ -812,6 +810,10 @@ $('#export-form').addEventListener('submit', async (e) => {
       return;
     }
     const bytes = await makePdf(o);
+    if (!bytes) {
+      say('Isi yang dipilih masih kosong: halaman judul belum diisi atau catatan belum ditulis.', 5000);
+      return;
+    }
     const how = await savePdf(bytes, watermark && to ? `${name} - untuk ${safeFileName(to)}.pdf` : `${name}.pdf`);
     if (how === 'cancelled') return;
     if (watermark && to) {

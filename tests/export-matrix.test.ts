@@ -1,0 +1,158 @@
+// GPT review of 04eaaaf: forced page breaks on speech parts, KAPITAL with revision mode, and every
+// combination of the PDF content checkboxes.
+
+import { history, undo } from 'prosemirror-history';
+import { EditorState, TextSelection } from 'prosemirror-state';
+import { PDFDocument } from 'pdf-lib';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { setActiveScript } from '../src/editor/active';
+import { upperCaseSelection } from '../src/editor/commands';
+import { docToParagraphs, schema, scriptToDoc } from '../src/editor/schema';
+import { revisionPlugin, uniqueIdsPlugin } from '../src/editor/view';
+import { serializeFountain } from '../src/fountain/fountain';
+import { paginate } from '../src/layout/paginate';
+import { pdfParts } from '../src/pdf/compose';
+import { layoutToPdf } from '../src/pdf/export';
+import { makeParagraph, paragraphText, type ElementType, type Paragraph, type Script } from '../src/model/types';
+
+const P = (t: ElementType, s: string, attrs?: Record<string, string>): Paragraph => ({ ...makeParagraph(t, s), ...(attrs ? { extraAttrs: attrs } : {}) });
+const NEW = { StartsNewPage: 'Yes' };
+
+describe('forced page break on a speech part (imported StartsNewPage)', () => {
+  const speech = (cueAttrs?: Record<string, string>, partAttrs?: Record<string, string>): Script => ({
+    title: 't',
+    paragraphs: [P('action', 'Rani menunggu.'), P('character', 'RANI', cueAttrs), P('parenthetical', '(pelan)'), P('dialogue', 'Siapa di sana?', partAttrs)],
+  });
+
+  it('Fountain writes === once, before the cue, and never between the cue and its lines', () => {
+    for (const s of [speech(undefined, NEW), speech(NEW, NEW), speech(NEW)]) {
+      const out = serializeFountain(s);
+      expect(out.match(/===/g)?.length).toBe(1);
+      expect(out).toContain('===\n\nRANI\n(pelan)\nSiapa di sana?');
+    }
+    expect(serializeFountain(speech())).not.toContain('===');
+  });
+
+  it('serializing does not change the script', () => {
+    const s = speech(undefined, NEW);
+    const before = JSON.stringify(s);
+    serializeFountain(s);
+    expect(JSON.stringify(s)).toBe(before);
+  });
+
+  it('pagination moves the whole speech to a new page', () => {
+    const pages = paginate(speech(undefined, NEW).paragraphs).pages;
+    expect(pages.length).toBe(2);
+    const first = pages[1].lines.find((l) => l && !l.synthetic && l.text.trim());
+    expect(first?.text.trim()).toBe('RANI');
+  });
+});
+
+describe('KAPITAL with revision mode', () => {
+  const editor = (text = 'budi masuk ke dapur.') =>
+    EditorState.create({
+      doc: scriptToDoc({ title: 't', paragraphs: [P('action', 'Pembuka.'), P('action', text)] }),
+      schema,
+      plugins: [history(), uniqueIdsPlugin(), revisionPlugin()],
+    });
+  const p2 = (s: EditorState) => s.doc.child(0).nodeSize + 1;
+  const kapital = (s: EditorState) => {
+    let out = s;
+    upperCaseSelection(s, (tr) => (out = s.apply(tr)));
+    return out;
+  };
+  const revs = (s: EditorState) => docToParagraphs(s.doc).map((p) => p.revision ?? 0);
+  beforeEach(() => setActiveScript({ revisionMode: { active: true, set: 2 } }));
+
+  it('a selection in capitals marks the paragraph', () => {
+    let s = editor();
+    s = s.apply(s.tr.setSelection(TextSelection.create(s.doc, p2(s), p2(s) + 4)));
+    s = kapital(s);
+    expect(paragraphText(docToParagraphs(s.doc)[1])).toBe('BUDI masuk ke dapur.');
+    expect(revs(s)).toEqual([0, 2]);
+  });
+
+  it('the word at the cursor in capitals marks the paragraph', () => {
+    let s = editor();
+    s = s.apply(s.tr.setSelection(TextSelection.create(s.doc, p2(s) + 15)));
+    s = kapital(s);
+    expect(paragraphText(docToParagraphs(s.doc)[1])).toBe('budi masuk ke DAPUR.');
+    expect(revs(s)).toEqual([0, 2]);
+  });
+
+  it('with revision mode off nothing is marked', () => {
+    setActiveScript({ revisionMode: { active: false, set: 2 } });
+    let s = editor();
+    s = s.apply(s.tr.setSelection(TextSelection.create(s.doc, p2(s), p2(s) + 4)));
+    s = kapital(s);
+    expect(revs(s)).toEqual([0, 0]);
+  });
+
+  it('bold and italic survive', () => {
+    let s = editor();
+    s = s.apply(s.tr.addMark(p2(s), p2(s) + 4, schema.marks.strong.create()).addMark(p2(s) + 5, p2(s) + 10, schema.marks.em.create()));
+    s = s.apply(s.tr.setSelection(TextSelection.create(s.doc, p2(s), p2(s) + 10)));
+    s = kapital(s);
+    const runs = docToParagraphs(s.doc)[1].runs;
+    expect(runs.find((r) => r.text === 'BUDI')?.bold).toBe(true);
+    expect(runs.find((r) => r.text === 'MASUK')?.italic).toBe(true);
+  });
+
+  it('undo brings back the casing and removes the mark', () => {
+    let s = editor();
+    s = s.apply(s.tr.setSelection(TextSelection.create(s.doc, p2(s), p2(s) + 4)));
+    s = kapital(s);
+    undo(s, (tr) => (s = s.apply(tr)));
+    expect(paragraphText(docToParagraphs(s.doc)[1])).toBe('budi masuk ke dapur.');
+    expect(revs(s)).toEqual([0, 0]);
+  });
+
+  it('a letter that grows in capitals (ß → SS) is left as it is, so positions stay valid', () => {
+    let s = editor('straße lama.');
+    s = s.apply(s.tr.setSelection(TextSelection.create(s.doc, p2(s), p2(s) + 12)));
+    s = kapital(s);
+    expect(paragraphText(docToParagraphs(s.doc)[1])).toBe('STRAßE LAMA.');
+    expect(revs(s)).toEqual([0, 2]);
+  });
+});
+
+describe('PDF content matrix (Export dialog)', () => {
+  const full: Script = {
+    title: 't',
+    paragraphs: [P('scene', 'INT. DAPUR - MALAM'), P('action', 'Rani masuk.')],
+    titlePage: { fields: { title: 'JAM DINDING', author: 'Penulis Uji' }, edited: true },
+    notes: [
+      { id: 'a', title: 'Catatan pribadi', text: 'Ide satu.', kind: 'private' },
+      { id: 'b', title: 'Kosong', text: '   ' },
+    ],
+  };
+  const pages = async (s: Script, o: { title: boolean; script: boolean; notes: boolean }) => {
+    const parts = pdfParts(s, o);
+    if (!parts) return 0;
+    const layout = parts.script ? paginate(s.paragraphs) : { pages: [], breaks: [] };
+    const bytes = await layoutToPdf(layout, { titlePage: parts.titlePage, notes: parts.notes });
+    return (await PDFDocument.load(bytes)).getPageCount();
+  };
+
+  it('every combination prints exactly the ticked parts (title 1 page, script 1 page, one non-empty note 1 page)', async () => {
+    for (const title of [false, true])
+      for (const script of [false, true])
+        for (const notes of [false, true]) {
+          const expected = Number(title) + Number(script) + Number(notes);
+          expect(await pages(full, { title, script, notes }), JSON.stringify({ title, script, notes })).toBe(expected);
+        }
+  });
+
+  it('nothing ticked, or only empty parts, prints nothing', () => {
+    const bare: Script = { title: 't', paragraphs: full.paragraphs, notes: [{ id: 'b', title: 'Kosong', text: ' ' }] };
+    expect(pdfParts(full, { title: false, script: false, notes: false })).toBeNull();
+    expect(pdfParts(bare, { title: true, script: false, notes: false })).toBeNull();
+    expect(pdfParts(bare, { title: true, script: false, notes: true })).toBeNull();
+    expect(pdfParts(bare, { title: true, script: true, notes: true })).toEqual({ script: true, titlePage: undefined, notes: undefined });
+  });
+
+  it('long notes run over several pages', async () => {
+    const long: Script = { ...full, notes: [{ id: 'a', title: 'Riset', text: Array.from({ length: 150 }, (_, i) => `Baris riset ${i}.`).join('\n') }] };
+    expect(await pages(long, { title: false, script: false, notes: true })).toBeGreaterThan(1);
+  });
+});

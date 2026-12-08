@@ -201,7 +201,9 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
 ## 4. Antrean (berurutan)
 
 **URUTAN TERBARU (keputusan pemilik 2026-12-08, menggantikan urutan di bawah bila bertentangan):**
-0. Tiga perbaikan kecil dulu (usul GPT, disetujui): bug `===` Fountain pada bagian ucapan; tes Kapital + mode revisi;
+0. ✅ SELESAI (147 tes, regresi 446/446 + 538/538): `===` Fountain dan pagination untuk StartsNewPage pada bagian ucapan
+   (pindah ke cue; tes gagal di kode lama), tes Kapital + revisi (lolos di kode lama: tidak ada bug), matriks PDF lewat
+   `src/pdf/compose.ts` `pdfParts()` (isi kosong = tidak ekspor, pesan jelas). Dulu: bug `===` Fountain pada bagian ucapan; tes Kapital + mode revisi;
    matriks tes ekspor PDF.
 1. Pass desain (logo K2 Clapper Atas, Amber Malam, Inter, token semantik UI terpisah dari kertas/PDF, semua layar,
    default, lembar pintasan).
