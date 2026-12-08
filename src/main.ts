@@ -899,7 +899,8 @@ window.addEventListener('keydown', (e) => {
 const vv = window.visualViewport;
 if (vv) {
   const place = () => {
-    const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    // iOS shrinks window.innerHeight with the keyboard too; the layout viewport (clientHeight) does not.
+    const covered = Math.max(0, document.documentElement.clientHeight - vv.height - vv.offsetTop);
     document.documentElement.style.setProperty('--kb', `${covered}px`);
   };
   vv.addEventListener('resize', place);

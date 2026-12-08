@@ -2,7 +2,8 @@
 
 python3 tools/compare_pdf.py reference.pdf layout.json --skip 2
 --skip: number of leading PDF pages to ignore (title pages).
-Lines are matched by text; a line counts as matching when page, line number and x agree.
+Lines are matched by text; a line counts as matching when page, line number and x agree, one to one
+(each Kinotura line matches at most one reference line).
 """
 import argparse, html, json, re, subprocess
 
@@ -51,8 +52,10 @@ def main():
         for l in r:
             total += 1
             cands = omap.get(norm(l['text']), [])
-            hit = next((c for c in cands if c['line'] == l['line'] and abs(c['x'] - l['x']) < 0.12), None)
+            # One-to-one: a Kinotura line can match only one reference line.
+            hit = next((c for c in cands if not c.get('used') and c['line'] == l['line'] and abs(c['x'] - l['x']) < 0.12), None)
             if hit:
+                hit['used'] = True
                 same += 1
             elif shown < a.show:
                 shown += 1

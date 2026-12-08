@@ -137,7 +137,7 @@ button { cursor: pointer; }
 .script p.el-dual { box-shadow: -0.6em 0 0 -0.45em var(--accent); }
 
 /* Element name as placeholder on an empty line. */
-.script p.el:has(> br:only-child)::before {
+.script p.el.cursor-para:has(> br:only-child)::before {
   content: attr(data-label);
   position: absolute; left: 0; top: 0;
   color: var(--muted); opacity: 0.55; pointer-events: none;
@@ -618,3 +618,7 @@ body.paper-shown .toast { bottom: calc(var(--toolbar-h) + var(--kb) + env(safe-a
   body.paper-shown .toast, .toast { bottom: 70px; }
   .cards { top: calc(52px + env(safe-area-inset-top)); }
 }
+
+/* Page break in flow view: say what it is. */
+.pagebreak::after { content: 'Halaman ' attr(data-page); font-family: var(--ui); font-size: 0.75em; letter-spacing: .02em; }
+body.view-page .pagebreak::after { content: none; }

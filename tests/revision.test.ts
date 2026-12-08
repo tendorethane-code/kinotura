@@ -148,6 +148,24 @@ describe('revision mode in the editor', () => {
     expect(plugin.spec.pending.size).toBe(0);
   });
 
+  it('split and merge during a composition mark the right paragraphs at compositionend (GPT review v0.6)', () => {
+    let composing = true;
+    const plugin = revisionPlugin({ composing: () => composing });
+    let s = EditorState.create({ doc: scriptToDoc({ title: 't', paragraphs: base() }), schema, plugins: [history(), uniqueIdsPlugin(), plugin] });
+    // Split "Rani menyalakan kompor." after "Rani" (new id for the second half), then join lines 3 and 4.
+    s = s.apply(s.tr.split(at(s, 1, 4)));
+    expect(texts(s).slice(1, 3)).toEqual(['Rani', ' menyalakan kompor.']);
+    s = s.apply(s.tr.join(at(s, 5) - 1));
+    expect(texts(s)[4]).toBe('Siapa di sana?Tidak ada jawaban.');
+    expect(revs(s)).toEqual([0, 0, 0, 0, 0]); // nothing touched mid-composition
+    composing = false;
+    const tr = flushRevisionMarks(s, pendingChanged(s.doc, plugin.spec.pending));
+    s = s.apply(tr!);
+    // Both halves of the split and the merged line; untouched lines stay unmarked.
+    expect(texts(s)).toEqual(['INT. DAPUR — MALAM', 'Rani', ' menyalakan kompor.', 'RANI', 'Siapa di sana?Tidak ada jawaban.']);
+    expect(revs(s)).toEqual([0, 2, 2, 0, 2]);
+  });
+
   it('replace all marks only the paragraphs that had a match', () => {
     const s = editor();
     const { tr, count } = replaceAll(s, 'Rani', 'Sekar', true);

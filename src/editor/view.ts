@@ -623,6 +623,24 @@ function dualEditBar(view: EditorView, r: DualGroupRange): HTMLElement {
   return el;
 }
 
+/**
+ * Marks the paragraph with the caret, so the element name shows only on that empty line (not on every
+ * empty line). The class changes only when the caret moves to another paragraph, never while typing.
+ */
+function cursorParaPlugin(): Plugin {
+  return new Plugin({
+    props: {
+      decorations(state) {
+        if (!state.selection.empty) return null;
+        const $p = state.selection.$from;
+        if ($p.depth < 1) return null;
+        const start = $p.before(1);
+        return DecorationSet.create(state.doc, [Decoration.node(start, start + $p.node(1).nodeSize, { class: 'cursor-para' })]);
+      },
+    },
+  });
+}
+
 /** Final Draft shows dual dialogue side by side and stacks it while you edit it: same here. */
 function dualPlugin(): Plugin {
   return new Plugin({
@@ -714,6 +732,7 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
       uniqueIdsPlugin(),
       revisionPlugin(),
       dualPlugin(),
+      cursorParaPlugin(),
       readingPlugin(),
       findPlugin(),
       autoDetectPlugin(),
@@ -724,7 +743,8 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
   let lastType: ElementType | undefined;
   const view: EditorView = new EditorView(mount, {
     state,
-    attributes: { class: 'script', spellcheck: 'true', autocapitalize: 'sentences', 'aria-label': 'Naskah' },
+    // autocomplete off: iPadOS shows its password/card/location AutoFill bar over the page otherwise (UNVERIFIED on device).
+    attributes: { class: 'script', spellcheck: 'true', autocapitalize: 'sentences', autocomplete: 'off', 'aria-label': 'Naskah' },
     // Keep the caret clear of the element toolbar and zoom bar at the bottom of the screen.
     scrollMargin: { top: 24, bottom: 110, left: 24, right: 24 },
     scrollThreshold: { top: 24, bottom: 110, left: 24, right: 24 },
