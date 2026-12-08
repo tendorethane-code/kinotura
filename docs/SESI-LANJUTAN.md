@@ -173,6 +173,33 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
 UNVERIFIED (butuh Final Draft/perangkat asli): lebar kolom dual dialogue (`DUAL_COLUMNS` [[1.5,4.4],[4.6,7.5]]),
 `<Summary>`/`Color` di SceneProperties, token coret Final Draft, kecepatan di HP asli, cubit di iPad Safari.
 
+## Detail dari baca ulang transkrip penuh (2026-12-08, setelah pemadatan kedua)
+Hal yang ada di percakapan tapi belum tercatat di atas:
+- **Ide yang disetujui pemilik** ("soal ide lu jga gw setuju"): kamus nama tokoh untuk pemeriksa ejaan (nama
+  tokoh tidak digaris merah), **impor naskah dari PDF** (untuk naskah lama tanpa .fdx), daftar pintasan
+  keyboard. Juga disetujui: bandingkan versi dan ekspor .docx ("5 6 boleh"). **Ditolak:** mode fokus ("gk
+  perlu"). Cek konsistensi dijelaskan (BUDI vs BUDDY, adegan >5 halaman, CONT'D tak perlu), pemilik belum menolak.
+- Gw sempat bilang lembar pintasan "nggak penting, gw lewatin" di v0.9; pemilik membalik: **"butuh banget dan
+  penting"** → wajib di pass desain.
+- Sengaja belum masuk daftar (pemilik belum menanggapi): makro, tesaurus, sisip gambar.
+- Riset WriterDuet masih 🟡 (baru halaman harga + blog); Final Draft sudah dari buku panduan FD13 penuh.
+- **Belum terjawab dari pemilik (device):** bar ikon kunci/kartu/lokasi (AutoFill iPadOS) di atas keyboard iPad
+  masih muncul atau tidak setelah `autocomplete="off"`; toolbar tepat di atas keyboard iPad; cubit tanpa
+  keyboard. Tanyakan saat pemilik sempat uji.
+- **Saran uji GPT yang masih terbuka:** (v0.7) format seleksi lintas paragraf, undo/redo setelah format, tombol
+  toolbar saat IME aktif, seleksi tetap setelah klik tombol, label baris kosong setelah undo/split/merge;
+  (v0.8) `applyToolbarGroup()` (scrollWidth vs clientWidth + ResizeObserver) saat zoom browser, **muat huruf
+  web (relevan: Inter baru)**, resize di sekitar ambang, ganti tampilan halaman/alir, buka-tutup panel;
+  panel iPad tidak boleh bikin zoom kedua atau overflow horizontal; (v0.9) matriks ekspor + **"export must be
+  boringly dependable": keraskan alur ekspor sebelum mulai sync Drive.**
+- **Probe Gemini v0.9 terbuka:** StartsNewPage di Character/Parens/Dialogue tengah ucapan (MORE/CONT'D?) dan
+  `===` di ekspor Fountain (sekarang loop ucapan di `serializeFountain` tidak cek StartsNewPage pada
+  dialog/parens: VERIFIED dari kode, perlu diperbaiki); Kapital + mode revisi; catatan pribadi jangan bocor
+  sebagai `[[...]]` di Fountain; StartsNewPage dan tanda revisi tampil di tampilan alir HP.
+- Video MP4 yang sudah dikirim ke pemilik (dialog berdampingan 44 dtk; laci HP Pilihan 1 vs 2) disimpan di
+  making-something `sesi/2026-12-08-kinotura/alat/video/`.
+- Trial Final Draft: pilih yang **30 hari** (bukan trial "Suite" 5 hari yang otomatis jadi langganan).
+
 ## Keputusan pemilik di sesi kedua (jawaban dialog pilihan, tidak ada di transkrip)
 - Semua prioritas v0.5 dipilih; toolbar HP/iPad di bawah, laptop di atas; trial Final Draft sekali sebelum v1.
 - Usul gembok (kunci ketik) disetujui. Panel: Pilihan 1 (laci di HP menutup setelah memilih; iPad/laptop
