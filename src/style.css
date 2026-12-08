@@ -1206,3 +1206,11 @@ dialog.ask-sheet { width: min(400px, calc(100vw - 32px)); border-radius: 18px; }
 #report-csv { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 600 14.5px var(--ui); }
 #report-csv svg { width: 18px; height: 18px; }
 @media (max-width: 640px) { .tp-box { max-width: 280px; } .table-wrap td:empty { display: none; } }
+/* Flow view on a phone: the left scene number fell outside the screen (owner saw a cut "2"). Show it on the right
+   of the heading instead, with room reserved so a long heading never runs under it. */
+@media (max-width: 640px) {
+  body.view-flow .script .sn-left { display: none; }
+  body.view-flow .script .sn-right { display: block; left: auto; right: 0; font-size: 0.8em; top: 0.15em; }
+  body.view-flow .script p.el-scene { padding-right: 2.4em; }
+  .tp-box { max-width: 100%; }
+}

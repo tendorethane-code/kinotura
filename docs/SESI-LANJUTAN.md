@@ -247,6 +247,12 @@ halaman judul: "emang begitu? apa gak salah? kayak dibatasi" (blok kiri bawah: v
 GPT/Gemini: tes dialog bertumpuk, Enter saat IME (isComposing/keyCode 229), opener terhapus, 2 permintaan bersamaan,
 trace CDP sebelum optimasi; jangan "optimization theater".
 
+Status 03:17: merah di scene 2 = penanda warna Card (pemilik set merah), "2" = nomor scene terpotong di tampilan alir HP →
+di alir HP nomor scene pindah ke kanan heading (ruang dicadangkan). "Cara menghitung baris" → label "Pergantian halaman",
+paragraf panjang dihapus, keterangan per pilihan (Final Draft: "Standar industri. Pilih ini bila ragu."). Pratinjau sampul
+di HP selebar layar. Riset halaman judul (blog Final Draft, Celtx, StudioBinder via pencarian): kontak kiri bawah =
+konvensi; tanggal draf opsional, umumnya kanan bawah (Final Draft: hanya untuk naskah pesanan). Kinotura sekarang menaruh
+draf+kontak di kiri bawah → tanya pemilik. TitleLine hanya satu teks per baris (kiri+kanan sebaris belum didukung).
 Status 03:00: ✅ Halaman judul: pratinjau dulu lalu kolom sesuai urutan di sampul (Judul, Kredit, Penulis, Berdasarkan,
 Keterangan tambahan, Versi draf/tanggal, Kontak), tidak ada kolom keluar layar (diuji), Kredit jadi chip; ✅ Naskah saya:
 ikon hapus kembali sebaris; ✅ Laporan: tombol CSV berikon, sel kosong disembunyikan di HP; ✅ ask.ts: fokus awal tombol aman
