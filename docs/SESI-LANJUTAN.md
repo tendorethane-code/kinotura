@@ -241,6 +241,12 @@ dibuka turun ke baris sendiri (regresi dari perbaikan judul panjang); (3) Lapora
 GPT: dialog konfirmasi fokus awal ke tombol aman, Esc/backdrop = batal, fokus kembali ke pemicu, uji computed style ikon.
 Gemini: dialog bertumpuk (ask di atas Settings), Enter saat IME di prompt, validasi kosong.
 
+**PESAN PEMILIK 2026-12-09 ~03:17 WIB (4 gambar):** tanya langkah selanjutnya yang harus dia lakukan; tanda merah + angka
+"2" di kiri scene 2 (tampilan alir HP) itu apa; penjelasan "Cara menghitung baris" masih perlu dirapikan/diperjelas;
+halaman judul: "emang begitu? apa gak salah? kayak dibatasi" (blok kiri bawah: versi draf + kontak) dan pratinjaunya.
+GPT/Gemini: tes dialog bertumpuk, Enter saat IME (isComposing/keyCode 229), opener terhapus, 2 permintaan bersamaan,
+trace CDP sebelum optimasi; jangan "optimization theater".
+
 Status 03:00: ✅ Halaman judul: pratinjau dulu lalu kolom sesuai urutan di sampul (Judul, Kredit, Penulis, Berdasarkan,
 Keterangan tambahan, Versi draf/tanggal, Kontak), tidak ada kolom keluar layar (diuji), Kredit jadi chip; ✅ Naskah saya:
 ikon hapus kembali sebaris; ✅ Laporan: tombol CSV berikon, sel kosong disembunyikan di HP; ✅ ask.ts: fokus awal tombol aman
