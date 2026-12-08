@@ -29,6 +29,10 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 21 | Tampilan **halaman** (seperti PDF/Page View Final Draft) bawaan di iPad/laptop; tampilan **alir** bawaan di HP; bisa diganti per perangkat. Zoom = ganti ukuran huruf (bukan scale), saat mencubit pakai transform | Permintaan pemilik (v0.5). Teks pas-lebar di HP cuma ±7 px, jadi alir tetap bawaan HP |
 | 22 | Dual dialogue: berdampingan saat dibaca, bertumpuk saat kursor di dalamnya; tidak dipotong antar halaman | Perilaku Final Draft (panduan FD13 §1.9.18, VERIFIED); dua kolom contenteditable rawan di keyboard HP |
 | 23 | Kartu adegan menulis `SceneProperties` hanya bila kartunya diubah | Title VERIFIED di file Final Draft; Summary/Color UNVERIFIED, jadi file yang tidak diubah tetap persis |
+| 24 | Toolbar elemen: HP/iPad di bawah (dekat keyboard, jangkauan jempol), laptop di atas | Keputusan pemilik 8 Des 2026 |
+| 25 | Kunci ketik (gembok) hanya di perangkat sentuh | Usul Claude, disetujui pemilik |
+| 26 | Trial Final Draft (30 hari) dipakai sekali sebelum v1, dengan file uji yang disiapkan Claude | Keputusan pemilik; untuk kalibrasi saja, bukan untuk menulis |
+| 27 | Pemilik tidak membuka repo/Markdown: semua status, daftar kerja, dan langkah uji disampaikan di chat | Permintaan pemilik |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)
