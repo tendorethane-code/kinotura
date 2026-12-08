@@ -234,6 +234,13 @@ new/revision) jadi LAYAR PENUH, satu scroller (dialog), tanpa sudut bulat/scroll
 repaint dihapus. Penyebab persis tetap UNVERIFIED → minta pemilik uji ulang. Bahasa Pengaturan ditulis ulang (profesional,
 natural). BERIKUTNYA: ide panel Dokumen 1 "Lanjut nulis" + 3 "Cek kesehatan naskah", pass bahasa seluruh UI, dialog cepat.
 
+**PESAN PEMILIK 2026-12-09 ~03:00 WIB (3 gambar):** (1) form Halaman judul di HP: kolom terpotong kanan/kiri, desain
+jelek; urutan kolom harus disesuaikan dengan urutan di pratinjau sampul; (2) Naskah saya: ikon hapus naskah yang sedang
+dibuka turun ke baris sendiri (regresi dari perbaikan judul panjang); (3) Laporan: tombol "Unduh CSV" jelek/tertimpa;
+(4) panel terasa lag/berat saat PERTAMA kali dibuka; (5) "perhatiin di semua tempat": desain, visual, UI/UX, kelancaran.
+GPT: dialog konfirmasi fokus awal ke tombol aman, Esc/backdrop = batal, fokus kembali ke pemicu, uji computed style ikon.
+Gemini: dialog bertumpuk (ask di atas Settings), Enter saat IME di prompt, validasi kosong.
+
 Status 02:55: ✅ ikon kotak format di tengah (penyebab: aturan lama `.format span` membuat kotak ikon jadi flex kolom;
 diuji: selisih pusat 0,0 px); ✅ dialog sendiri `src/ask.ts` (confirmDialog/promptDialog) menggantikan semua
 confirm()/prompt() (hapus naskah, pulihkan versi, hapus tanda revisi, dokumen baru, hapus dokumen); ✅ kalimat WriterDuet
