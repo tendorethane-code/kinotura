@@ -28,6 +28,12 @@ Lanjutin proyek Kinotura dari sesi sebelumnya, jangan mulai dari awal.
 
 ## 1. Pemilik dan cara kerja
 
+**PELAJARAN KERAS (2026-12-08):** jangan pernah bilang "gw kabarin nanti/lagi". Claude hanya bekerja selama gilirannya
+berjalan; begitu jawaban dikirim, tidak ada yang jalan di belakang. Pemilik menunggu dan merasa dibohongi ("nyatanya
+lu diem doang"). Aturan: kerjakan sampai satu bagian selesai DALAM giliran yang sama, lalu lapor; bila berhenti, katakan
+terus terang "gw berhenti di sini, lanjut begitu lu bilang gas". Pemilik juga kesal bila Claude tampak bingung setelah
+pemadatan: tunjukkan bukti sudah membaca (pesan pemilik dari log sesi, gambar di /root/.claude/uploads/<sesi>/).
+
 - Pemilik menulis bahasa Indonesia santai ("gw/lu"); jawab dengan gaya yang sama. UI Kinotura berbahasa
   Indonesia, **tapi istilah naskah pakai English** (Scene, Action, Character, Parens, Dialogue, Scenes, Cards;
   keputusan 37). Opsi bahasa EN/ID penuh di akhir, sebelum v1.

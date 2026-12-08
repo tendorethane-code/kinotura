@@ -53,3 +53,24 @@ Sumber dibaca langsung; kb.finaldraft.com menolak akses otomatis (403), jadi isi
   StudioBinder berbayar). Peluang: naskah → breakdown → stripboard → DOOD → call sheet dalam satu app gratis, di HP.
 - Data inti harus satu: scene ID stabil (sama dengan fitur struktur), elemen breakdown sebagai tag pada rentang teks.
 - Data pribadi kru/pemain (nomor HP) di call sheet: simpan lokal/di Drive pemilik, jangan pernah di .fdx.
+
+## Tambahan 2026-12-08 (blog + halaman fitur resmi)
+- finaldraft.com/blog/final-draft-13-is-here: Navigator 2.0 = tambah/ubah/urutkan tab, pilih kolom, filter per tab,
+  ekspor tabel, edit di sel, **urutkan baris = ubah urutan naskah**, tab Characters, suara tokoh, warna sorot, rename
+  tokoh di Beat Board + naskah. Outline Editor bisa diatur (tambah/ubah nama/indent lane). Structure Lines: warna dari
+  naskah, Navigator, lane Script; bisa ikut PDF; beat dikirim ke naskah membawa warnanya. Writing Stats: waktu menulis,
+  halaman ditambah, per hari/minggu/bulan/tahun, Sprint Timer.
+- finaldraft.com/blog/the-big-picture-how-to-navigate-every-element-of-your-script: tab Script menggabungkan Scenes +
+  Tags lama; kolom Script = daftar isi paragraf struktur; filter nama tokoh → semua tempat ia muncul; "one page equates to
+  one minute of screen time" (aturan umum, bukan rumus Navigator yang terbukti).
+- finaldraft.com/blog/importing-a-pdf-into-final-draft (FD12): PDF berbasis teks → naskah + halaman judul; perbaikan lewat
+  Change Element To, Tools > Reformat, Format Assistant (cek pelanggaran format, Fix/Next).
+- finaldraft.com/products/features + /products/whats-new-fd13: SmartType, **dialog alternatif ("multiple versions of
+  dialogue")**, Track Changes + komentar, kolaborasi realtime naskah + Beat Board, autosave, Sprint, Goals & Stats,
+  Tagging untuk produksi (props, wardrobe), laporan untuk breakdown/budget, Revision Mode (warna, lock pages, omit
+  scenes). FD13 hanya Mac/Windows, tidak di Chromebook/iPad; Final Draft Go hanya iPhone.
+- kb.finaldraft.com: 403 untuk akses otomatis. Judul artikel dari mesin pencari: "Using the Characters Navigator",
+  "How do I manage tabs and columns in the Navigator in Final Draft 13?", "How do I generate and modify a Cast List?",
+  "Can Final Draft generate a Shot List?". Isi artikel belum terbaca (pemilik bisa copas bila perlu).
+- Blog: hanya halaman 1 indeks yang bisa dibaca (147 halaman indeks; ?p=2 redirect loop), isinya kebanyakan artikel
+  penulisan, bukan fitur.
