@@ -247,6 +247,10 @@ halaman judul: "emang begitu? apa gak salah? kayak dibatasi" (blok kiri bawah: v
 GPT/Gemini: tes dialog bertumpuk, Enter saat IME (isComposing/keyCode 229), opener terhapus, 2 permintaan bersamaan,
 trace CDP sebelum optimasi; jangan "optimization theater".
 
+**PESAN PEMILIK ~03:55 WIB:** undo/redo jadi tombol mengambang sendiri di kanan bawah (jangan tabrakan dengan bar zoom);
+iPad pemilik = iPad Pro M4 (bukan 11"); placeholder kontak kepanjangan → "Production House" (netral, singkat). GPT (2f928fe):
+tes race posisi (A→B→A sebelum timer), renderResume saat panel terbuka, validasi `currentType` lintas format (reset saat buka
+naskah), batas sorot scene (sebelum scene pertama), © tahun jangan hardcode. Gemini: tombol ganti + nama elemen panjang di HP.
 Status 03:45 (dikerjakan, 156 tes): (3) REGRESI SENDIRI ditemukan: `onCursor` dibungkus tanpa meneruskan tipe elemen → toolbar
 tidak pernah menyorot elemen; diperbaiki (`onCursor: (type) => renderToolbar(type)…`), + tombol aktif digulir ke layar, saat
 grup Alat tampil tombol ganti menampilkan ikon+nama elemen di kursor, scene di kursor disorot di panel Scenes; (2) Urungkan/
