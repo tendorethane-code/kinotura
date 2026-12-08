@@ -112,12 +112,20 @@ function writeSceneCard(doc: Document, p: Paragraph): string[] {
   const at = extra.findIndex((x) => /^<SceneProperties[\s/>]/.test(x));
   const sp = at >= 0 ? parseXml(extra[at]).documentElement! : doc.createElement('SceneProperties');
   const card = p.card ?? {};
-  if (card.title) sp.setAttribute('Title', card.title);
-  else if (sp.hasAttribute('Title')) sp.setAttribute('Title', '');
-  if (card.color) sp.setAttribute('Color', colorToFdx(card.color));
-  else sp.removeAttribute('Color');
-  for (const old of childElements(sp).filter((c) => c.nodeName === 'Summary')) sp.removeChild(old);
-  if (card.summary?.trim()) {
+  // Only what the card changed is rewritten: an unchanged Summary keeps its own attributes,
+  // formatting and unknown children; an unchanged Color keeps its original spelling.
+  const was = at >= 0 ? readSceneCard(sp) ?? {} : {};
+  if ((card.title ?? '') !== (was.title ?? '')) {
+    if (card.title) sp.setAttribute('Title', card.title);
+    else if (sp.hasAttribute('Title')) sp.setAttribute('Title', '');
+  }
+  if ((card.color ?? '') !== (was.color ?? '')) {
+    if (card.color) sp.setAttribute('Color', colorToFdx(card.color));
+    else sp.removeAttribute('Color');
+  }
+  const summaryChanged = (card.summary?.trim() ?? '') !== (was.summary ?? '');
+  if (summaryChanged) for (const old of childElements(sp).filter((c) => c.nodeName === 'Summary')) sp.removeChild(old);
+  if (summaryChanged && card.summary?.trim()) {
     const sum = sp.ownerDocument!.createElement('Summary');
     for (const line of card.summary.trim().split('\n')) {
       const par = sp.ownerDocument!.createElement('Paragraph');

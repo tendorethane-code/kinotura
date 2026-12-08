@@ -10,7 +10,7 @@ import { setActiveScript } from '../src/editor/active';
 import { applyType, enterCommand } from '../src/editor/commands';
 import { replaceAll } from '../src/editor/find';
 import { docToParagraphs, schema, scriptToDoc } from '../src/editor/schema';
-import { revisionPlugin, uniqueIdsPlugin } from '../src/editor/view';
+import { flushRevisionMarks, revisionPlugin, uniqueIdsPlugin } from '../src/editor/view';
 import { parseFdx, serializeFdx } from '../src/fdx/fdx';
 import { clearRevision } from '../src/model/revisions';
 import { makeParagraph, paragraphText, type ElementType } from '../src/model/types';
@@ -117,6 +117,24 @@ describe('revision mode in the editor', () => {
     s = run(s, redo);
     expect(texts(s)[3]).toBe('Siapa di sana?!');
     expect(revs(s)).toEqual([0, 0, 0, 2, 0]);
+  });
+
+  it('does not touch a paragraph while an IME composes; marks it when the word is done, in the same undo step', () => {
+    let composing = true;
+    const pending = new Set<string>();
+    const plugin = revisionPlugin({ composing: () => composing });
+    // Same pending set as the plugin's view would flush: emulate compositionend by hand.
+    let s = EditorState.create({ doc: scriptToDoc({ title: 't', paragraphs: base() }), schema, plugins: [history(), uniqueIdsPlugin(), plugin] });
+    s = s.apply(s.tr.insertText('ka', at(s, 3, 'Siapa di sana?'.length)));
+    expect(revs(s)).toEqual([0, 0, 0, 0, 0]);
+    composing = false;
+    pending.add(docToParagraphs(s.doc)[3].id);
+    const tr = flushRevisionMarks(s, pending)!;
+    s = s.apply(tr.setMeta('appendedTransaction', tr));
+    expect(revs(s)).toEqual([0, 0, 0, 2, 0]);
+    s = run(s, undo);
+    expect(texts(s)[3]).toBe('Siapa di sana?');
+    expect(revs(s)).toEqual([0, 0, 0, 0, 0]);
   });
 
   it('replace all marks only the paragraphs that had a match', () => {

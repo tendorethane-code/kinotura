@@ -82,4 +82,19 @@ describe('scene cards', () => {
     const edited = { ...sc, paragraphs: [{ ...sc.paragraphs[0], card: { summary: 'Ani bangun.', edited: true } }] };
     expect(serializeFdx(edited)).toContain('<SceneProperties Length="2/8" Page="1" Title=""><SceneArcBeats><CharacterArcBeat Name="ANI"/></SceneArcBeats><Summary><Paragraph Type="Action"><Text>Ani bangun.</Text></Paragraph></Summary></SceneProperties>');
   });
+
+  it('keeps an imported Summary (attributes, styles, unknown children) when only the colour or title changes', () => {
+    const file = `<?xml version="1.0" encoding="UTF-8"?>
+<FinalDraft DocumentType="Script" Template="No" Version="5"><Content><Paragraph Type="Scene Heading"><SceneProperties Color="#FFFF00000000" Title="Lama"><Summary Kind="x"><Paragraph Type="Action" Alignment="Left"><Text Style="Bold">Ani</Text><Text> bangun.</Text></Paragraph><Note/></Summary></SceneProperties><Text>INT. A - PAGI</Text></Paragraph></Content></FinalDraft>`;
+    const { script: sc } = parseFdx(file);
+    expect(sc.paragraphs[0].card).toEqual({ title: 'Lama', color: '#ff0000', summary: 'Ani bangun.' });
+    const recolored = { ...sc, paragraphs: [{ ...sc.paragraphs[0], card: { ...sc.paragraphs[0].card, color: '#3f6fd1', edited: true } }] };
+    const out = serializeFdx(recolored);
+    expect(out).toContain('<Summary Kind="x"><Paragraph Type="Action" Alignment="Left"><Text Style="Bold">Ani</Text><Text> bangun.</Text></Paragraph><Note/></Summary>');
+    expect(out).toContain('Color="#3F3F6F6FD1D1"');
+    expect(out).toContain('Title="Lama"');
+    // Untouched colour keeps its spelling.
+    const retitled = { ...sc, paragraphs: [{ ...sc.paragraphs[0], card: { ...sc.paragraphs[0].card, title: 'Baru', edited: true } }] };
+    expect(serializeFdx(retitled)).toContain('<SceneProperties Color="#FFFF00000000" Title="Baru">');
+  });
 });

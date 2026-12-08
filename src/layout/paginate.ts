@@ -320,7 +320,14 @@ function splitAt(piece: Piece, at: number): [Line[], Line[]] {
 type Unit =
   | { kind: 'heading'; piece: Piece }
   | { kind: 'speech'; character: Piece; parts: Piece[] }
-  | { kind: 'dual'; character: Piece; parts: Piece[]; right: { character: Piece; parts: Piece[] } }
+  | {
+      kind: 'dual';
+      character: Piece;
+      parts: Piece[];
+      right: { character: Piece; parts: Piece[] };
+      /** The two speeches as written, for when side by side cannot fit on one page. */
+      stacked: [{ character: Piece; parts: Piece[] }, { character: Piece; parts: Piece[] }];
+    }
   | { kind: 'other'; piece: Piece };
 
 /**
@@ -376,6 +383,10 @@ function buildUnits(paragraphs: Paragraph[], specs: Specs, print: PrintSettings)
           character: dualSpec(piece, 0),
           parts: parts.map((x) => dualSpec(x, 0)),
           right: { character: dualSpec(next, 1), parts: parts2.map((x) => dualSpec(x, 1)) },
+          stacked: [
+            { character: piece, parts },
+            { character: next, parts: parts2 },
+          ],
         });
         continue;
       }
@@ -453,10 +464,18 @@ function dualRows(u: Extract<Unit, { kind: 'dual' }>): Line[] {
   return rows;
 }
 
-/** Dual dialogue moves to the next page whole (as tall as its longer column). */
-function placeDual(pager: Pager, u: Extract<Unit, { kind: 'dual' }>): void {
+/**
+ * Dual dialogue moves to the next page whole (as tall as its longer column). One taller than a whole
+ * page cannot stay side by side without being cut: it is printed as two ordinary speeches instead
+ * (with (MORE)/(CONT'D)), never split silently.
+ */
+function placeDual(pager: Pager, u: Extract<Unit, { kind: 'dual' }>, print: PrintSettings, r: SpeechRules): void {
   if (u.character.spec.startsNewPage) pager.newPage();
   const rows = dualRows(u);
+  if (u.character.spec.spaceBefore + rows.length > pager.lines) {
+    for (const sp of u.stacked) placeSpeech(pager, sp.character, sp.parts, print, r);
+    return;
+  }
   const s = pager.spaceBefore(u.character.spec);
   if (!pager.empty && s + rows.length > pager.remaining) pager.newPage();
   pager.blank(pager.spaceBefore(u.character.spec));
@@ -646,14 +665,15 @@ export function paginate(paragraphs: Paragraph[], opts: LayoutOptions = {}): Lay
   units.forEach((u, k) => {
     if (u.kind === 'heading') placeHeading(pager, u.piece, units[k + 1]);
     else if (u.kind === 'speech') placeSpeech(pager, u.character, u.parts, print, rules);
-    else if (u.kind === 'dual') placeDual(pager, u);
+    else if (u.kind === 'dual') placeDual(pager, u, print, rules);
     else placeOther(pager, u.piece, print);
   });
 
   const breaks: PageBreak[] = [];
   pager.pages.forEach((page, i) => {
     if (i === 0) return;
-    const first = page.lines.find((l): l is Line => l !== null && !l.synthetic);
+    // A row whose left column is empty can still carry the right column's text (dual dialogue).
+    const first = page.lines.find((l): l is Line => l !== null && (!l.synthetic || !!l.right?.text));
     if (first) breaks.push({ page: i + 1, para: first.para, offset: first.offset });
   });
   return { pages: pager.pages, breaks };

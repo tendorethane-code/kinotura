@@ -123,7 +123,13 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
         view.dispatch(view.state.tr.setMeta(pagesKey, DecorationSet.create(doc, decos)).setMeta('addToHistory', false));
         cb.onLayout(layout);
       };
-      const worker = layoutWorker();
+      let worker = layoutWorker();
+      const onWorkerFailed = () => {
+        worker = null;
+        pending.clear();
+        schedule(0);
+      };
+      workerFailed.add(onWorkerFailed);
       const onMessage = (e: MessageEvent<{ seq: number; layout: Layout }>) => {
         const doc = pending.get(e.data.seq);
         if (!doc) return;
@@ -165,6 +171,7 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
         destroy() {
           if (timer !== undefined) window.clearTimeout(timer);
           worker?.removeEventListener('message', onMessage);
+          workerFailed.delete(onWorkerFailed);
         },
       };
     },
@@ -172,11 +179,18 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
 }
 
 let sharedWorker: Worker | null | undefined;
+const workerFailed = new Set<() => void>();
 /** One pagination worker for the app; null where workers are unavailable (then layout runs inline). */
 function layoutWorker(): Worker | null {
   if (sharedWorker !== undefined) return sharedWorker;
   try {
     sharedWorker = new Worker(new URL('../layout/paginate.worker.ts', import.meta.url), { type: 'module' });
+    // Loaded but failing (network, old browser without module workers, a crash): lay out inline.
+    sharedWorker.addEventListener('error', () => {
+      sharedWorker?.terminate();
+      sharedWorker = null;
+      workerFailed.forEach((f) => f());
+    });
   } catch {
     sharedWorker = null;
   }
@@ -311,60 +325,102 @@ function stripRunRevisions(node: PMNode): PMNode['content'] | null {
  * the state before the change, so an element change or bold on/off counts, and a paragraph that was
  * only next to an edit (Enter at its end) does not. Undo/redo restore the marks with the text.
  */
-export function revisionPlugin(): Plugin {
+export function revisionPlugin(opts: { composing?: () => boolean } = {}): Plugin {
+  let viewRef: EditorView | undefined;
+  /** Paragraph ids changed while an IME was composing: marked when the word is done. */
+  const pending = new Set<string>();
+  const composing = () => (opts.composing ? opts.composing() : !!viewRef?.composing);
   return new Plugin({
+    key: revisionKey,
+    view(view) {
+      viewRef = view;
+      const onEnd = () =>
+        setTimeout(() => {
+          if (view.isDestroyed || view.composing || !pending.size) return;
+          const tr = flushRevisionMarks(view.state, pending);
+          // Same undo step as the word just typed (prosemirror-history merges appended transactions).
+          if (tr) view.dispatch(tr.setMeta('appendedTransaction', tr));
+        }, 0);
+      view.dom.addEventListener('compositionend', onEnd);
+      return { destroy: () => view.dom.removeEventListener('compositionend', onEnd) };
+    },
     appendTransaction(trs, oldState, state) {
       const rm = active.revision;
       if (!rm?.active) return null;
       const edits = trs.filter((t) => t.docChanged && !t.getMeta('revisionMark') && !isHistoryTransaction(t));
       if (!edits.length) return null;
-      const before = oldState.doc;
-      let byId: Map<string, PMNode> | undefined;
-      const oldById = () => {
-        if (!byId) {
-          byId = new Map();
-          before.forEach((n) => { if (!byId!.has(n.attrs.id)) byId!.set(n.attrs.id, n); });
-        }
-        return byId;
-      };
-      const seen = new Set<string>();
-      let tr: Transaction | null = null;
-      state.doc.forEach((node, pos, i) => {
-        const id = node.attrs.id as string;
-        const dup = !id || seen.has(id);
-        seen.add(id);
-        if (node.attrs.revision === rm.set && !hasRunRevisions(node)) return;
-        if (i < before.childCount && before.child(i) === node) return;
-        let old: PMNode | undefined;
-        if (!dup) old = oldById().get(id);
-        if (old ? sameParagraph(old, node) : node.content.size === 0) return;
-        tr ??= state.tr.setMeta('revisionMark', true);
-        const content = stripRunRevisions(node);
-        if (content) tr.replaceWith(pos, pos + node.nodeSize, schema.nodes.para.create({ ...node.attrs, revision: rm.set }, content));
-        else tr.setNodeMarkup(pos, undefined, { ...node.attrs, revision: rm.set });
-      });
-      // Final Draft: "Any lines from which text has been deleted will have a revision mark" (user
-      // guide 13, Revision Mode). A paragraph removed whole marks the one now in its place.
-      const after = new Map<string, number>();
-      state.doc.forEach((n, pos) => after.set(n.attrs.id, pos));
-      const kids: PMNode[] = [];
-      before.forEach((n) => kids.push(n));
-      kids.forEach((n, i) => {
-        if (after.has(n.attrs.id) || n.content.size === 0) return;
-        // Joined into the paragraph before it (Backspace at the start): moved, not deleted.
-        const prev = kids.slice(0, i).reverse().find((k) => after.has(k.attrs.id));
-        if (prev && state.doc.nodeAt(after.get(prev.attrs.id)!)?.textContent.includes(n.textContent)) return;
-        const near = kids.slice(i + 1).find((k) => after.has(k.attrs.id)) ?? kids.slice(0, i).reverse().find((k) => after.has(k.attrs.id));
-        if (!near) return;
-        const pos = after.get(near.attrs.id)!;
-        const target = (tr ?? state.tr).doc.nodeAt(pos);
-        if (!target || target.attrs.revision === rm.set) return;
-        tr ??= state.tr.setMeta('revisionMark', true);
-        tr.setNodeMarkup(pos, undefined, { ...target.attrs, revision: rm.set });
-      });
-      return tr;
+      const ids = revisedIds(oldState.doc, state.doc, rm.set);
+      if (!ids.size) return null;
+      // Changing a paragraph's attributes re-renders it, which breaks a word an IME (phone
+      // keyboards, Japanese/Chinese input) is still composing: wait for compositionend.
+      if (composing()) {
+        ids.forEach((id) => pending.add(id));
+        return null;
+      }
+      return flushRevisionMarks(state, ids);
     },
   });
+}
+
+const revisionKey = new PluginKey('revision');
+
+/** Ids of the paragraphs a change from `before` to `after` revises (not yet marked with `set`). */
+function revisedIds(before: PMNode, after: PMNode, set: number): Set<string> {
+  const out = new Set<string>();
+  let byId: Map<string, PMNode> | undefined;
+  const oldById = () => {
+    if (!byId) {
+      byId = new Map();
+      before.forEach((n) => { if (!byId!.has(n.attrs.id)) byId!.set(n.attrs.id, n); });
+    }
+    return byId;
+  };
+  const seen = new Set<string>();
+  after.forEach((node, _pos, i) => {
+    const id = node.attrs.id as string;
+    const dup = !id || seen.has(id);
+    seen.add(id);
+    if (node.attrs.revision === set && !hasRunRevisions(node)) return;
+    if (i < before.childCount && before.child(i) === node) return;
+    const old = dup ? undefined : oldById().get(id);
+    if (old ? sameParagraph(old, node) : node.content.size === 0) return;
+    if (id) out.add(id);
+  });
+  // Final Draft: "Any lines from which text has been deleted will have a revision mark" (user
+  // guide 13, Revision Mode). A paragraph removed whole marks the one now in its place.
+  const now = new Map<string, PMNode>();
+  after.forEach((n) => now.set(n.attrs.id, n));
+  const kids: PMNode[] = [];
+  before.forEach((n) => kids.push(n));
+  kids.forEach((n, i) => {
+    if (now.has(n.attrs.id) || n.content.size === 0) return;
+    // Joined into the paragraph before it (Backspace at the start): moved, not deleted.
+    const prev = kids.slice(0, i).reverse().find((k) => now.has(k.attrs.id));
+    if (prev && now.get(prev.attrs.id)!.textContent.includes(n.textContent)) return;
+    const near = kids.slice(i + 1).find((k) => now.has(k.attrs.id)) ?? prev;
+    if (near && now.get(near.attrs.id)!.attrs.revision !== set) out.add(near.attrs.id);
+  });
+  return out;
+}
+
+/** Mark these paragraphs with the active revision set (and drop their per-run RevisionIDs). */
+export function flushRevisionMarks(state: EditorState, ids: Set<string>): Transaction | null {
+  const rm = active.revision;
+  if (!rm?.active || !ids.size) {
+    ids.clear();
+    return null;
+  }
+  let tr: Transaction | null = null;
+  state.doc.forEach((node, pos) => {
+    if (!ids.has(node.attrs.id)) return;
+    if (node.attrs.revision === rm.set && !hasRunRevisions(node)) return;
+    tr ??= state.tr.setMeta('revisionMark', true);
+    const content = stripRunRevisions(node);
+    if (content) tr.replaceWith(pos, pos + node.nodeSize, schema.nodes.para.create({ ...node.attrs, revision: rm.set }, content));
+    else tr.setNodeMarkup(pos, undefined, { ...node.attrs, revision: rm.set });
+  });
+  ids.clear();
+  return tr;
 }
 
 /** True when some run still carries its own RevisionID from an imported .fdx. */

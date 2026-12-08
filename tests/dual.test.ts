@@ -76,4 +76,12 @@ describe('dual dialogue layout', () => {
     const bytes = await layoutToPdf(paginate(ps));
     expect(bytes.length).toBeGreaterThan(1000);
   });
+  it('a dual dialogue taller than a page is printed as two ordinary speeches, never cut silently', () => {
+    const long = Array.from({ length: 200 }, (_, i) => `Kalimat ${i}.`).join(' ');
+    const big = [P('character', 'ANI'), P('dialogue', 'Pendek.'), P('character', 'BUDI'), P('dialogue', long)].map((p) => ({ ...p, dualGroup: 3 }));
+    const l = paginate(big);
+    expect(l.pages.flatMap((pg) => pg.lines).some((x) => x?.right)).toBe(false);
+    expect(l.pages.length).toBeGreaterThan(1);
+    expect(l.pages[1].lines.find((x) => x)?.text).toContain("BUDI (CONT'D)");
+  });
 });

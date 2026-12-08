@@ -76,19 +76,23 @@ export function initZoom(ui: ZoomUi): { apply(): void; step(dir: 1 | -1): void; 
   };
 
   // ---- pinch (touch) and ctrl+wheel (trackpad pinch, mouse) ----
-  let live: { z0: number; px: number; py: number; scale: number } | null = null;
+  let live: { z0: number; px: number; py: number; scale: number; x0: number; y0: number; dx: number; dy: number } | null = null;
   const startLive = (x: number, y: number) => {
     const r = paper.getBoundingClientRect();
     const px = (x - r.left) / r.width;
     const py = (y - r.top) / r.height;
     paper.style.transformOrigin = `${(px * 100).toFixed(2)}% ${(py * 100).toFixed(2)}%`;
     paper.style.willChange = 'transform';
-    live = { z0: currentZoom(), px, py, scale: 1 };
+    live = { z0: currentZoom(), px, py, scale: 1, x0: x, y0: y, dx: 0, dy: 0 };
   };
-  const moveLive = (scale: number) => {
+  const moveLive = (scale: number, at?: { x: number; y: number }) => {
     if (!live) return;
     live.scale = clamp(live.z0 * scale) / live.z0;
-    paper.style.transform = `scale(${live.scale})`;
+    if (at) {
+      live.dx = at.x - live.x0;
+      live.dy = at.y - live.y0;
+    }
+    paper.style.transform = `translate(${live.dx}px, ${live.dy}px) scale(${live.scale})`;
     label.textContent = `${Math.round(live.z0 * live.scale * 100)}%`;
   };
   const endLive = (x: number, y: number) => {
@@ -119,7 +123,9 @@ export function initZoom(ui: ZoomUi): { apply(): void; step(dir: 1 | -1): void; 
     (e) => {
       if (!live || e.touches.length !== 2) return;
       e.preventDefault();
-      moveLive(dist(e) / t0);
+      // The point between the fingers when they lift is where the user is looking.
+      mid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
+      moveLive(dist(e) / t0, mid);
     },
     { passive: false },
   );
