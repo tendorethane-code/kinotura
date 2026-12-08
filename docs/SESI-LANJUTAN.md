@@ -102,6 +102,12 @@ Catatan perbandingan huruf (untuk menjawab bila ditanya): Jakarta paling khas (h
 judul tegas); Inter paling lebar dan netral, paling enak dibaca di ukuran kecil; Manrope paling rapat dan
 geometris (muat lebih banyak teks per baris).
 
+**KEPUTUSAN DESAIN PEMILIK (2026-12-08, setelah pemadatan kedua):** palet **Amber Malam**; huruf antarmuka
+**Inter** (bukan rekomendasi gw Jakarta; keputusan pemilik); logo **A dicoret**, **B (Clapper K) dan C
+(Bingkai & Kursor) disukai** → buat beberapa draf logo lain (variasi B, C, dan gabungan) untuk dipilih.
+Pemilik sangat khawatir memori hilang saat pemadatan: selalu simpan + push sebelum batas konteks, dan baca
+transkrip penuh bila diminta.
+
 Dicek ulang setelah pemadatan kedua (2026-12-08): 135/135 tes, typecheck bersih, regresi 446/446 dan 538/538,
 deploy e0dca79 sukses; klaim Fountain (`.` `@` `^` `>` `~` `!` `===`) dan coret (Strikeout/Strikethrough)
 dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemilik.
