@@ -206,6 +206,17 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
 
 ## 4. Antrean (berurutan)
 
+**PESAN PEMILIK 2026-12-09 ~01:55 WIB (6 screenshot):**
+1. Pengaturan masih kosong putih di HP (dibuka dari rel kiri Atur → Format naskah); penangkal translateZ/blur GAGAL.
+2. Desain yang dilingkari masih kurang: panel Dokumen, daftar Pengaturan, Laporan naskah, panel Scenes.
+3. Dari Cards, ketuk ☰ → langsung balik ke Dokumen (dan keyboard muncul): pemilik mau Cards tetap, laci terbuka di atasnya.
+4. Angka di ujung kanan daftar Scenes tidak jelas artinya (= halaman awal scene): beri label.
+5. "Fitur Final Draft udah semua?" → jawab jujur dengan tabel ada/belum (pro, premium).
+GPT: Highland = ZIP TextBundle kustom, `text.*` (Fountain/Markdown/TXT), `info.json`, `assets/`; spesifikasi penuh belum
+terbit (sumber quoteunquoteapps.com/highland-pro/highland-format); importer defensif, simpan metadata tak dikenal.
+GPT: tidak ada bug Chromium yang persis cocok; layer promotion bisa memperburuk. Gemini: mekanisme tile/select = dugaan.
+Saran: satu state machine untuk overlay HP (drawer, Cards, dialog) daripada closeCards ad-hoc; tes renumber undo/redo/ekspor.
+
 **PESAN PEMILIK 2026-12-09 ~01:10 WIB (5 screenshot HP + file PEMULIHAN-KONTEKS-kinotura_1.md):**
 Pemilik marah: Claude menganggap enteng pemadatan, lupa kerjaan & protes sebelumnya. File pemulihan (dibuat sesi lain dari
 list_events, 2113 event) ada di uploads sesi: `6af07cc8-PEMULIHAN-KONTEKS-kinotura_1.md`; isinya pesan pemilik apa
