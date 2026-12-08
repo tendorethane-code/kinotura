@@ -62,6 +62,13 @@ A. Sisa kualitas & desain (sekarang)
  9. Pengatur overlay tunggal (closed | cards | drawer(prev) | dialog(prev)) + tes transisi, tombol Back Android, rotasi.
  10. Tes gaya terhitung kotak ikon (display grid, place-items) + tes PDF posisi teks halaman judul kanan/kiri.
  11. (Opsional, bila pemilik minta) draf/tanggal sebaris dengan kontak: butuh segmen kiri/kanan per baris + bukti FDX asli.
+ 12. Tes "Nomori ulang semua scene": undo mengembalikan nomor & atribut, redo menerapkan lagi, ekspor .fdx tidak memunculkan
+     nomor lama (saran GPT).
+ 13. Tes PDF tidak berubah oleh tema UI (bandingkan posisi teks/font, BUKAN byte; pdf-lib menulis tanggal).
+ 14. Tes batas Cek kesehatan: tepat 5 hal. vs 5 1/8, nama beda 1 vs 2 huruf, dual dialogue, impor tidak lazim.
+ 15. Lag MENGETIK: median 63–67 ms, p90 79–85 ms (CPU 4×, 131 hal.), sama dengan versi lama → profil per ketukan
+     (dugaan UNVERIFIED: revisionPlugin/uniqueIds/dekorasi halaman O(n) per transaksi); `contain: style` per paragraf
+     (Gemini) hanya diukur dulu.
 B. Fitur struktur (setelah A): Story Map + target vs nyata, Beat Board, Character Navigator (co-presence, screen time perkiraan,
    suara per tokoh), structure lines, traits/inklusivitas, template struktur, grafik tempo, setup/payoff manual. Model data:
    ID scene stabil, act/sequence = penanda awal (null = cold open), beat = record dengan linkedSceneIds + targetPages, disimpan
@@ -71,7 +78,7 @@ C. Fitur produksi (setelah B): breakdown (tag, cast ID), stripboard + day break 
 D. Antrean lama: keamanan PDF; komentar (ScriptNote); ganti nama tokoh; file proyek .kinotura + pengingat cadangan; sync
    Google Drive (drive.file, berhenti saat konflik); **organisir naskah: folder/proyek** (permintaan pemilik); format lebih
    luas (OSF/Fade In, Highland defensif, impor PDF dengan tahap tinjau, .docx, .txt, CSV, .ics); bandingkan versi; kamus nama
-   tokoh; dialog alternatif; writing stats/target/sprint; lock pages/omit/12A; warna halaman revisi; (CONTINUED); header/
+   tokoh; cek konsistensi lebih luas (di luar Cek kesehatan: lokasi/waktu tidak konsisten, dsb.); dialog alternatif; writing stats/target/sprint; lock pages/omit/12A; warna halaman revisi; (CONTINUED); header/
    footer di editor; tips dalam app; aksesibilitas; bahasa EN/ID; persiapan trial Final Draft 30 hari (bukan Suite 5 hari).
 E. Menunggu pemilik: hasil uji di HP/iPad/laptop; balasan GPT/Gemini; ringkasan video YouTube Final Draft dari Gemini (prompt
    sudah diberikan); isi artikel kb.finaldraft.com bila ingin (situs menolak akses otomatis).
