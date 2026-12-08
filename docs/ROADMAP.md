@@ -107,7 +107,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 - ⬜ File proyek Kinotura (.zip: .fdx + catatan/kartu/beat), untuk pindah perangkat tanpa kehilangan data Kinotura **(v1)**
 - ⬜ Penanda "terakhir diekspor" + peringatan versi basi antar perangkat **(v1)**
 - ⬜ Ekspor .docx / teks untuk dibagi
-- 🔒 Sync/kolaborasi antar perangkat: butuh server (biaya) → keputusan pemilik
+- ⬜ Sync antar perangkat lewat Google Drive pemilik (keputusan 32); kolaborasi realtime tetap butuh server
 
 ## F. Kecocokan dengan Final Draft (butuh trial Final Draft di laptop pemilik)
 - ✅ Riset panduan resmi FD13 (dikutip di KEPUTUSAN.md)
