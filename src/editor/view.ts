@@ -82,6 +82,7 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
     view(view) {
       let timer: number | undefined;
       let seq = 0;
+      let laidOut = false;
       /** The doc each pending layout request was made from. */
       const pending = new Map<number, PMNode>();
       const apply = (doc: PMNode, layout: Layout) => {
@@ -140,12 +141,17 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
         const doc = view.state.doc;
         const paragraphs = docToParagraphs(doc);
         const opts = { specs: active.specs, print: active.print };
-        if (worker) {
+        // The first layout of a script is computed here, so its pages show at once even while the
+        // worker script is still downloading (first visit, slow network); later ones go to the worker.
+        if (worker && laidOut) {
           seq += 1;
           pending.clear();
           pending.set(seq, doc);
           worker.postMessage({ seq, paragraphs, opts });
-        } else apply(doc, paginate(paragraphs, opts));
+        } else {
+          laidOut = true;
+          apply(doc, paginate(paragraphs, opts));
+        }
       };
       const schedule = (delay: number) => {
         if (timer !== undefined) window.clearTimeout(timer);
