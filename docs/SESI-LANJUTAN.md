@@ -200,6 +200,18 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
 
 ## 4. Antrean (berurutan)
 
+**URUTAN TERBARU (keputusan pemilik 2026-12-08, menggantikan urutan di bawah bila bertentangan):**
+0. Tiga perbaikan kecil dulu (usul GPT, disetujui): bug `===` Fountain pada bagian ucapan; tes Kapital + mode revisi;
+   matriks tes ekspor PDF.
+1. Pass desain (logo K2 Clapper Atas, Amber Malam, Inter, token semantik UI terpisah dari kertas/PDF, semua layar,
+   default, lembar pintasan).
+2. Fitur struktur: Story Map + target vs nyata, Beat Board, Character Navigator (co-presence, screen time perkiraan,
+   suara), structure lines, inklusivitas/traits, template struktur, grafik tempo, setup/payoff manual.
+3. Fitur produksi: breakdown (tag, cast ID), stripboard + day break + DOOD, call sheet, peringatan revisi pada scene
+   terjadwal, ekspor CSV/PDF/.ics.
+4. Lalu sisa antrean lama di bawah (keamanan PDF, komentar, rename tokoh, .kinotura, Drive, format impor/ekspor lebih
+   luas, dll.).
+
 1. **Pass desain menyeluruh (SEKARANG)**, setelah pemilik memilih logo/palet/huruf:
    - Logo final dalam SVG; ikon PWA (192/512, maskable, apple-touch-icon), favicon 16/32, `manifest`
      (theme_color/background_color sesuai palet), layar pembuka.
