@@ -102,6 +102,10 @@ Catatan perbandingan huruf (untuk menjawab bila ditanya): Jakarta paling khas (h
 judul tegas); Inter paling lebar dan netral, paling enak dibaca di ukuran kecil; Manrope paling rapat dan
 geometris (muat lebih banyak teks per baris).
 
+Dicek ulang setelah pemadatan kedua (2026-12-08): 135/135 tes, typecheck bersih, regresi 446/446 dan 538/538,
+deploy e0dca79 sukses; klaim Fountain (`.` `@` `^` `>` `~` `!` `===`) dan coret (Strikeout/Strikethrough)
+dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemilik.
+
 **Jawaban yang sudah terkirim ke pemilik** (kirim di awal sesi berikut, singkat):
 - Elemen Final Draft (VERIFIED, panduan FD13 §1.17.1): General, Scene Heading, Action, Character, Dialogue,
   Parenthetical, Transition, Shot, plus elemen buatan sendiri. Kinotura punya semuanya + Lyrics (+ New Act/End
