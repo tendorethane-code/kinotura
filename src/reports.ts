@@ -149,10 +149,10 @@ function csvCell(v: string | number): string {
 
 export function reportCsv(r: Report): string {
   const rows: (string | number)[][] = [
-    ['Adegan', 'Judul adegan', 'Halaman', 'Panjang (1/8 hal.)', 'Tokoh'],
+    ['Scene', 'Scene heading', 'Halaman', 'Panjang (1/8 hal.)', 'Characters'],
     ...r.scenes.map((s) => [s.number, s.heading, s.page, formatEighths(s.eighths), s.characters.join(', ')]),
     [],
-    ['Tokoh', 'Jumlah dialog', 'Kata', 'Adegan', 'Muncul pertama (hal.)'],
+    ['Character', 'Jumlah dialogue', 'Kata', 'Scenes', 'Muncul pertama (hal.)'],
     ...r.characters.map((c) => [c.name, c.speeches, c.words, c.scenes, c.firstPage]),
     [],
     ['Lokasi', 'INT/EXT', 'Waktu', 'Jumlah adegan'],

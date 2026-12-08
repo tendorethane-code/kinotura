@@ -313,9 +313,12 @@ function buildToolbar(): void {
   els.className = 'tb-group tb-els';
   els.setAttribute('role', 'group');
   els.setAttribute('aria-label', 'Elemen naskah');
+  // Long names shortened on the bar (full name in the tooltip), like WriterDuet's "Parens".
+  const SHORT: Partial<Record<ElementType, string>> = { parenthetical: 'Parens' };
   active.profile.toolbar.forEach((type, i) => {
-    const label = active.specs[type].label;
-    const b = btn('tb-el', type, label, i < 9 ? `${label} (Ctrl+${i + 1})` : label, () => view && setElementInView(view, type));
+    const full = active.specs[type].label;
+    const label = SHORT[type] ?? (full === 'Stage Direction' ? 'Direction' : full);
+    const b = btn('tb-el', type, label, i < 9 ? `${full} (Ctrl+${i + 1})` : full, () => view && setElementInView(view, type));
     b.dataset.type = type;
     els.appendChild(b);
   });
@@ -396,7 +399,7 @@ function renderScenes(): void {
     frag.appendChild(li);
   }
   sceneList.replaceChildren(frag);
-  if (!items.length) sceneList.innerHTML = '<li class="empty">Belum ada adegan. Ketik INT. atau EXT. untuk mulai.</li>';
+  if (!items.length) sceneList.innerHTML = '<li class="empty">Belum ada scene. Ketik INT. atau EXT. untuk mulai.</li>';
   pageCount.textContent = `· ${total} hal.`;
 }
 
@@ -911,7 +914,7 @@ function renderReport(): void {
   $('#report-summary').innerHTML = [
     ['Halaman', r.pages],
     ['Perkiraan durasi', `± ${r.minutes} menit`],
-    ['Adegan', r.scenes.length],
+    ['Scenes', r.scenes.length],
     ['Tokoh bicara', r.characters.length],
     ['Lokasi', r.locations.length],
     ['Kata', r.words],
@@ -919,9 +922,9 @@ function renderReport(): void {
     .map(([k, v]) => `<div><strong>${v}</strong>${k}</div>`)
     .join('');
   const box = $('#report-table');
-  if (reportTab === 'scenes') box.innerHTML = table(['#', 'Adegan', 'Hal.', 'Panjang', 'Tokoh'], r.scenes.map((x) => [x.number, x.heading, x.page, formatEighths(x.eighths), x.characters.join(', ')]), [1]);
-  else if (reportTab === 'characters') box.innerHTML = table(['Tokoh', 'Dialog', 'Kata', 'Adegan', 'Muncul pertama'], r.characters.map((c) => [c.name, c.speeches, c.words, c.scenes, `hal. ${c.firstPage}`]), [0]);
-  else box.innerHTML = table(['Lokasi', 'INT/EXT', 'Waktu', 'Adegan'], r.locations.map((l) => [l.location, l.setting, l.times.join(', '), l.scenes]), [0]);
+  if (reportTab === 'scenes') box.innerHTML = table(['#', 'Scene', 'Hal.', 'Panjang', 'Characters'], r.scenes.map((x) => [x.number, x.heading, x.page, formatEighths(x.eighths), x.characters.join(', ')]), [1]);
+  else if (reportTab === 'characters') box.innerHTML = table(['Character', 'Dialogue', 'Kata', 'Scenes', 'Muncul pertama'], r.characters.map((c) => [c.name, c.speeches, c.words, c.scenes, `hal. ${c.firstPage}`]), [0]);
+  else box.innerHTML = table(['Lokasi', 'INT/EXT', 'Waktu', 'Scenes'], r.locations.map((l) => [l.location, l.setting, l.times.join(', '), l.scenes]), [0]);
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === reportTab));
 }
 

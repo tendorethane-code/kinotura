@@ -38,7 +38,7 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
     const ps = host.paragraphs();
     const layout = host.layout();
     const rows = layout ? buildReport(ps, layout, host.print()).scenes : [];
-    count.textContent = rows.length ? `${rows.length} adegan` : '';
+    count.textContent = rows.length ? `${rows.length} scenes` : '';
     const frag = document.createDocumentFragment();
     rows.forEach((row, k) => {
       const p = ps[row.para];
@@ -64,11 +64,11 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
           <button type="button" class="card-head" title="Buka adegan ini di naskah"></button>
           <button type="button" class="card-more" aria-label="Pilihan kartu" title="Warna, pindah">${icon('more')}</button>
         </header>
-        <input class="card-title" placeholder="+ judul kartu" maxlength="80" aria-label="Judul kartu" />
+        <input class="card-title" placeholder="+ judul card" maxlength="80" aria-label="Judul kartu" />
         <textarea class="card-sum" rows="3" aria-label="Ringkasan adegan"></textarea>
         <footer><span class="card-meta"></span><span class="card-cast"></span></footer>`;
       el.querySelector('.card-no')!.textContent = row.number;
-      el.querySelector('.card-head')!.textContent = row.heading || '(adegan tanpa judul)';
+      el.querySelector('.card-head')!.textContent = row.heading || '(scene tanpa heading)';
       const title = el.querySelector<HTMLInputElement>('.card-title')!;
       title.value = card.title ?? '';
       const sum = el.querySelector<HTMLTextAreaElement>('.card-sum')!;
@@ -150,7 +150,7 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
     const tr = moveScene(view.state, from, to);
     if (!tr) return;
     view.dispatch(tr);
-    host.say(`Adegan dipindah ke urutan ${to + 1}. Urungkan: Ctrl+Z di naskah.`);
+    host.say(`Scene dipindah ke urutan ${to + 1}. Urungkan: Ctrl+Z di naskah.`);
     // The layout (pages, lengths) follows from the editor shortly; re-render now with the new order.
     render();
   };

@@ -42,6 +42,7 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 34 | Nomor di halaman pertama naskah bawaan **nyala** (pemilik); bisa dimatikan ala Final Draft | Pilihan pemilik, mengganti keputusan 31 |
 | 35 | Tampilan alir hanya di HP; iPad dan laptop selalu halaman | Usul Claude, setelah pemilik bingung dengan pita "Halaman 2" di iPad |
 | 36 | Semua ikon digambar sendiri (src/icons.ts), tanpa emoji/simbol huruf | Permintaan pemilik |
+| 37 | Istilah naskah pakai English (Scene, Action, Character, Parenthetical/Parens, Dialogue, Transition, Shot, General, Lyrics, New Act, End Act, Stage Direction, Scenes, Cards); tombol umum dan penjelasan tetap Indonesia. Opsi bahasa EN/ID lengkap di akhir, sebelum v1 | Pilihan pemilik 8 Des 2026 |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

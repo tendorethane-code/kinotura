@@ -50,20 +50,20 @@ function spec(o: Partial<ElementSpec> & Pick<ElementSpec, 'fdxType' | 'label' | 
 
 /** Feature-film screenplay: the base every format starts from. */
 export const BASE: Specs = {
-  scene: spec({ fdxType: 'Scene Heading', label: 'Adegan', spaceBefore: 2, uppercase: true, next: 'action', tab: 'action' }),
-  action: spec({ fdxType: 'Action', label: 'Aksi', next: 'action', tab: 'character' }),
-  character: spec({ fdxType: 'Character', label: 'Tokoh', left: 3.5, right: 7.25, uppercase: true, next: 'dialogue', tab: 'transition' }),
-  parenthetical: spec({ fdxType: 'Parenthetical', label: 'Kurung', left: 3.0, right: 5.5, firstIndent: -0.1, spaceBefore: 0, next: 'dialogue', tab: 'dialogue' }),
-  dialogue: spec({ fdxType: 'Dialogue', label: 'Dialog', left: 2.5, right: 5.94, spaceBefore: 0, next: 'action', tab: 'parenthetical' }),
-  transition: spec({ fdxType: 'Transition', label: 'Transisi', right: 7.0, align: 'right', uppercase: true, next: 'scene', tab: 'scene' }),
+  scene: spec({ fdxType: 'Scene Heading', label: 'Scene', spaceBefore: 2, uppercase: true, next: 'action', tab: 'action' }),
+  action: spec({ fdxType: 'Action', label: 'Action', next: 'action', tab: 'character' }),
+  character: spec({ fdxType: 'Character', label: 'Character', left: 3.5, right: 7.25, uppercase: true, next: 'dialogue', tab: 'transition' }),
+  parenthetical: spec({ fdxType: 'Parenthetical', label: 'Parenthetical', left: 3.0, right: 5.5, firstIndent: -0.1, spaceBefore: 0, next: 'dialogue', tab: 'dialogue' }),
+  dialogue: spec({ fdxType: 'Dialogue', label: 'Dialogue', left: 2.5, right: 5.94, spaceBefore: 0, next: 'action', tab: 'parenthetical' }),
+  transition: spec({ fdxType: 'Transition', label: 'Transition', right: 7.0, align: 'right', uppercase: true, next: 'scene', tab: 'scene' }),
   shot: spec({ fdxType: 'Shot', label: 'Shot', spaceBefore: 2, uppercase: true, next: 'action', tab: 'action' }),
-  general: spec({ fdxType: 'General', label: 'Umum', spaceBefore: 0, next: 'general', tab: 'action' }),
-  act: spec({ fdxType: 'New Act', label: 'Babak', left: 1.0, right: 7.57, align: 'center', uppercase: true, underline: true, startsNewPage: true, next: 'scene', tab: 'endact' }),
-  endact: spec({ fdxType: 'End of Act', label: 'Akhir babak', align: 'center', uppercase: true, underline: true, spaceBefore: 2, next: 'act', tab: 'act' }),
-  lyrics: spec({ fdxType: 'Lyrics', label: 'Lirik', left: 2.5, right: 5.94, spaceBefore: 0, italic: true, next: 'lyrics', tab: 'dialogue' }),
+  general: spec({ fdxType: 'General', label: 'General', spaceBefore: 0, next: 'general', tab: 'action' }),
+  act: spec({ fdxType: 'New Act', label: 'New Act', left: 1.0, right: 7.57, align: 'center', uppercase: true, underline: true, startsNewPage: true, next: 'scene', tab: 'endact' }),
+  endact: spec({ fdxType: 'End of Act', label: 'End Act', align: 'center', uppercase: true, underline: true, spaceBefore: 2, next: 'act', tab: 'act' }),
+  lyrics: spec({ fdxType: 'Lyrics', label: 'Lyrics', left: 2.5, right: 5.94, spaceBefore: 0, italic: true, next: 'lyrics', tab: 'dialogue' }),
   // UNVERIFIED: Final Draft has no standard type name for these; written as custom types.
   sfx: spec({ fdxType: 'SFX', label: 'SFX', uppercase: true, underline: true, next: 'action', tab: 'music' }),
-  music: spec({ fdxType: 'Music', label: 'Musik', uppercase: true, underline: true, next: 'action', tab: 'sfx' }),
+  music: spec({ fdxType: 'Music', label: 'Music', uppercase: true, underline: true, next: 'action', tab: 'sfx' }),
 };
 
 export interface FormatProfile {
@@ -117,7 +117,7 @@ export const PROFILES: Record<FormatId, FormatProfile> = {
       character: { left: 1.5, right: 7.5, align: 'center', next: 'dialogue' },
       dialogue: { left: 1.5, right: 7.5, next: 'character' },
       parenthetical: { left: 2.5, right: 6.5 },
-      action: { label: 'Petunjuk laku', left: 3.25, right: 7.5, italic: true, tab: 'character' },
+      action: { label: 'Stage Direction', left: 3.25, right: 7.5, italic: true, tab: 'character' },
     },
     toolbar: ['act', 'scene', 'action', 'character', 'parenthetical', 'dialogue', 'transition'],
     sceneAutoDetect: false,
@@ -127,7 +127,7 @@ export const PROFILES: Record<FormatId, FormatProfile> = {
     label: 'Radio / podcast',
     description: 'Naskah audio: isyarat SFX dan musik, tokoh dan dialog seperti skenario.',
     overrides: {
-      action: { label: 'Deskripsi' },
+      action: { label: 'Description' },
     },
     toolbar: ['scene', 'action', 'sfx', 'music', 'character', 'parenthetical', 'dialogue', 'transition'],
     sceneAutoDetect: true,

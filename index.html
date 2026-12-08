@@ -31,8 +31,8 @@
     <div class="layout">
       <nav class="rail" aria-label="Panel">
         <button type="button" data-pane="docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></svg><span>Dokumen</span></button>
-        <button type="button" data-pane="scenes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></svg><span>Adegan</span></button>
-        <button type="button" data-rail="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="3" y="13" width="8" height="7" rx="1.5" /><rect x="13" y="13" width="8" height="7" rx="1.5" /></svg><span>Kartu</span></button>
+        <button type="button" data-pane="scenes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></svg><span>Scenes</span></button>
+        <button type="button" data-rail="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="3" y="13" width="8" height="7" rx="1.5" /><rect x="13" y="13" width="8" height="7" rx="1.5" /></svg><span>Cards</span></button>
         <button type="button" data-rail="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Laporan</span></button>
         <button type="button" data-rail="settings" class="rail-bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg><span>Atur</span></button>
       </nav>
@@ -48,8 +48,8 @@
             <button type="button" data-action="open">Buka / impor file</button>
           </div>
         </section>
-        <section class="pane scenes" id="scenes" data-pane="scenes" aria-label="Adegan" hidden>
-          <div class="pane-head scenes-head">Adegan <span id="page-count"></span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
+        <section class="pane scenes" id="scenes" data-pane="scenes" aria-label="Scenes" hidden>
+          <div class="pane-head scenes-head">Scenes <span id="page-count"></span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
           <ol id="scene-list"></ol>
         </section>
       </aside>
@@ -74,10 +74,10 @@
       </div>
     </div>
 
-    <section id="cards" class="cards" aria-label="Kartu adegan" hidden>
+    <section id="cards" class="cards" aria-label="Scene Cards" hidden>
       <div class="cards-head">
-        <h2>Kartu adegan <span class="cards-count"></span></h2>
-        <p class="note">Seret pegangan di kiri kartu untuk mengurutkan. Ketuk judul untuk membuka adegannya.</p>
+        <h2>Scene Cards <span class="cards-count"></span></h2>
+        <p class="note">Seret pegangan di kiri card untuk mengurutkan. Ketuk scene heading untuk membuka scene-nya.</p>
         <button type="button" class="cards-close ib" aria-label="Tutup kartu"><i data-ic="close"></i></button>
       </div>
       <div class="cards-scroll"><div class="cards-grid"></div></div>
@@ -106,8 +106,8 @@
       <button id="read-pause" class="ib" aria-label="Jeda / lanjut" title="Jeda / lanjut"><i data-ic="pause"></i></button>
       <button id="read-stop" class="ib" aria-label="Berhenti" title="Berhenti"><i data-ic="stop"></i></button>
       <label class="rb-rate">Kecepatan <input id="read-rate" type="range" min="6" max="16" value="10" /></label>
-      <label class="mini"><input type="checkbox" id="read-actions" checked /> Aksi</label>
-      <label class="mini"><input type="checkbox" id="read-headings" /> Judul adegan</label>
+      <label class="mini"><input type="checkbox" id="read-actions" checked /> Action</label>
+      <label class="mini"><input type="checkbox" id="read-headings" /> Scene heading</label>
       <button id="read-close" class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
     </div>
 
@@ -134,7 +134,7 @@
           <button data-action="read"><b>Baca naskah</b><small>dengan suara</small></button>
           <button data-action="settings"><b>Pengaturan</b><small>tampilan, kertas, nomor</small></button>
         </div>
-        <p class="note menu-hint">Elemen, tebal/miring, urungkan, cari, berdampingan ada di toolbar. Dokumen, adegan, kartu, laporan ada di rel kiri.</p>
+        <p class="note menu-hint">Elemen, tebal/miring, urungkan, cari, berdampingan ada di toolbar. Dokumen, scenes, cards, laporan ada di rel kiri.</p>
         <button data-close class="ghost wide">Tutup</button>
       </div>
     </dialog>
@@ -341,8 +341,8 @@
         </div>
         <div id="report-summary" class="summary"></div>
         <div class="tabs" role="tablist">
-          <button data-tab="scenes" class="active">Adegan</button>
-          <button data-tab="characters">Tokoh</button>
+          <button data-tab="scenes" class="active">Scenes</button>
+          <button data-tab="characters">Characters</button>
           <button data-tab="locations">Lokasi</button>
         </div>
         <div id="report-table" class="table-wrap"></div>
