@@ -1,12 +1,16 @@
 # Serah-terima sesi (MULAI DI SINI)
 
-Terakhir diperbarui: 2026-12-08, akhir sesi kedua (v0.7 live). Daftar lengkap sampai final: `docs/ROADMAP.md` (tunjukkan isinya ke pemilik di chat). Sesi berikutnya: baca file ini sampai
-habis, lalu `CLAUDE.md` dan `docs/KEPUTUSAN.md`, lalu kerjakan **Antrean** dari atas.
+Terakhir diperbarui: 2026-12-08, akhir sesi kedua (v0.9 + coret, commit 04eaaaf, live). Daftar lengkap sampai
+final: `docs/ROADMAP.md` (tunjukkan isinya ke pemilik di chat, pemilik tidak membuka repo/Markdown). Sesi
+berikutnya: baca file ini sampai habis, lalu `CLAUDE.md` dan `docs/KEPUTUSAN.md` (keputusan 21–37), lalu lanjut
+dari **bagian 3 "Percakapan yang sedang berjalan"**.
 
-Transkrip lengkap sesi pertama (disaring, tanpa isi file naskah/email) ada di repo **private**
-`tendorethane-code/making-something`, branch `ccr-62300ff0-4ggaor`, file
-`sesi/2026-12-05-kinotura/transkrip.md`. Baca bila butuh detail percakapan; ringkasan di bawah ini cukup
-untuk lanjut.
+Transkrip (disaring, tanpa isi naskah/email) ada di repo **private** `tendorethane-code/making-something`,
+branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
+- sesi pertama: `sesi/2026-12-05-kinotura/transkrip.md`
+- sesi kedua (2026-12-06 s.d. 08): `sesi/2026-12-08-kinotura/transkrip.md`, plus `alat/` (skrip Playwright
+  `pw/*.cjs`, `serve.sh`, penyaring transkrip `filt.py`, teks panduan resmi Final Draft 13
+  `fd13-panduan-final-draft.txt` untuk riset fitur).
 
 ## 0. Prompt yang dipakai pemilik untuk melanjutkan
 
@@ -14,123 +18,152 @@ untuk lanjut.
 Lanjutin proyek Kinotura dari sesi sebelumnya, jangan mulai dari awal.
 1. Lampirkan repo tendorethane-code/kinotura (add_repo, akses push), clone, lalu baca SAMPAI HABIS:
    docs/SESI-LANJUTAN.md, CLAUDE.md, dan docs/KEPUTUSAN.md di repo itu.
-2. Kalau butuh detail percakapan lama: di repo making-something, fetch branch ccr-62300ff0-4ggaor
-   dan baca sesi/2026-12-05-kinotura/transkrip.md.
-3. Konfirmasi singkat ke gw: versi sekarang, apa yang udah ada, dan isi Antrean berurutan.
-4. Habis itu langsung kerjain Antrean dari nomor 1. Cara kerjanya sama kayak sebelumnya: sparring
-   partner, cek klaim GPT/Gemini ke kode, kasih blok pesan buat GPT & Gemini di akhir, pilihan pakai
-   dialog pilihan, privasi file gw dijaga, dan push + cek deploy tiap selesai satu batch.
+2. Kalau butuh detail percakapan lama: lampirkan making-something, fetch branch ccr-727eba7d-ycxmfd,
+   baca sesi/2026-12-08-kinotura/transkrip.md (sesi kedua) atau sesi/2026-12-05-kinotura (sesi pertama).
+3. Konfirmasi singkat ke gw: versi sekarang dan apa yang lagi dikerjain (pass desain).
+4. Lanjut: tunjukin papan arah desain (docs/desain/preview.png) dan minta gw milih logo/palet/huruf.
+   Cara kerja sama: sparring partner, cek klaim GPT/Gemini ke kode, blok pesan buat GPT & Gemini di akhir,
+   pilihan pakai dialog pilihan, privasi file gw dijaga, push ke main + cek live tiap selesai satu batch.
 ```
-
-Catatan: catatan Kinotura dan transkrip sesi pertama ada di `making-something`, branch `main` (sudah digabung
-dari `ccr-62300ff0-4ggaor` pada 2026-12-05; dua branch itu isinya sama).
 
 ## 1. Pemilik dan cara kerja
 
 - Pemilik menulis bahasa Indonesia santai ("gw/lu"); jawab dengan gaya yang sama. UI Kinotura berbahasa
-  Indonesia.
-- Mau **mitra adu gagasan**: uji asumsi, beri kontra-argumen, bilang terus terang kalau sesuatu belum
-  terbukti. Akui kesalahan dengan jelas (pernah: v0.1 dilaporkan seolah lengkap; alarm token HAR palsu).
-- Saat pemilik perlu memilih, pakai dialog pilihan (AskUserQuestion), bukan dinding teks.
-- **Sparring partner lain: ChatGPT dan Gemini.** Pemilik jadi kurir copas. Nilai klaim mereka dengan bukti
-  (cek ke kode), tandai VERIFIED/UNVERIFIED, perbaiki yang benar, tolak yang salah dengan alasan, dan
-  akhiri jawaban dengan blok "Pesan buat GPT & Gemini (copas)" berbahasa Inggris teknis. GPT bisa membaca
-  repo publik; Gemini tidak (hanya menebak dari deskripsi).
-- Perangkat pemilik: HP Android, iPad, laptop Windows. Tidak punya Final Draft. Format pertama yang
-  dipakai: **film panjang**. Selera nama: modern/Inggris (LumenRead, Riptide); nama app **Kinotura**
-  (pilihan pemilik).
-- Keputusan platform: semua perangkat pakai PWA selama pengembangan; **APK (HP) dan .exe (laptop) dibungkus
-  setelah v1** (bukan sekarang). iPad tetap PWA.
-- Target pemilik: gratis, "aplikasi terbaik", fitur Pro/Premium Final Draft + WriterDuet ada di Kinotura,
-  lebih nyaman. Ingatkan dengan jujur: yang belum terbukti adalah kecocokan dengan Final Draft (tidak ada
-  PDF Final Draft asli) dan uji di perangkat asli.
+  Indonesia, **tapi istilah naskah pakai English** (Scene, Action, Character, Parens, Dialogue, Scenes, Cards;
+  keputusan 37). Opsi bahasa EN/ID penuh di akhir, sebelum v1.
+- Mau **mitra adu gagasan**: uji asumsi, beri kontra-argumen, bilang terus terang kalau belum terbukti.
+- Pilihan → dialog pilihan (AskUserQuestion), bukan dinding teks.
+- **Pemilik tidak membuka repo/Markdown.** Tunjukkan status, daftar kerja, dan langkah uji di chat. Pemilik
+  kurir copas GPT/Gemini, cek live, memutuskan.
+- **Jangan minta pemilik mengecek sebelum bagian itu selesai dan live** (pernah bikin bingung).
+- **Sparring partner lain: ChatGPT dan Gemini.** Nilai klaim mereka dengan bukti (cek ke kode/tes), tandai
+  VERIFIED/UNVERIFIED, akhiri jawaban dengan blok "Pesan buat GPT & Gemini (copas)" berbahasa Inggris teknis.
+  GPT bisa membaca repo publik; Gemini hanya menebak.
+- **Pemilik izinkan push ke `main`** ("push ke main jga boleh, gw izinin"); push ke main = tes + deploy live.
+  Tetap push juga ke branch sesi.
+- **Desain harus serius** (kata pemilik: "harus bagus, nggak flat, nggak juga alay", bisa bersaing dengan
+  Final Draft dan WriterDuet). **Ikon dibuat sendiri semua, jangan emoji** ("jangan pake beginian, jelek").
+  Logo, ikon app, UI/UX, semua hal visual.
+- Perangkat pemilik: HP Android, iPad, laptop Windows. Tidak punya Final Draft (trial sekali sebelum v1,
+  keputusan 26). Format pertama: film panjang. APK/.exe setelah v1.
 
 ## 2. Repo dan status
 
 | Repo | Branch | Status |
 | --- | --- | --- |
-| `tendorethane-code/kinotura` (publik, GitHub Pages) | `main` | v0.6 live di https://tendorethane-code.github.io/kinotura/ ; push ke main = tes + deploy otomatis |
-| `tendorethane-code/making-something` (private) | `ccr-62300ff0-4ggaor` | baris Kinotura di README, catatan di CLAUDE.md, transkrip sesi di `sesi/` |
-| `tendorethane-code/bookmarklet-decrypt` (private, Recon Kit) | `claude/laporan-har-identitas` | laporan kebocoran data identitas di pembersih HAR (belum ada PR, belum ada perbaikan kode) |
+| `tendorethane-code/kinotura` (publik, GitHub Pages) | `main` + `ccr-727eba7d-ycxmfd` | v0.9 + coret live (04eaaaf) di https://tendorethane-code.github.io/kinotura/ |
+| `tendorethane-code/making-something` (private) | `ccr-727eba7d-ycxmfd` | transkrip sesi + alat Playwright di `sesi/` |
 
-Sesi cloud baru: lampirkan repo yang dibutuhkan dengan `add_repo` (kinotura untuk kerja utama).
+Angka saat ini: **135 tes lulus** (`npm test`), typecheck bersih, regresi WriterDuet 446/446 dan 538/538
+(file pemilik di `private/`, hilang bila container baru: minta unggah ulang).
 
-## 3. Yang sudah ada (v0.5)
+### Yang sudah ada sampai v0.9 (ringkas; detail di README dan ROADMAP)
+- v0.5–0.6: mode revisi benar (RevisionID per potongan, `<Revisions>`, undo, IME menunggu kata selesai),
+  tampilan halaman seperti PDF + zoom (cubit = CSS transform, lepas = ganti font-size), pagination di Web
+  Worker (layout pertama sinkron, fallback inline), kartu adegan (warna, ringkasan, seret), dual dialogue
+  berdampingan (Ctrl+D, bar Selesai/Pisahkan), kunci ketik (hanya perangkat sentuh), nomor adegan/halaman di
+  editor, sambutan + tema.
+- v0.7: ruang kerja: rel ikon kiri (Dokumen, Scenes, Cards, Laporan, Atur) + panel; panel menempel dan tidak
+  menutup sendiri di iPad/laptop (ala sidebar iPad), laci yang menutup setelah memilih di HP (Pilihan 1).
+  Dokumen proyek (Kinotura-only, tidak masuk .fdx): halaman judul + pratinjau, catatan pribadi, dokumen
+  tambahan.
+- v0.8: ikon SVG sendiri (`src/icons.ts`, `<i data-ic>` + `hydrateIcons()`), toolbar dua kelompok
+  (Elements/Tools; bila sempit, satu per satu lewat `.tb-switch`), posisi toolbar Auto/Atas/Bawah
+  (HP/iPad bawah, laptop atas), tampilan lebih berkedalaman.
+- v0.9: **Ekspor terpadu** (tombol Ekspor: PDF cepat + dialog: nama file, jenis PDF/FDX/Fountain, opsi per
+  jenis, isi PDF: halaman judul/naskah/catatan; catatan hanya bila dicentang; nomor adegan di dialog hanya
+  untuk PDF itu). Ekspor/simpan dihapus dari panel kiri (buka/impor tetap). Kredit halaman judul default
+  "Written by" + pilihan + tulis sendiri. Halaman 1 bernomor default (keputusan 34). Laptop selalu tampilan
+  halaman; alir hanya di HP (35). Istilah English (37).
+- Setelah v0.9 (04eaaaf): **Coret** (strikethrough; baca `Strikeout`/`Strikethrough`, tulis token asli atau
+  `Strikeout`; token resmi Final Draft UNVERIFIED), **Kapital** (ubah seleksi ke huruf besar), **Hal. baru**
+  (di dalam ucapan pindah ke cue), elemen General dan Lyrics ada di toolbar film.
 
-Lihat README untuk daftar lengkap. Inti:
-- Editor ProseMirror; format film, series, sitkom multi-kamera, teater, radio/podcast; toolbar per format;
-  Enter/Tab ala Final Draft; deteksi INT./EXT./EKST., TO:/KE:, nama kapital, `NAMA:` + Enter, `(`.
-- Saran otomatis (tokoh + ekstensi, INT./EXT., lokasi, waktu, transisi); bisa dimatikan.
-- Pagination kisi karakter (`src/layout/paginate.ts`): setting elemen dari .fdx, rata/indent/halaman
-  baru per paragraf, spasi ganda, MORE/CONT'D, CONT'D otomatis, judul adegan tidak sendirian, potong di
-  akhir kalimat (singkatan/inisial dikenali), grafem (Intl.Segmenter), A4/Letter, dialog lebih dari
-  satu halaman.
-- **Mode WriterDuet** (Pengaturan → Gaya halaman): lebar +1 huruf dan aturan potong WriterDuet yang
-  disimpulkan; identik 446/446 (PETUNJUK) dan 538/538 (nebelholm) baris dengan PDF WriterDuet pemilik.
-- FDX: baca/tulis, data asing dijaga (atribut, elemen anak + urutannya, elemen di Content, pembungkus
-  DualDialogue + urutan, halaman judul, ElementSettings, MoresAndContinueds, PageSize, RevisionID).
-- Fountain impor/ekspor (kunci halaman judul Indonesia).
-- PDF: halaman judul, gaya teks, nomor halaman/adegan (kiri/kanan, mulai dari), header/footer {TITLE}
-  {DATE} {PAGE}, watermark per penerima (pola/tengah/keduanya), tanda revisi `*`.
-- Fitur Pro: cari & ganti, laporan (adegan/tokoh/lokasi/durasi, CSV), baca naskah bersuara (Web Speech),
-  mode revisi (set warna), mode mesin tik, tema terang/gelap.
-- Simpan lokal IndexedDB + riwayat tiap 5 menit; tidak ada sync antar perangkat (pindah lewat .fdx).
-- v0.5 (sesi 2026-12-08): mode revisi diperbaiki (lihat tabel review GPT v0.4 di bawah), tampilan
-  halaman seperti PDF + zoom (cubit/Ctrl+scroll/tombol), editor lebih ringan (pagination di Web Worker),
-  kartu adegan (seret untuk mengurutkan), dual dialogue berdampingan (Ctrl+D), opsi .fdx "Break Dialogue
-  and Action at Sentences", riset panduan Final Draft 13 (di `docs/KEPUTUSAN.md`).
-- v0.6: temuan review GPT v0.5 (IME + revisi, Summary kartu, dual kepanjangan, worker gagal, anchor
-  cubit), uji pemilik (zoom tanpa keyboard, kunci ketik, nomor adegan/halaman di editor, dual lebih
-  jelas), kerapian (menu, pengaturan dengan penjelasan, sambutan + tema, kartu berwarna).
-- Regresi WriterDuet dicek ulang dengan file pemilik (diunggah 2026-12-08): 446/446 dan 538/538.
-- v0.7: ruang kerja (rel kiri, panel Dokumen/Adegan, dokumen proyek: halaman judul + pratinjau,
-  catatan pribadi, dokumen tambahan; alat tulis di toolbar), iPad: toolbar di atas keyboard.
-  Video contoh dialog berdampingan dibuat dengan Playwright recordVideo + ffmpeg (MP4) untuk pemilik.
-- Pelajaran: jangan minta pemilik mengecek sebelum satu bagian selesai dan live.
-- 126 tes otomatis (`npm test`).
+## 3. Percakapan yang sedang berjalan (lanjut dari sini)
 
-## 4. Antrean (kerjakan berurutan)
+Pesan terakhir pemilik (sebelum pemadatan), isinya:
+1. "oke gas hahaha nice" untuk v0.9.
+2. Tanya: elemen di Final Draft ada apa saja dibanding Kinotura?
+3. Protes: kenapa tidak cari dulu soal strikethrough lalu coba? (→ sudah dikerjakan: riset + implementasi,
+   commit 04eaaaf).
+4. Pintasan keyboard: pemilik paham, "butuh banget".
+5. **"enak aja lu udh mau lanjut… emg tampilan udh selesai? … design visual keseluruhan blm selesai. atau
+   better setelan default & rapiin dlu?"** → desain belum selesai, pemilik benar.
+6. Meneruskan review GPT/Gemini untuk v0.9.
 
-Selesai di sesi 2026-12-08: review GPT v0.4 (mode revisi), kartu adegan, dual dialogue berdampingan, riset
-Final Draft (panduan FD13), plus permintaan baru pemilik: tampilan halaman seperti PDF + zoom, dan kinerja.
+**Jawaban yang BELUM terkirim ke pemilik** (kirim di awal sesi berikut, singkat):
+- Elemen Final Draft (VERIFIED, panduan FD13 §1.17.1): General, Scene Heading, Action, Character, Dialogue,
+  Parenthetical, Transition, Shot, plus elemen buatan sendiri. Kinotura punya semuanya + Lyrics (+ New Act/End
+  Act untuk series, SFX/Music untuk radio, Stage Direction untuk teater).
+- Coret: sudah dicari dan dipasang, live. Sumber: DraftLine pakai "Strikeout", pustaka rsdoiel/fdx pakai
+  "Strikethrough"; Kinotura membaca keduanya, jadi aman. Token yang ditulis Final Draft asli tetap
+  UNVERIFIED sampai trial.
+- Setuju desain belum selesai. Usul: **pass desain sekarang, sekaligus setelan default dan rapikan dialog
+  sisanya** (keduanya bagian dari tampilan, jadi tidak perlu dipilih salah satu).
+- Tunjukkan **papan arah desain** (`docs/desain/preview.png`, sumber `docs/desain/board.html`; font dari
+  @fontsource: plus-jakarta-sans, inter, manrope, courier-prime, lihat `board-package.json`), lalu tanya
+  lewat AskUserQuestion (3 pertanyaan sekaligus):
+  - **Logo**: A "Halaman Lipat" (halaman naskah, sudut terlipat amber, baris scene/tokoh/dialog) · B "Clapper
+    K" (huruf K, lengannya papan clapper bergaris) · C "Bingkai & Kursor" (sudut bingkai kamera mengurung
+    kursor ketik; paling minimal). Rekomendasi gw: **C** (paling terbaca di 16px dan unik), B kedua.
+  - **Palet**: 1 Amber Malam (sekarang; #16161c / aksen #E8A33B) · 2 Biru Tinta (#0f1b2d / #4C8DF6) · 3
+    Merah Bioskop (#1a1416 / #D9483B). Rekomendasi: **1 Amber** (hangat, sudah dikenal pemilik, kontras teks
+    gelap di atas amber bagus).
+  - **Huruf antarmuka**: Plus Jakarta Sans (Tokotype, studio Indonesia) · Inter · Manrope. Semua OFL.
+    Rekomendasi: **Plus Jakarta Sans**. Teks naskah tetap Courier Prime.
+- Blok GPT & Gemini (Inggris) untuk review v0.9, isinya:
+  - Export-only scene numbers: fixed (dialog override applies to that PDF only; test added).
+  - Strike: tolerant read of Strikeout/Strikethrough, writes original token or Strikeout; FD token UNVERIFIED.
+  - Notes never written into .fdx: test added (Kinotura-only data rule).
+  - Gemini's Fountain forcing claim: already handled (`.` `!` `@` `^` `>` `~` `===`), VERIFIED in
+    `src/fountain/fountain.ts`.
+  - New page inside a speech moves to the cue (no page break between cue and dialogue): fixed + test.
+  - GPT's export test matrix (title only / script only / notes only / combos / cancel): acknowledged, pending.
+  - Gemini: StartsNewPage on speech parts in Fountain export; KAPITAL together with revision mode: pending check.
 
-Hasil review GPT v0.4 (dicek dengan tes yang gagal di kode lama, `tests/revision.test.ts`):
-| Klaim | Hasil |
-| --- | --- |
-| GPT: ganti elemen tidak ditandai | Setengah salah: paragrafnya ketanda, tapi paragraf **sesudahnya** ikut ketanda (salah). Diperbaiki |
-| GPT: bold on/off tidak ditandai | Benar. Diperbaiki |
-| GPT: RevisionID campuran dilebur | Benar. Sekarang dijaga per potongan teks |
-| GPT: `<Revisions>` impor tidak dibaca/diperbarui | Benar. Diperbaiki; dibuat bila file belum punya |
-| Gemini: undo/redo | Benar (tanda nyangkut di 2 paragraf setelah undo). Diperbaiki |
-| Gemini: split/merge, seleksi lintas paragraf, ganti-semua | Salah: sudah benar di kode lama (dites) |
-| Gemini: berhenti di tengah baca naskah | Tidak relevan: baca naskah tidak mengubah dokumen |
-| Temuan sendiri | Enter di akhir baris menandai baris itu (salah); paragraf dihapus utuh tidak menandai apa pun (FD menandai) |
+## 4. Antrean (berurutan)
 
-Berikutnya: urutan ditentukan pemilik dari `docs/ROADMAP.md` (item bertanda (v1) dulu). Daftar lama:
-1. **Setelan default terbaik siap pakai** (pemilik: "nyaman, siap pakai"): usulkan dan terapkan default
-   (format film, Letter, nomor adegan, CONT'D, saran, deteksi, tema ikut perangkat, watermark default,
-   tampilan halaman/alir) dengan alasan; tanyakan yang selera lewat AskUserQuestion.
-2. **Panel proyek seperti WriterDuet**: rel kiri ikon (Dokumen, Kartu, Komentar, Analisis, Alat) + daftar
-   dokumen proyek (naskah, catatan pribadi, halaman judul, + tambah dokumen). Satu proyek beberapa dokumen,
-   panel bisa disembunyikan, ramah HP. Kartu adegan sudah ada: sambungkan ke rel ini.
-3. **Keamanan PDF** (kata sandi buka, cegah cetak/salin): pdf-lib tidak bisa enkripsi; cari pustaka yang
-   jalan di browser (lisensi, ukuran) atau jelaskan batas. Watermark tetap lapisan utama.
-4. Fitur Pro berikutnya (panduan FD13): papan beat, catatan/komentar (ScriptNote), kunci halaman + halaman
-   A/B + nomor adegan terkunci (12A) + Omit Scene, (CONTINUED) adegan, warna halaman revisi di PDF,
-   bandingkan draf (Script Compare), dialog alternatif (Add Alt), breakdown/tagging, profil tokoh, target
-   halaman, header/footer di tampilan halaman.
-5. Kinerja lanjutan bila pemilik merasa lag di HP-nya: jeda setelah pagination (±60–80 ms di CPU 4x
-   lebih lambat) bisa dikurangi dengan memperbarui widget halaman secara bertahap.
-6. **Repo bookmarklet-decrypt**: pemilik perlu memutuskan apakah email yang memang isi halaman situs ikut
-   dihapus; lalu perbaiki `src/lib/secrets.js` (kategori identitas akun), `leftoverSecrets`, tes dengan
-   `test/fixtures/firebase-login.har.json`, versi 0.2.1 + CHANGELOG. Ikuti CLAUDE.md dan LANJUTAN.md repo itu.
+1. **Pass desain menyeluruh (SEKARANG)**, setelah pemilik memilih logo/palet/huruf:
+   - Logo final dalam SVG; ikon PWA (192/512, maskable, apple-touch-icon), favicon 16/32, `manifest`
+     (theme_color/background_color sesuai palet), layar pembuka.
+   - Sistem warna sebagai token CSS (terang + gelap), skala tipografi dengan huruf terpilih (self-host
+     woff2 lewat @fontsource, subset latin), radius/bayangan/jarak yang konsisten.
+   - Terapkan ke SEMUA layar: bar atas, toolbar, rel + panel, Pengaturan, Laporan, Cards, Naskah saya
+     (library), sambutan, dialog Ekspor/Revisi/Cari, keadaan kosong, toast. Ikon tetap buatan sendiri.
+   - **Setelan default terbaik** (bagian dari pass ini): usulkan default dengan alasan (film, Letter, nomor
+     adegan, CONT'D, saran, deteksi, tema ikut perangkat, toolbar Auto, tampilan halaman), tanya yang selera.
+   - **Pintasan keyboard** (pemilik: "butuh banget"): lembar daftar pintasan di Pengaturan/menu (Ctrl+1…9
+     elemen, Ctrl+B/I/U, Shift+Ctrl+X coret, Ctrl+D dual, Ctrl+F cari, Ctrl+S, Ctrl+Z/Y), tampilkan pintasan di
+     tooltip tombol. Pertimbangkan pintasan Final Draft yang lazim (cek panduan FD13 di transkrip/alat).
+   - Cek Playwright: HP 390px, iPad 820px, desktop, mode gelap; kirim screenshot ke pemilik hanya setelah live.
+2. Keamanan PDF (kata sandi, cegah cetak/salin): pdf-lib tidak bisa enkripsi; riset pustaka browser
+   (lisensi, ukuran) atau jelaskan batasnya. Watermark tetap lapisan utama.
+3. Komentar/Note di naskah (ScriptNote) dan Ganti nama tokoh (Rename Character).
+4. File proyek `.kinotura` + pengingat cadangan (model, catatan, kartu, setelan, versi skema, id proyek,
+   penghitung revisi).
+5. Sync Google Drive (keputusan 32): scope `drive.file`, GIS token client, sync eksplisit dengan berhenti saat
+   konflik (tidak pernah last-write-wins), tiap pengguna pakai akun Google sendiri; pemilik daftar app sekali
+   di Google Cloud. **Jangan taruh client secret di bundle publik.**
+6. Bandingkan draf, ekspor .docx, cek konsistensi (nama tokoh mirip, dll.), penanda/bookmark.
+7. Opsi bahasa EN/ID (di akhir, sebelum v1). Siapkan file untuk trial Final Draft sebelum v1.
+8. Sisa saran GPT/Gemini: matriks tes ekspor; StartsNewPage di Fountain; Kapital + mode revisi.
+9. Perbarui `docs/ROADMAP.md` (masih tertulis v0.7) dan README tiap versi.
 
-Yang perlu dicek pemilik/GPT (UNVERIFIED): lebar kolom dual dialogue, `<Summary>`/`Color` di
-`SceneProperties`, kecepatan di HP asli, cubit-zoom di iPad Safari (diuji hanya di emulasi Chromium).
+UNVERIFIED (butuh Final Draft/perangkat asli): lebar kolom dual dialogue (`DUAL_COLUMNS` [[1.5,4.4],[4.6,7.5]]),
+`<Summary>`/`Color` di SceneProperties, token coret Final Draft, kecepatan di HP asli, cubit di iPad Safari.
 
-Tugas pemilik (ingatkan bila relevan): trial Final Draft untuk PDF referensi; cek apakah WriterDuet
-menambah (CONT'D) saat mengetik; uji Kinotura di HP/iPad/laptop asli; putuskan soal server untuk
-kolaborasi/sync (butuh biaya).
+## Keputusan pemilik di sesi kedua (jawaban dialog pilihan, tidak ada di transkrip)
+- Semua prioritas v0.5 dipilih; toolbar HP/iPad di bawah, laptop di atas; trial Final Draft sekali sebelum v1.
+- Usul gembok (kunci ketik) disetujui. Panel: Pilihan 1 (laci di HP menutup setelah memilih; iPad/laptop
+  menempel). Sync lewat Google Drive. Istilah naskah English (opsi yang direkomendasikan).
+- Alur pass desain disepakati: papan arah desain → pemilik pilih → terapkan ke semua layar.
+
+## Alat kerja Claude (dibuat ulang bila container baru)
+- Pratinjau: `npx vite build --outDir <scratch>/dist && npx vite preview --outDir <scratch>/dist --port 4173`
+  → http://localhost:4173/kinotura/ (salinan skrip: making-something `sesi/2026-12-08-kinotura/alat/serve.sh`).
+- Playwright helper `pw/lib.cjs` (open/load naskah, lewati sambutan kecuali `opts.welcome`); skrip lain di
+  folder yang sama (screenshot v8/v9, video dual dialogue & laci HP: Playwright recordVideo + ffmpeg → MP4).
+- Gambar untuk pemilik: render dengan deviceScaleFactor 2, kirim dengan SendUserFile.
 
 ## 5. Bukti dan file referensi
 
@@ -174,3 +207,8 @@ active = profil aktif, prefs = preferensi perangkat) · `src/reports.ts` · `src
 `src/layout/paginate.worker.ts` (pagination di worker) · `src/main.ts` (UI) · `tools/` (dump-layout, compare_pdf.py, render-pdf) · `tests/` (vitest).
 Uji UI: `KINOTURA_BASE=/ npx vite build --outDir <dir>` + `vite preview`, Playwright di ukuran HP
 (Pixel 7), iPad, desktop, dan mode gelap. Di emulasi HP, taruh kursor lewat Range DOM, bukan End/Ctrl+End.
+Tambahan v0.7–0.9: `src/workspace.ts` (rel, panel, daftar dokumen, catatan, form + pratinjau halaman judul) ·
+`src/icons.ts` (semua ikon SVG sendiri; `icon(name)`, lingkaran isi pakai class `dot`) · `src/editor/prefs.ts`
+(`toolbarPos`, `DESKTOP_QUERY`, `applyToolbarPos`) · `docs/desain/` (papan arah desain). Di `src/main.ts`:
+toolbar (Elements/Tools), popover + dialog Ekspor (`openExport`, `makePdf`), kunci ketik, offset keyboard iOS
+(clientHeight − vv.height − vv.offsetTop, hanya bila ≥120px dan vv.scale ≤ 1.02).
