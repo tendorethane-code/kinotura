@@ -30,6 +30,7 @@ import { paginate, type Layout } from './layout/paginate';
 import { FORMAT_ORDER, PROFILES, specsFor } from './model/elements';
 import { hasTitlePage } from './model/titlepage';
 import { pdfParts, type PdfContent } from './pdf/compose';
+import { isMac, shortcutGroups } from './shortcuts';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
 import { emptyScript, sampleScript } from './sample';
 import {
@@ -1052,6 +1053,7 @@ const ACTIONS: Record<string, () => unknown> = {
   settings: actionSettings,
   pdf: () => openExport('pdf'),
   export: () => openExport('pdf'),
+  keys: openShortcuts,
 }; 
 
 document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) =>
@@ -1072,7 +1074,25 @@ $('#btn-menu').addEventListener('click', () => dlgMenu.showModal());
 $('#btn-scenes').addEventListener('click', () => workspace.toggleDrawer());
 $('#btn-new').addEventListener('click', actionNew);
 
+const dlgKeys = $<HTMLDialogElement>('#dlg-keys');
+function openShortcuts(): void {
+  const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+  $('#keys-list').innerHTML = shortcutGroups(active.profile.toolbar, (t) => active.specs[t].label, isMac())
+    .map(
+      (g) =>
+        `<section><h3>${esc(g.title)}</h3><dl>${g.items
+          .map((i) => `<div><dt>${i.keys.map((k) => `<kbd>${esc(k)}</kbd>`).join('<span>+</span>')}</dt><dd>${esc(i.what)}</dd></div>`)
+          .join('')}</dl></section>`,
+    )
+    .join('');
+  dlgKeys.showModal();
+}
+
 window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+    e.preventDefault();
+    openShortcuts();
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
     e.preventDefault();
     void actionSave();

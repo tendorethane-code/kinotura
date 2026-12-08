@@ -956,3 +956,20 @@ body { font-feature-settings: 'cv11', 'ss01'; -webkit-font-smoothing: antialiase
 /* One focus ring everywhere: amber, visible on light and dark, never the browser's black box. */
 :focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 80%, transparent); outline-offset: 2px; }
 .script:focus-visible, .ProseMirror:focus-visible { outline: none; }
+
+/* Keyboard shortcut sheet */
+.keys-sheet { max-width: 720px; }
+.keys-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 22px; margin-top: 8px; }
+.keys-list h3 { margin: 6px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.keys-list dl { margin: 0; display: grid; gap: 2px; }
+.keys-list dl > div { display: grid; grid-template-columns: 128px 1fr; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.keys-list dt { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; white-space: nowrap; }
+.keys-list dt span { color: var(--muted); font-size: 11px; }
+.keys-list dd { margin: 0; font-size: 14px; line-height: 1.35; }
+kbd {
+  display: inline-block; min-width: 1.7em; padding: 2px 6px; border-radius: 6px; text-align: center;
+  font: 600 12px/1.4 var(--ui); color: var(--ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 92%, var(--ink) 4%), color-mix(in srgb, var(--paper) 80%, var(--ink) 8%));
+  border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line);
+}
+dialog.keys-sheet { width: min(900px, 94vw); max-width: none; }

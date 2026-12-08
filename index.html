@@ -133,9 +133,18 @@
           <button data-action="revision"><b>Mode revisi</b><small>tandai perubahan</small></button>
           <button data-action="read"><b>Baca naskah</b><small>dengan suara</small></button>
           <button data-action="settings"><b>Pengaturan</b><small>tampilan, kertas, nomor</small></button>
+          <button data-action="keys"><b>Pintasan keyboard</b><small>Ctrl + / di laptop</small></button>
         </div>
         <p class="note menu-hint">Elemen, tebal/miring, urungkan, cari, berdampingan ada di toolbar. Dokumen, scenes, cards, laporan ada di rel kiri.</p>
         <button data-close class="ghost wide">Tutup</button>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-keys" class="sheet keys-sheet" aria-labelledby="keys-h">
+      <div class="sheet-body">
+        <div class="sheet-head"><h2 id="keys-h">Pintasan keyboard</h2><button type="button" class="ib" data-close aria-label="Tutup"><i data-ic="close"></i></button></div>
+        <p class="note">Biar tangan nggak bolak-balik ke mouse. Tombol elemen ikut format naskah yang sedang dibuka.</p>
+        <div id="keys-list" class="keys-list"></div>
       </div>
     </dialog>
 
