@@ -108,6 +108,53 @@ for (const [id, fn] of [['#zoom-in', () => zoom.step(1)], ['#zoom-out', () => zo
   b.addEventListener('click', fn);
 }
 
+// Theme choices apply at once (preview), saved with the settings.
+document.querySelectorAll<HTMLInputElement>('input[name="pref-theme"]').forEach((r) =>
+  r.addEventListener('change', () => setPrefs({ theme: r.value as 'system' | 'light' | 'dark' })),
+);
+// Header/footer: insert a field where the cursor was in the last focused box.
+let lastHF: HTMLInputElement = $<HTMLInputElement>('#set-header');
+for (const id of ['#set-header', '#set-footer']) $<HTMLInputElement>(id).addEventListener('focus', (e) => (lastHF = e.target as HTMLInputElement));
+document.querySelectorAll<HTMLButtonElement>('[data-ins]').forEach((b) =>
+  b.addEventListener('click', () => {
+    const at = lastHF.selectionStart ?? lastHF.value.length;
+    lastHF.value = lastHF.value.slice(0, at) + b.dataset.ins + lastHF.value.slice(lastHF.selectionEnd ?? at);
+    lastHF.focus();
+  }),
+);
+
+// Quick theme switch in the ⋯ menu.
+function markTheme(): void {
+  document.querySelectorAll<HTMLButtonElement>('.menu-theme [data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === prefs().theme)));
+}
+document.querySelectorAll<HTMLButtonElement>('.menu-theme [data-theme]').forEach((b) =>
+  b.addEventListener('click', () => {
+    setPrefs({ theme: b.dataset.theme as 'system' | 'light' | 'dark' });
+    markTheme();
+  }),
+);
+markTheme();
+
+// First visit: choose a theme and a view before writing.
+const WELCOME_KEY = 'kinotura:welcomed';
+function welcome(): void {
+  if (localStorage.getItem(WELCOME_KEY)) return;
+  const dlg = $<HTMLDialogElement>('#dlg-welcome');
+  const phone = matchMedia('(max-width: 640px)').matches;
+  dlg.querySelector<HTMLInputElement>(`input[name="welcome-view"][value="${phone ? 'flow' : 'page'}"]`)!.checked = true;
+  dlg.querySelectorAll<HTMLInputElement>('input[name="welcome-theme"]').forEach((r) => r.addEventListener('change', () => setPrefs({ theme: r.value as 'system' | 'light' | 'dark' })));
+  $('#welcome-go').addEventListener('click', () => {
+    const v = dlg.querySelector<HTMLInputElement>('input[name="welcome-view"]:checked')?.value as 'page' | 'flow';
+    setPrefs({ view: v });
+    zoom.apply();
+    markTheme();
+    localStorage.setItem(WELCOME_KEY, '1');
+    dlg.close();
+    view?.focus();
+  });
+  dlg.showModal();
+}
+
 // ---------- scene cards ----------
 
 const cards = initCards($('#cards'), {
@@ -494,7 +541,7 @@ function actionSettings(): void {
   $<HTMLInputElement>('#pref-suggest').checked = pr.suggestions;
   $<HTMLInputElement>('#pref-detect').checked = pr.autodetect;
   $<HTMLInputElement>('#pref-typewriter').checked = pr.typewriter;
-  $<HTMLSelectElement>('#pref-theme').value = pr.theme;
+  document.querySelectorAll<HTMLInputElement>('input[name="pref-theme"]').forEach((r) => (r.checked = r.value === pr.theme));
   const fields: TitleFields = s.titlePage?.fields ?? (s.titlePage?.lines ? fieldsFromLines(s.titlePage.lines) : { title: current.title });
   const box = $('#set-title-fields');
   box.replaceChildren(
@@ -545,7 +592,7 @@ $('#settings-form').addEventListener('submit', async (e) => {
     suggestions: $<HTMLInputElement>('#pref-suggest').checked,
     autodetect: $<HTMLInputElement>('#pref-detect').checked,
     typewriter: $<HTMLInputElement>('#pref-typewriter').checked,
-    theme: $<HTMLSelectElement>('#pref-theme').value as 'system' | 'light' | 'dark',
+    theme: (document.querySelector<HTMLInputElement>('input[name="pref-theme"]:checked')?.value ?? 'system') as 'system' | 'light' | 'dark',
   });
   const fields: TitleFields = {};
   for (const k of TITLE_KEYS) {
@@ -873,6 +920,7 @@ async function start(): Promise<void> {
   const rec = all.find((r) => r.id === last) ?? all[0];
   if (rec) openInEditor(rec);
   else await createAndOpen(sampleScript());
+  welcome();
 }
 
 void start();

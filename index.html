@@ -89,22 +89,55 @@
     <nav id="toolbar" class="toolbar" aria-label="Elemen naskah"></nav>
     <div id="toast" class="toast" role="status"></div>
 
-    <dialog id="dlg-menu" class="sheet">
+    <dialog id="dlg-menu" class="sheet menu-sheet">
       <div class="sheet-body menu-list">
-        <button data-action="library">Naskah saya</button>
-        <button data-action="new">Naskah baru</button>
-        <button data-action="open">Buka .fdx / .fountain</button>
-        <button data-action="save">Simpan .fdx</button>
-        <button data-action="fountain">Ekspor Fountain</button>
-        <button data-action="cards">Kartu adegan</button>
-        <button data-action="dual">Dialog berdampingan (Ctrl+D)</button>
-        <button data-action="find">Cari &amp; ganti</button>
-        <button data-action="report">Laporan naskah</button>
-        <button data-action="read">Baca naskah (suara)</button>
-        <button data-action="revision">Mode revisi</button>
-        <button data-action="settings">Pengaturan naskah</button>
-        <button data-action="pdf">Export PDF</button>
-        <button data-close class="ghost">Tutup</button>
+        <div class="menu-theme" role="radiogroup" aria-label="Tema">
+          <button type="button" data-theme="light">Terang</button>
+          <button type="button" data-theme="dark">Gelap</button>
+          <button type="button" data-theme="system">Otomatis</button>
+        </div>
+        <h4>Naskah</h4>
+        <div class="menu-grid">
+          <button data-action="library"><b>Naskah saya</b><small>daftar & riwayat</small></button>
+          <button data-action="new"><b>Naskah baru</b><small>film, series, teater…</small></button>
+          <button data-action="open"><b>Buka file</b><small>.fdx / .fountain</small></button>
+          <button data-action="save"><b>Simpan .fdx</b><small>untuk Final Draft</small></button>
+          <button data-action="pdf"><b>Export PDF</b><small>dengan watermark</small></button>
+          <button data-action="fountain"><b>Ekspor Fountain</b><small>teks biasa</small></button>
+        </div>
+        <h4>Menulis</h4>
+        <div class="menu-grid">
+          <button data-action="cards"><b>Kartu adegan</b><small>urutkan adegan</small></button>
+          <button data-action="dual"><b>Dialog berdampingan</b><small>Ctrl+D</small></button>
+          <button data-action="find"><b>Cari & ganti</b><small>Ctrl+F</small></button>
+          <button data-action="revision"><b>Mode revisi</b><small>tandai perubahan</small></button>
+        </div>
+        <h4>Alat</h4>
+        <div class="menu-grid">
+          <button data-action="report"><b>Laporan</b><small>adegan, tokoh, lokasi</small></button>
+          <button data-action="read"><b>Baca naskah</b><small>dengan suara</small></button>
+          <button data-action="settings"><b>Pengaturan</b><small>tampilan, halaman, judul</small></button>
+        </div>
+        <button data-close class="ghost wide">Tutup</button>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-welcome" class="sheet">
+      <div class="sheet-body welcome">
+        <h2>Selamat datang di Kinotura</h2>
+        <p class="note">Aplikasi nulis naskah gratis. Pilih dulu yang nyaman buat matamu; bisa diganti kapan saja di menu ⋯.</p>
+        <h3>Tema</h3>
+        <div class="theme-pick big" role="radiogroup" aria-label="Tema">
+          <label class="theme-opt"><input type="radio" name="welcome-theme" value="light" /><span class="sw sw-light"></span>Terang</label>
+          <label class="theme-opt"><input type="radio" name="welcome-theme" value="dark" /><span class="sw sw-dark"></span>Gelap</label>
+          <label class="theme-opt"><input type="radio" name="welcome-theme" value="system" checked /><span class="sw sw-system"></span>Ikut HP/laptop</label>
+        </div>
+        <h3>Tampilan naskah</h3>
+        <div class="theme-pick" role="radiogroup" aria-label="Tampilan">
+          <label class="theme-opt"><input type="radio" name="welcome-view" value="page" /><span class="vw vw-page"></span>Halaman<small>seperti PDF, bisa di-zoom</small></label>
+          <label class="theme-opt"><input type="radio" name="welcome-view" value="flow" /><span class="vw vw-flow"></span>Alir<small>teks selebar layar, enak di HP</small></label>
+        </div>
+        <button type="button" id="welcome-go" class="primary wide" autofocus>Mulai nulis</button>
       </div>
     </dialog>
 
@@ -169,55 +202,84 @@
           <h2>Pengaturan naskah</h2>
           <button type="button" data-close class="ghost">Tutup</button>
         </div>
-        <h3>Format</h3>
-        <div class="formats" id="set-formats" role="radiogroup" aria-label="Format"></div>
-        <p class="note" id="set-format-note" hidden>Ganti format membuang setting elemen yang ikut dari file .fdx.</p>
-        <h3>Halaman</h3>
-        <label class="check"><input type="checkbox" id="set-numbers" /> Nomor adegan (di PDF dan daftar adegan)</label>
-        <label class="check"><input type="checkbox" id="set-contd" /> (CONT'D) otomatis kalau tokoh lanjut bicara setelah aksi</label>
-        <label class="check"><input type="checkbox" id="set-more" /> (MORE) dan (CONT'D) waktu dialog terpotong halaman</label>
-        <label class="check"><input type="checkbox" id="set-repeatcue" /> Ulangi nama tokoh di halaman berikutnya waktu dialog terpotong</label>
-        <label>Ukuran kertas
-          <select id="set-paper">
-            <option value="letter">US Letter (standar industri film)</option>
-            <option value="a4">A4</option>
-          </select>
-        </label>
-        <label class="check"><input type="checkbox" id="set-firstnum" /> Nomor halaman juga di halaman 1</label>
-        <div class="row2">
-          <label>Nomor adegan di
-            <select id="set-sides">
-              <option value="both">Kiri dan kanan</option>
-              <option value="left">Kiri saja</option>
-              <option value="right">Kanan saja</option>
+        <details class="set-sec" open>
+          <summary>Tampilan <small>perangkat ini</small></summary>
+          <div class="theme-pick" role="radiogroup" aria-label="Tema">
+            <label class="theme-opt"><input type="radio" name="pref-theme" value="light" /><span class="sw sw-light"></span>Terang</label>
+            <label class="theme-opt"><input type="radio" name="pref-theme" value="dark" /><span class="sw sw-dark"></span>Gelap</label>
+            <label class="theme-opt"><input type="radio" name="pref-theme" value="system" /><span class="sw sw-system"></span>Ikut HP/laptop</label>
+          </div>
+          <label class="check"><input type="checkbox" id="pref-suggest" /> <span>Saran otomatis <small>nama tokoh, lokasi, waktu, transisi saat mengetik</small></span></label>
+          <label class="check"><input type="checkbox" id="pref-detect" /> <span>Deteksi otomatis <small>ketik INT./EXT. jadi judul adegan, NAMA: jadi tokoh, "(" jadi kurung</small></span></label>
+          <label class="check"><input type="checkbox" id="pref-typewriter" /> <span>Mode mesin tik <small>baris yang diketik selalu di tengah layar</small></span></label>
+        </details>
+
+        <details class="set-sec">
+          <summary>Format naskah</summary>
+          <div class="formats" id="set-formats" role="radiogroup" aria-label="Format"></div>
+          <p class="note" id="set-format-note" hidden>Ganti format membuang setting elemen yang ikut dari file .fdx.</p>
+        </details>
+
+        <details class="set-sec">
+          <summary>Kertas &amp; halaman</summary>
+          <label>Ukuran kertas
+            <select id="set-paper">
+              <option value="letter">US Letter (standar film/TV, dipakai Final Draft)</option>
+              <option value="a4">A4 (kertas biasa di Indonesia)</option>
             </select>
           </label>
-          <label>Mulai dari nomor <input id="set-scenestart" type="number" min="1" max="9999" value="1" /></label>
-        </div>
-        <label class="check"><input type="checkbox" id="set-splitdlg" /> Dialog boleh berlanjut ke halaman berikutnya</label>
-        <label class="check"><input type="checkbox" id="set-splitact" /> Aksi boleh berlanjut ke halaman berikutnya</label>
-        <label>Header <input id="set-header" placeholder="mis. {TITLE} — Draf 2" maxlength="80" /></label>
-        <label>Footer <input id="set-footer" placeholder="mis. {DATE}" maxlength="80" /></label>
-        <p class="note">{TITLE} = judul, {DATE} = tanggal cetak, {PAGE} = nomor halaman.</p>
-        <label>Gaya halaman
-          <select id="set-grid">
-            <option value="standard">Standar Final Draft: 10 huruf per inci (Courier 12pt)</option>
-            <option value="writerduet">Seperti WriterDuet (lebar baris dan aturan potong halaman WriterDuet)</option>
-          </select>
-        </label>
-        <h3>Halaman judul</h3>
-        <div id="set-title-fields" class="fields"></div>
-        <h3>Preferensi editor (perangkat ini)</h3>
-        <label class="check"><input type="checkbox" id="pref-suggest" /> Saran otomatis (nama tokoh, lokasi, transisi)</label>
-        <label class="check"><input type="checkbox" id="pref-detect" /> Deteksi otomatis (INT./EXT., TO:, NAMA:, "(", huruf kapital)</label>
-        <label class="check"><input type="checkbox" id="pref-typewriter" /> Mode mesin tik (baris yang diketik selalu di tengah layar)</label>
-        <label>Tema
-          <select id="pref-theme">
-            <option value="system">Ikuti perangkat</option>
-            <option value="light">Terang</option>
-            <option value="dark">Gelap</option>
-          </select>
-        </label>
+          <label class="check"><input type="checkbox" id="set-firstnum" /> <span>Nomor halaman juga di halaman 1 <small>Final Draft tidak menomori halaman 1; WriterDuet menomorinya</small></span></label>
+          <label>Cara menghitung baris
+            <select id="set-grid">
+              <option value="standard">Standar Final Draft (10 huruf per inci)</option>
+              <option value="writerduet">Seperti WriterDuet</option>
+            </select>
+          </label>
+          <p class="note">Menentukan di mana halaman berganti. Pakai <b>Standar</b>, kecuali naskahmu harus sama persis dengan PDF dari WriterDuet (Kinotura cocok 100% dengan dua PDF WriterDuet-mu).</p>
+        </details>
+
+        <details class="set-sec">
+          <summary>Nomor adegan</summary>
+          <label class="check"><input type="checkbox" id="set-numbers" /> <span>Tampilkan nomor adegan <small>di margin naskah, PDF, dan daftar adegan; biasanya untuk naskah produksi</small></span></label>
+          <div class="row2">
+            <label>Letak
+              <select id="set-sides">
+                <option value="both">Kiri dan kanan</option>
+                <option value="left">Kiri saja</option>
+                <option value="right">Kanan saja</option>
+              </select>
+            </label>
+            <label>Mulai dari <input id="set-scenestart" type="number" min="1" max="9999" value="1" /></label>
+          </div>
+        </details>
+
+        <details class="set-sec">
+          <summary>Dialog &amp; aksi di batas halaman</summary>
+          <label class="check"><input type="checkbox" id="set-more" /> <span>(MORE) dan (CONT'D) <small>saat dialog terpotong halaman: (MORE) di bawah, NAMA (CONT'D) di atas halaman berikutnya</small></span></label>
+          <label class="check"><input type="checkbox" id="set-repeatcue" /> <span>Ulangi nama tokoh di halaman berikutnya</span></label>
+          <label class="check"><input type="checkbox" id="set-contd" /> <span>(CONT'D) otomatis <small>kalau tokoh bicara lagi setelah aksi, di adegan yang sama</small></span></label>
+          <label class="check"><input type="checkbox" id="set-splitdlg" /> <span>Dialog boleh terpotong ke halaman berikutnya <small>matikan: dialog panjang pindah utuh</small></span></label>
+          <label class="check"><input type="checkbox" id="set-splitact" /> <span>Aksi boleh terpotong ke halaman berikutnya</span></label>
+        </details>
+
+        <details class="set-sec">
+          <summary>Header &amp; footer <small>PDF</small></summary>
+          <p class="note">Tulisan kecil di atas (header) atau bawah (footer) tiap halaman PDF, misalnya judul dan draf ke berapa. Kosongkan kalau tidak perlu.</p>
+          <label>Header (atas) <input id="set-header" placeholder="mis. {TITLE} — Draf 2" maxlength="80" /></label>
+          <label>Footer (bawah) <input id="set-footer" placeholder="mis. Dicetak {DATE}" maxlength="80" /></label>
+          <div class="chips" aria-label="Sisipkan isian">
+            <button type="button" data-ins="{TITLE}">+ judul</button>
+            <button type="button" data-ins="{DATE}">+ tanggal</button>
+            <button type="button" data-ins="{PAGE}">+ nomor halaman</button>
+          </div>
+        </details>
+
+        <details class="set-sec">
+          <summary>Halaman judul <small>sampul PDF</small></summary>
+          <p class="note">Halaman pertama PDF: judul di tengah, penulis di bawahnya, kontak di pojok. Isi yang perlu saja; yang kosong tidak dicetak. Ikut tersimpan di .fdx.</p>
+          <div id="set-title-fields" class="fields"></div>
+        </details>
+
         <button type="submit" class="primary wide">Simpan pengaturan</button>
       </form>
     </dialog>
