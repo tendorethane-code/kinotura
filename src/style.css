@@ -603,3 +603,18 @@ body.paper-shown .toast { bottom: calc(var(--toolbar-h) + var(--kb) + env(safe-a
   .toolbar.at-end { -webkit-mask-image: none; mask-image: none; }
   .toolbar button { min-width: 0; padding: 0 14px; }
 }
+
+/* ---------- laptop/desktop (wide screen, mouse): element bar under the top bar ---------- */
+@media (min-width: 1001px) and (hover: hover) and (pointer: fine) {
+  .toolbar {
+    top: calc(52px + env(safe-area-inset-top)); bottom: auto; height: 46px; padding: 6px 8px;
+    background: color-mix(in srgb, var(--chrome) 96%, transparent); border-bottom: 1px solid #24242c;
+  }
+  .toolbar button { height: 32px; font-size: 13.5px; }
+  .layout { top: calc(52px + 46px + env(safe-area-inset-top)); }
+  .scenes { padding-bottom: 16px; }
+  .desk { padding-bottom: 40px; }
+  .zoombar { bottom: 16px; }
+  body.paper-shown .toast, .toast { bottom: 70px; }
+  .cards { top: calc(52px + env(safe-area-inset-top)); }
+}
