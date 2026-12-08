@@ -273,7 +273,7 @@ export function initWorkspace(host: WorkspaceHost) {
       input.name = k;
       input.value = fields[k] ?? '';
       if (multi) (input as HTMLTextAreaElement).rows = 3;
-      if (k === 'contact') input.placeholder = 'Nama\nNomor telepon\nEmail';
+      if (k === 'contact') input.placeholder = 'Nama production house atau perusahaan\n© 2026\nEmail · Nomor telepon';
       input.addEventListener('input', () => {
         const f = read();
         draw(f);

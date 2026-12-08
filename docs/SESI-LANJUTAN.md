@@ -247,6 +247,13 @@ halaman judul: "emang begitu? apa gak salah? kayak dibatasi" (blok kiri bawah: v
 GPT/Gemini: tes dialog bertumpuk, Enter saat IME (isComposing/keyCode 229), opener terhapus, 2 permintaan bersamaan,
 trace CDP sebelum optimasi; jangan "optimization theater".
 
+Status 03:45 (dikerjakan, 156 tes): (3) REGRESI SENDIRI ditemukan: `onCursor` dibungkus tanpa meneruskan tipe elemen → toolbar
+tidak pernah menyorot elemen; diperbaiki (`onCursor: (type) => renderToolbar(type)…`), + tombol aktif digulir ke layar, saat
+grup Alat tampil tombol ganti menampilkan ikon+nama elemen di kursor, scene di kursor disorot di panel Scenes; (2) Urungkan/
+Ulangi dipasang tetap di samping tombol ganti saat toolbar terbagi; (4) iPad: grup yang tampil dulu terdorong ke kanan karena
+margin auto grup tersembunyi → sekarang di tengah (diuji iPad Pro 11 landscape); (1) placeholder Kontak "Nama production
+house atau perusahaan / © 2026 / Email · Nomor telepon"; GPT: race timer posisi diperbaiki (id/view/index ditangkap).
+BELUM: cek desktop Windows/Mac + iPad portrait, tes race posisi, renderResume saat panel terbuka.
 **PESAN PEMILIK ~03:45 WIB (5 gambar, HP + iPad):**
 1. Kolom Kontak: beri placeholder (teks bayangan) berisi nama organisasi/production house/perusahaan, tahun, email/no. telp.
 2. Undo/redo merepotkan di HP: harus pindah ke grup Alat dulu → undo/redo harus selalu terjangkau.

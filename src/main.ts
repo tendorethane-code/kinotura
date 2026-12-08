@@ -296,6 +296,25 @@ function renderToolbar(active?: ElementType): void {
     dual.querySelector('span')!.textContent = inDual ? 'Pisahkan' : 'Berdampingan';
   }
   toolbar.querySelector('.tb-rev')?.setAttribute('aria-pressed', String(!!current?.script.revisionMode?.active));
+  currentType = active ?? currentType;
+  labelSwitch();
+  const on = toolbar.querySelector<HTMLElement>('button[data-type].active');
+  if (on && on.offsetParent && toolbar.scrollWidth > toolbar.clientWidth) on.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+
+/** While the tools are shown, the switch names the element at the cursor, so the writer always knows it. */
+let currentType: ElementType | undefined;
+function labelSwitch(): void {
+  const sw = toolbar.querySelector<HTMLElement>('.tb-switch');
+  if (!sw) return;
+  const span = sw.querySelector('span')!;
+  if (toolbarGroup === 'el' || !currentType) {
+    span.textContent = toolbarGroup === 'el' ? 'Alat' : 'Elemen';
+    sw.querySelector('svg')?.replaceWith(document.createRange().createContextualFragment(icon('swap')));
+  } else {
+    span.textContent = active.specs[currentType].label === 'Parenthetical' ? 'Parens' : active.specs[currentType].label;
+    sw.querySelector('svg')?.replaceWith(document.createRange().createContextualFragment(icon(currentType)));
+  }
 }
 
 /** Which half of the element bar shows when both do not fit: elements or tools (like WriterDuet). */
@@ -352,7 +371,13 @@ function buildToolbar(): void {
   );
   // B / I / U show the letter itself instead of an icon.
   for (const [cls, ch] of [['.tb-b', 'B'], ['.tb-i', 'I'], ['.tb-u', 'U'], ['.tb-s', 'S']] as const) tools.querySelector(cls)!.querySelector('svg')!.outerHTML = `<b class="tb-letter">${ch}</b>`;
-  toolbar.append(sw, els, tools);
+  const pin = document.createElement('div');
+  pin.className = 'tb-group tb-pin';
+  pin.append(
+    btn('tb-tool', 'undo', 'Urungkan', 'Urungkan (Ctrl+Z)', () => view && runEdit(view, 'undo')),
+    btn('tb-tool', 'redo', 'Ulangi', 'Ulangi (Ctrl+Y)', () => view && runEdit(view, 'redo')),
+  );
+  toolbar.append(sw, pin, els, tools);
   applyToolbarGroup();
 }
 
@@ -362,8 +387,7 @@ function applyToolbarGroup(): void {
   const fits = toolbar.scrollWidth <= toolbar.clientWidth + 2;
   toolbar.classList.toggle('tabbed', !fits);
   toolbar.dataset.show = toolbarGroup;
-  const sw = toolbar.querySelector('.tb-switch span');
-  if (sw) sw.textContent = toolbarGroup === 'el' ? 'Alat' : 'Elemen';
+  labelSwitch();
   toolbar.scrollLeft = 0;
 }
 new ResizeObserver(() => applyToolbarGroup()).observe(document.body);
@@ -438,8 +462,10 @@ function openInEditor(rec: StoredScript): void {
     onChange() {
       scheduleSave();
     },
-    onCursor: () => {
-      renderToolbar();
+    // The element at the cursor must reach the toolbar (it highlights the element in use).
+    onCursor: (type?: ElementType) => {
+      renderToolbar(type);
+      markCurrentScene();
       rememberPosition();
     },
     onLayout(l) {
@@ -514,10 +540,30 @@ function fmtTime(t: number): string {
 let posTimer = 0;
 function rememberPosition(): void {
   window.clearTimeout(posTimer);
+  if (!view || !current) return;
+  // Captured now: a later script switch must not make this write land under another script (GPT review).
+  const id = current.id;
+  const editor = view;
+  const index = editor.state.selection.$head.index(0);
   posTimer = window.setTimeout(() => {
-    if (!view || !current) return;
-    localStorage.setItem(`kinotura:pos:${current.id}`, String(view.state.selection.$head.index(0)));
+    if (current?.id !== id || view !== editor) return;
+    localStorage.setItem(`kinotura:pos:${id}`, String(index));
   }, 800);
+}
+
+/** Scenes panel: the scene the cursor is in is highlighted and kept in view. */
+function markCurrentScene(): void {
+  if (!view) return;
+  const at = view.state.selection.$head.index(0);
+  let best: HTMLElement | undefined;
+  sceneList.querySelectorAll<HTMLElement>('button[data-para]').forEach((b) => {
+    if (Number(b.dataset.para) <= at) best = b;
+    b.removeAttribute('aria-current');
+  });
+  if (best) {
+    best.setAttribute('aria-current', 'true');
+    if (best.offsetParent) best.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 /** "Lanjut nulis" + "Cek kesehatan naskah" in the Dokumen panel; computed only while the panel is visible. */

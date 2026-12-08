@@ -1241,3 +1241,16 @@ dialog.ask-sheet { width: min(400px, calc(100vw - 32px)); border-radius: 18px; }
 .health li button { width: 100%; text-align: left; border: 0; background: none; color: var(--ink); padding: 9px 2px; font-size: 13.5px; line-height: 1.4; }
 .health li button:hover { color: var(--accent-lo); }
 .health-more { margin: 6px 2px 0; color: var(--muted); font-size: 12.5px; }
+
+/* Toolbar split in two (phone, iPad): undo/redo stay pinned next to the switch; the visible group sits centred
+   when there is room (the hidden group used to keep its auto margin and push everything right on iPad). */
+.toolbar .tb-pin { display: none; }
+.toolbar.tabbed .tb-pin { display: flex; border-right: 1px solid var(--chrome-line); }
+.toolbar.tabbed[data-show='tools'] .tb-pin { display: none; }
+.toolbar.tabbed > * { margin-left: 0; margin-right: 0; }
+.toolbar.tabbed > .tb-switch { margin-left: auto; }
+.toolbar.tabbed[data-show='el'] > .tb-els, .toolbar.tabbed[data-show='tools'] > .tb-tools { margin-right: auto; }
+.toolbar.tabbed[data-show='tools'] .tb-switch { color: var(--accent); }
+/* Scenes panel: the scene the cursor is in. */
+.scenes li button[aria-current='true'] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.scenes li button[aria-current='true'] .num { background: var(--accent-grad); color: var(--accent-ink); }
