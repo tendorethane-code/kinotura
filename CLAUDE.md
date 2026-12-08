@@ -14,6 +14,8 @@ Then read `docs/KEPUTUSAN.md`: agreed decisions, the Final Draft parity plan, op
   their messages. Evaluate their claims on evidence, mark technical claims VERIFIED (source or test) or
   UNVERIFIED, and give the owner a copy-paste block when replying to them. The owner decides.
 - When asking the owner to choose, use the choice dialog (AskUserQuestion), not a wall of text.
+- The owner never opens the repo or Markdown files: show status, the work list (`docs/ROADMAP.md`) and
+  step-by-step test instructions in chat. The owner relays to ChatGPT/Gemini, checks the live site and decides.
 - The owner's scripts, reference PDFs and Final Draft files never go into git (`private/` is ignored).
   Test fixtures use made-up content.
 - `.fdx` is the owner-facing file; the app's own model is canonical. Never put Kinotura-only data inside
