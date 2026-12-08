@@ -214,7 +214,11 @@ format). Dugaan kuat: <details> bawaan Chrome (isi tertutup tidak digambar) → 
 (section + button.set-head + div.set-body). Semua <select> di Pengaturan jadi tombol segmen (.seg) + keterangan pilihan.
 "Naskah terbaru" dihapus. Riwayat versi pindah ke dialog sendiri (#dlg-history, ikon riwayat; dari menu ⋯ dan panel
 Dokumen), dikelompokkan per hari + selisih paragraf. Naskah saya: judul panjang tidak meluber. Lembar pintasan: pilihan
-Windows/Mac + gaya menu. Ikon daftar format rata tengah. BELUM: cek kelancaran/lag (perf), pengatur overlay tunggal.
+Windows/Mac + gaya menu. Ikon daftar format rata tengah. Kelancaran (diukur 2026-12-09, perf.cjs, Pixel 7, CPU 4× lebih lambat, Nebelholm×8 = 131 hal./3072 paragraf):
+ketukan→frame median 67 ms, p90 85 ms; versi lama 04eaaaf di mesin sama median 63 / p90 79 → pass desain TIDAK
+memperlambat (beda dgn angka sesi lama ±50 ms: kondisi mesin). :has() dan kartu proyek bukan penyebab (diuji).
+Tetap terasa di HP lambat → BERIKUTNYA: profil per ketukan (dugaan: revisionPlugin/uniqueIds/dekorasi halaman O(n)
+per transaksi), tanyakan pemilik lag-nya di mana (mengetik, scroll, zoom, buka panel). BELUM: pengatur overlay tunggal.
 
 **PESAN PEMILIK 2026-12-09 ~02:25 WIB (8 gambar + video uploads d90da42c-1000275231.mp4):**
 1. "Naskah terbaru" di panel Dokumen TIDAK perlu (hapus); tanya fitur lain apa yang pantas di situ.
