@@ -1023,3 +1023,24 @@ dialog.menu-sheet { width: min(440px, calc(100vw - 16px)); }
 .scenes .sc-body .txt { font-size: 12.5px; }
 .scenes .pg { font: 500 11.5px/1.2 var(--ui); color: var(--muted); }
 @media (max-width: 640px) { body.cards-open.drawer-open:not(.panel-open) .panel { display: none; } }
+
+/* Panel Dokumen: file actions as rows with icons, quieter note. */
+.pane-note { font-size: 12.5px; line-height: 1.45; margin: 4px 4px 0; }
+.pane-foot { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line); }
+.pane-foot button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 9px 8px; border-radius: 10px; font-size: 14.5px; color: var(--ink); }
+.pane-foot button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.pane-foot button > svg { width: 30px; height: 30px; padding: 6px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-lo); flex: none; }
+
+/* Pengaturan: one grouped list, each section a row with an icon (iOS-like), open sections expand in place. */
+.set-sec { border: 0 !important; background: var(--bg); border-radius: 14px !important; padding: 0 12px !important; margin: 0 0 8px !important; }
+.set-sec > summary { align-items: center !important; gap: 12px !important; }
+.set-sec > summary > svg { width: 32px; height: 32px; padding: 6px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-lo); flex: none; }
+.set-sec[open] { padding-bottom: 12px !important; }
+
+/* Laporan: equal stat tiles, calmer table on phones. */
+#report-summary { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+#report-summary > * { min-width: 0; }
+@media (max-width: 640px) {
+  .table-wrap table { font-size: 12.5px; }
+  .table-wrap td.mono { font-size: 11.5px; line-height: 1.35; }
+}

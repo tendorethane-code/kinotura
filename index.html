@@ -41,11 +41,11 @@
           <div class="pane-head"><span id="proj-name"></span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
           <ul id="doc-list" class="doc-list"></ul>
           <button type="button" id="doc-add" class="doc-add">+ Tambah dokumen</button>
-          <p class="note pane-note">Catatan &amp; dokumen tambahan cuma ada di Kinotura: nggak ikut dicetak di PDF dan nggak masuk .fdx.</p>
+          <p class="note pane-note">Catatan dan dokumen tambahan hanya tersimpan di Kinotura. Tidak ikut dicetak ke PDF dan tidak masuk ke file .fdx.</p>
           <div class="pane-foot">
-            <button type="button" data-action="library">Naskah saya</button>
-            <button type="button" data-action="new">Naskah baru</button>
-            <button type="button" data-action="open">Buka / impor file</button>
+            <button type="button" data-action="library"><i data-ic="library"></i><span>Naskah saya</span></button>
+            <button type="button" data-action="new"><i data-ic="plus"></i><span>Naskah baru</span></button>
+            <button type="button" data-action="open"><i data-ic="open"></i><span>Buka atau impor file</span></button>
           </div>
         </section>
         <section class="pane scenes" id="scenes" data-pane="scenes" aria-label="Scenes" hidden>
@@ -258,7 +258,7 @@
           <button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
         </div>
         <details class="set-sec" open>
-          <summary>Tampilan <small>perangkat ini</small></summary>
+          <summary><i data-ic="view"></i>Tampilan <small>perangkat ini</small></summary>
           <div class="theme-pick" role="radiogroup" aria-label="Tema">
             <label class="theme-opt"><input type="radio" name="pref-theme" value="light" /><span class="sw sw-light"></span>Terang</label>
             <label class="theme-opt"><input type="radio" name="pref-theme" value="dark" /><span class="sw sw-dark"></span>Gelap</label>
@@ -277,13 +277,13 @@
         </details>
 
         <details class="set-sec">
-          <summary>Format naskah</summary>
+          <summary><i data-ic="film"></i>Format naskah</summary>
           <div class="formats" id="set-formats" role="radiogroup" aria-label="Format"></div>
           <p class="note" id="set-format-note" hidden>Ganti format membuang setting elemen yang ikut dari file .fdx.</p>
         </details>
 
         <details class="set-sec">
-          <summary>Kertas &amp; halaman</summary>
+          <summary><i data-ic="pdf"></i>Kertas &amp; halaman</summary>
           <label>Ukuran kertas
             <select id="set-paper">
               <option value="letter">US Letter (standar film/TV, dipakai Final Draft)</option>
@@ -301,7 +301,7 @@
         </details>
 
         <details class="set-sec">
-          <summary>Nomor scene</summary>
+          <summary><i data-ic="scenes"></i>Nomor scene</summary>
           <label class="check"><input type="checkbox" id="set-numbers" /> <span>Tampilkan nomor scene <small>di margin naskah, PDF, dan daftar Scenes; biasanya untuk naskah produksi</small></span></label>
           <div class="row2">
             <label>Letak
@@ -321,7 +321,7 @@
         </details>
 
         <details class="set-sec">
-          <summary>Dialog &amp; aksi di batas halaman</summary>
+          <summary><i data-ic="dialogue"></i>Dialog &amp; aksi di batas halaman</summary>
           <label class="check"><input type="checkbox" id="set-more" /> <span>(MORE) dan (CONT'D) <small>saat dialog terpotong halaman: (MORE) di bawah, NAMA (CONT'D) di atas halaman berikutnya</small></span></label>
           <label class="check"><input type="checkbox" id="set-repeatcue" /> <span>Ulangi nama tokoh di halaman berikutnya</span></label>
           <label class="check"><input type="checkbox" id="set-contd" /> <span>(CONT'D) otomatis <small>kalau tokoh bicara lagi setelah aksi, di scene yang sama</small></span></label>
@@ -330,7 +330,7 @@
         </details>
 
         <details class="set-sec">
-          <summary>Header &amp; footer <small>PDF</small></summary>
+          <summary><i data-ic="titlepage"></i>Header &amp; footer <small>PDF</small></summary>
           <p class="note">Tulisan kecil di atas (header) atau bawah (footer) tiap halaman PDF, misalnya judul dan draf ke berapa. Kosongkan kalau tidak perlu.</p>
           <label>Header (atas) <input id="set-header" placeholder="mis. {TITLE} — Draf 2" maxlength="80" /></label>
           <label>Footer (bawah) <input id="set-footer" placeholder="mis. Dicetak {DATE}" maxlength="80" /></label>

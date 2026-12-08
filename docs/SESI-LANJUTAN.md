@@ -221,7 +221,7 @@ Status 01:55: (3) ✅ laci HP terbuka DI ATAS Cards (rel saja, Cards tetap & ter
 tutup Cards tidak memfokus editor di layar sentuh → keyboard tidak muncul); (4) ✅ daftar Scenes: badge nomor + "Halaman N";
 (1) 🟡 penangkal ke-2: translateZ dibuang (GPT: bisa memperburuk), dialog "disenggol" repaint setelah change/toggle/scroll
 di layar sentuh, deskripsi format hanya untuk format terpilih (dialog lebih pendek) — tetap UNVERIFIED sampai dicek pemilik;
-(2) ⬜ desain ulang panel Dokumen, daftar Pengaturan, Laporan: BERIKUTNYA; (5) dijawab di chat (tabel fitur FD).
+(2) 🟡 putaran 1 desain ulang: panel Dokumen (aksi file jadi baris berikon, catatan bahasa rapi), Pengaturan (bagian berikon ala iOS), Laporan (kotak statistik sama lebar, tabel lebih kecil di HP) — tabel Laporan di HP masih sempit, perlu tampilan daftar; (5) dijawab di chat (tabel fitur FD).
 
 **PESAN PEMILIK 2026-12-09 ~01:10 WIB (5 screenshot HP + file PEMULIHAN-KONTEKS-kinotura_1.md):**
 Pemilik marah: Claude menganggap enteng pemadatan, lupa kerjaan & protes sebelumnya. File pemulihan (dibuat sesi lain dari
