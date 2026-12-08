@@ -272,42 +272,42 @@
             <label class="theme-opt"><input type="radio" name="pref-theme" value="dark" /><span class="sw sw-dark"></span>Gelap</label>
             <label class="theme-opt"><input type="radio" name="pref-theme" value="system" /><span class="sw sw-system"></span>Ikut perangkat</label>
           </div>
-          <label class="check"><input type="checkbox" id="pref-suggest" /> <span>Saran otomatis <small>nama tokoh, lokasi, waktu, transisi saat mengetik</small></span></label>
-          <label class="check"><input type="checkbox" id="pref-detect" /> <span>Deteksi otomatis <small>ketik INT./EXT. jadi judul scene, NAMA: jadi tokoh, "(" jadi kurung</small></span></label>
-          <label class="check"><input type="checkbox" id="pref-typewriter" /> <span>Mode mesin tik <small>baris yang diketik selalu di tengah layar</small></span></label>
+          <label class="check"><input type="checkbox" id="pref-suggest" /> <span>Saran otomatis <small>Menyarankan nama tokoh, lokasi, waktu, dan transisi saat mengetik.</small></span></label>
+          <label class="check"><input type="checkbox" id="pref-detect" /> <span>Deteksi otomatis <small>Mengenali elemen dari ketikanmu: INT./EXT. menjadi scene heading, NAMA: menjadi tokoh, tanda kurung menjadi parenthetical.</small></span></label>
+          <label class="check"><input type="checkbox" id="pref-typewriter" /> <span>Mode mesin tik <small>Baris yang sedang ditulis selalu berada di tengah layar.</small></span></label>
           <label>Letak toolbar elemen
             <select id="pref-tbpos">
               <option value="auto" data-short="Otomatis" data-hint="Laptop di atas, HP dan iPad di bawah.">Otomatis (laptop: atas, HP/iPad: bawah)</option>
-              <option value="top" data-short="Atas" data-hint="Selalu di atas, di bawah bar judul.">Selalu di atas</option>
-              <option value="bottom" data-short="Bawah" data-hint="Selalu di bawah, dekat jempol dan di atas keyboard.">Selalu di bawah</option>
+              <option value="top" data-short="Atas" data-hint="Selalu di bagian atas, tepat di bawah bar judul.">Selalu di atas</option>
+              <option value="bottom" data-short="Bawah" data-hint="Selalu di bagian bawah, dekat jempol dan di atas keyboard.">Selalu di bawah</option>
             </select>
           </label>
         </div></section>
 
         <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="film"></i>Format naskah</button><div class="set-body">
           <div class="formats" id="set-formats" role="radiogroup" aria-label="Format"></div>
-          <p class="note" id="set-format-note" hidden>Ganti format membuang setting elemen yang ikut dari file .fdx.</p>
+          <p class="note" id="set-format-note" hidden>Mengganti format akan menimpa pengaturan elemen yang terbawa dari file .fdx.</p>
         </div></section>
 
         <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="pdf"></i>Kertas &amp; halaman</button><div class="set-body">
           <label>Ukuran kertas
             <select id="set-paper">
-              <option value="letter" data-short="US Letter" data-hint="Standar film dan TV, dipakai Final Draft. Patokan 1 halaman ≈ 1 menit.">US Letter (standar film/TV, dipakai Final Draft)</option>
-              <option value="a4" data-short="A4" data-hint="Kertas umum di Indonesia. Jumlah halaman sekitar 7% lebih sedikit.">A4 (kertas biasa di Indonesia)</option>
+              <option value="letter" data-short="US Letter" data-hint="Standar film dan TV yang dipakai Final Draft. Patokan 1 halaman ≈ 1 menit.">US Letter (standar film/TV, dipakai Final Draft)</option>
+              <option value="a4" data-short="A4" data-hint="Ukuran kertas umum di Indonesia. Jumlah halaman sekitar 7% lebih sedikit.">A4 (kertas biasa di Indonesia)</option>
             </select>
           </label>
-          <label class="check"><input type="checkbox" id="set-firstnum" /> <span>Nomor di halaman pertama naskah <small>Biasanya mati: halaman pertama naskah tidak diberi nomor, nomor muncul mulai halaman 2 (bawaan Final Draft). Nyalakan kalau ikut gaya WriterDuet. Halaman judul tidak pernah dihitung.</small></span></label>
+          <label class="check"><input type="checkbox" id="set-firstnum" /> <span>Nomor di halaman pertama naskah <small>Standar Final Draft: halaman pertama tanpa nomor, penomoran tampil mulai halaman 2. Halaman judul tidak ikut dihitung.</small></span></label>
           <label>Cara menghitung baris
             <select id="set-grid">
-              <option value="standard" data-short="Final Draft" data-hint="Standar industri: 10 huruf per inci.">Standar Final Draft (10 huruf per inci)</option>
-              <option value="writerduet" data-short="WriterDuet" data-hint="Sama persis dengan PDF dari WriterDuet.">Seperti WriterDuet</option>
+              <option value="standard" data-short="Final Draft" data-hint="Standar industri: 10 karakter per inci.">Standar Final Draft (10 huruf per inci)</option>
+              <option value="writerduet" data-short="WriterDuet" data-hint="Mengikuti cara WriterDuet membagi halaman.">Seperti WriterDuet</option>
             </select>
           </label>
-          <p class="note">Menentukan di mana halaman berganti. Pakai <b>Standar</b>, kecuali naskahmu harus sama persis dengan PDF dari WriterDuet (Kinotura cocok 100% dengan dua PDF WriterDuet-mu).</p>
+          <p class="note">Menentukan di baris mana halaman berganti. Pilih Final Draft untuk standar industri. Pilih WriterDuet hanya bila hasilnya harus sama persis dengan PDF dari WriterDuet.</p>
         </div></section>
 
         <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="scenes"></i>Nomor scene</button><div class="set-body">
-          <label class="check"><input type="checkbox" id="set-numbers" /> <span>Tampilkan nomor scene <small>di margin naskah, PDF, dan daftar Scenes; biasanya untuk naskah produksi</small></span></label>
+          <label class="check"><input type="checkbox" id="set-numbers" /> <span>Tampilkan nomor scene <small>Tampil di margin naskah, PDF, dan daftar Scenes. Umumnya dipakai saat naskah masuk produksi.</small></span></label>
           <div class="row2">
             <label>Letak
               <select id="set-sides">
@@ -318,7 +318,7 @@
             </label>
             <label>Mulai dari <input id="set-scenestart" type="number" min="1" max="9999" value="1" /></label>
           </div>
-          <p class="note">Mulai dari: nomor scene pertama. Contoh: isi 10, scene pertama jadi 10, berikutnya 11, dan seterusnya.</p>
+          <p class="note">“Mulai dari” menentukan nomor scene pertama. Contoh: isi 10, maka scene berikutnya bernomor 11, 12, dan seterusnya.</p>
           <div id="set-fixednum" class="fixednum" hidden>
             <p><b id="set-fixednum-count"></b> Nomor ini dikunci, jadi “Mulai dari” hanya berlaku untuk scene yang belum bernomor.</p>
             <button type="button" id="set-renumber" class="ghost">Nomori ulang semua scene</button>
@@ -326,15 +326,15 @@
         </div></section>
 
         <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="dialogue"></i>Dialog &amp; aksi di batas halaman</button><div class="set-body">
-          <label class="check"><input type="checkbox" id="set-more" /> <span>(MORE) dan (CONT'D) <small>saat dialog terpotong halaman: (MORE) di bawah, NAMA (CONT'D) di atas halaman berikutnya</small></span></label>
+          <label class="check"><input type="checkbox" id="set-more" /> <span>(MORE) dan (CONT'D) <small>Saat dialog terpotong pergantian halaman: (MORE) di bawah, NAMA (CONT'D) di halaman berikutnya.</small></span></label>
           <label class="check"><input type="checkbox" id="set-repeatcue" /> <span>Ulangi nama tokoh di halaman berikutnya</span></label>
-          <label class="check"><input type="checkbox" id="set-contd" /> <span>(CONT'D) otomatis <small>kalau tokoh bicara lagi setelah aksi, di scene yang sama</small></span></label>
-          <label class="check"><input type="checkbox" id="set-splitdlg" /> <span>Dialog boleh terpotong ke halaman berikutnya <small>matikan: dialog panjang pindah utuh</small></span></label>
-          <label class="check"><input type="checkbox" id="set-splitact" /> <span>Aksi boleh terpotong ke halaman berikutnya</span></label>
+          <label class="check"><input type="checkbox" id="set-contd" /> <span>(CONT'D) otomatis <small>Ditambahkan saat tokoh yang sama bicara lagi setelah action, dalam scene yang sama.</small></span></label>
+          <label class="check"><input type="checkbox" id="set-splitdlg" /> <span>Dialog boleh terpotong ke halaman berikutnya <small>Bila dimatikan, dialog panjang pindah utuh ke halaman berikutnya.</small></span></label>
+          <label class="check"><input type="checkbox" id="set-splitact" /> <span>Action boleh terpotong ke halaman berikutnya</span></label>
         </div></section>
 
         <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="titlepage"></i>Header &amp; footer <small>PDF</small></button><div class="set-body">
-          <p class="note">Tulisan kecil di atas (header) atau bawah (footer) tiap halaman PDF, misalnya judul dan draf ke berapa. Kosongkan kalau tidak perlu.</p>
+          <p class="note">Teks kecil di bagian atas (header) atau bawah (footer) setiap halaman PDF, misalnya judul dan versi draf. Kosongkan bila tidak diperlukan.</p>
           <label>Header (atas) <input id="set-header" placeholder="mis. {TITLE} — Draf 2" maxlength="80" /></label>
           <label>Footer (bawah) <input id="set-footer" placeholder="mis. Dicetak {DATE}" maxlength="80" /></label>
           <div class="chips" aria-label="Sisipkan isian">
@@ -344,7 +344,7 @@
           </div>
         </div></section>
 
-        <p class="note">Halaman judul (sampul PDF) sekarang ada di panel <b>Dokumen</b>.</p>
+        <p class="note">Halaman judul (sampul PDF) diatur dari panel <b>Dokumen</b>.</p>
         <button type="submit" class="primary wide">Simpan pengaturan</button>
       </form>
     </dialog>

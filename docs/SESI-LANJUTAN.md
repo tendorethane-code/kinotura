@@ -227,6 +227,13 @@ dialog modal (tanpa editor: 30–60 ms) → kandidat berikutnya (UNVERIFIED peny
 Jawaban pemilik (dialog): lag paling terasa saat **buka panel/dialog**; isi pengganti "Naskah terbaru": minta ide lain yang
 berguna, inovatif, kreatif, efektif (belum memilih).
 
+Status 02:35: video ke-2 ditonton habis (27 dtk): kosong TETAP terjadi dengan akordeon sendiri → <details> BUKAN
+penyebab (dugaan sebelumnya salah). Pola: setelah tinggi isi berubah lalu scroll, bagian bawah tidak digambar; plus ruang
+kosong di bawah "Simpan pengaturan". Tindakan: di HP dialog panjang (#dlg-settings/export/report/keys/history/library/
+new/revision) jadi LAYAR PENUH, satu scroller (dialog), tanpa sudut bulat/scroll bersarang, header sticky; "senggolan"
+repaint dihapus. Penyebab persis tetap UNVERIFIED → minta pemilik uji ulang. Bahasa Pengaturan ditulis ulang (profesional,
+natural). BERIKUTNYA: ide panel Dokumen 1 "Lanjut nulis" + 3 "Cek kesehatan naskah", pass bahasa seluruh UI, dialog cepat.
+
 **PESAN PEMILIK 2026-12-09 ~02:35 WIB (2 gambar + video a21518e8-1000275235.mp4):** bahasa UI harus profesional tapi
 tidak kaku, natural, mudah dimengerti ("nama gw dipertaruhkan"); teks penjelasan "Cara menghitung baris" dilingkari;
 setelah scroll ke paling bawah Pengaturan ada ruang kosong besar di bawah "Simpan pengaturan"; ide panel Dokumen yang

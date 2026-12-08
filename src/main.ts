@@ -1181,29 +1181,6 @@ document.querySelectorAll<HTMLElement>('.set-sec > .set-head').forEach((h) =>
   }),
 );
 
-// Android Chrome sometimes leaves part of a scrolled dialog unpainted (seen on the owner's phone after picking a
-// format; not reproducible in desktop emulation). After a change, an opened/closed section or a scroll, nudge
-// the dialog to repaint on the next frame. Root cause UNVERIFIED; this is a workaround.
-if (matchMedia('(pointer: coarse)').matches) {
-  document.querySelectorAll<HTMLDialogElement>('dialog').forEach((d) => {
-    let queued = false;
-    const kick = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        d.style.outline = '1px solid transparent';
-        requestAnimationFrame(() => {
-          d.style.outline = '';
-          queued = false;
-        });
-      });
-    };
-    d.addEventListener('change', kick);
-    d.addEventListener('toggle', kick, true);
-    d.addEventListener('scroll', kick, { capture: true, passive: true });
-  });
-}
-
 document.querySelectorAll('dialog').forEach((d) =>
   d.addEventListener('click', (e) => {
     if (e.target === d) d.close();
