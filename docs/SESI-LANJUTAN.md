@@ -247,6 +247,17 @@ halaman judul: "emang begitu? apa gak salah? kayak dibatasi" (blok kiri bawah: v
 GPT/Gemini: tes dialog bertumpuk, Enter saat IME (isComposing/keyCode 229), opener terhapus, 2 permintaan bersamaan,
 trace CDP sebelum optimasi; jangan "optimization theater".
 
+**PESAN PEMILIK ~03:45 WIB (5 gambar, HP + iPad):**
+1. Kolom Kontak: beri placeholder (teks bayangan) berisi nama organisasi/production house/perusahaan, tahun, email/no. telp.
+2. Undo/redo merepotkan di HP: harus pindah ke grup Alat dulu → undo/redo harus selalu terjangkau.
+3. "Auto detect": saat kursor/tempat mengetik berpindah, toolbar harus menunjukkan elemen yang sedang dipakai (dan scene
+   mana), supaya tidak bingung itu dibuat pakai elemen apa. Di gambar HP/iPad tidak ada elemen yang tersorot.
+4. iPad: toolbar bawah berantakan (isi mulai di tengah, grup Elemen/Alat ganti-gantian padahal layar lebar) → "kecolongan
+   di iPad karena benerin HP"; desktop Windows/Mac/laptop juga harus dicek. Fokus banyak perangkat, adaptif.
+GPT (baca fe0dc1c): BUG nyata: `rememberPosition` timer membaca `current`/`view` saat jalan → bisa menulis posisi naskah B
+dengan kunci yang salah setelah ganti naskah; tangkap id+view+index saat dijadwalkan; tambah tes; label Lanjut nulis bisa
+basi saat panel terbuka → renderResume kecil terpisah. Gemini: fallback bila paragraf tersimpan sudah hilang; health pada
+dual dialogue; ambang 5 hal. pakai grid yang sama.
 Status 03:25: ✅ "Lanjut nulis" (tombol di kartu proyek; posisi kursor per naskah disimpan di localStorage
 `kinotura:pos:<id>`, ketuk → loncat ke paragraf + tutup laci) dan ✅ "Cek kesehatan naskah" (`src/health.ts`, 4 tes: nama tokoh
 mirip/salah ketik, scene > 5 hal., tokoh tanpa dialog, dialog tanpa tokoh, scene heading kosong; ketuk → loncat), dihitung
