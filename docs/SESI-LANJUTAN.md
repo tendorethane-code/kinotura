@@ -206,6 +206,15 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
 
 ## 4. Antrean (berurutan)
 
+**PESAN PEMILIK 2026-12-09 ~02:20 WIB:** panel Dokumen (bagian bawah kosong) dan Pengaturan → Tampilan "kurang sreg,
+terlalu kosong, sepi" → isi dengan informasi yang berguna (ringkasan naskah, naskah terbaru) dan kontrol yang lebih kaya
+(saklar). "gas" = lanjut: Laporan versi HP, satu pengatur overlay, sisa teks UI.
+GPT: drawer-over-Cards benar (dia mengoreksi usul sebelumnya); state overlay: `closed | cards | drawer(prev) |
+dialog(prev)`, transisi yang diizinkan, tes: tutup drawer → Cards tetap; pilih Scenes → Cards tutup; pilih Cards lagi →
+tidak dobel; tombol Back → tutup yang paling atas; rotasi. Repaint nudge = mitigasi, coalesce, jangan reset scroll/fokus.
+Gemini: bila masih kosong, ganti <select> di dialog dengan kontrol inline (picker OS Android) dan pindah scroll ke
+pembungkus dalam; minta urutan repro minimal (langsung pilih vs scroll dulu).
+
 **PESAN PEMILIK 2026-12-09 ~01:55 WIB (6 screenshot):**
 1. Pengaturan masih kosong putih di HP (dibuka dari rel kiri Atur → Format naskah); penangkal translateZ/blur GAGAL.
 2. Desain yang dilingkari masih kurang: panel Dokumen, daftar Pengaturan, Laporan naskah, panel Scenes.
