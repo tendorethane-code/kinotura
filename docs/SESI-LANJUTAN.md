@@ -247,6 +247,7 @@ halaman judul: "emang begitu? apa gak salah? kayak dibatasi" (blok kiri bawah: v
 GPT/Gemini: tes dialog bertumpuk, Enter saat IME (isComposing/keyCode 229), opener terhapus, 2 permintaan bersamaan,
 trace CDP sebelum optimasi; jangan "optimization theater".
 
+Keputusan pemilik 03:20: versi draf/tanggal di KANAN bawah (blok kanan di atas blok kontak kiri; belum sebaris). Dikerjakan + tes; PDF & FDX (Alignment="Right") mendukung.
 Status 03:17: merah di scene 2 = penanda warna Card (pemilik set merah), "2" = nomor scene terpotong di tampilan alir HP →
 di alir HP nomor scene pindah ke kanan heading (ruang dicadangkan). "Cara menghitung baris" → label "Pergantian halaman",
 paragraf panjang dihapus, keterangan per pilihan (Final Draft: "Standar industri. Pilih ini bila ragu."). Pratinjau sampul

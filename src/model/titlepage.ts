@@ -39,11 +39,14 @@ export function titleLinesFromFields(f: TitleFields, lines = LINES_PER_PAGE): Ti
     top.push(blank(), blank());
     center(f.notes);
   }
+  // Bottom: draft/date at the right (owner decision 2026-12-09, the common convention), then contact at the left.
+  // A line holds one text, so the two blocks stack rather than share a baseline.
   const bottom: TitleLine[] = [];
-  for (const block of [f.draftDate, f.contact]) {
+  const blocks: [string | undefined, 'left' | 'right'][] = [[f.draftDate, 'right'], [f.contact, 'left']];
+  for (const [block, align] of blocks) {
     if (!block) continue;
     if (bottom.length) bottom.push({ text: '', align: 'left' });
-    block.split('\n').forEach((t) => bottom.push({ text: t, align: 'left' }));
+    block.split('\n').forEach((t) => bottom.push({ text: t, align }));
   }
   const fill = Math.max(1, lines - top.length - bottom.length);
   return [...top, ...Array.from({ length: bottom.length ? fill : 0 }, blank), ...bottom];

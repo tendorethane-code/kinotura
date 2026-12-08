@@ -172,3 +172,13 @@ describe('scene numbers carried by an imported file', () => {
     expect(numbers(docToParagraphs(s.doc))).toEqual(['10', '11']);
   });
 });
+
+describe('title page bottom blocks', () => {
+  it('draft/date at the bottom right, contact at the bottom left and last', async () => {
+    const { titleLinesFromFields } = await import('../src/model/titlepage');
+    const lines = titleLinesFromFields({ title: 'JUDUL', draftDate: 'Draf 1\n13 Januari', contact: 'nama@contoh.id' });
+    const filled = lines.filter((l) => l.text.trim());
+    expect(filled.at(-1)).toEqual({ text: 'nama@contoh.id', align: 'left' });
+    expect(filled.filter((l) => l.align === 'right').map((l) => l.text)).toEqual(['Draf 1', '13 Januari']);
+  });
+});
