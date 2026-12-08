@@ -224,6 +224,8 @@ window.addEventListener('pagehide', () => void flushSave());
 
 // ---------- editor ----------
 
+toolbar.addEventListener('scroll', () => toolbar.classList.toggle('at-end', toolbar.scrollLeft + toolbar.clientWidth >= toolbar.scrollWidth - 4), { passive: true });
+
 function renderToolbar(active?: ElementType): void {
   toolbar.querySelectorAll<HTMLButtonElement>('button[data-type]').forEach((b) => {
     b.classList.toggle('active', b.dataset.type === active);

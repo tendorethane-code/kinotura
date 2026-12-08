@@ -364,17 +364,23 @@ function stripRunRevisions(node: PMNode): PMNode['content'] | null {
  */
 export function revisionPlugin(opts: { composing?: () => boolean } = {}): Plugin {
   let viewRef: EditorView | undefined;
-  /** Paragraph ids changed while an IME was composing: marked when the word is done. */
-  const pending = new Set<string>();
+  /**
+   * Paragraphs changed while an IME was composing, with their content before the composition
+   * (null = new paragraph). Marked when the word is done, and only if they still differ: a
+   * cancelled composition (text back as it was) leaves no mark.
+   */
+  const pending = new Map<string, PMNode | null>();
   const composing = () => (opts.composing ? opts.composing() : !!viewRef?.composing);
   return new Plugin({
     key: revisionKey,
+    /** For tests: what is waiting for compositionend. */
+    pending,
     view(view) {
       viewRef = view;
       const onEnd = () =>
         setTimeout(() => {
           if (view.isDestroyed || view.composing || !pending.size) return;
-          const tr = flushRevisionMarks(view.state, pending);
+          const tr = flushRevisionMarks(view.state, pendingChanged(view.state.doc, pending));
           // Same undo step as the word just typed (prosemirror-history merges appended transactions).
           if (tr) view.dispatch(tr.setMeta('appendedTransaction', tr));
         }, 0);
@@ -391,7 +397,14 @@ export function revisionPlugin(opts: { composing?: () => boolean } = {}): Plugin
       // Changing a paragraph's attributes re-renders it, which breaks a word an IME (phone
       // keyboards, Japanese/Chinese input) is still composing: wait for compositionend.
       if (composing()) {
-        ids.forEach((id) => pending.add(id));
+        for (const id of ids) {
+          if (pending.has(id)) continue;
+          let was: PMNode | null = null;
+          oldState.doc.forEach((n) => {
+            if (!was && n.attrs.id === id) was = n;
+          });
+          pending.set(id, was);
+        }
         return null;
       }
       return flushRevisionMarks(state, ids);
@@ -437,6 +450,18 @@ function revisedIds(before: PMNode, after: PMNode, set: number): Set<string> {
     const near = kids.slice(i + 1).find((k) => now.has(k.attrs.id)) ?? prev;
     if (near && now.get(near.attrs.id)!.attrs.revision !== set) out.add(near.attrs.id);
   });
+  return out;
+}
+
+/** Ids of pending paragraphs that really changed since the composition began (and clears `pending`). */
+export function pendingChanged(doc: PMNode, pending: Map<string, PMNode | null>): Set<string> {
+  const out = new Set<string>();
+  doc.forEach((n) => {
+    if (!pending.has(n.attrs.id)) return;
+    const was = pending.get(n.attrs.id);
+    if (was ? !sameParagraph(was, n) : n.content.size > 0) out.add(n.attrs.id);
+  });
+  pending.clear();
   return out;
 }
 

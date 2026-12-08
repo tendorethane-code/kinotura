@@ -10,7 +10,7 @@ import { setActiveScript } from '../src/editor/active';
 import { applyType, enterCommand } from '../src/editor/commands';
 import { replaceAll } from '../src/editor/find';
 import { docToParagraphs, schema, scriptToDoc } from '../src/editor/schema';
-import { flushRevisionMarks, revisionPlugin, uniqueIdsPlugin } from '../src/editor/view';
+import { flushRevisionMarks, pendingChanged, revisionPlugin, uniqueIdsPlugin } from '../src/editor/view';
 import { parseFdx, serializeFdx } from '../src/fdx/fdx';
 import { clearRevision } from '../src/model/revisions';
 import { makeParagraph, paragraphText, type ElementType } from '../src/model/types';
@@ -121,20 +121,31 @@ describe('revision mode in the editor', () => {
 
   it('does not touch a paragraph while an IME composes; marks it when the word is done, in the same undo step', () => {
     let composing = true;
-    const pending = new Set<string>();
     const plugin = revisionPlugin({ composing: () => composing });
-    // Same pending set as the plugin's view would flush: emulate compositionend by hand.
     let s = EditorState.create({ doc: scriptToDoc({ title: 't', paragraphs: base() }), schema, plugins: [history(), uniqueIdsPlugin(), plugin] });
     s = s.apply(s.tr.insertText('ka', at(s, 3, 'Siapa di sana?'.length)));
     expect(revs(s)).toEqual([0, 0, 0, 0, 0]);
-    composing = false;
-    pending.add(docToParagraphs(s.doc)[3].id);
-    const tr = flushRevisionMarks(s, pending)!;
+    composing = false; // compositionend: what the plugin view does
+    const tr = flushRevisionMarks(s, pendingChanged(s.doc, plugin.spec.pending))!;
     s = s.apply(tr.setMeta('appendedTransaction', tr));
     expect(revs(s)).toEqual([0, 0, 0, 2, 0]);
     s = run(s, undo);
     expect(texts(s)[3]).toBe('Siapa di sana?');
     expect(revs(s)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it('a cancelled composition (text back as it was) leaves no mark (GPT review v0.6)', () => {
+    let composing = true;
+    const plugin = revisionPlugin({ composing: () => composing });
+    let s = EditorState.create({ doc: scriptToDoc({ title: 't', paragraphs: base() }), schema, plugins: [history(), uniqueIdsPlugin(), plugin] });
+    const end = at(s, 3, 'Siapa di sana?'.length);
+    s = s.apply(s.tr.insertText('ka', end)); // intermediate composition text
+    s = s.apply(s.tr.delete(end, end + 2)); // Escape: composition cancelled
+    expect(plugin.spec.pending.size).toBe(1);
+    composing = false;
+    expect(flushRevisionMarks(s, pendingChanged(s.doc, plugin.spec.pending))).toBeNull();
+    expect(revs(s)).toEqual([0, 0, 0, 0, 0]);
+    expect(plugin.spec.pending.size).toBe(0);
   });
 
   it('replace all marks only the paragraphs that had a match', () => {

@@ -591,3 +591,15 @@ dialog.menu-sheet { width: min(560px, calc(100vw - 16px)); max-height: min(88vh,
 .card-colors { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
 .card-colors button { width: 100%; height: auto; aspect-ratio: 1; max-width: 30px; justify-self: center; }
 .card-moves button { padding: 6px; font-size: 13px; }
+
+/* ---------- bottom of the screen on phones/tablets: nothing on top of each other ---------- */
+/* Lock typing only where taps bring up an on-screen keyboard. */
+@media (hover: hover) and (pointer: fine) { #zoom-lock { display: none; } }
+/* Messages sit above the zoom bar, not over it. */
+body.paper-shown .toast { bottom: calc(var(--toolbar-h) + var(--kb) + env(safe-area-inset-bottom) + 64px); }
+/* The element bar scrolls sideways on a phone: fade its edge so the hidden buttons are found. */
+@media (max-width: 640px) {
+  .toolbar { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 32px; }
+  .toolbar.at-end { -webkit-mask-image: none; mask-image: none; }
+  .toolbar button { min-width: 0; padding: 0 14px; }
+}
