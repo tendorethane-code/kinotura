@@ -308,6 +308,7 @@ function labelSwitch(): void {
   const sw = toolbar.querySelector<HTMLElement>('.tb-switch');
   if (!sw) return;
   const span = sw.querySelector('span')!;
+  if (currentType && !active.specs[currentType]) currentType = undefined; // another format may not have it
   if (toolbarGroup === 'el' || !currentType) {
     span.textContent = toolbarGroup === 'el' ? 'Alat' : 'Elemen';
     sw.querySelector('svg')?.replaceWith(document.createRange().createContextualFragment(icon('swap')));
@@ -315,6 +316,13 @@ function labelSwitch(): void {
     span.textContent = active.specs[currentType].label === 'Parenthetical' ? 'Parens' : active.specs[currentType].label;
     sw.querySelector('svg')?.replaceWith(document.createRange().createContextualFragment(icon(currentType)));
   }
+}
+
+// Undo / redo as a small floating pair at the bottom right (owner's request), above the zoom bar, always reachable.
+for (const [id, cmd] of [['#fab-undo', 'undo'], ['#fab-redo', 'redo']] as const) {
+  const b = $<HTMLButtonElement>(id);
+  b.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the keyboard and the cursor where they are
+  b.addEventListener('click', () => view && runEdit(view, cmd));
 }
 
 /** Which half of the element bar shows when both do not fit: elements or tools (like WriterDuet). */
@@ -371,13 +379,7 @@ function buildToolbar(): void {
   );
   // B / I / U show the letter itself instead of an icon.
   for (const [cls, ch] of [['.tb-b', 'B'], ['.tb-i', 'I'], ['.tb-u', 'U'], ['.tb-s', 'S']] as const) tools.querySelector(cls)!.querySelector('svg')!.outerHTML = `<b class="tb-letter">${ch}</b>`;
-  const pin = document.createElement('div');
-  pin.className = 'tb-group tb-pin';
-  pin.append(
-    btn('tb-tool', 'undo', 'Urungkan', 'Urungkan (Ctrl+Z)', () => view && runEdit(view, 'undo')),
-    btn('tb-tool', 'redo', 'Ulangi', 'Ulangi (Ctrl+Y)', () => view && runEdit(view, 'redo')),
-  );
-  toolbar.append(sw, pin, els, tools);
+  toolbar.append(sw, els, tools);
   applyToolbarGroup();
 }
 

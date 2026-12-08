@@ -1254,3 +1254,17 @@ dialog.ask-sheet { width: min(400px, calc(100vw - 32px)); border-radius: 18px; }
 /* Scenes panel: the scene the cursor is in. */
 .scenes li button[aria-current='true'] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .scenes li button[aria-current='true'] .num { background: var(--accent-grad); color: var(--accent-ink); }
+
+/* Floating undo/redo at the bottom right, stacked above the zoom bar (never overlapping it). */
+.undo-fab {
+  position: fixed; right: 12px; z-index: 16; display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+  bottom: calc(var(--toolbar-h) + var(--kb) + env(safe-area-inset-bottom) + 10px);
+  background: color-mix(in srgb, var(--chrome) 92%, transparent); box-shadow: 0 6px 20px rgb(0 0 0 / .2);
+}
+body.paper-shown .undo-fab { bottom: calc(var(--toolbar-h) + var(--kb) + env(safe-area-inset-bottom) + 10px + 40px + 8px); }
+body.tb-top .undo-fab { bottom: calc(var(--kb) + env(safe-area-inset-bottom) + 16px); }
+body.tb-top.paper-shown .undo-fab { bottom: calc(var(--kb) + env(safe-area-inset-bottom) + 16px + 40px + 8px); }
+.undo-fab button { width: 40px; height: 34px; border: 0; border-radius: 999px; background: none; color: var(--chrome-ink); display: grid; place-items: center; }
+.undo-fab button:hover { background: #2b2b35; }
+.undo-fab svg { width: 19px; height: 19px; }
+body.doc-open .undo-fab, body.cards-open .undo-fab { display: none; }

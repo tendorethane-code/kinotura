@@ -247,6 +247,10 @@ halaman judul: "emang begitu? apa gak salah? kayak dibatasi" (blok kiri bawah: v
 GPT/Gemini: tes dialog bertumpuk, Enter saat IME (isComposing/keyCode 229), opener terhapus, 2 permintaan bersamaan,
 trace CDP sebelum optimasi; jangan "optimization theater".
 
+Status 03:55: ✅ Urungkan/Ulangi = tombol mengambang `.undo-fab` kanan bawah, di atas bar zoom (Playwright: tidak menimpa
+zoom/toolbar di HP, iPad Pro M4 11" & 13" landscape/portrait, laptop 1366); `.tb-pin` dihapus; ✅ placeholder kontak
+"Production House / © <tahun berjalan> / Email · Telepon"; ✅ `currentType` divalidasi per format. BELUM: tes race posisi
+(A→B→A), renderResume, batas sorot scene, desktop Windows/Mac nyata, pass bahasa, trace CDP.
 **PESAN PEMILIK ~03:55 WIB:** undo/redo jadi tombol mengambang sendiri di kanan bawah (jangan tabrakan dengan bar zoom);
 iPad pemilik = iPad Pro M4 (bukan 11"); placeholder kontak kepanjangan → "Production House" (netral, singkat). GPT (2f928fe):
 tes race posisi (A→B→A sebelum timer), renderResume saat panel terbuka, validasi `currentType` lintas format (reset saat buka
