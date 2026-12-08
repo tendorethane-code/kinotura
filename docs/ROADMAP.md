@@ -1,6 +1,6 @@
 # Peta jalan Kinotura sampai final
 
-Terakhir diperbarui: 2026-12-08 (v0.6). ✅ selesai · 🟡 sebagian · ⬜ belum · 🔒 butuh pemilik (alat/keputusan).
+Terakhir diperbarui: 2026-12-08 (v0.7). ✅ selesai · 🟡 sebagian · ⬜ belum · 🔒 butuh pemilik (alat/keputusan).
 
 **v1** = pemilik nyaman menulis satu naskah film utuh di Kinotura (HP, iPad, laptop). Setelah v1: APK dan .exe.
 
@@ -10,14 +10,14 @@ Terakhir diperbarui: 2026-12-08 (v0.6). ✅ selesai · 🟡 sebagian · ⬜ belu
 | --- | --- | --- | --- | --- |
 | A. Menulis (inti) | 12 | 0 | 1 | 0 |
 | B. Halaman & PDF | 11 | 1 | 4 | 0 |
-| C. Tampilan & kenyamanan | 9 | 2 | 4 | 1 |
+| C. Tampilan & kenyamanan | 14 | 2 | 2 | 1 |
 | D. Fitur Pro (Final Draft/WriterDuet) | 10 | 0 | 13 | 0 |
 | E. File & data | 5 | 0 | 3 | 1 |
 | F. Kecocokan Final Draft | 2 | 0 | 0 | 4 |
 | G. Rilis | 1 | 0 | 2 | 1 |
-| **Total** | **50** | **3** | **27** | **7** |
+| **Total** | **55** | **3** | **25** | **7** |
 
-Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (12 item, semuanya belum selesai).
+Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai).
 
 ## A. Menulis (inti)
 - ✅ Editor elemen naskah, Enter/Tab ala Final Draft, Ctrl+1…9, toolbar per format
@@ -58,14 +58,17 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (12 item, semuany
 - ✅ Menu ⋯ dikelompokkan dengan keterangan
 - ✅ Pengaturan dengan penjelasan per bagian
 - ✅ Kartu diwarnai lembut
-- ✅ Daftar adegan (samping/laci)
+- ✅ Daftar adegan (panel Adegan)
+- ✅ Alat tulis di toolbar (B, I, U, urungkan, ulangi, cari)
+- ✅ Halaman judul sebagai dokumen dengan pratinjau sampul
+- ✅ Toolbar di atas keyboard iPad, penanda elemen hanya di baris kursor
 - ✅ Bar atas tidak menggencet judul di iPad
 - ✅ Kursor tidak tertutup toolbar
 - ✅ Sambutan pertama kali
 - 🟡 **Setelan default terbaik siap pakai** (pemilik minta): sambutan sudah; default lain perlu keputusan pemilik **(v1)**
 - 🟡 Kerapian menyeluruh: ikon toolbar, dialog lain (PDF, revisi, naskah saya, laporan) belum dirapikan seperti menu/pengaturan **(v1)**
-- ⬜ **Panel proyek ala WriterDuet** (rel kiri: Dokumen, Kartu, Komentar, Analisis, Alat) **(v1)**
-- ⬜ Dokumen tambahan per proyek: catatan pribadi (Private Pad), bible tokoh, outline **(v1)**
+- ✅ **Panel proyek ala WriterDuet** (rel kiri: Dokumen, Adegan, Kartu, Laporan, Atur; laci di HP) **(v1)**
+- ✅ Dokumen tambahan per proyek: catatan pribadi, + tambah dokumen (bible tokoh, outline, riset) **(v1)**
 - ⬜ Petunjuk singkat di dalam app (tips pertama kali per fitur)
 - ⬜ Ukuran huruf antarmuka / aksesibilitas (pembaca layar, kontras)
 - 🔒 Uji di HP/iPad/laptop asli tiap versi (pemilik) **(v1)**

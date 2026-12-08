@@ -1,6 +1,6 @@
 # Serah-terima sesi (MULAI DI SINI)
 
-Terakhir diperbarui: 2026-12-08, akhir sesi kedua (v0.6 live). Daftar lengkap sampai final: `docs/ROADMAP.md`. Sesi berikutnya: baca file ini sampai
+Terakhir diperbarui: 2026-12-08, akhir sesi kedua (v0.7 live). Daftar lengkap sampai final: `docs/ROADMAP.md` (tunjukkan isinya ke pemilik di chat). Sesi berikutnya: baca file ini sampai
 habis, lalu `CLAUDE.md` dan `docs/KEPUTUSAN.md`, lalu kerjakan **Antrean** dari atas.
 
 Transkrip lengkap sesi pertama (disaring, tanpa isi file naskah/email) ada di repo **private**
@@ -83,7 +83,11 @@ Lihat README untuk daftar lengkap. Inti:
   cubit), uji pemilik (zoom tanpa keyboard, kunci ketik, nomor adegan/halaman di editor, dual lebih
   jelas), kerapian (menu, pengaturan dengan penjelasan, sambutan + tema, kartu berwarna).
 - Regresi WriterDuet dicek ulang dengan file pemilik (diunggah 2026-12-08): 446/446 dan 538/538.
-- 124 tes otomatis (`npm test`).
+- v0.7: ruang kerja (rel kiri, panel Dokumen/Adegan, dokumen proyek: halaman judul + pratinjau,
+  catatan pribadi, dokumen tambahan; alat tulis di toolbar), iPad: toolbar di atas keyboard.
+  Video contoh dialog berdampingan dibuat dengan Playwright recordVideo + ffmpeg (MP4) untuk pemilik.
+- Pelajaran: jangan minta pemilik mengecek sebelum satu bagian selesai dan live.
+- 126 tes otomatis (`npm test`).
 
 ## 4. Antrean (kerjakan berurutan)
 

@@ -1,6 +1,6 @@
 {
   "name": "kinotura",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Kinotura: aplikasi nulis naskah (skenario film, series, teater). Buka/simpan .fdx.",
   "type": "module",
