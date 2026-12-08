@@ -154,7 +154,7 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
           }
         }
         view.dispatch(view.state.tr.setMeta(pagesKey, DecorationSet.create(doc, decos)).setMeta('addToHistory', false));
-        view.dom.closest('.paper')?.classList.toggle('number-first', pr.numberFirstPage !== false);
+        view.dom.closest('.paper')?.classList.toggle('number-first', pr.numberFirstPage === true);
         cb.onLayout(layout);
       };
       let worker = layoutWorker();

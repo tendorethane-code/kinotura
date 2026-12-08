@@ -31,9 +31,9 @@ export interface PdfOptions {
   notes?: { title: string; text: string }[];
 }
 
-/** The page number printed on script page idx (0-based), or null. Page 1 is numbered unless turned off. */
+/** The page number printed on script page idx (0-based), or null. Page 1 is unnumbered unless turned on (Final Draft's way; owner decision 2026-12-09). */
 export function pageLabel(idx: number, print: PrintSettings = {}): string | null {
-  return idx > 0 || print.numberFirstPage !== false ? `${idx + 1}.` : null;
+  return idx > 0 || print.numberFirstPage === true ? `${idx + 1}.` : null;
 }
 
 const PT = 72;

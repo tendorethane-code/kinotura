@@ -12,8 +12,8 @@ import { PDFDocument } from 'pdf-lib';
 const pageCount = async (b: Uint8Array) => (await PDFDocument.load(b)).getPageCount();
 
 describe('page numbers (GPT review v0.8)', () => {
-  it('page 1 is numbered unless turned off; later pages always', () => {
-    expect(pageLabel(0)).toBe('1.');
+  it('page 1 is unnumbered unless turned on; later pages always', () => {
+    expect(pageLabel(0)).toBeNull(); // owner 2026-12-09: page 1 unnumbered unless turned on (as Final Draft)
     expect(pageLabel(0, { numberFirstPage: true })).toBe('1.');
     expect(pageLabel(0, { numberFirstPage: false })).toBeNull();
     expect(pageLabel(1, { numberFirstPage: false })).toBe('2.');

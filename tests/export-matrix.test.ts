@@ -156,3 +156,19 @@ describe('PDF content matrix (Export dialog)', () => {
     expect(await pages(long, { title: false, script: false, notes: true })).toBeGreaterThan(1);
   });
 });
+
+describe('scene numbers carried by an imported file', () => {
+  it('"Nomori ulang" drops fixed numbers so "Mulai dari" applies to every scene', async () => {
+    const { clearSceneNumbers, fixedSceneNumbers } = await import('../src/editor/commands');
+    const ps = [P('scene', 'INT. A - MALAM', { Number: '1', Foo: 'x' }), P('action', 'Satu.'), P('scene', 'EXT. B - PAGI', { Number: '2' })];
+    let s = EditorState.create({ doc: scriptToDoc({ title: 't', paragraphs: ps }), schema });
+    expect(fixedSceneNumbers(s.doc)).toBe(2);
+    const numbers = (pp: Paragraph[]) =>
+      paginate(pp, { print: { sceneNumbers: true, sceneNumberStart: 10 } }).pages.flatMap((pg) => pg.lines.filter((l) => l?.sceneNumber).map((l) => l!.sceneNumber));
+    expect(numbers(docToParagraphs(s.doc))).toEqual(['1', '2']);
+    clearSceneNumbers(s, (tr) => (s = s.apply(tr)));
+    expect(fixedSceneNumbers(s.doc)).toBe(0);
+    expect(docToParagraphs(s.doc)[0].extraAttrs).toEqual({ Foo: 'x' });
+    expect(numbers(docToParagraphs(s.doc))).toEqual(['10', '11']);
+  });
+});

@@ -114,29 +114,27 @@
     <nav id="toolbar" class="toolbar" aria-label="Elemen naskah"></nav>
     <div id="toast" class="toast" role="status"></div>
 
-    <dialog id="dlg-menu" class="sheet menu-sheet">
+    <dialog id="dlg-menu" class="sheet menu-sheet" aria-label="Menu">
       <div class="sheet-body menu-list">
+        <div class="menu-brand">
+          <img src="icon.svg" alt="" width="44" height="44" />
+          <div><b>Kinotura</b><small>Aplikasi menulis naskah</small></div>
+          <button type="button" class="ib" data-close aria-label="Tutup"><i data-ic="close"></i></button>
+        </div>
         <div class="menu-theme" role="radiogroup" aria-label="Tema">
           <button type="button" data-theme="light">Terang</button>
           <button type="button" data-theme="dark">Gelap</button>
-          <button type="button" data-theme="system">Otomatis</button>
+          <button type="button" data-theme="system">Ikut perangkat</button>
         </div>
-        <h4>Naskah</h4>
-        <div class="menu-grid">
-          <button data-action="library"><b>Naskah saya</b><small>daftar & riwayat</small></button>
-          <button data-action="new"><b>Naskah baru</b><small>film, series, teater…</small></button>
-          <button data-action="open"><b>Buka file</b><small>.fdx / .fountain</small></button>
-          <button data-action="export"><b>Ekspor…</b><small>PDF, Final Draft, Fountain</small></button>
+        <div class="menu-rows">
+          <button data-action="library"><i data-ic="library"></i><span><b>Naskah saya</b><small>Semua naskah dan riwayat simpanan</small></span></button>
+          <button data-action="new"><i data-ic="plus"></i><span><b>Naskah baru</b><small>Film, series, sitkom, teater, radio</small></span></button>
+          <button data-action="open"><i data-ic="open"></i><span><b>Buka file</b><small>Final Draft (.fdx) atau Fountain</small></span></button>
         </div>
-        <h4>Lainnya</h4>
-        <div class="menu-grid">
-          <button data-action="revision"><b>Mode revisi</b><small>tandai perubahan</small></button>
-          <button data-action="read"><b>Baca naskah</b><small>dengan suara</small></button>
-          <button data-action="settings"><b>Pengaturan</b><small>tampilan, kertas, nomor</small></button>
-          <button data-action="keys"><b>Pintasan keyboard</b><small>Ctrl + / di laptop</small></button>
+        <div class="menu-rows">
+          <button data-action="settings"><i data-ic="settings"></i><span><b>Pengaturan</b><small>Tampilan, kertas, nomor halaman dan scene</small></span></button>
+          <button data-action="keys"><i data-ic="keyboard"></i><span><b>Pintasan keyboard</b><small>Ctrl atau ⌘ + /</small></span></button>
         </div>
-        <p class="note menu-hint">Elemen, tebal/miring, urungkan, cari, berdampingan ada di toolbar. Dokumen, scenes, cards, laporan ada di rel kiri.</p>
-        <button data-close class="ghost wide">Tutup</button>
       </div>
     </dialog>
 
@@ -314,6 +312,11 @@
               </select>
             </label>
             <label>Mulai dari <input id="set-scenestart" type="number" min="1" max="9999" value="1" /></label>
+          </div>
+          <p class="note">Mulai dari: nomor scene pertama. Contoh: isi 10, scene pertama jadi 10, berikutnya 11, dan seterusnya.</p>
+          <div id="set-fixednum" class="fixednum" hidden>
+            <p><b id="set-fixednum-count"></b> Nomor ini dikunci, jadi “Mulai dari” hanya berlaku untuk scene yang belum bernomor.</p>
+            <button type="button" id="set-renumber" class="ghost">Nomori ulang semua scene</button>
           </div>
         </details>
 

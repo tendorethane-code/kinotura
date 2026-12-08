@@ -224,6 +224,18 @@ Permintaan/temuan baru:
 7. **Bahasa UI: profesional, natural, tidak kaku**; perhatikan tanda baca dan huruf kapital.
 8. Rencana kerja: **organisir naskah** (folder, proyek, isi proyek) supaya rapi.
 9. Pintasan keyboard juga untuk Mac (tampilan ⌘ sudah ada; pastikan semua jalan di Mac/iPad dengan keyboard).
+Status setelah dikerjakan (commit berikutnya, 150 tes, regresi 446/538 utuh):
+- 1 ✅ baris warna Cards: 9 sel yang bisa menyusut (tes Playwright: semua tombol di dalam kartu).
+- 2 ✅ penyebab: file WriterDuet membawa nomor scene terkunci (Number, 30 scene) → "Mulai dari" hanya untuk scene tanpa
+  nomor. Pengaturan kini menjelaskan + tombol "Nomori ulang semua scene" (`clearSceneNumbers`, satu langkah undo, tes).
+- 3 🟡 tidak bisa direproduksi di emulasi Chromium (UNVERIFIED). Penangkal: tanpa blur latar dialog di layar sentuh +
+  dialog di layer sendiri. Pemilik perlu uji ulang di HP setelah live.
+- 4 ✅ di HP Cards menutupi laci ☰ (Playwright: klik Dokumen tertahan oleh #cards). Kini membuka ☰ menutup Cards dulu.
+- 5 ✅ menu ⋯ didesain ulang: logo + "Kinotura", tema, 2 grup baris berikon; Ekspor/Revisi/Baca tidak didobel.
+- 6 ✅ nomor halaman 1 default MATI (`pageLabel`, kelas `number-first`, centang Pengaturan; tes diperbarui).
+- 7 🟡 bahasa: menu, Pengaturan nomor scene, pengingat cadangan sudah ditulis ulang; sisa teks UI perlu satu pass penuh.
+- 8 ⬜ organisir naskah (folder/proyek) masuk antrean setelah pass desain.
+- 9 ✅ Mod di ProseMirror = ⌘ di Mac; Ctrl/⌘+/ dan Ctrl/⌘+S/F menerima metaKey; lembar menampilkan ⌘ di Mac/iPad.
 
 **URUTAN TERBARU (keputusan pemilik 2026-12-08, menggantikan urutan di bawah bila bertentangan):**
 0. ✅ SELESAI (147 tes, regresi 446/446 + 538/538): `===` Fountain dan pagination untuk StartsNewPage pada bagian ucapan

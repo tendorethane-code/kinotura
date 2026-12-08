@@ -87,6 +87,8 @@ export function initWorkspace(host: WorkspaceHost) {
     if (!phone() && !docked() && pane) return setPane(null);
     if (phone()) {
       const open = !document.body.classList.contains('drawer-open');
+      // Cards fill the phone screen and would sit over the drawer: the drawer is navigation, so it wins.
+      if (open) host.closeCards();
       document.body.classList.toggle('drawer-open', open);
       if (open && !pane) pane = 'docs';
       if (!open) pane = null;

@@ -237,3 +237,26 @@ export const toggleNewPage: Command = (state, dispatch) => {
   if (dispatch) dispatch(state.tr.setNodeMarkup(start, undefined, { ...node.attrs, extraAttrs: Object.keys(attrs).length ? attrs : null }));
   return true;
 };
+
+/** Scenes that carry a fixed number from the imported file (.fdx Number). */
+export function fixedSceneNumbers(doc: import('prosemirror-model').Node): number {
+  let n = 0;
+  doc.forEach((node) => {
+    if (node.attrs.type === 'scene' && node.attrs.extraAttrs?.Number) n++;
+  });
+  return n;
+}
+
+/** "Nomori ulang": drop the fixed numbers so every scene is numbered from the "Mulai dari" setting. One undo step. */
+export const clearSceneNumbers: Command = (state, dispatch) => {
+  const tr = state.tr;
+  state.doc.forEach((node, pos) => {
+    const ex = node.attrs.extraAttrs as Record<string, string> | null;
+    if (node.attrs.type !== 'scene' || !ex?.Number) return;
+    const { Number: _drop, ...rest } = ex;
+    tr.setNodeMarkup(pos, undefined, { ...node.attrs, extraAttrs: Object.keys(rest).length ? rest : null });
+  });
+  if (!tr.docChanged) return false;
+  if (dispatch) dispatch(tr);
+  return true;
+};

@@ -11,6 +11,7 @@ import './style.css';
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
 import { createEditor, runEdit, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
+import { clearSceneNumbers, fixedSceneNumbers } from './editor/commands';
 import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
 import { TableRead, castFor, speechSupported } from './editor/tableread';
@@ -598,6 +599,18 @@ $('#new-form').addEventListener('submit', async (e) => {
   await createAndOpen(emptyScript(title, format));
 });
 
+/** Scene numbers that came with an imported file are locked; say so in Pengaturan and offer to renumber. */
+function showFixedNumbers(): void {
+  const n = view ? fixedSceneNumbers(view.state.doc) : 0;
+  $('#set-fixednum').hidden = n === 0;
+  $('#set-fixednum-count').textContent = `${n} scene membawa nomor dari file aslinya.`;
+}
+$('#set-renumber').addEventListener('click', () => {
+  if (!view || !clearSceneNumbers(view.state, view.dispatch)) return;
+  showFixedNumbers();
+  say('Semua scene dinomori ulang dari angka “Mulai dari”. Bisa dibatalkan dengan Urungkan.');
+});
+
 function actionSettings(): void {
   if (!current) return;
   const s = current.script;
@@ -609,9 +622,10 @@ function actionSettings(): void {
   $<HTMLInputElement>('#set-repeatcue').checked = s.print?.repeatCue !== false;
   $<HTMLSelectElement>('#set-grid').value = s.print?.grid ?? 'standard';
   $<HTMLSelectElement>('#set-paper').value = s.print?.pageSize ?? 'letter';
-  $<HTMLInputElement>('#set-firstnum').checked = s.print?.numberFirstPage !== false;
+  $<HTMLInputElement>('#set-firstnum').checked = s.print?.numberFirstPage === true;
   $<HTMLSelectElement>('#set-sides').value = s.print?.sceneNumberSides ?? 'both';
   $<HTMLInputElement>('#set-scenestart').value = String(s.print?.sceneNumberStart ?? 1);
+  showFixedNumbers();
   $<HTMLInputElement>('#set-splitdlg').checked = s.print?.splitDialogue !== false;
   $<HTMLInputElement>('#set-splitact').checked = s.print?.splitAction !== false;
   $<HTMLInputElement>('#set-header').value = s.print?.header ?? '';
