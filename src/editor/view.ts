@@ -337,6 +337,25 @@ export function revisionPlugin(): Plugin {
         if (content) tr.replaceWith(pos, pos + node.nodeSize, schema.nodes.para.create({ ...node.attrs, revision: rm.set }, content));
         else tr.setNodeMarkup(pos, undefined, { ...node.attrs, revision: rm.set });
       });
+      // Final Draft: "Any lines from which text has been deleted will have a revision mark" (user
+      // guide 13, Revision Mode). A paragraph removed whole marks the one now in its place.
+      const after = new Map<string, number>();
+      state.doc.forEach((n, pos) => after.set(n.attrs.id, pos));
+      const kids: PMNode[] = [];
+      before.forEach((n) => kids.push(n));
+      kids.forEach((n, i) => {
+        if (after.has(n.attrs.id) || n.content.size === 0) return;
+        // Joined into the paragraph before it (Backspace at the start): moved, not deleted.
+        const prev = kids.slice(0, i).reverse().find((k) => after.has(k.attrs.id));
+        if (prev && state.doc.nodeAt(after.get(prev.attrs.id)!)?.textContent.includes(n.textContent)) return;
+        const near = kids.slice(i + 1).find((k) => after.has(k.attrs.id)) ?? kids.slice(0, i).reverse().find((k) => after.has(k.attrs.id));
+        if (!near) return;
+        const pos = after.get(near.attrs.id)!;
+        const target = (tr ?? state.tr).doc.nodeAt(pos);
+        if (!target || target.attrs.revision === rm.set) return;
+        tr ??= state.tr.setMeta('revisionMark', true);
+        tr.setNodeMarkup(pos, undefined, { ...target.attrs, revision: rm.set });
+      });
       return tr;
     },
   });

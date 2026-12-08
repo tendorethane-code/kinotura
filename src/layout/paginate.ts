@@ -69,6 +69,8 @@ export interface LayoutOptions {
 }
 
 let slack = 0;
+/** Final Draft "Break Dialogue and Action at Sentences" (default on); off = any line may end a page. */
+let atSentences = true;
 
 export const MORE = '(MORE)';
 export const CONTD = " (CONT'D)";
@@ -301,6 +303,13 @@ function toLines(piece: Piece, text = piece.text, base = 0): Line[] {
   return out;
 }
 
+/** Where a paragraph may be split between pages: sentence starts, or every line start when the file
+ * turns off "Break Dialogue and Action at Sentences". */
+function breakStarts(piece: Piece): number[] {
+  if (atSentences) return sentenceStarts(piece.text);
+  return toLines(piece).slice(1).map((l) => l.offset).filter((o) => o > 0);
+}
+
 /** The two halves of a paragraph split at a sentence start. */
 function splitAt(piece: Piece, at: number): [Line[], Line[]] {
   return [toLines(piece, piece.text.slice(0, at).trimEnd()), toLines(piece, piece.text.slice(at), at)];
@@ -415,7 +424,7 @@ function placeOther(pager: Pager, piece: Piece, print: PrintSettings): void {
   if (!pager.empty && print.splitAction !== false && (piece.type === 'action' || piece.type === 'general')) {
     const avail = pager.remaining - s;
     let best: [Line[], Line[]] | undefined;
-    for (const at of sentenceStarts(piece.text)) {
+    for (const at of breakStarts(piece)) {
       const [top, bottom] = splitAt(piece, at);
       if (top.length >= 2 && bottom.length >= 2 && top.length <= avail && (!best || top.length > best[0].length)) {
         best = [top, bottom];
@@ -470,7 +479,7 @@ function continueSpeech(pager: Pager, character: Piece, rest: Line[], r: SpeechR
     let cut = 0;
     for (let k = room; k >= 1; k--) {
       const l = rest[i + k - 1];
-      if (l && l.kind !== 'parenthetical' && /[.!?…]["'”’)\]]*$/.test(l.text)) {
+      if (l && l.kind !== 'parenthetical' && (!atSentences || /[.!?…]["'”’)\]]*$/.test(l.text))) {
         cut = k;
         break;
       }
@@ -524,7 +533,7 @@ function placeSpeech(pager: Pager, character: Piece, parts: Piece[], print: Prin
         if (!best || cand.top.length > best.top.length) best = cand;
       }
       if (parts[k].type === 'dialogue' && !(r.wd && !dialogueAbove)) {
-        for (const at of sentenceStarts(parts[k].text)) {
+        for (const at of breakStarts(parts[k])) {
           const [pre, post] = splitAt(parts[k], at);
           if (charLines.length + acc + pre.length <= availInside) {
             const cand = { top: [...above, ...pre], bottom: [...post, ...partLines.slice(k + 1).flat()] };
@@ -564,6 +573,7 @@ export function paginate(paragraphs: Paragraph[], opts: LayoutOptions = {}): Lay
   const specs = opts.specs ?? BASE;
   const print = opts.print ?? {};
   slack = opts.charSlack ?? (print.grid === 'writerduet' ? 1 : 0);
+  atSentences = print.breakAtSentences !== false;
   const units = buildUnits(paragraphs, specs, print);
   const pager = new Pager(paperOf(print).lines);
   const rules: SpeechRules = {

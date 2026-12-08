@@ -89,6 +89,24 @@ describe('revision mode in the editor', () => {
     expect(revs(s)).toEqual([0, 2, 2, 0, 4]);
   });
 
+  it('deleting a whole paragraph marks the line where it was (Final Draft user guide 13)', () => {
+    let s = editor();
+    s = s.apply(s.tr.delete(at(s, 1) - 1, at(s, 2) - 1)); // remove "Rani menyalakan kompor." entirely
+    expect(texts(s)).toEqual(['INT. DAPUR — MALAM', 'RANI', 'Siapa di sana?', 'Tidak ada jawaban.']);
+    expect(revs(s)).toEqual([0, 2, 0, 0]);
+    // The last paragraph: the one before it is marked.
+    s = editor();
+    s = s.apply(s.tr.delete(at(s, 4) - 1, s.doc.content.size));
+    expect(revs(s)).toEqual([0, 0, 0, 2]);
+  });
+
+  it('Backspace at the start of a line joins it to the line before: only that one is marked', () => {
+    let s = editor();
+    s = s.apply(s.tr.join(at(s, 4) - 1));
+    expect(texts(s)[3]).toBe('Siapa di sana?Tidak ada jawaban.');
+    expect(revs(s)).toEqual([0, 0, 0, 2]);
+  });
+
   it('undo removes the mark with the text, redo brings both back', () => {
     let s = editor();
     s = s.apply(s.tr.insertText('!', at(s, 3, 'Siapa di sana?'.length)));

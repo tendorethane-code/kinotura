@@ -74,6 +74,8 @@ export interface PrintSettings {
   /** Allow dialogue / action to continue on the next page (default true). */
   splitDialogue?: boolean;
   splitAction?: boolean;
+  /** Final Draft "Break Dialogue and Action at Sentences" (PageLayout); false = a page may end mid-sentence. */
+  breakAtSentences?: boolean;
   /** Header and footer text on script pages; {TITLE}, {DATE} and {PAGE} are filled in. */
   header?: string;
   footer?: string;

@@ -252,6 +252,7 @@ function readPrintSettings(root: Element): PrintSettings {
   const pl = childElements(root).find((e) => e.nodeName === 'PageLayout');
   const size = pl && childElements(pl).find((e) => e.nodeName === 'PageSize');
   if (size && Math.abs((num(size.getAttribute('Width')) ?? 8.5) - 8.27) < 0.05) out.pageSize = 'a4';
+  if (pl?.getAttribute('BreakDialogueAndActionAtSentences')?.toLowerCase() === 'no') out.breakAtSentences = false;
   const mc = childElements(root).find((e) => e.nodeName === 'MoresAndContinueds');
   const db = mc && childElements(mc).find((e) => e.nodeName === 'DialogueBreaks');
   if (!db) return out;
@@ -389,7 +390,7 @@ function writeElementSettings(doc: Document, script: Script): void {
   const pl = doc.createElement('PageLayout');
   pl.setAttribute('TopMargin', '72');
   pl.setAttribute('BottomMargin', '72');
-  pl.setAttribute('BreakDialogueAndActionAtSentences', 'Yes');
+  pl.setAttribute('BreakDialogueAndActionAtSentences', p.breakAtSentences === false ? 'No' : 'Yes');
   const size = doc.createElement('PageSize');
   const a4 = p.pageSize === 'a4';
   size.setAttribute('Height', a4 ? '11.69' : '11.00');

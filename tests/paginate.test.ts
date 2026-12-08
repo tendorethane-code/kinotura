@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTD, MORE, paginate, sentenceStarts, wrap, type Line } from '../src/layout/paginate';
+import { parseFdx, serializeFdx } from '../src/fdx/fdx';
 import { LINES_PER_PAGE, charsPerLine, specsFor } from '../src/model/elements';
 import { makeParagraph, type ElementType, type Paragraph } from '../src/model/types';
 
@@ -154,5 +155,27 @@ describe('paginate', () => {
     const specs = specsFor({ format: 'teater' });
     const line = real(paginate([P('character', 'RATU')], { specs }).pages[0].lines)[0];
     expect(line.left).toBeCloseTo(4.5 - 0.2);
+  });
+});
+
+describe('Break Dialogue and Action at Sentences (Final Draft Page Layout option)', () => {
+  // 50 one-line actions fill most of the page; then one long action without a sentence end.
+  const filler = Array.from({ length: 25 }, (_, i) => makeParagraph('action', `Baris ${i + 1}.`));
+  const long = makeParagraph('action', Array.from({ length: 12 }, (_, i) => `kata${i} lanjut terus tanpa titik`).join(' '));
+  const ps = [...filler, long];
+  it('on (default): a paragraph with no sentence end moves to the next page whole', () => {
+    const l = paginate(ps);
+    expect(l.breaks[0]).toMatchObject({ para: 25, offset: 0 });
+  });
+  it('off: the page may end mid-sentence, at a line start', () => {
+    const l = paginate(ps, { print: { breakAtSentences: false } });
+    expect(l.breaks[0].para).toBe(25);
+    expect(l.breaks[0].offset).toBeGreaterThan(0);
+  });
+  it('is read from and written to the .fdx PageLayout', () => {
+    const xml = serializeFdx({ title: 't', paragraphs: ps, print: { breakAtSentences: false } });
+    expect(xml).toContain('BreakDialogueAndActionAtSentences="No"');
+    expect(parseFdx(xml).script.print?.breakAtSentences).toBe(false);
+    expect(parseFdx(serializeFdx({ title: 't', paragraphs: ps })).script.print?.breakAtSentences).toBeUndefined();
   });
 });

@@ -101,6 +101,30 @@ Hasil mode WriterDuet: PETUNJUK 446/446, nebelholm 538/538. Mode standar tetap k
 jelas (OPA (V.O.) → aksi → OPA (V.O.)). Dugaan: WriterDuet menambahkannya saat mengetik (jadi teks),
 bukan saat mencetak; naskah impor tidak kena. Belum dicek.
 
+## Riset Final Draft & WriterDuet (8 Des 2026)
+
+Sumber utama: **Final Draft 13 User Guide (Mac)**, PDF resmi
+`https://www.finaldraft.com/downloads/manuals/fd13-user-guide-mac-exported.pdf` (dibaca utuh lewat
+pdftotext; nomor halaman = halaman panduan). Halaman bantuan kb.finaldraft.com menolak akses otomatis (403),
+jadi tidak dipakai. WriterDuet: halaman harga dan blog resmi (cuplikan pencarian; pembagian tier tidak jelas).
+
+| Topik | Isi (kutipan/ringkasan) | Status | Di Kinotura |
+| --- | --- | --- | --- |
+| Revisi, teks dihapus | "Any lines from which text has been deleted will have a revision mark … next to them" (§1.13.5) | VERIFIED | v0.5: paragraf yang dihapus utuh menandai paragraf di tempatnya; Backspace (gabung) tidak |
+| Revisi, warna halaman | Set revisi punya warna; opsi Show Page Colors mewarnai margin, PDF mewarnai seluruh halaman (§1.16.5) | VERIFIED | belum (PDF berwarna per set) |
+| Kunci halaman, halaman "A", nomor adegan 12A, Omit Scene | Ada di menu Production (§1.13.1–1.13.12) | VERIFIED (ada) | belum |
+| Page View | "realistic-looking pages … page numbers, dialogue breaks, mores, continueds, headers and footers"; tampilan bawaan (§1.8.3). Speed View = teks bersambung tanpa itu (§1.8.4) | VERIFIED | v0.5: tampilan halaman (tanpa header/footer di editor) dan tampilan alir |
+| (MORE)/(CONT'D) | (MORE) di bawah dialog di dasar halaman, nama tokoh + (CONT'D) di atas halaman berikutnya (§1.11.3) | VERIFIED | sudah |
+| (CONT'D) otomatis | Saat ucapan tokoh disela Action/General; "not inserted if a character's speech is continued from one scene to the next" (§1.11.3) | VERIFIED | sudah (reset tiap adegan) |
+| (CONTINUED) adegan | Bawah: (CONTINUED), atas: (CONTINUED:) + nomor adegan, opsi nomor (2),(3); "not recommended for spec scripts" (§1.11.3) | VERIFIED | belum |
+| Potong di kalimat | "Break Dialogue and Action at Sentences": mati = kalimat boleh terpotong di dasar halaman (§1.11.1) | VERIFIED | v0.5: dibaca dari PageLayout dan dipakai pagination |
+| Scene heading/Shot | "never orphaned at the bottom of a page"; Shot "paginate just like scene headings" (§1.17) | VERIFIED | sudah |
+| Dual Dialogue | "Positions two consecutive dialogue paragraphs side by side"; kursor di nama tokoh pertama, Format > Dual Dialogue (Cmd+D); ikon un-dual untuk membatalkan (§1.9.18) | VERIFIED | lebar kolom tidak disebut di panduan: UNVERIFIED |
+| Index Cards | Kartu per adegan: judul adegan, ringkasan (Summary), sampai 9 kolom; Scene View menampilkan baris aksi pertama / judul / ringkasan (§1.8.6–1.8.9) | VERIFIED | v0.5: kartu adegan |
+| Fitur lain | Beat Board + Outline Editor, Navigator, ScriptNotes, Alternate Dialogue (§1.10.1), Script Compare (§1.12.10), Tagging/breakdown, Reports, Speech Control, Watermark, Macros, Writing Stats, Sprint Timer, Collaboration, Bookmarks, Cast List (sitkom) | VERIFIED (ada) | sebagian; lihat daftar Pro |
+| Format .fdx SceneProperties | Dua file contoh (rsdoiel/fdx, wildwinter/screenplay-tools): `<SceneProperties Length="2/8" Page="1" Title="">` | Title VERIFIED; `<Summary>` dan `Color` di dalamnya UNVERIFIED (hanya disebut kode pihak ketiga) | kartu menulis Title/Summary/Color hanya bila diisi pemilik |
+| WriterDuet | Kartu per adegan, seret untuk mengurutkan; revisi dengan teks terhapus dicoret merah; watermark, PDF security, read-only lines di daftar fitur berbayar | sebagian VERIFIED (blog/pricing resmi), tier UNVERIFIED | |
+
 ## Pertanyaan terbuka
 
 - Apakah Final Draft menjaga elemen/atribut XML asing waktu menyimpan ulang `.fdx`? (UNVERIFIED, tes
