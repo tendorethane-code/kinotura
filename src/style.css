@@ -567,12 +567,12 @@ dialog.menu-sheet { width: min(560px, calc(100vw - 16px)); max-height: min(88vh,
 /* ---------- settings sections ---------- */
 .set-sec { border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
 .set-sec[open] { padding-bottom: 12px; }
-.set-sec > summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 15px; list-style: none; display: flex; align-items: baseline; gap: 6px; }
-.set-sec > summary::-webkit-details-marker { display: none; }
-.set-sec > summary::after { content: ''; margin-left: auto; align-self: center; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+.set-sec > .set-head { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 15px; list-style: none; display: flex; align-items: baseline; gap: 6px; }
+.set-sec > .set-head::-webkit-details-marker { display: none; }
+.set-sec > .set-head::after { content: ''; margin-left: auto; align-self: center; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
 .set-sec:not([open]) > summary::after { transform: rotate(-45deg); }
-.set-sec > summary small { color: var(--muted); font-weight: 400; font-size: 12.5px; }
-.set-sec > :not(summary) + :not(summary) { margin-top: 10px; }
+.set-sec > .set-head small { color: var(--muted); font-weight: 400; font-size: 12.5px; }
+.set-body > * + * { margin-top: 10px; }
 .sheet label.check { align-items: flex-start; }
 .sheet label.check input { margin-top: 3px; }
 .sheet label.check span { display: flex; flex-direction: column; gap: 1px; }
@@ -1033,8 +1033,8 @@ dialog.menu-sheet { width: min(440px, calc(100vw - 16px)); }
 
 /* Pengaturan: one grouped list, each section a row with an icon (iOS-like), open sections expand in place. */
 .set-sec { border: 0 !important; background: var(--bg); border-radius: 14px !important; padding: 0 12px !important; margin: 0 0 8px !important; }
-.set-sec > summary { align-items: center !important; gap: 12px !important; }
-.set-sec > summary > svg { width: 32px; height: 32px; padding: 6px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-lo); flex: none; }
+.set-sec > .set-head { align-items: center !important; gap: 12px !important; }
+.set-sec > .set-head > svg { width: 32px; height: 32px; padding: 6px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-lo); flex: none; }
 .set-sec[open] { padding-bottom: 12px !important; }
 
 /* Laporan: equal stat tiles, calmer table on phones. */
@@ -1093,3 +1093,58 @@ dialog.menu-sheet { width: min(440px, calc(100vw - 16px)); }
   .table-wrap td:nth-child(2) { font-weight: 600; margin-bottom: 4px; }
   .table-wrap td.mono { font-size: 12.5px; }
 }
+
+/* Settings sections are our own accordion (not <details>: Chrome's closed-details content path left the opened
+   sections unpainted while scrolling on the owner's Android phone). */
+.set-sec > .set-head { width: 100%; border: 0; background: none; color: var(--ink); text-align: left; }
+.set-sec > .set-head::-webkit-details-marker { display: none; }
+.set-sec:not([open]) > .set-body { display: none; }
+.set-body { display: flex; flex-direction: column; gap: 10px; }
+/* Segmented choice (replaces the native picker in Settings). */
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.seg button { flex: 1; min-width: 0; border: 0; background: none; border-radius: 9px; padding: 9px 6px; font: 500 14px/1.2 var(--ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg button[aria-checked='true'] { background: var(--paper); font-weight: 650; box-shadow: 0 1px 3px rgb(0 0 0 / .14); color: var(--ink); }
+.seg-hint { margin: -2px 2px 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+:root[data-theme='dark'] .seg button[aria-checked='true'] { background: #2c2c37; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .seg button[aria-checked='true'] { background: #2c2c37; } }
+/* Segmented choice (replaces the native picker in Settings). */
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.seg button { flex: 1; min-width: 0; border: 0; background: none; border-radius: 9px; padding: 9px 6px; font: 500 14px/1.2 var(--ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg button[aria-checked='true'] { background: var(--paper); font-weight: 650; box-shadow: 0 1px 3px rgb(0 0 0 / .14); }
+.seg-hint { margin: -2px 2px 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+:root[data-theme='dark'] .seg button[aria-checked='true'] { background: #2c2c37; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .seg button[aria-checked='true'] { background: #2c2c37; } }
+
+/* Riwayat versi */
+h2.with-ic { display: flex; align-items: center; gap: 10px; }
+h2.with-ic svg { width: 26px; height: 26px; padding: 4px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-lo); }
+.hist h4 { margin: 14px 2px 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.hist h4:first-child { margin-top: 0; }
+.hist-group { display: flex; flex-direction: column; background: var(--bg); border-radius: 14px; padding: 2px 12px; }
+.hist-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 10px 0; }
+.hist-row + .hist-row { border-top: 1px solid var(--line); }
+.hist-time { font: 650 16px/1 var(--ui); font-variant-numeric: tabular-nums; }
+.hist-meta { color: var(--muted); font-size: 13px; }
+.hist-row .pill { padding: 6px 12px; font-size: 13px; }
+.hist-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 24px 8px; }
+
+/* Naskah saya: long titles stay inside the row; delete sits beside it. */
+#script-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+#script-list .open { min-width: 0; }
+#script-list .lib-t { min-width: 0; }
+#script-list li.current .open { grid-column: 1 / -1; }
+
+/* Format list: icon centred against its text. */
+.format { align-items: center; }
+.format .fmt-ic { align-self: center; }
+/* Shortcut sheet v2: menu style (what it does on the left, keys on the right), grouped cards. */
+.keys-os { margin: 2px 0 4px; max-width: 280px; }
+.keys-list section { background: var(--bg); border-radius: 14px; padding: 4px 14px 6px; }
+.keys-list h3 { margin: 10px 0 2px !important; }
+.keys-list dl > div { grid-template-columns: 1fr auto !important; padding: 9px 0 !important; }
+.keys-list dl > div:last-child { border-bottom: 0 !important; }
+.keys-list dd { font-size: 14.5px !important; }
+.keys-list dt { gap: 4px !important; justify-content: flex-end; }
+kbd { min-width: 1.9em; padding: 3px 7px; font-size: 12.5px; }
+.set-sec:not([open]) > .set-head::after { transform: rotate(-45deg) translate(-1px, -1px); }
+.sheet h2.with-ic .ic, .sheet h2.with-ic svg { width: 30px; height: 30px; padding: 5px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-lo); }

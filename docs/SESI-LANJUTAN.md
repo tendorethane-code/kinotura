@@ -209,6 +209,13 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
 Status 02:20: ✅ panel Dokumen diisi kartu proyek (format, disimpan kapan, halaman/scene/tokoh/±menit) + "Naskah terbaru"
 (3 naskah lain, sekali ketuk buka); ✅ Pengaturan: opsi on/off jadi saklar di baris; label tema seragam "Ikut perangkat".
 ✅ Laporan di HP: baris tabel jadi kartu (nomor badge, judul, label: nilai). SISA: pengatur overlay tunggal (state + tes transisi + tombol Back), sisa teks UI.
+Status 02:25 (dikerjakan): video dibedah per frame → kosong muncul saat SCROLL setelah bagian dibuka (bukan saat ganti
+format). Dugaan kuat: <details> bawaan Chrome (isi tertutup tidak digambar) → bagian Pengaturan diganti akordeon sendiri
+(section + button.set-head + div.set-body). Semua <select> di Pengaturan jadi tombol segmen (.seg) + keterangan pilihan.
+"Naskah terbaru" dihapus. Riwayat versi pindah ke dialog sendiri (#dlg-history, ikon riwayat; dari menu ⋯ dan panel
+Dokumen), dikelompokkan per hari + selisih paragraf. Naskah saya: judul panjang tidak meluber. Lembar pintasan: pilihan
+Windows/Mac + gaya menu. Ikon daftar format rata tengah. BELUM: cek kelancaran/lag (perf), pengatur overlay tunggal.
+
 **PESAN PEMILIK 2026-12-09 ~02:25 WIB (8 gambar + video uploads d90da42c-1000275231.mp4):**
 1. "Naskah terbaru" di panel Dokumen TIDAK perlu (hapus); tanya fitur lain apa yang pantas di situ.
 2. Lembar pintasan: desain kurang; di HP tampil Ctrl saja, "Mac gimana?" → tampilkan pilihan Windows/Mac.

@@ -429,7 +429,6 @@ function openInEditor(rec: StoredScript): void {
   lastSnapshotAt = 0;
   titleInput.value = rec.title;
   localStorage.setItem(LAST_KEY, rec.id);
-  void renderRecent();
   view?.destroy();
   paper.replaceChildren();
   view = createEditor(paper, { ...rec.script, format: rec.script.format ?? 'film' }, {
@@ -519,29 +518,6 @@ function renderProjectCard(pages: number, scenes: number): void {
   ($('#proj-card .pc-t b') as HTMLElement).textContent = current.title || 'Tanpa judul';
 }
 
-/** Bottom of the Dokumen panel: the three most recent other scripts, one tap to open. */
-async function renderRecent(): Promise<void> {
-  const box = $('#recent');
-  const list = (await listScripts()).filter((r) => r.id !== current?.id).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3);
-  box.hidden = list.length === 0;
-  const ul = box.querySelector('ul')!;
-  ul.replaceChildren(
-    ...list.map((rec) => {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.innerHTML = `<span class="lib-ic">${icon(FORMAT_ICON[rec.script.format ?? 'film'])}</span><span class="lib-t"><strong></strong><small>${PROFILES[rec.script.format ?? 'film'].label} · ${fmtTime(rec.updatedAt)}</small></span>`;
-      (b.querySelector('strong') as HTMLElement).textContent = rec.title || 'Tanpa judul';
-      b.addEventListener('click', async () => {
-        const fresh = await getScript(rec.id);
-        if (fresh) openInEditor(fresh);
-      });
-      li.appendChild(b);
-      return li;
-    }),
-  );
-}
-
 async function renderLibrary(): Promise<void> {
   const list = $('#script-list');
   list.replaceChildren();
@@ -569,14 +545,39 @@ async function renderLibrary(): Promise<void> {
     list.appendChild(li);
   }
 
-  const snaps = $('#snapshot-list');
-  snaps.replaceChildren();
+}
+
+/** Riwayat versi: autosaved snapshots of this script, grouped by day, with what changed since the one before. */
+async function renderHistory(): Promise<void> {
+  const box = $('#snapshot-list');
+  box.replaceChildren();
   const items = current ? await listSnapshots(current.id) : [];
-  if (!items.length) snaps.innerHTML = '<li class="empty">Belum ada.</li>';
-  for (const s of items) {
-    const li = document.createElement('li');
-    li.innerHTML = `<span class="snap-t">${fmtTime(s.at)} <small>${s.script.paragraphs.length} paragraf</small></span><button class="pill">Pulihkan</button>`;
-    li.querySelector('button')!.addEventListener('click', async () => {
+  if (!items.length) {
+    box.innerHTML = '<p class="hist-empty">Belum ada versi tersimpan. Riwayat mulai terisi setelah kamu menulis beberapa menit.</p>';
+    return;
+  }
+  let day = '';
+  let group: HTMLElement | undefined;
+  items.forEach((s, k) => {
+    const d = new Date(s.at);
+    const dayLabel = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+    if (dayLabel !== day) {
+      day = dayLabel;
+      const h = document.createElement('h4');
+      h.textContent = dayLabel;
+      group = document.createElement('div');
+      group.className = 'hist-group';
+      box.append(h, group);
+    }
+    const n = s.script.paragraphs.length;
+    const older = items[k + 1];
+    const diff = older ? n - older.script.paragraphs.length : 0;
+    const row = document.createElement('div');
+    row.className = 'hist-row';
+    row.innerHTML = `<span class="hist-time"></span><span class="hist-meta"></span><button type="button" class="pill">Pulihkan</button>`;
+    (row.querySelector('.hist-time') as HTMLElement).textContent = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    (row.querySelector('.hist-meta') as HTMLElement).textContent = `${n} paragraf${older ? ` · ${diff === 0 ? 'jumlah sama' : diff > 0 ? `+${diff}` : `${diff}`}` : ''}`;
+    row.querySelector('button')!.addEventListener('click', async () => {
       if (!current || !confirm('Pulihkan versi ini? Versi sekarang disimpan dulu ke riwayat.')) return;
       await flushSave();
       await addSnapshot(current.id, currentScript());
@@ -584,11 +585,19 @@ async function renderLibrary(): Promise<void> {
       current.updatedAt = Date.now();
       await putScript(current);
       openInEditor(current);
-      dlgLibrary.close();
+      dlgHistory.close();
       say('Versi lama dipulihkan.');
     });
-    snaps.appendChild(li);
-  }
+    group!.appendChild(row);
+  });
+}
+
+const dlgHistory = $<HTMLDialogElement>('#dlg-history');
+async function actionHistory(): Promise<void> {
+  await flushSave();
+  await renderHistory();
+  dlgMenu.close();
+  dlgHistory.showModal();
 }
 
 async function actionLibrary(): Promise<void> {
@@ -676,6 +685,7 @@ function actionSettings(): void {
   $<HTMLInputElement>('#pref-typewriter').checked = pr.typewriter;
   document.querySelectorAll<HTMLInputElement>('input[name="pref-theme"]').forEach((r) => (r.checked = r.value === pr.theme));
   $<HTMLSelectElement>('#pref-tbpos').value = pr.toolbarPos ?? 'auto';
+  syncSegments();
   dlgSettings.showModal();
 }
 
@@ -1108,6 +1118,7 @@ const ACTIONS: Record<string, () => unknown> = {
   pdf: () => openExport('pdf'),
   export: () => openExport('pdf'),
   keys: openShortcuts,
+  history: () => void actionHistory(),
 }; 
 
 document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) =>
@@ -1119,6 +1130,55 @@ document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) =>
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((b) =>
   b.addEventListener('click', () => (b.closest('dialog') as HTMLDialogElement).close()),
 );
+/**
+ * Settings choices as segmented buttons instead of the phone's native picker. The <select> stays (hidden) as
+ * the value holder, so the rest of the code is unchanged; syncSegments() runs when Settings opens.
+ */
+const segments: (() => void)[] = [];
+document.querySelectorAll<HTMLSelectElement>('#dlg-settings select').forEach((sel) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'seg';
+  wrap.setAttribute('role', 'radiogroup');
+  const hint = document.createElement('p');
+  hint.className = 'seg-hint';
+  const buttons = [...sel.options].map((o) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = o.dataset.short ?? o.text;
+    b.title = o.text;
+    b.setAttribute('role', 'radio');
+    b.addEventListener('click', () => {
+      sel.value = o.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sync();
+    });
+    wrap.appendChild(b);
+    return b;
+  });
+  const sync = () => {
+    buttons.forEach((b, i) => b.setAttribute('aria-checked', String(sel.options[i].value === sel.value)));
+    const h = sel.selectedOptions[0]?.dataset.hint;
+    hint.textContent = h ?? '';
+    hint.hidden = !h;
+  };
+  sel.hidden = true;
+  sel.after(wrap, hint);
+  segments.push(sync);
+  sync();
+});
+function syncSegments(): void {
+  segments.forEach((f) => f());
+}
+
+document.querySelectorAll<HTMLElement>('.set-sec > .set-head').forEach((h) =>
+  h.addEventListener('click', () => {
+    const sec = h.parentElement!;
+    const open = !sec.hasAttribute('open');
+    sec.toggleAttribute('open', open);
+    h.setAttribute('aria-expanded', String(open));
+  }),
+);
+
 // Android Chrome sometimes leaves part of a scrolled dialog unpainted (seen on the owner's phone after picking a
 // format; not reproducible in desktop emulation). After a change, an opened/closed section or a scroll, nudge
 // the dialog to repaint on the next frame. Root cause UNVERIFIED; this is a workaround.
@@ -1152,17 +1212,28 @@ $('#btn-scenes').addEventListener('click', () => workspace.toggleDrawer());
 $('#btn-new').addEventListener('click', actionNew);
 
 const dlgKeys = $<HTMLDialogElement>('#dlg-keys');
+let keysMac = isMac();
+document.querySelectorAll<HTMLButtonElement>('.keys-os [data-os]').forEach((b) =>
+  b.addEventListener('click', () => {
+    keysMac = b.dataset.os === 'mac';
+    renderShortcuts();
+  }),
+);
 function openShortcuts(): void {
+  renderShortcuts();
+  dlgKeys.showModal();
+}
+function renderShortcuts(): void {
+  document.querySelectorAll<HTMLButtonElement>('.keys-os [data-os]').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.os === 'mac') === keysMac)));
   const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
-  $('#keys-list').innerHTML = shortcutGroups(active.profile.toolbar, (t) => active.specs[t].label, isMac())
+  $('#keys-list').innerHTML = shortcutGroups(active.profile.toolbar, (t) => active.specs[t].label, keysMac)
     .map(
       (g) =>
         `<section><h3>${esc(g.title)}</h3><dl>${g.items
-          .map((i) => `<div><dt>${i.keys.map((k) => `<kbd>${esc(k)}</kbd>`).join('<span>+</span>')}</dt><dd>${esc(i.what)}</dd></div>`)
+          .map((i) => `<div><dd>${esc(i.what)}</dd><dt>${i.keys.map((k) => `<kbd>${esc(k)}</kbd>`).join('')}</dt></div>`)
           .join('')}</dl></section>`,
     )
     .join('');
-  dlgKeys.showModal();
 }
 
 window.addEventListener('keydown', (e) => {

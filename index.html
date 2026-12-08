@@ -43,11 +43,11 @@
           <ul id="doc-list" class="doc-list"></ul>
           <button type="button" id="doc-add" class="doc-add">+ Tambah dokumen</button>
           <p class="note pane-note">Catatan dan dokumen tambahan hanya tersimpan di Kinotura. Tidak ikut dicetak ke PDF dan tidak masuk ke file .fdx.</p>
-          <div id="recent" class="recent" hidden><h4>Naskah terbaru</h4><ul></ul></div>
           <div class="pane-foot">
             <button type="button" data-action="library"><i data-ic="library"></i><span>Naskah saya</span></button>
             <button type="button" data-action="new"><i data-ic="plus"></i><span>Naskah baru</span></button>
             <button type="button" data-action="open"><i data-ic="open"></i><span>Buka atau impor file</span></button>
+            <button type="button" data-action="history"><i data-ic="history"></i><span>Riwayat versi</span></button>
           </div>
         </section>
         <section class="pane scenes" id="scenes" data-pane="scenes" aria-label="Scenes" hidden>
@@ -132,6 +132,7 @@
           <button data-action="library"><i data-ic="library"></i><span><b>Naskah saya</b><small>Semua naskah dan riwayat simpanan</small></span></button>
           <button data-action="new"><i data-ic="plus"></i><span><b>Naskah baru</b><small>Film, series, sitkom, teater, radio</small></span></button>
           <button data-action="open"><i data-ic="open"></i><span><b>Buka file</b><small>Final Draft (.fdx) atau Fountain</small></span></button>
+          <button data-action="history"><i data-ic="history"></i><span><b>Riwayat versi</b><small>Pulihkan versi sebelumnya</small></span></button>
         </div>
         <div class="menu-rows">
           <button data-action="settings"><i data-ic="settings"></i><span><b>Pengaturan</b><small>Tampilan, kertas, nomor halaman dan scene</small></span></button>
@@ -143,7 +144,8 @@
     <dialog id="dlg-keys" class="sheet keys-sheet" aria-labelledby="keys-h">
       <div class="sheet-body">
         <div class="sheet-head"><h2 id="keys-h">Pintasan keyboard</h2><button type="button" class="ib" data-close aria-label="Tutup"><i data-ic="close"></i></button></div>
-        <p class="note">Biar tangan nggak bolak-balik ke mouse. Tombol elemen ikut format naskah yang sedang dibuka.</p>
+        <p class="note">Menulis tanpa bolak-balik ke mouse. Pintasan elemen mengikuti format naskah yang sedang dibuka.</p>
+        <div class="seg keys-os" role="radiogroup" aria-label="Keyboard"><button type="button" role="radio" data-os="win">Windows</button><button type="button" role="radio" data-os="mac">Mac</button></div>
         <div id="keys-list" class="keys-list"></div>
       </div>
     </dialog>
@@ -177,9 +179,14 @@
         <p id="persist-note" class="note" hidden></p>
         <button id="btn-new" class="primary wide"><i data-ic="plus"></i> Naskah baru</button>
         <ul id="script-list" class="list"></ul>
-        <h3 class="with-ic"><i data-ic="history"></i> Riwayat naskah ini</h3>
-        <p class="note">Disimpan otomatis tiap 5 menit selama kamu nulis (30 terakhir).</p>
-        <ul id="snapshot-list" class="list"></ul>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-history" class="sheet" aria-labelledby="hist-h">
+      <div class="sheet-body">
+        <div class="sheet-head"><h2 id="hist-h" class="with-ic"><i data-ic="history"></i> Riwayat versi</h2><button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button></div>
+        <p class="note">Kinotura menyimpan versi naskah ini otomatis setiap 5 menit selama kamu menulis (30 versi terakhir). Memulihkan versi lama tidak menghapus versi sekarang: versi sekarang disimpan dulu ke riwayat.</p>
+        <div id="snapshot-list" class="hist"></div>
       </div>
     </dialog>
 
@@ -259,8 +266,7 @@
           <h2>Pengaturan naskah</h2>
           <button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
         </div>
-        <details class="set-sec" open>
-          <summary><i data-ic="view"></i>Tampilan <small>perangkat ini</small></summary>
+        <section class="set-sec" open><button type="button" class="set-head" aria-expanded="true"><i data-ic="view"></i>Tampilan <small>perangkat ini</small></button><div class="set-body">
           <div class="theme-pick" role="radiogroup" aria-label="Tema">
             <label class="theme-opt"><input type="radio" name="pref-theme" value="light" /><span class="sw sw-light"></span>Terang</label>
             <label class="theme-opt"><input type="radio" name="pref-theme" value="dark" /><span class="sw sw-dark"></span>Gelap</label>
@@ -271,46 +277,43 @@
           <label class="check"><input type="checkbox" id="pref-typewriter" /> <span>Mode mesin tik <small>baris yang diketik selalu di tengah layar</small></span></label>
           <label>Letak toolbar elemen
             <select id="pref-tbpos">
-              <option value="auto">Otomatis (laptop: atas, HP/iPad: bawah)</option>
-              <option value="top">Selalu di atas</option>
-              <option value="bottom">Selalu di bawah</option>
+              <option value="auto" data-short="Otomatis" data-hint="Laptop di atas, HP dan iPad di bawah.">Otomatis (laptop: atas, HP/iPad: bawah)</option>
+              <option value="top" data-short="Atas" data-hint="Selalu di atas, di bawah bar judul.">Selalu di atas</option>
+              <option value="bottom" data-short="Bawah" data-hint="Selalu di bawah, dekat jempol dan di atas keyboard.">Selalu di bawah</option>
             </select>
           </label>
-        </details>
+        </div></section>
 
-        <details class="set-sec">
-          <summary><i data-ic="film"></i>Format naskah</summary>
+        <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="film"></i>Format naskah</button><div class="set-body">
           <div class="formats" id="set-formats" role="radiogroup" aria-label="Format"></div>
           <p class="note" id="set-format-note" hidden>Ganti format membuang setting elemen yang ikut dari file .fdx.</p>
-        </details>
+        </div></section>
 
-        <details class="set-sec">
-          <summary><i data-ic="pdf"></i>Kertas &amp; halaman</summary>
+        <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="pdf"></i>Kertas &amp; halaman</button><div class="set-body">
           <label>Ukuran kertas
             <select id="set-paper">
-              <option value="letter">US Letter (standar film/TV, dipakai Final Draft)</option>
-              <option value="a4">A4 (kertas biasa di Indonesia)</option>
+              <option value="letter" data-short="US Letter" data-hint="Standar film dan TV, dipakai Final Draft. Patokan 1 halaman ≈ 1 menit.">US Letter (standar film/TV, dipakai Final Draft)</option>
+              <option value="a4" data-short="A4" data-hint="Kertas umum di Indonesia. Jumlah halaman sekitar 7% lebih sedikit.">A4 (kertas biasa di Indonesia)</option>
             </select>
           </label>
           <label class="check"><input type="checkbox" id="set-firstnum" /> <span>Nomor di halaman pertama naskah <small>Biasanya mati: halaman pertama naskah tidak diberi nomor, nomor muncul mulai halaman 2 (bawaan Final Draft). Nyalakan kalau ikut gaya WriterDuet. Halaman judul tidak pernah dihitung.</small></span></label>
           <label>Cara menghitung baris
             <select id="set-grid">
-              <option value="standard">Standar Final Draft (10 huruf per inci)</option>
-              <option value="writerduet">Seperti WriterDuet</option>
+              <option value="standard" data-short="Final Draft" data-hint="Standar industri: 10 huruf per inci.">Standar Final Draft (10 huruf per inci)</option>
+              <option value="writerduet" data-short="WriterDuet" data-hint="Sama persis dengan PDF dari WriterDuet.">Seperti WriterDuet</option>
             </select>
           </label>
           <p class="note">Menentukan di mana halaman berganti. Pakai <b>Standar</b>, kecuali naskahmu harus sama persis dengan PDF dari WriterDuet (Kinotura cocok 100% dengan dua PDF WriterDuet-mu).</p>
-        </details>
+        </div></section>
 
-        <details class="set-sec">
-          <summary><i data-ic="scenes"></i>Nomor scene</summary>
+        <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="scenes"></i>Nomor scene</button><div class="set-body">
           <label class="check"><input type="checkbox" id="set-numbers" /> <span>Tampilkan nomor scene <small>di margin naskah, PDF, dan daftar Scenes; biasanya untuk naskah produksi</small></span></label>
           <div class="row2">
             <label>Letak
               <select id="set-sides">
-                <option value="both">Kiri dan kanan</option>
-                <option value="left">Kiri saja</option>
-                <option value="right">Kanan saja</option>
+                <option value="both" data-short="Kiri & kanan">Kiri dan kanan</option>
+                <option value="left" data-short="Kiri">Kiri saja</option>
+                <option value="right" data-short="Kanan">Kanan saja</option>
               </select>
             </label>
             <label>Mulai dari <input id="set-scenestart" type="number" min="1" max="9999" value="1" /></label>
@@ -320,19 +323,17 @@
             <p><b id="set-fixednum-count"></b> Nomor ini dikunci, jadi “Mulai dari” hanya berlaku untuk scene yang belum bernomor.</p>
             <button type="button" id="set-renumber" class="ghost">Nomori ulang semua scene</button>
           </div>
-        </details>
+        </div></section>
 
-        <details class="set-sec">
-          <summary><i data-ic="dialogue"></i>Dialog &amp; aksi di batas halaman</summary>
+        <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="dialogue"></i>Dialog &amp; aksi di batas halaman</button><div class="set-body">
           <label class="check"><input type="checkbox" id="set-more" /> <span>(MORE) dan (CONT'D) <small>saat dialog terpotong halaman: (MORE) di bawah, NAMA (CONT'D) di atas halaman berikutnya</small></span></label>
           <label class="check"><input type="checkbox" id="set-repeatcue" /> <span>Ulangi nama tokoh di halaman berikutnya</span></label>
           <label class="check"><input type="checkbox" id="set-contd" /> <span>(CONT'D) otomatis <small>kalau tokoh bicara lagi setelah aksi, di scene yang sama</small></span></label>
           <label class="check"><input type="checkbox" id="set-splitdlg" /> <span>Dialog boleh terpotong ke halaman berikutnya <small>matikan: dialog panjang pindah utuh</small></span></label>
           <label class="check"><input type="checkbox" id="set-splitact" /> <span>Aksi boleh terpotong ke halaman berikutnya</span></label>
-        </details>
+        </div></section>
 
-        <details class="set-sec">
-          <summary><i data-ic="titlepage"></i>Header &amp; footer <small>PDF</small></summary>
+        <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="titlepage"></i>Header &amp; footer <small>PDF</small></button><div class="set-body">
           <p class="note">Tulisan kecil di atas (header) atau bawah (footer) tiap halaman PDF, misalnya judul dan draf ke berapa. Kosongkan kalau tidak perlu.</p>
           <label>Header (atas) <input id="set-header" placeholder="mis. {TITLE} — Draf 2" maxlength="80" /></label>
           <label>Footer (bawah) <input id="set-footer" placeholder="mis. Dicetak {DATE}" maxlength="80" /></label>
@@ -341,7 +342,7 @@
             <button type="button" data-ins="{DATE}">+ tanggal</button>
             <button type="button" data-ins="{PAGE}">+ nomor halaman</button>
           </div>
-        </details>
+        </div></section>
 
         <p class="note">Halaman judul (sampul PDF) sekarang ada di panel <b>Dokumen</b>.</p>
         <button type="submit" class="primary wide">Simpan pengaturan</button>
