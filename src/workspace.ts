@@ -1,0 +1,256 @@
+// The writing room around the script: an icon rail (Dokumen, Adegan, Kartu, Laporan, Atur), a side
+// panel, and documents other than the script (title page, private pad, any note). WriterDuet's
+// project panel was the reference; here it is one panel at a time and works as a drawer on a phone.
+
+import { paperOf } from './model/elements';
+import { TITLE_FIELD_LABELS, fieldsFromLines, titleLinesFromFields } from './model/titlepage';
+import { newId, type NoteDoc, type Script, type TitleFields } from './model/types';
+
+export interface WorkspaceHost {
+  script(): Script | undefined;
+  title(): string;
+  setNotes(notes: NoteDoc[]): void;
+  setTitleFields(fields: TitleFields): void;
+  rail(action: 'cards' | 'report' | 'settings'): void;
+  /** The script editor is shown again (focus it). */
+  backToScript(): void;
+  say(msg: string): void;
+}
+
+type Pane = 'docs' | 'scenes';
+const PANE_KEY = 'kinotura:pane';
+const TITLE_KEYS = Object.keys(TITLE_FIELD_LABELS) as (keyof TitleFields)[];
+const PRIVATE: NoteDoc = { id: 'private', title: 'Catatan pribadi', text: '', kind: 'private' };
+
+const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+/** Wide screen: the panel sits beside the page; narrower: it slides over it. */
+const docked = () => matchMedia('(min-width: 1100px)').matches;
+const phone = () => matchMedia('(max-width: 640px)').matches;
+
+export function initWorkspace(host: WorkspaceHost) {
+  const panel = $('#panel');
+  const docList = $('#doc-list');
+  const docview = $('#docview');
+  const docBody = $('#doc-body');
+  const docTitle = $<HTMLInputElement>('#doc-title');
+  let pane: Pane | null = (localStorage.getItem(PANE_KEY) as Pane | null) ?? (docked() ? 'scenes' : null);
+  if (pane !== null && pane !== 'docs' && pane !== 'scenes') pane = null;
+  /** 'script' | 'title' | a note id */
+  let openDoc = 'script';
+
+  const notes = (): NoteDoc[] => {
+    const n = host.script()?.notes ?? [];
+    return n.some((d) => d.kind === 'private') ? n : [PRIVATE, ...n];
+  };
+
+  // ---------- rail and panel ----------
+  const applyPane = () => {
+    const show = pane !== null && (docked() || document.body.classList.contains('drawer-open') || !phone());
+    document.body.classList.toggle('panel-open', !!pane && show);
+    document.body.classList.toggle('panel-docked', !!pane && docked());
+    panel.querySelectorAll<HTMLElement>('.pane').forEach((p) => (p.hidden = p.dataset.pane !== pane));
+    document.querySelectorAll<HTMLButtonElement>('.rail [data-pane]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pane === pane)));
+  };
+  const setPane = (p: Pane | null) => {
+    pane = p;
+    if (docked()) localStorage.setItem(PANE_KEY, p ?? '');
+    if (!p) document.body.classList.remove('drawer-open');
+    applyPane();
+  };
+  document.querySelectorAll<HTMLButtonElement>('.rail [data-pane]').forEach((b) =>
+    b.addEventListener('click', () => setPane(pane === b.dataset.pane ? null : (b.dataset.pane as Pane))),
+  );
+  document.querySelectorAll<HTMLButtonElement>('.rail [data-rail]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!docked()) setPane(null);
+      host.rail(b.dataset.rail as 'cards' | 'report' | 'settings');
+    }),
+  );
+  panel.querySelectorAll('.pane-x').forEach((x) => x.addEventListener('click', () => setPane(null)));
+  // Tapping outside an overlaid panel closes it.
+  document.addEventListener('pointerdown', (e) => {
+    if (docked() || !pane) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('#panel, .rail, #btn-scenes')) return;
+    setPane(null);
+  });
+  matchMedia('(min-width: 1100px)').addEventListener('change', applyPane);
+
+  /** The ☰ button: on a phone it opens a drawer with the rail and the last pane. */
+  const toggleDrawer = () => {
+    if (!phone() && !docked() && pane) return setPane(null);
+    if (phone()) {
+      const open = !document.body.classList.contains('drawer-open');
+      document.body.classList.toggle('drawer-open', open);
+      if (open && !pane) pane = 'docs';
+      if (!open) pane = null;
+      applyPane();
+      return;
+    }
+    setPane(pane ? null : 'docs');
+  };
+
+  // ---------- documents ----------
+  const renderDocs = () => {
+    $('#proj-name').textContent = host.title() || 'Proyek';
+    const items: { id: string; label: string; hint: string; icon: string }[] = [
+      { id: 'script', label: 'Naskah', hint: 'yang dicetak & disimpan ke .fdx', icon: '▤' },
+      { id: 'title', label: 'Halaman judul', hint: 'sampul PDF', icon: '❏' },
+      ...notes().map((n) => ({ id: n.id, label: n.title || 'Tanpa nama', hint: n.kind === 'private' ? 'ide, riset, coretan; tidak dicetak' : 'dokumen tambahan', icon: n.kind === 'private' ? '✎' : '☰' })),
+    ];
+    docList.replaceChildren(
+      ...items.map((it) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.doc = it.id;
+        b.setAttribute('aria-current', String(openDoc === it.id));
+        b.innerHTML = '<span class="di"></span><span class="dt"><b></b><small></small></span>';
+        (b.querySelector('.di') as HTMLElement).textContent = it.icon;
+        (b.querySelector('b') as HTMLElement).textContent = it.label;
+        (b.querySelector('small') as HTMLElement).textContent = it.hint;
+        li.appendChild(b);
+        return li;
+      }),
+    );
+  };
+  docList.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-doc]');
+    if (b) show(b.dataset.doc!);
+  });
+  $('#doc-add').addEventListener('click', () => {
+    const name = prompt('Nama dokumen baru (mis. Bible tokoh, Outline, Riset):', 'Dokumen baru');
+    if (!name?.trim()) return;
+    const doc: NoteDoc = { id: newId(), title: name.trim().slice(0, 60), text: '', updatedAt: Date.now() };
+    host.setNotes([...notes(), doc]);
+    show(doc.id);
+  });
+
+  const show = (id: string) => {
+    openDoc = id;
+    renderDocs();
+    if (!docked()) setPane(null);
+    if (id === 'script') {
+      docview.hidden = true;
+      document.body.classList.remove('doc-open');
+      host.backToScript();
+      return;
+    }
+    document.body.classList.add('doc-open');
+    docview.hidden = false;
+    if (id === 'title') renderTitlePage();
+    else renderNote(id);
+  };
+
+  // ---------- a note ----------
+  let noteTimer: number | undefined;
+  const renderNote = (id: string) => {
+    const doc = notes().find((n) => n.id === id);
+    if (!doc) return show('script');
+    docTitle.value = doc.title;
+    docTitle.readOnly = doc.kind === 'private';
+    $('#doc-delete').hidden = doc.kind === 'private';
+    const ta = document.createElement('textarea');
+    ta.className = 'note-text';
+    ta.value = doc.text;
+    ta.placeholder =
+      doc.kind === 'private'
+        ? 'Catatan pribadi proyek ini: ide, riset, potongan dialog, daftar yang harus diperbaiki… Tidak ikut dicetak dan tidak masuk .fdx.'
+        : 'Tulis di sini…';
+    ta.addEventListener('input', () => {
+      window.clearTimeout(noteTimer);
+      noteTimer = window.setTimeout(() => save(id, { text: ta.value }), 400);
+    });
+    docBody.replaceChildren(ta);
+  };
+  const save = (id: string, patch: Partial<NoteDoc>) => {
+    host.setNotes(notes().map((n) => (n.id === id ? { ...n, ...patch, updatedAt: Date.now() } : n)));
+    renderDocs();
+  };
+  docTitle.addEventListener('input', () => {
+    if (openDoc !== 'title' && openDoc !== 'script') save(openDoc, { title: docTitle.value.trim() || 'Tanpa nama' });
+  });
+  $('#doc-delete').addEventListener('click', () => {
+    const doc = notes().find((n) => n.id === openDoc);
+    if (!doc || doc.kind === 'private' || !confirm(`Hapus dokumen “${doc.title}”?`)) return;
+    host.setNotes(notes().filter((n) => n.id !== doc.id));
+    host.say('Dokumen dihapus.');
+    show('script');
+  });
+  $('#doc-back').addEventListener('click', () => show('script'));
+
+  // ---------- the title page, with a preview of the PDF cover ----------
+  let titleTimer: number | undefined;
+  const renderTitlePage = () => {
+    const s = host.script();
+    docTitle.value = 'Halaman judul';
+    docTitle.readOnly = true;
+    $('#doc-delete').hidden = true;
+    const fields: TitleFields = s?.titlePage?.fields ?? (s?.titlePage?.lines ? fieldsFromLines(s.titlePage.lines) : { title: host.title() });
+    const wrap = document.createElement('div');
+    wrap.className = 'tp-wrap';
+    const form = document.createElement('div');
+    form.className = 'tp-form';
+    form.innerHTML = '<p class="note">Sampul di halaman pertama PDF. Isi yang perlu saja; yang kosong tidak dicetak. Ikut tersimpan di .fdx (Final Draft membacanya).</p>';
+    const preview = document.createElement('div');
+    preview.className = 'tp-preview';
+    preview.setAttribute('aria-label', 'Pratinjau halaman judul');
+    const read = (): TitleFields => {
+      const f: TitleFields = {};
+      for (const k of TITLE_KEYS) {
+        const v = (form.querySelector(`[name="${k}"]`) as HTMLInputElement).value.trim();
+        if (v) f[k] = v;
+      }
+      return f;
+    };
+    const draw = (f: TitleFields) => {
+      const lines = titleLinesFromFields(f, paperOf(s?.print).lines);
+      preview.replaceChildren(
+        ...lines.map((l) => {
+          const d = document.createElement('div');
+          d.textContent = l.text || ' ';
+          d.style.textAlign = l.align;
+          if (l.bold) d.style.fontWeight = '700';
+          return d;
+        }),
+      );
+    };
+    for (const k of TITLE_KEYS) {
+      const label = document.createElement('label');
+      label.textContent = TITLE_FIELD_LABELS[k];
+      const multi = k === 'contact' || k === 'notes';
+      const input = document.createElement(multi ? 'textarea' : 'input') as HTMLInputElement | HTMLTextAreaElement;
+      input.name = k;
+      input.value = fields[k] ?? '';
+      if (multi) (input as HTMLTextAreaElement).rows = 3;
+      input.addEventListener('input', () => {
+        const f = read();
+        draw(f);
+        window.clearTimeout(titleTimer);
+        titleTimer = window.setTimeout(() => host.setTitleFields(f), 400);
+      });
+      label.appendChild(input);
+      form.appendChild(label);
+    }
+    draw(fields);
+    wrap.append(form, preview);
+    docBody.replaceChildren(wrap);
+  };
+
+  applyPane();
+  renderDocs();
+  return {
+    toggleDrawer,
+    /** A script was opened: back to it, refresh the document list. */
+    reset() {
+      openDoc = 'script';
+      docview.hidden = true;
+      document.body.classList.remove('doc-open');
+      renderDocs();
+    },
+    renderDocs,
+    closeOverlay() {
+      if (!docked()) setPane(null);
+    },
+  };
+}

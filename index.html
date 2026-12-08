@@ -13,23 +13,17 @@
   </head>
   <body>
     <header class="topbar">
-      <button id="btn-scenes" class="icon-btn" aria-label="Daftar adegan" title="Daftar adegan">
+      <button id="btn-scenes" class="icon-btn" aria-label="Panel: dokumen, adegan, kartu" title="Panel">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
       </button>
       <span class="brand">Kinotura</span>
       <input id="title" class="title" aria-label="Judul naskah" spellcheck="false" />
       <span id="status" class="status" aria-live="polite"></span>
-      <button id="btn-cards" class="icon-btn" aria-label="Kartu adegan" title="Kartu adegan">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="3" y="13" width="8" height="7" rx="1.5" /><rect x="13" y="13" width="8" height="7" rx="1.5" /></svg>
-      </button>
       <button id="btn-view" class="icon-btn" aria-label="Tampilan halaman" title="Tampilan: halaman / alir" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /><path d="M10 12h5M10 15h5M10 18h3" /></svg>
       </button>
       <nav class="actions" aria-label="Aksi">
-        <button data-action="library">Naskah</button>
-        <button data-action="open">Buka</button>
         <button data-action="save">Simpan .fdx</button>
-        <button data-action="settings">Pengaturan</button>
         <button data-action="pdf" class="primary">PDF</button>
       </nav>
       <button id="btn-menu" class="icon-btn menu-btn" aria-label="Menu" title="Menu">
@@ -38,13 +32,43 @@
     </header>
 
     <div class="layout">
-      <aside id="scenes" class="scenes" aria-label="Adegan">
-        <div class="scenes-head">Adegan <span id="page-count"></span></div>
-        <ol id="scene-list"></ol>
+      <nav class="rail" aria-label="Panel">
+        <button type="button" data-pane="docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></svg><span>Dokumen</span></button>
+        <button type="button" data-pane="scenes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></svg><span>Adegan</span></button>
+        <button type="button" data-rail="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="3" y="13" width="8" height="7" rx="1.5" /><rect x="13" y="13" width="8" height="7" rx="1.5" /></svg><span>Kartu</span></button>
+        <button type="button" data-rail="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Laporan</span></button>
+        <button type="button" data-rail="settings" class="rail-bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg><span>Atur</span></button>
+      </nav>
+      <aside id="panel" class="panel" aria-label="Panel">
+        <section class="pane" data-pane="docs" hidden>
+          <div class="pane-head"><span id="proj-name"></span><button type="button" class="pane-x" aria-label="Tutup panel">✕</button></div>
+          <ul id="doc-list" class="doc-list"></ul>
+          <button type="button" id="doc-add" class="doc-add">+ Tambah dokumen</button>
+          <p class="note pane-note">Catatan &amp; dokumen tambahan cuma ada di Kinotura: nggak ikut dicetak di PDF dan nggak masuk .fdx.</p>
+          <div class="pane-foot">
+            <button type="button" data-action="library">Naskah saya</button>
+            <button type="button" data-action="new">Naskah baru</button>
+            <button type="button" data-action="open">Buka file</button>
+            <button type="button" data-action="save">Simpan .fdx</button>
+            <button type="button" data-action="pdf">Export PDF</button>
+          </div>
+        </section>
+        <section class="pane scenes" id="scenes" data-pane="scenes" aria-label="Adegan" hidden>
+          <div class="pane-head scenes-head">Adegan <span id="page-count"></span><button type="button" class="pane-x" aria-label="Tutup panel">✕</button></div>
+          <ol id="scene-list"></ol>
+        </section>
       </aside>
       <main class="desk">
         <div id="paper" class="paper"></div>
       </main>
+      <section id="docview" class="docview" hidden>
+        <div class="docview-head">
+          <input id="doc-title" class="doc-title" aria-label="Nama dokumen" maxlength="60" />
+          <button type="button" id="doc-delete" class="ghost">Hapus</button>
+          <button type="button" id="doc-back" class="primary">Kembali ke naskah</button>
+        </div>
+        <div id="doc-body" class="doc-body"></div>
+      </section>
       <div class="zoombar" role="group" aria-label="Zoom">
         <button type="button" id="zoom-out" aria-label="Perkecil">−</button>
         <button type="button" id="zoom-fit" title="Pas lebar layar" aria-label="Pas lebar layar"><span id="zoom-label"></span></button>
@@ -274,12 +298,7 @@
           </div>
         </details>
 
-        <details class="set-sec">
-          <summary>Halaman judul <small>sampul PDF</small></summary>
-          <p class="note">Halaman pertama PDF: judul di tengah, penulis di bawahnya, kontak di pojok. Isi yang perlu saja; yang kosong tidak dicetak. Ikut tersimpan di .fdx.</p>
-          <div id="set-title-fields" class="fields"></div>
-        </details>
-
+        <p class="note">Halaman judul (sampul PDF) sekarang ada di panel <b>Dokumen</b>.</p>
         <button type="submit" class="primary wide">Simpan pengaturan</button>
       </form>
     </dialog>

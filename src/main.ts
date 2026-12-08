@@ -6,7 +6,7 @@ import './style.css';
 
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
-import { createEditor, relayout, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
+import { createEditor, relayout, runEdit, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
 import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
 import { TableRead, castFor, speechSupported } from './editor/tableread';
@@ -18,12 +18,13 @@ import { active } from './editor/active';
 import { applyTheme, prefs, setPrefs } from './editor/prefs';
 import { initZoom, isPageView } from './editor/zoom';
 import { initCards } from './cards';
+import { initWorkspace } from './workspace';
 import { parseFountain, serializeFountain } from './fountain/fountain';
 import { pickFdx, safeFileName, saveFdx, savePdf, saveText, type FsFileHandle } from './fileio';
 import { paginate, type Layout } from './layout/paginate';
 import { FORMAT_ORDER, PROFILES, specsFor } from './model/elements';
-import { TITLE_FIELD_LABELS, fieldsFromLines, hasTitlePage, titleLines } from './model/titlepage';
-import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script, type TitleFields } from './model/types';
+import { hasTitlePage, titleLines } from './model/titlepage';
+import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
 import { emptyScript, sampleScript } from './sample';
 import {
   SNAPSHOT_EVERY_MS,
@@ -123,6 +124,33 @@ document.querySelectorAll<HTMLButtonElement>('[data-ins]').forEach((b) =>
   }),
 );
 
+// ---------- workspace: rail, panel, documents ----------
+
+const workspace = initWorkspace({
+  script: () => current?.script,
+  title: () => current?.title ?? '',
+  setNotes(notes) {
+    if (!current) return;
+    current.script = { ...currentScript(), notes };
+    scheduleSave();
+  },
+  setTitleFields(fields) {
+    if (!current) return;
+    const s = currentScript();
+    if (JSON.stringify(s.titlePage?.fields ?? {}) === JSON.stringify(fields) && s.titlePage?.edited) return;
+    current.script = { ...s, titlePage: { ...s.titlePage, fields, edited: true } };
+    scheduleSave();
+  },
+  rail(action) {
+    if (action === 'cards') cards.open();
+    else void ACTIONS[action]?.();
+  },
+  backToScript() {
+    if (!typingLocked) view?.focus();
+  },
+  say: (m) => say(m),
+});
+
 // Quick theme switch in the ⋯ menu.
 function markTheme(): void {
   document.querySelectorAll<HTMLButtonElement>('.menu-theme [data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === prefs().theme)));
@@ -165,7 +193,6 @@ const cards = initCards($('#cards'), {
   jump: (i) => view && jumpToParagraph(view, i),
   say: (m) => say(m),
 });
-$('#btn-cards').addEventListener('click', () => (cards.isOpen() ? cards.close() : cards.open()));
 
 // ---------- feedback ----------
 
@@ -262,6 +289,29 @@ function buildToolbar(): void {
   d.addEventListener('pointerdown', (e) => e.preventDefault());
   d.addEventListener('click', () => ACTIONS.dual());
   toolbar.appendChild(d);
+  // Writing tools next to the elements, so nothing common needs the ⋯ menu.
+  const sep = document.createElement('span');
+  sep.className = 'tb-sep';
+  toolbar.appendChild(sep);
+  const tools: [string, string, string, () => void][] = [
+    ['B', 'Tebal (Ctrl+B)', 'tb-b', () => view && runEdit(view, 'bold')],
+    ['I', 'Miring (Ctrl+I)', 'tb-i', () => view && runEdit(view, 'italic')],
+    ['U', 'Garis bawah (Ctrl+U)', 'tb-u', () => view && runEdit(view, 'underline')],
+    ['↶', 'Urungkan (Ctrl+Z)', 'tb-undo', () => view && runEdit(view, 'undo')],
+    ['↷', 'Ulangi (Ctrl+Y)', 'tb-redo', () => view && runEdit(view, 'redo')],
+    ['Cari', 'Cari & ganti (Ctrl+F)', 'tb-find', () => ACTIONS.find()],
+  ];
+  for (const [label, title, cls, fn] of tools) {
+    const t = document.createElement('button');
+    t.type = 'button';
+    t.className = `tb-tool ${cls}`;
+    t.textContent = label;
+    t.title = title;
+    t.setAttribute('aria-label', title);
+    t.addEventListener('pointerdown', (e) => e.preventDefault());
+    t.addEventListener('click', fn);
+    toolbar.appendChild(t);
+  }
 }
 
 function pageOfParagraph(l: Layout): Map<number, number> {
@@ -313,7 +363,7 @@ sceneList.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-para]');
   if (!b || !view) return;
   jumpToParagraph(view, Number(b.dataset.para));
-  document.body.classList.remove('scenes-open');
+  workspace.closeOverlay();
 });
 
 function openInEditor(rec: StoredScript): void {
@@ -340,6 +390,7 @@ function openInEditor(rec: StoredScript): void {
   });
   buildToolbar();
   setStatus('Tersimpan');
+  workspace.reset();
   applyLock();
   if (!typingLocked) view.focus();
 }
@@ -519,8 +570,6 @@ $('#new-form').addEventListener('submit', async (e) => {
   await createAndOpen(emptyScript(title, format));
 });
 
-const TITLE_KEYS = Object.keys(TITLE_FIELD_LABELS) as (keyof TitleFields)[];
-
 function actionSettings(): void {
   if (!current) return;
   const s = current.script;
@@ -544,21 +593,6 @@ function actionSettings(): void {
   $<HTMLInputElement>('#pref-detect').checked = pr.autodetect;
   $<HTMLInputElement>('#pref-typewriter').checked = pr.typewriter;
   document.querySelectorAll<HTMLInputElement>('input[name="pref-theme"]').forEach((r) => (r.checked = r.value === pr.theme));
-  const fields: TitleFields = s.titlePage?.fields ?? (s.titlePage?.lines ? fieldsFromLines(s.titlePage.lines) : { title: current.title });
-  const box = $('#set-title-fields');
-  box.replaceChildren(
-    ...TITLE_KEYS.map((k) => {
-      const label = document.createElement('label');
-      label.textContent = TITLE_FIELD_LABELS[k];
-      const multi = k === 'contact' || k === 'notes';
-      const input = document.createElement(multi ? 'textarea' : 'input') as HTMLInputElement | HTMLTextAreaElement;
-      input.name = k;
-      input.value = fields[k] ?? '';
-      if (multi) (input as HTMLTextAreaElement).rows = 3;
-      label.appendChild(input);
-      return label;
-    }),
-  );
   dlgSettings.showModal();
 }
 
@@ -596,13 +630,6 @@ $('#settings-form').addEventListener('submit', async (e) => {
     typewriter: $<HTMLInputElement>('#pref-typewriter').checked,
     theme: (document.querySelector<HTMLInputElement>('input[name="pref-theme"]:checked')?.value ?? 'system') as 'system' | 'light' | 'dark',
   });
-  const fields: TitleFields = {};
-  for (const k of TITLE_KEYS) {
-    const v = ($('#set-title-fields').querySelector(`[name="${k}"]`) as HTMLInputElement).value.trim();
-    if (v) fields[k] = v;
-  }
-  const before = JSON.stringify(s.titlePage?.fields ?? (s.titlePage?.lines ? fieldsFromLines(s.titlePage.lines) : { title: current.title }));
-  if (JSON.stringify(fields) !== before) s.titlePage = { ...s.titlePage, fields, edited: true };
   current.script = s;
   current.updatedAt = Date.now();
   await putScript(current);
@@ -881,7 +908,7 @@ document.querySelectorAll('dialog').forEach((d) =>
   }),
 );
 $('#btn-menu').addEventListener('click', () => dlgMenu.showModal());
-$('#btn-scenes').addEventListener('click', () => document.body.classList.toggle('scenes-open'));
+$('#btn-scenes').addEventListener('click', () => workspace.toggleDrawer());
 $('#btn-new').addEventListener('click', actionNew);
 
 window.addEventListener('keydown', (e) => {

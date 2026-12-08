@@ -795,6 +795,14 @@ export function jumpToParagraph(view: EditorView, index: number): void {
   view.focus();
 }
 
+/** Toolbar buttons: style and history commands on the editor. */
+export function runEdit(view: EditorView, what: 'bold' | 'italic' | 'underline' | 'undo' | 'redo'): void {
+  const cmd =
+    what === 'bold' ? toggleMark(schema.marks.strong) : what === 'italic' ? toggleMark(schema.marks.em) : what === 'underline' ? toggleMark(schema.marks.underline) : what === 'undo' ? undo : redo;
+  cmd(view.state, view.dispatch);
+  view.focus();
+}
+
 export function toggleDualInView(view: EditorView): boolean {
   const ok = toggleDual(view.state, view.dispatch);
   view.focus();

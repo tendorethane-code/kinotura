@@ -122,6 +122,15 @@ export interface Paragraph {
   card?: SceneCard;
 }
 
+export interface NoteDoc {
+  id: string;
+  title: string;
+  text: string;
+  /** 'private' = the project's private pad (always there, cannot be deleted). */
+  kind?: 'private';
+  updatedAt?: number;
+}
+
 export interface SceneCard {
   title?: string;
   summary?: string;
@@ -156,6 +165,8 @@ export interface Script {
   revisionMode?: { active: boolean; set: number };
   /** Unknown elements at the end of <Content>, after the last paragraph. */
   contentTail?: string[];
+  /** Kinotura-only documents of the project (private notes, character bible…): never in .fdx or the PDF. */
+  notes?: NoteDoc[];
   /**
    * The imported FDX document with an empty <Content>. Everything outside Content (title page,
    * element settings, header/footer...) is kept from here when saving back.
