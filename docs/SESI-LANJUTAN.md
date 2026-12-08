@@ -113,6 +113,10 @@ tokoh/dialog + kursor), B×C 1 K Kursor (batang K = I-beam, lengan amber, dalam 
 cadangan B3. Kelemahan jujur: B×C 2 terbaca "kotak", C3 terlalu rinci di 16px. Menunggu pilihan pemilik.
 **PILIHAN LOGO (2026-12-08):** pemilik pilih **B×C 1 "K Kursor"**, dengan revisi: **lengan amber K dibuat seperti
 tongkat clapper** (bergaris, "keren"). Buat varian itu lalu minta konfirmasi sebelum diterapkan.
+Varian lengan clapper sudah dibuat dan dikirim: `docs/desain/kinotura-logo-k-clapper.png` (sumber `logo-k-clapper.html`):
+K1 Clapper Penuh (dua lengan bergaris, terbuka dari engsel), K2 Clapper Atas (bawah polos), K3 Clapper Lebar (tongkat
+lebih tebal, bingkai tipis), K4 tanpa bingkai. Rekomendasi gw: **K3** untuk ikon app; untuk favicon 16px pakai versi
+lengan polos (logo responsif) karena garis clapper jadi noise di 16px. Menunggu pilihan pemilik.
 **PERMINTAAN BARU pemilik (2026-12-08):** fitur struktur ala Final Draft 13 tapi "versi kita, lebih enak, mudah
 dimengerti, inovatif, terobosan": **Navigator 2.0** (outline langsung di navigator, edit judul scene, statistik
 inklusivitas), **Character Development Tools** (screen time per tokoh, seberapa sering tokoh berinteraksi, suara
