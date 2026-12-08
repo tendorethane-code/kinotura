@@ -91,7 +91,18 @@ Pesan terakhir pemilik (sebelum pemadatan), isinya:
    better setelan default & rapiin dlu?"** → desain belum selesai, pemilik benar.
 6. Meneruskan review GPT/Gemini untuk v0.9.
 
-**Jawaban yang BELUM terkirim ke pemilik** (kirim di awal sesi berikut, singkat):
+**STATUS TERBARU (sesaat sebelum pemadatan kedua):** jawaban di bawah ini SUDAH terkirim (elemen FD, coret,
+desain dulu, blok GPT/Gemini, papan desain). Pemilik menjawab dialog pilihan: **logo, palet, dan huruf
+diputuskan SETELAH pemadatan**, dan bertanya "contoh hurufnya gmna?". Contoh huruf sudah dibuat dan dikirim:
+`docs/desain/kinotura-contoh-huruf.png` (sumber `contoh-huruf.html`: layar Kinotura yang sama dalam Plus
+Jakarta Sans / Inter / Manrope). **Langkah pertama sesi berikut:** kirim ulang `docs/desain/preview.png` dan
+`docs/desain/kinotura-contoh-huruf.png` (SendUserFile), lalu tanya lagi 3 pilihan (logo, palet, huruf)
+lewat AskUserQuestion dengan rekomendasi yang sama, lalu kerjakan Antrean 1.
+Catatan perbandingan huruf (untuk menjawab bila ditanya): Jakarta paling khas (huruf a/g bulat, angka rapat,
+judul tegas); Inter paling lebar dan netral, paling enak dibaca di ukuran kecil; Manrope paling rapat dan
+geometris (muat lebih banyak teks per baris).
+
+**Jawaban yang sudah terkirim ke pemilik** (kirim di awal sesi berikut, singkat):
 - Elemen Final Draft (VERIFIED, panduan FD13 §1.17.1): General, Scene Heading, Action, Character, Dialogue,
   Parenthetical, Transition, Shot, plus elemen buatan sendiri. Kinotura punya semuanya + Lyrics (+ New Act/End
   Act untuk series, SFX/Music untuk radio, Stage Direction untuk teater).
