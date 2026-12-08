@@ -1,14 +1,15 @@
 import { LINES_PER_PAGE } from './elements';
 import type { TitleFields, TitleLine, TitlePage } from './types';
 
+/** In the order they appear on the printed cover: centred block top to bottom, then the bottom-left block. */
 export const TITLE_FIELD_LABELS: Record<keyof TitleFields, string> = {
   title: 'Judul',
   credit: 'Kredit',
   author: 'Penulis',
-  source: 'Berdasarkan (sumber)',
-  draftDate: 'Draf / tanggal',
+  source: 'Berdasarkan',
+  notes: 'Keterangan tambahan',
+  draftDate: 'Versi draf / tanggal',
   contact: 'Kontak',
-  notes: 'Catatan',
 };
 
 const blank = (): TitleLine => ({ text: '', align: 'center' });

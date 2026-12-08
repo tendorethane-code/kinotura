@@ -241,6 +241,10 @@ dibuka turun ke baris sendiri (regresi dari perbaikan judul panjang); (3) Lapora
 GPT: dialog konfirmasi fokus awal ke tombol aman, Esc/backdrop = batal, fokus kembali ke pemicu, uji computed style ikon.
 Gemini: dialog bertumpuk (ask di atas Settings), Enter saat IME di prompt, validasi kosong.
 
+Status 03:00: ✅ Halaman judul: pratinjau dulu lalu kolom sesuai urutan di sampul (Judul, Kredit, Penulis, Berdasarkan,
+Keterangan tambahan, Versi draf/tanggal, Kontak), tidak ada kolom keluar layar (diuji), Kredit jadi chip; ✅ Naskah saya:
+ikon hapus kembali sebaris; ✅ Laporan: tombol CSV berikon, sel kosong disembunyikan di HP; ✅ ask.ts: fokus awal tombol aman
+untuk aksi hapus, fokus kembali ke pemicu. BELUM: lag saat panel PERTAMA kali dibuka (ukur pertama vs berikutnya).
 Status 02:55: ✅ ikon kotak format di tengah (penyebab: aturan lama `.format span` membuat kotak ikon jadi flex kolom;
 diuji: selisih pusat 0,0 px); ✅ dialog sendiri `src/ask.ts` (confirmDialog/promptDialog) menggantikan semua
 confirm()/prompt() (hapus naskah, pulihkan versi, hapus tanda revisi, dokumen baru, hapus dokumen); ✅ kalimat WriterDuet

@@ -201,7 +201,7 @@ export function initWorkspace(host: WorkspaceHost) {
     wrap.className = 'tp-wrap';
     const form = document.createElement('div');
     form.className = 'tp-form';
-    form.innerHTML = '<p class="note">Sampul di halaman pertama PDF. Isi yang perlu saja; yang kosong tidak dicetak. Ikut tersimpan di .fdx (Final Draft membacanya).</p>';
+    form.innerHTML = '<p class="note">Sampul di halaman pertama PDF. Isi yang diperlukan saja; kolom kosong tidak dicetak. Ikut tersimpan di file .fdx dan terbaca di Final Draft.</p>';
     const preview = document.createElement('div');
     preview.className = 'tp-preview';
     preview.setAttribute('aria-label', 'Pratinjau halaman judul');
@@ -232,24 +232,32 @@ export function initWorkspace(host: WorkspaceHost) {
       if (k === 'credit') {
         // A common credit to pick, or one's own words.
         const cur = fields.credit ?? 'Written by';
-        const sel = document.createElement('select');
-        sel.innerHTML = CREDITS.map((c) => `<option>${c}</option>`).join('') + '<option value="">Tulis sendiri…</option>';
+        // Chips instead of the phone's native picker: one tap for a common credit, or one's own words.
+        const sel = document.createElement('div');
+        sel.className = 'chips';
+        sel.setAttribute('role', 'radiogroup');
         const input = document.createElement('input');
         input.name = 'credit';
         input.value = cur;
-        input.placeholder = 'mis. Diadaptasi oleh';
-        const custom = !CREDITS.includes(cur);
-        sel.value = custom ? '' : cur;
-        input.hidden = !custom;
-        sel.addEventListener('change', () => {
-          input.hidden = sel.value !== '';
-          if (sel.value) input.value = sel.value;
-          else {
-            input.value = '';
-            input.focus();
-          }
-          input.dispatchEvent(new Event('input'));
-        });
+        input.placeholder = 'Misalnya: Diadaptasi oleh';
+        input.hidden = CREDITS.includes(cur);
+        const mark = () => sel.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === (input.hidden ? input.value : ''))));
+        for (const c of [...CREDITS, '']) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.v = c;
+          b.setAttribute('role', 'radio');
+          b.textContent = c || 'Tulis sendiri';
+          b.addEventListener('click', () => {
+            input.hidden = c !== '';
+            input.value = c;
+            mark();
+            if (!c) input.focus();
+            input.dispatchEvent(new Event('input'));
+          });
+          sel.appendChild(b);
+        }
+        mark();
         input.addEventListener('input', () => {
           const f = read();
           draw(f);
@@ -278,7 +286,7 @@ export function initWorkspace(host: WorkspaceHost) {
     const box = document.createElement('div');
     box.className = 'tp-box';
     box.appendChild(preview);
-    wrap.append(form, box);
+    wrap.append(box, form);
     docBody.replaceChildren(wrap);
   };
 

@@ -1186,3 +1186,23 @@ dialog.ask-sheet { width: min(400px, calc(100vw - 32px)); border-radius: 18px; }
 .ask-actions .ghost { background: var(--bg); border: 1px solid var(--line); color: var(--ink); }
 .ask-actions .primary { background: var(--accent-grad); border: 1px solid var(--accent-edge); color: var(--accent-ink); }
 .ask-actions .danger-fill { background: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 80%, #000); color: #fff; }
+
+/* Halaman judul: cover preview first, then the fields in cover order; nothing wider than the screen. */
+.tp-wrap { grid-template-columns: minmax(0, 1fr) !important; max-width: 640px; }
+@media (min-width: 900px) { .tp-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 400px) !important; max-width: 1100px; } .tp-wrap .tp-box { order: 2; } }
+.tp-form { min-width: 0; gap: 14px; }
+.tp-form label { min-width: 0; font-weight: 600; font-size: 13.5px; color: var(--ink); }
+.tp-form input, .tp-form textarea { width: 100%; min-width: 0; box-sizing: border-box; font: 400 15px/1.4 var(--ui); padding: 11px 13px; border-radius: 12px; background: var(--bg); }
+.tp-form textarea { resize: vertical; }
+.tp-box { max-width: 420px; width: 100%; margin: 0 auto; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 7px 12px; font: 500 13.5px var(--ui); }
+.chips button[aria-checked='true'] { background: var(--accent-grad); border-color: var(--accent-edge); color: var(--accent-ink); font-weight: 650; }
+
+/* Naskah saya: the open script keeps its delete button on the same row. */
+#script-list li.current .open { grid-column: auto; }
+
+/* Laporan: CSV as a proper secondary button with an icon, clear of the list. */
+#report-csv { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 600 14.5px var(--ui); }
+#report-csv svg { width: 18px; height: 18px; }
+@media (max-width: 640px) { .tp-box { max-width: 280px; } .table-wrap td:empty { display: none; } }

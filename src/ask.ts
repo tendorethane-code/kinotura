@@ -40,12 +40,16 @@ function open(o: AskOptions, input?: { value: string; placeholder?: string }): P
       d.remove();
       resolve(result);
     });
+    // Back to whatever opened the dialog afterwards (keyboard users keep their place).
+    const opener = document.activeElement as HTMLElement | null;
+    d.addEventListener('close', () => opener?.isConnected && opener.focus({ preventScroll: true }));
     document.body.appendChild(d);
     d.showModal();
     if (field) {
       field.focus();
       field.select();
-    } else ok.focus();
+    } else if (o.danger) (d.querySelector('.ask-cancel') as HTMLElement).focus(); // the safe choice first
+    else ok.focus();
   });
 }
 
