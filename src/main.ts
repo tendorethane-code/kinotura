@@ -15,7 +15,7 @@ import { REVISION_SETS, clearRevision } from './model/revisions';
 import { buildReport, formatEighths, reportCsv, type Report } from './reports';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
 import { active } from './editor/active';
-import { applyTheme, applyToolbarPos, isDesktop, prefs, setPrefs, DESKTOP_QUERY } from './editor/prefs';
+import { applyTheme, applyToolbarPos, prefs, setPrefs, DESKTOP_QUERY } from './editor/prefs';
 import { initZoom, isPageView } from './editor/zoom';
 import { initCards } from './cards';
 import { initWorkspace } from './workspace';
@@ -68,6 +68,13 @@ let saveTimer: number | undefined;
 let lastSnapshotAt = 0;
 let dirty = false;
 const handles = new Map<string, FsFileHandle>();
+
+// ---------- icons: every <i data-ic="name"> becomes the app's own SVG icon ----------
+
+function hydrateIcons(root: ParentNode = document): void {
+  root.querySelectorAll<HTMLElement>('i[data-ic]').forEach((el) => (el.outerHTML = icon(el.dataset.ic!)));
+}
+hydrateIcons();
 
 // ---------- page view and zoom ----------
 
@@ -148,8 +155,14 @@ const workspace = initWorkspace({
     scheduleSave();
   },
   rail(action) {
-    if (action === 'cards') cards.open();
-    else void ACTIONS[action]?.();
+    if (action === 'cards') return cards.isOpen() ? cards.close() : cards.open();
+    cards.close();
+    void ACTIONS[action]?.();
+  },
+  closeCards: () => {
+    if (!cards.isOpen()) return false;
+    cards.close();
+    return true;
   },
   backToScript() {
     if (!typingLocked) view?.focus();
@@ -177,7 +190,7 @@ function welcome(): void {
   const phone = matchMedia('(max-width: 640px)').matches;
   dlg.querySelector<HTMLInputElement>(`input[name="welcome-view"][value="${phone ? 'flow' : 'page'}"]`)!.checked = true;
   // On a laptop the page view is always used: no need to ask.
-  dlg.querySelectorAll<HTMLElement>('.welcome-view').forEach((e) => (e.hidden = isDesktop()));
+  dlg.querySelectorAll<HTMLElement>('.welcome-view').forEach((e) => (e.hidden = !phone));
   dlg.querySelectorAll<HTMLInputElement>('input[name="welcome-theme"]').forEach((r) => r.addEventListener('change', () => setPrefs({ theme: r.value as 'system' | 'light' | 'dark' })));
   $('#welcome-go').addEventListener('click', () => {
     const v = dlg.querySelector<HTMLInputElement>('input[name="welcome-view"]:checked')?.value as 'page' | 'flow';
@@ -318,6 +331,8 @@ function buildToolbar(): void {
     btn('tb-tool', 'undo', 'Urungkan', 'Urungkan (Ctrl+Z)', () => view && runEdit(view, 'undo')),
     btn('tb-tool', 'redo', 'Ulangi', 'Ulangi (Ctrl+Y)', () => view && runEdit(view, 'redo')),
     dual,
+    btn('tb-tool', 'caps', 'Kapital', 'Huruf besar untuk teks yang dipilih', () => view && runEdit(view, 'caps')),
+    btn('tb-tool tb-np', 'newpage', 'Hal. baru', 'Paragraf ini mulai di halaman baru', () => view && runEdit(view, 'newpage')),
     btn('tb-tool', 'find', 'Cari', 'Cari & ganti (Ctrl+F)', () => ACTIONS.find()),
     btn('tb-tool tb-rev', 'revision', 'Revisi', 'Mode revisi', () => ACTIONS.revision()),
     btn('tb-tool', 'read', 'Baca', 'Baca naskah dengan suara', () => ACTIONS.read()),
@@ -471,7 +486,6 @@ async function actionSave(): Promise<void> {
 
 const dlgMenu = $<HTMLDialogElement>('#dlg-menu');
 const dlgLibrary = $<HTMLDialogElement>('#dlg-library');
-const dlgPdf = $<HTMLDialogElement>('#dlg-pdf');
 
 function fmtTime(t: number): string {
   return new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -483,7 +497,8 @@ async function renderLibrary(): Promise<void> {
   for (const rec of await listScripts()) {
     const li = document.createElement('li');
     li.className = rec.id === current?.id ? 'current' : '';
-    li.innerHTML = `<button class="open"><strong></strong><small>${fmtTime(rec.updatedAt)}</small></button><button class="ghost danger" aria-label="Hapus">Hapus</button>`;
+    const fmt = PROFILES[rec.script.format ?? 'film'];
+    li.innerHTML = `<button class="open"><span class="lib-ic">${icon(FORMAT_ICON[rec.script.format ?? 'film'])}</span><span class="lib-t"><strong></strong><small>${fmt.label} · ${fmtTime(rec.updatedAt)}</small></span></button><button class="ib danger" aria-label="Hapus" title="Hapus">${icon('trash')}</button>`;
     (li.querySelector('strong') as HTMLElement).textContent = rec.title || 'Tanpa judul';
     li.querySelector('.open')!.addEventListener('click', async () => {
       const fresh = await getScript(rec.id);
@@ -509,7 +524,7 @@ async function renderLibrary(): Promise<void> {
   if (!items.length) snaps.innerHTML = '<li class="empty">Belum ada.</li>';
   for (const s of items) {
     const li = document.createElement('li');
-    li.innerHTML = `<span>${fmtTime(s.at)} · ${s.script.paragraphs.length} paragraf</span><button class="ghost">Pulihkan</button>`;
+    li.innerHTML = `<span class="snap-t">${fmtTime(s.at)} <small>${s.script.paragraphs.length} paragraf</small></span><button class="pill">Pulihkan</button>`;
     li.querySelector('button')!.addEventListener('click', async () => {
       if (!current || !confirm('Pulihkan versi ini? Versi sekarang disimpan dulu ke riwayat.')) return;
       await flushSave();
@@ -531,36 +546,13 @@ async function actionLibrary(): Promise<void> {
   dlgLibrary.showModal();
 }
 
-function renderShares(): void {
-  const list = $('#share-list');
-  list.replaceChildren();
-  const shares = current?.shares ?? [];
-  if (!shares.length) list.innerHTML = '<li class="empty">Belum pernah.</li>';
-  for (const s of [...shares].reverse()) {
-    const li = document.createElement('li');
-    li.textContent = `${s.to} · ${new Date(s.at).toLocaleDateString('id-ID')} · ${s.watermark}`;
-    list.appendChild(li);
-  }
-}
-
-function actionPdf(): void {
-  renderShares();
-  $<HTMLInputElement>('#pdf-numbers').checked = !!current?.script.print?.sceneNumbers;
-  $('#pdf-title-row').hidden = !hasTitlePage(current?.script.titlePage);
-  dlgPdf.showModal();
-}
-
-async function actionFountain(): Promise<void> {
-  if (!current) return;
-  await flushSave();
-  const how = await saveText(serializeFountain(currentScript()), `${safeFileName(current.title)}.fountain`, 'text/plain');
-  if (how !== 'cancelled') say(how === 'shared' ? 'File .fountain dibagikan.' : 'File .fountain diunduh.');
-}
 
 // ---------- new script and settings ----------
 
 const dlgNew = $<HTMLDialogElement>('#dlg-new');
 const dlgSettings = $<HTMLDialogElement>('#dlg-settings');
+
+const FORMAT_ICON: Record<FormatId, string> = { film: 'film', series: 'tv', sitkom: 'sitcom', teater: 'stage', radio: 'radio' };
 
 function renderFormats(container: HTMLElement, name: string, selected: FormatId): void {
   container.replaceChildren(
@@ -568,7 +560,7 @@ function renderFormats(container: HTMLElement, name: string, selected: FormatId)
       const p = PROFILES[id];
       const label = document.createElement('label');
       label.className = 'format';
-      label.innerHTML = `<input type="radio" name="${name}" value="${id}"><span><strong></strong><small></small></span>`;
+      label.innerHTML = `<input type="radio" name="${name}" value="${id}"><span class="fmt-ic">${icon(FORMAT_ICON[id])}</span><span><strong></strong><small></small></span>`;
       (label.querySelector('strong') as HTMLElement).textContent = p.label;
       (label.querySelector('small') as HTMLElement).textContent = p.description;
       (label.querySelector('input') as HTMLInputElement).checked = id === selected;
@@ -607,7 +599,7 @@ function actionSettings(): void {
   $<HTMLInputElement>('#set-repeatcue').checked = s.print?.repeatCue !== false;
   $<HTMLSelectElement>('#set-grid').value = s.print?.grid ?? 'standard';
   $<HTMLSelectElement>('#set-paper').value = s.print?.pageSize ?? 'letter';
-  $<HTMLInputElement>('#set-firstnum').checked = !!s.print?.numberFirstPage;
+  $<HTMLInputElement>('#set-firstnum').checked = s.print?.numberFirstPage !== false;
   $<HTMLSelectElement>('#set-sides').value = s.print?.sceneNumberSides ?? 'both';
   $<HTMLInputElement>('#set-scenestart').value = String(s.print?.sceneNumberStart ?? 1);
   $<HTMLInputElement>('#set-splitdlg').checked = s.print?.splitDialogue !== false;
@@ -667,44 +659,170 @@ $('#settings-form').addEventListener('submit', async (e) => {
   say('Pengaturan disimpan.');
 });
 
-const wmOn = $<HTMLInputElement>('#wm-on');
-wmOn.addEventListener('change', () => ($('#wm-fields').hidden = !wmOn.checked));
 
-$('#pdf-form').addEventListener('submit', async (e) => {
+// ---------- export: quick PDF, or a dialog with format, file name and options ----------
+
+const dlgExport = $<HTMLDialogElement>('#dlg-export');
+const exportPop = $('#export-pop');
+const exportBtn = $<HTMLButtonElement>('#btn-export');
+type ExportType = 'pdf' | 'fdx' | 'fountain';
+const EXT: Record<ExportType, string> = { pdf: '.pdf', fdx: '.fdx', fountain: '.fountain' };
+const exType = () => (document.querySelector<HTMLInputElement>('input[name="ex-type"]:checked')?.value ?? 'pdf') as ExportType;
+
+function setExportPop(open: boolean): void {
+  exportPop.hidden = !open;
+  exportBtn.setAttribute('aria-expanded', String(open));
+}
+exportBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  setExportPop(exportPop.hidden === true);
+});
+document.addEventListener('pointerdown', (e) => {
+  if (!exportPop.hidden && !(e.target as HTMLElement).closest('.export-wrap')) setExportPop(false);
+});
+$('#ex-quick').addEventListener('click', () => {
+  setExportPop(false);
+  void quickPdf();
+});
+$('#ex-more').addEventListener('click', () => {
+  setExportPop(false);
+  openExport('pdf');
+});
+
+function renderShares(): void {
+  const list = $('#share-list');
+  list.replaceChildren();
+  const shares = current?.shares ?? [];
+  if (!shares.length) list.innerHTML = '<li class="empty">Belum pernah.</li>';
+  for (const s of [...shares].reverse()) {
+    const li = document.createElement('li');
+    li.textContent = `${s.to} · ${new Date(s.at).toLocaleDateString('id-ID')} · ${s.watermark}`;
+    list.appendChild(li);
+  }
+}
+
+function syncExportForm(): void {
+  const t = exType();
+  $('#ex-ext').textContent = EXT[t];
+  document.querySelectorAll<HTMLElement>('.ex-opts').forEach((sec) => (sec.hidden = sec.dataset.for !== t));
+  $('#ex-go span').textContent = { pdf: 'Ekspor PDF', fdx: 'Simpan .fdx', fountain: 'Ekspor Fountain' }[t];
+  $('#ex-inplace').hidden = !(t === 'fdx' && current && handles.has(current.id));
+  $('#wm-fields').hidden = !wmOn.checked;
+}
+
+function openExport(type: ExportType): void {
+  if (!current) return;
+  (document.querySelector<HTMLInputElement>(`input[name="ex-type"][value="${type}"]`) as HTMLInputElement).checked = true;
+  $<HTMLInputElement>('#ex-name').value = safeFileName(current.title);
+  const hasTp = hasTitlePage(current.script.titlePage);
+  const exTitle = $<HTMLInputElement>('#ex-title');
+  exTitle.disabled = !hasTp;
+  exTitle.checked = hasTp;
+  $('#ex-title-note').textContent = hasTp ? 'sampul di depan' : 'belum diisi (panel Dokumen → Halaman judul)';
+  const notes = current.script.notes?.filter((n) => n.text.trim()) ?? [];
+  const exNotes = $<HTMLInputElement>('#ex-notes');
+  exNotes.disabled = !notes.length;
+  exNotes.checked = false;
+  $<HTMLInputElement>('#pdf-numbers').checked = !!current.script.print?.sceneNumbers;
+  renderShares();
+  syncExportForm();
+  dlgExport.showModal();
+}
+document.querySelectorAll<HTMLInputElement>('input[name="ex-type"]').forEach((r) => r.addEventListener('change', syncExportForm));
+
+const wmOn = $<HTMLInputElement>('#wm-on');
+wmOn.addEventListener('change', syncExportForm);
+
+async function makePdf(o: { title: boolean; script: boolean; notes: boolean; watermark?: import('./pdf/export').Watermark }): Promise<Uint8Array> {
+  const { layoutToPdf } = await import('./pdf/export');
+  const s = currentScript();
+  const layout = paginate(paras(), { specs: specsFor(s), print: s.print });
+  const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  return layoutToPdf(o.script ? layout : { pages: [], breaks: [] }, {
+    title: current!.title,
+    watermark: o.watermark,
+    print: s.print,
+    date,
+    titlePage: o.title && hasTitlePage(s.titlePage) ? titleLines(s.titlePage) : undefined,
+    notes: o.notes ? (s.notes ?? []).filter((n) => n.text.trim()).map((n) => ({ title: n.title, text: n.text })) : undefined,
+  });
+}
+
+/** One tap: title page + script, no watermark, file named after the script. */
+async function quickPdf(): Promise<void> {
+  if (!current) return;
+  await flushSave();
+  try {
+    const bytes = await makePdf({ title: true, script: true, notes: false });
+    const how = await savePdf(bytes, `${safeFileName(current.title)}.pdf`);
+    if (how !== 'cancelled') say(how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.');
+  } catch (err) {
+    say(`Gagal bikin PDF: ${(err as Error).message}`, 6000);
+  }
+}
+
+$('#export-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!current) return;
   await flushSave();
-  const text = $<HTMLInputElement>('#wm-text').value.trim();
-  const to = $<HTMLInputElement>('#wm-to').value.trim();
-  const opacity = Number($<HTMLInputElement>('#wm-opacity').value) / 100;
-  const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-  const style = $<HTMLSelectElement>('#wm-style').value as 'pattern' | 'center' | 'both';
-  const watermark = wmOn.checked && text ? { text, recipient: to || undefined, date, opacity, style } : undefined;
-  const numbers = $<HTMLInputElement>('#pdf-numbers').checked;
-  if (numbers !== !!current.script.print?.sceneNumbers) {
-    current.script.print = { ...current.script.print, sceneNumbers: numbers };
-    setActivePrint(current.script.print);
-    relayout();
-    dirty = true;
-  }
+  const t = exType();
+  const name = safeFileName($<HTMLInputElement>('#ex-name').value || current.title);
   try {
-    const { layoutToPdf } = await import('./pdf/export');
-    const s = currentScript();
-    const layout = paginate(paras(), { specs: specsFor(s), print: s.print });
-    const withTitle = $<HTMLInputElement>('#pdf-title').checked && hasTitlePage(s.titlePage);
-    const bytes = await layoutToPdf(layout, { title: current.title, watermark, print: s.print, date, titlePage: withTitle ? titleLines(s.titlePage) : undefined });
-    const base = safeFileName(current.title);
-    const how = await savePdf(bytes, watermark && to ? `${base} - untuk ${safeFileName(to)}.pdf` : `${base}.pdf`);
+    if (t === 'fdx') {
+      const xml = serializeFdx(currentScript());
+      const res = await saveFdx(xml, `${name}.fdx`, handles.get(current.id));
+      if (res.handle) handles.set(current.id, res.handle);
+      const msg = { 'in-place': `Tersimpan ke ${res.handle?.name ?? 'file'}.`, shared: 'File .fdx dibagikan.', downloaded: 'File .fdx diunduh.', cancelled: '' }[res.how];
+      if (res.how === 'cancelled') return;
+      dlgExport.close();
+      if (msg) say(msg);
+      return;
+    }
+    if (t === 'fountain') {
+      const s = currentScript();
+      const text = serializeFountain($<HTMLInputElement>('#ex-ftitle').checked ? s : { ...s, titlePage: undefined });
+      const how = await saveText(text, `${name}.fountain`, 'text/plain');
+      if (how === 'cancelled') return;
+      dlgExport.close();
+      say(how === 'shared' ? 'File .fountain dibagikan.' : 'File .fountain diunduh.');
+      return;
+    }
+    const numbers = $<HTMLInputElement>('#pdf-numbers').checked;
+    if (numbers !== !!current.script.print?.sceneNumbers) {
+      current.script.print = { ...current.script.print, sceneNumbers: numbers };
+      setActivePrint(current.script.print);
+      relayout();
+      dirty = true;
+    }
+    const text = $<HTMLInputElement>('#wm-text').value.trim();
+    const to = $<HTMLInputElement>('#wm-to').value.trim();
+    const watermark =
+      wmOn.checked && text
+        ? {
+            text,
+            recipient: to || undefined,
+            date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+            opacity: Number($<HTMLInputElement>('#wm-opacity').value) / 100,
+            style: $<HTMLSelectElement>('#wm-style').value as 'pattern' | 'center' | 'both',
+          }
+        : undefined;
+    const o = { title: $<HTMLInputElement>('#ex-title').checked, script: $<HTMLInputElement>('#ex-script').checked, notes: $<HTMLInputElement>('#ex-notes').checked, watermark };
+    if (!o.title && !o.script && !o.notes) {
+      say('Pilih minimal satu isi: halaman judul, naskah, atau catatan.');
+      return;
+    }
+    const bytes = await makePdf(o);
+    const how = await savePdf(bytes, watermark && to ? `${name} - untuk ${safeFileName(to)}.pdf` : `${name}.pdf`);
     if (how === 'cancelled') return;
     if (watermark && to) {
       current.shares = [...(current.shares ?? []), { to, at: new Date().toISOString(), watermark: text }];
       dirty = true;
       await flushSave();
     }
-    dlgPdf.close();
+    dlgExport.close();
     say(how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.');
   } catch (err) {
-    say(`Gagal bikin PDF: ${(err as Error).message}`, 6000);
+    say(`Gagal ekspor: ${(err as Error).message}`, 6000);
   }
 });
 
@@ -855,7 +973,14 @@ $('#read-play').addEventListener('click', () => {
   const from = view.state.selection.$from.index(0);
   reader.start(paras(), from, castFor(paras()));
 });
-$('#read-pause').addEventListener('click', () => (speechSynthesis.paused ? reader.resume() : reader.pause()));
+$('#read-pause').addEventListener('click', () => {
+  const resume = speechSynthesis.paused;
+  if (resume) reader.resume();
+  else reader.pause();
+  const b = $('#read-pause');
+  b.innerHTML = icon(resume ? 'pause' : 'play');
+  b.setAttribute('aria-label', resume ? 'Jeda' : 'Lanjut');
+});
 $('#read-stop').addEventListener('click', () => reader.stop());
 $('#read-close').addEventListener('click', () => {
   reader.stop();
@@ -866,13 +991,13 @@ $<HTMLInputElement>('#read-rate').addEventListener('input', (e) => reader.setRat
 // ---------- revision mode ----------
 
 const dlgRevision = $<HTMLDialogElement>('#dlg-revision');
-$<HTMLSelectElement>('#rev-set').innerHTML = REVISION_SETS.map((r) => `<option value="${r.id}">${r.id}. ${r.label}</option>`).join('');
+$('#rev-set').innerHTML = REVISION_SETS.map((r) => `<label class="rev-chip" style="--c:${r.color}"><input type="radio" name="rev-set" value="${r.id}" /><span class="dot"></span>${r.id}. ${r.label}</label>`).join('');
 
 function actionRevision(): void {
   if (!current) return;
   const rm = current.script.revisionMode ?? { active: false, set: 1 };
   $<HTMLInputElement>('#rev-active').checked = rm.active;
-  $<HTMLSelectElement>('#rev-set').value = String(rm.set);
+  document.querySelectorAll<HTMLInputElement>('input[name="rev-set"]').forEach((r) => (r.checked = Number(r.value) === rm.set));
   const n = paras().filter((p) => p.revision).length;
   $('#rev-count').textContent = n ? `${n} paragraf bertanda revisi.` : 'Belum ada paragraf bertanda revisi.';
   dlgRevision.showModal();
@@ -881,7 +1006,7 @@ function actionRevision(): void {
 $('#revision-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!current) return;
-  const rm = { active: $<HTMLInputElement>('#rev-active').checked, set: Number($<HTMLSelectElement>('#rev-set').value) };
+  const rm = { active: $<HTMLInputElement>('#rev-active').checked, set: Number(document.querySelector<HTMLInputElement>('input[name="rev-set"]:checked')?.value ?? 1) };
   current.script = { ...currentScript(), revisionMode: rm };
   setRevisionMode(rm);
   dirty = true;
@@ -916,11 +1041,12 @@ const ACTIONS: Record<string, () => unknown> = {
   library: actionLibrary,
   new: actionNew,
   open: actionOpen,
-  save: actionSave,
-  fountain: actionFountain,
+  save: () => openExport('fdx'),
+  fountain: () => openExport('fountain'),
   settings: actionSettings,
-  pdf: actionPdf,
-};
+  pdf: () => openExport('pdf'),
+  export: () => openExport('pdf'),
+}; 
 
 document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) =>
   b.addEventListener('click', () => {
@@ -974,7 +1100,7 @@ async function start(): Promise<void> {
   if (persisted !== true) {
     const note = $('#persist-note');
     note.hidden = false;
-    note.textContent = 'Browser belum menjamin penyimpanan permanen di perangkat ini. Rajin-rajin “Simpan .fdx” sebagai cadangan.';
+    note.textContent = 'Browser belum menjamin penyimpanan permanen di perangkat ini. Rajin-rajin ekspor ke .fdx (tombol Ekspor) sebagai cadangan.';
   }
   const all = await listScripts();
   const last = localStorage.getItem(LAST_KEY);

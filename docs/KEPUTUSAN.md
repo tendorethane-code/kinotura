@@ -38,6 +38,10 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 30 | Toolbar: ikon + nama, grup Elemen dan Alat; bila tak muat, satu grup dengan tombol tukar (pola WriterDuet). Letak toolbar bisa dipilih (Otomatis/Atas/Bawah) untuk perangkat hibrida | Pemilik + review GPT/Gemini |
 | 31 | Nomor di halaman pertama naskah: bawaan mati (Final Draft: header tidak tampil di halaman pertama, FD13 User Guide); halaman judul tidak dihitung | VERIFIED dari panduan FD13 |
 | 32 | Sync antar perangkat lewat **Google Drive milik pemilik** (login Google, file proyek di Drive pemilik), bukan server Kinotura | Pilihan pemilik 8 Des 2026. Gratis, data milik pemilik. Butuh proyek Google Cloud + OAuth client yang dibuat pemilik (Claude memandu). Kuota/izin scope belum dicek: UNVERIFIED |
+| 33 | Ekspor terpadu: tombol Ekspor (PDF cepat = halaman judul + naskah; Ekspor… = jenis file, nama file, opsi per jenis). Catatan boleh ikut PDF **hanya bila dicentang** (bawaan mati); tidak pernah ke .fdx | Permintaan pemilik 8 Des 2026 (mengubah "catatan tidak pernah di PDF") |
+| 34 | Nomor di halaman pertama naskah bawaan **nyala** (pemilik); bisa dimatikan ala Final Draft | Pilihan pemilik, mengganti keputusan 31 |
+| 35 | Tampilan alir hanya di HP; iPad dan laptop selalu halaman | Usul Claude, setelah pemilik bingung dengan pita "Halaman 2" di iPad |
+| 36 | Semua ikon digambar sendiri (src/icons.ts), tanpa emoji/simbol huruf | Permintaan pemilik |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

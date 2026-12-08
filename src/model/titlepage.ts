@@ -3,7 +3,7 @@ import type { TitleFields, TitleLine, TitlePage } from './types';
 
 export const TITLE_FIELD_LABELS: Record<keyof TitleFields, string> = {
   title: 'Judul',
-  credit: 'Kredit (mis. "ditulis oleh")',
+  credit: 'Kredit',
   author: 'Penulis',
   source: 'Berdasarkan (sumber)',
   draftDate: 'Draf / tanggal',

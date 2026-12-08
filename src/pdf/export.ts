@@ -27,6 +27,13 @@ export interface PdfOptions {
   print?: PrintSettings;
   /** Date printed for {DATE}. */
   date?: string;
+  /** Kinotura notes printed after the script, each from a new page (only when the writer asks). */
+  notes?: { title: string; text: string }[];
+}
+
+/** The page number printed on script page idx (0-based), or null. Page 1 is numbered unless turned off. */
+export function pageLabel(idx: number, print: PrintSettings = {}): string | null {
+  return idx > 0 || print.numberFirstPage !== false ? `${idx + 1}.` : null;
 }
 
 const PT = 72;
@@ -160,8 +167,8 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     if (print.header?.trim()) centered(p, fill(print.header, idx + 1), h - PAGE.numberTopIn * PT - SIZE);
     if (print.footer?.trim()) centered(p, fill(print.footer, idx + 1), 0.62 * PT);
 
-    if (idx > 0 || print.numberFirstPage) {
-      const label = `${idx + 1}.`;
+    const label = pageLabel(idx, print);
+    if (label) {
       p.drawText(label, {
         x: PAGE.numberRightIn * PT - fonts.regular.widthOfTextAtSize(label, SIZE),
         y: h - PAGE.numberTopIn * PT - SIZE,
@@ -200,7 +207,41 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     });
   });
 
+  if (opts.notes?.length) drawNotes(pdf, fonts, opts.notes, w, h, paper.lines, wm);
   return pdf.save();
+}
+
+/** Notes after the script: title in bold, text wrapped at 60 characters (the action width). */
+function drawNotes(pdf: PDFDocument, fonts: Fonts, notes: { title: string; text: string }[], w: number, h: number, maxLines: number, wm?: Watermark): void {
+  const width = 60;
+  for (const note of notes) {
+    const lines: { text: string; bold?: boolean }[] = [{ text: note.title.toUpperCase(), bold: true }, { text: '' }];
+    for (const para of note.text.split('\n')) {
+      if (!para.trim()) {
+        lines.push({ text: '' });
+        continue;
+      }
+      let rest = para;
+      while (rest.length > width) {
+        let cut = rest.lastIndexOf(' ', width);
+        if (cut <= 0) cut = width;
+        lines.push({ text: rest.slice(0, cut) });
+        rest = rest.slice(cut).trimStart();
+      }
+      lines.push({ text: rest });
+    }
+    let page: PDFPage | undefined;
+    let i = 0;
+    for (const l of lines) {
+      if (!page || i >= maxLines) {
+        page = pdf.addPage([w, h]);
+        if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h);
+        i = 0;
+      }
+      if (l.text) drawSpans(page, fonts, [{ text: l.text, bold: l.bold }], 1.5, baseline(i, h));
+      i += 1;
+    }
+  }
 }
 
 function drawWatermark(p: PDFPage, font: PDFFont, wm: Watermark, w: number, h: number): void {

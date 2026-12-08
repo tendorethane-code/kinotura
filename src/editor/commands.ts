@@ -186,3 +186,44 @@ export const toggleDual: Command = (state, dispatch) => {
   }
   return true;
 };
+
+/** The selected text in capitals (styles kept). With no selection: the word at the cursor. */
+export const upperCaseSelection: Command = (state, dispatch) => {
+  let { from, to } = state.selection;
+  if (from === to) {
+    const $p = state.selection.$from;
+    const text = $p.parent.textContent;
+    let a = $p.parentOffset;
+    let b = a;
+    while (a > 0 && /\S/.test(text[a - 1])) a--;
+    while (b < text.length && /\S/.test(text[b])) b++;
+    if (a === b) return false;
+    from = $p.start() + a;
+    to = $p.start() + b;
+  }
+  const tr = state.tr;
+  state.doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isText) return;
+    const a = Math.max(from, pos);
+    const b = Math.min(to, pos + node.nodeSize);
+    const slice = node.text!.slice(a - pos, b - pos);
+    const up = slice.toUpperCase();
+    // Same length only (ß → SS would move every position after it): keep such characters as they are.
+    const safe = up.length === slice.length ? up : [...slice].map((c) => (c.toUpperCase().length === 1 ? c.toUpperCase() : c)).join('');
+    if (safe !== slice) tr.replaceWith(a, b, state.schema.text(safe, node.marks));
+  });
+  if (!tr.docChanged) return false;
+  if (dispatch) dispatch(tr);
+  return true;
+};
+
+/** Final Draft "Starts New Page" on the paragraph at the cursor (on/off). */
+export const toggleNewPage: Command = (state, dispatch) => {
+  const { node, start } = currentPara(state);
+  const attrs = { ...(node.attrs.extraAttrs ?? {}) } as Record<string, string>;
+  const on = attrs.StartsNewPage?.toLowerCase() === 'yes';
+  if (on) delete attrs.StartsNewPage;
+  else attrs.StartsNewPage = 'Yes';
+  if (dispatch) dispatch(state.tr.setNodeMarkup(start, undefined, { ...node.attrs, extraAttrs: Object.keys(attrs).length ? attrs : null }));
+  return true;
+};

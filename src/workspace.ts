@@ -13,6 +13,8 @@ export interface WorkspaceHost {
   setNotes(notes: NoteDoc[]): void;
   setTitleFields(fields: TitleFields): void;
   rail(action: 'cards' | 'report' | 'settings'): void;
+  /** Close the scene cards (they cover the page) when another panel is chosen; true if they were open. */
+  closeCards(): boolean;
   /** The script editor is shown again (focus it). */
   backToScript(): void;
   say(msg: string): void;
@@ -64,7 +66,11 @@ export function initWorkspace(host: WorkspaceHost) {
     applyPane();
   };
   document.querySelectorAll<HTMLButtonElement>('.rail [data-pane]').forEach((b) =>
-    b.addEventListener('click', () => setPane(pane === b.dataset.pane ? null : (b.dataset.pane as Pane))),
+    b.addEventListener('click', () => {
+      // Coming back from the cards: show this panel, do not toggle it away.
+      const fromCards = host.closeCards();
+      setPane(pane === b.dataset.pane && !fromCards ? null : (b.dataset.pane as Pane));
+    }),
   );
   document.querySelectorAll<HTMLButtonElement>('.rail [data-rail]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -127,6 +133,7 @@ export function initWorkspace(host: WorkspaceHost) {
   });
 
   const show = (id: string) => {
+    host.closeCards();
     openDoc = id;
     renderDocs();
     if (phone()) setPane(null);
@@ -215,9 +222,41 @@ export function initWorkspace(host: WorkspaceHost) {
         }),
       );
     };
+    const CREDITS = ['Written by', 'Screenplay by', 'Teleplay by', 'Story by', 'Ditulis oleh', 'Skenario oleh', 'Naskah oleh'];
     for (const k of TITLE_KEYS) {
       const label = document.createElement('label');
       label.textContent = TITLE_FIELD_LABELS[k];
+      if (k === 'credit') {
+        // A common credit to pick, or one's own words.
+        const cur = fields.credit ?? 'Written by';
+        const sel = document.createElement('select');
+        sel.innerHTML = CREDITS.map((c) => `<option>${c}</option>`).join('') + '<option value="">Tulis sendiri…</option>';
+        const input = document.createElement('input');
+        input.name = 'credit';
+        input.value = cur;
+        input.placeholder = 'mis. Diadaptasi oleh';
+        const custom = !CREDITS.includes(cur);
+        sel.value = custom ? '' : cur;
+        input.hidden = !custom;
+        sel.addEventListener('change', () => {
+          input.hidden = sel.value !== '';
+          if (sel.value) input.value = sel.value;
+          else {
+            input.value = '';
+            input.focus();
+          }
+          input.dispatchEvent(new Event('input'));
+        });
+        input.addEventListener('input', () => {
+          const f = read();
+          draw(f);
+          window.clearTimeout(titleTimer);
+          titleTimer = window.setTimeout(() => host.setTitleFields(f), 400);
+        });
+        label.append(sel, input);
+        form.appendChild(label);
+        continue;
+      }
       const multi = k === 'contact' || k === 'notes';
       const input = document.createElement(multi ? 'textarea' : 'input') as HTMLInputElement | HTMLTextAreaElement;
       input.name = k;
@@ -232,8 +271,11 @@ export function initWorkspace(host: WorkspaceHost) {
       label.appendChild(input);
       form.appendChild(label);
     }
-    draw(fields);
-    wrap.append(form, preview);
+    draw({ ...fields, credit: fields.credit ?? 'Written by' });
+    const box = document.createElement('div');
+    box.className = 'tp-box';
+    box.appendChild(preview);
+    wrap.append(form, box);
     docBody.replaceChildren(wrap);
   };
 

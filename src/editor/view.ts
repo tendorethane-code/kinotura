@@ -8,7 +8,7 @@ import { paginate, type Layout, type Line } from '../layout/paginate';
 import { paperOf } from '../model/elements';
 import { newId, type ElementType, type Script } from '../model/types';
 import { active, elementCss, setActiveScript } from './active';
-import { autoDetect, enterCommand, setElement, tabCommand, toggleDual } from './commands';
+import { autoDetect, enterCommand, setElement, tabCommand, toggleDual, toggleNewPage, upperCaseSelection } from './commands';
 import { prefs } from './prefs';
 import { suggestPlugin } from './suggest-plugin';
 import { findAll } from './find';
@@ -154,7 +154,7 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
           }
         }
         view.dispatch(view.state.tr.setMeta(pagesKey, DecorationSet.create(doc, decos)).setMeta('addToHistory', false));
-        view.dom.closest('.paper')?.classList.toggle('number-first', !!pr.numberFirstPage);
+        view.dom.closest('.paper')?.classList.toggle('number-first', pr.numberFirstPage !== false);
         cb.onLayout(layout);
       };
       let worker = layoutWorker();
@@ -796,7 +796,12 @@ export function jumpToParagraph(view: EditorView, index: number): void {
 }
 
 /** Toolbar buttons: style and history commands on the editor. */
-export function runEdit(view: EditorView, what: 'bold' | 'italic' | 'underline' | 'undo' | 'redo'): void {
+export function runEdit(view: EditorView, what: 'bold' | 'italic' | 'underline' | 'undo' | 'redo' | 'caps' | 'newpage'): void {
+  if (what === 'caps' || what === 'newpage') {
+    (what === 'caps' ? upperCaseSelection : toggleNewPage)(view.state, view.dispatch);
+    view.focus();
+    return;
+  }
   const cmd =
     what === 'bold' ? toggleMark(schema.marks.strong) : what === 'italic' ? toggleMark(schema.marks.em) : what === 'underline' ? toggleMark(schema.marks.underline) : what === 'undo' ? undo : redo;
   cmd(view.state, view.dispatch);

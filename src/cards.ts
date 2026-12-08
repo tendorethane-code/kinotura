@@ -5,6 +5,7 @@
 import type { EditorView } from 'prosemirror-view';
 import type { Layout } from './layout/paginate';
 import { moveScene, setSceneCard } from './editor/scenes';
+import { icon } from './icons';
 import { buildReport, formatEighths } from './reports';
 import { paragraphText, type Paragraph, type PrintSettings, type SceneCard } from './model/types';
 
@@ -58,10 +59,10 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
       if (card.color) el.style.setProperty('--card', card.color);
       el.innerHTML = `
         <header>
-          <button type="button" class="card-drag" aria-label="Seret untuk memindah adegan" title="Seret untuk memindah">⠿</button>
+          <button type="button" class="card-drag" aria-label="Seret untuk memindah adegan" title="Seret untuk memindah">${icon('drag')}</button>
           <span class="card-no"></span>
           <button type="button" class="card-head" title="Buka adegan ini di naskah"></button>
-          <button type="button" class="card-more" aria-label="Pilihan kartu" title="Warna, pindah">⋯</button>
+          <button type="button" class="card-more" aria-label="Pilihan kartu" title="Warna, pindah">${icon('more')}</button>
         </header>
         <input class="card-title" placeholder="+ judul kartu" maxlength="80" aria-label="Judul kartu" />
         <textarea class="card-sum" rows="3" aria-label="Ringkasan adegan"></textarea>
@@ -87,8 +88,8 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
     m.className = 'card-menu';
     m.innerHTML =
       `<div class="card-colors">${CARD_COLORS.map((c) => `<button type="button" data-color="${c.color}" style="--c:${c.color}" aria-label="${c.label}" title="${c.label}" ${card.color === c.color ? 'aria-pressed="true"' : ''}></button>`).join('')}` +
-      `<button type="button" data-color="" class="no-color" aria-label="Tanpa warna" title="Tanpa warna">∅</button></div>` +
-      `<div class="card-moves"><button type="button" data-move="-1" ${k === 0 ? 'disabled' : ''}>↑ Naik</button><button type="button" data-move="1" ${k === n - 1 ? 'disabled' : ''}>↓ Turun</button></div>`;
+      `<button type="button" data-color="" class="no-color" aria-label="Tanpa warna" title="Tanpa warna">${icon('close')}</button></div>` +
+      `<div class="card-moves"><button type="button" data-move="-1" ${k === 0 ? 'disabled' : ''}>${icon('up')} Naik</button><button type="button" data-move="1" ${k === n - 1 ? 'disabled' : ''}>${icon('down')} Turun</button></div>`;
     return m;
   };
 
@@ -217,13 +218,16 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
   grid.addEventListener('pointerup', endDrag);
   grid.addEventListener('pointercancel', endDrag);
 
+  const railBtn = () => document.querySelector('.rail [data-rail="cards"]');
   const open = () => {
     menuFor = null;
+    railBtn()?.setAttribute('aria-pressed', 'true');
     root.hidden = false;
     document.body.classList.add('cards-open');
     render();
   };
   function close() {
+    railBtn()?.setAttribute('aria-pressed', 'false');
     root.hidden = true;
     document.body.classList.remove('cards-open');
     host.view()?.focus();

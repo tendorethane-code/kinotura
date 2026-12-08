@@ -13,22 +13,19 @@
   </head>
   <body>
     <header class="topbar">
-      <button id="btn-scenes" class="icon-btn" aria-label="Panel: dokumen, adegan, kartu" title="Panel">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
-      </button>
+      <button id="btn-scenes" class="icon-btn" aria-label="Panel: dokumen, adegan, kartu" title="Panel"><i data-ic="menu"></i></button>
       <span class="brand">Kinotura</span>
       <input id="title" class="title" aria-label="Judul naskah" spellcheck="false" />
       <span id="status" class="status" aria-live="polite"></span>
-      <button id="btn-view" class="icon-btn" aria-label="Tampilan halaman" title="Tampilan: halaman / alir" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /><path d="M10 12h5M10 15h5M10 18h3" /></svg>
-      </button>
-      <nav class="actions" aria-label="Aksi">
-        <button data-action="save">Simpan .fdx</button>
-        <button data-action="pdf" class="primary">PDF</button>
-      </nav>
-      <button id="btn-menu" class="icon-btn menu-btn" aria-label="Menu" title="Menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
-      </button>
+      <button id="btn-view" class="icon-btn" aria-label="Tampilan halaman" title="Tampilan: halaman / alir" aria-pressed="false"><i data-ic="view"></i></button>
+      <div class="export-wrap">
+        <button id="btn-export" class="export-btn" aria-haspopup="menu" aria-expanded="false" title="Ekspor: PDF, Final Draft, Fountain"><i data-ic="export"></i><span>Ekspor</span></button>
+        <div id="export-pop" class="export-pop" role="menu" hidden>
+          <button type="button" role="menuitem" id="ex-quick"><i data-ic="bolt"></i><span><b>PDF cepat</b><small>halaman judul + naskah, langsung jadi</small></span></button>
+          <button type="button" role="menuitem" id="ex-more"><i data-ic="export"></i><span><b>Ekspor…</b><small>pilih format, nama file, isi, watermark</small></span></button>
+        </div>
+      </div>
+      <button id="btn-menu" class="icon-btn menu-btn" aria-label="Menu" title="Menu"><i data-ic="more"></i></button>
     </header>
 
     <div class="layout">
@@ -41,20 +38,18 @@
       </nav>
       <aside id="panel" class="panel" aria-label="Panel">
         <section class="pane" data-pane="docs" hidden>
-          <div class="pane-head"><span id="proj-name"></span><button type="button" class="pane-x" aria-label="Tutup panel">✕</button></div>
+          <div class="pane-head"><span id="proj-name"></span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
           <ul id="doc-list" class="doc-list"></ul>
           <button type="button" id="doc-add" class="doc-add">+ Tambah dokumen</button>
           <p class="note pane-note">Catatan &amp; dokumen tambahan cuma ada di Kinotura: nggak ikut dicetak di PDF dan nggak masuk .fdx.</p>
           <div class="pane-foot">
             <button type="button" data-action="library">Naskah saya</button>
             <button type="button" data-action="new">Naskah baru</button>
-            <button type="button" data-action="open">Buka file</button>
-            <button type="button" data-action="save">Simpan .fdx</button>
-            <button type="button" data-action="pdf">Export PDF</button>
+            <button type="button" data-action="open">Buka / impor file</button>
           </div>
         </section>
         <section class="pane scenes" id="scenes" data-pane="scenes" aria-label="Adegan" hidden>
-          <div class="pane-head scenes-head">Adegan <span id="page-count"></span><button type="button" class="pane-x" aria-label="Tutup panel">✕</button></div>
+          <div class="pane-head scenes-head">Adegan <span id="page-count"></span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
           <ol id="scene-list"></ol>
         </section>
       </aside>
@@ -82,32 +77,38 @@
     <section id="cards" class="cards" aria-label="Kartu adegan" hidden>
       <div class="cards-head">
         <h2>Kartu adegan <span class="cards-count"></span></h2>
-        <p class="note">Seret ⠿ untuk mengurutkan. Ketuk judul untuk membuka adegannya.</p>
-        <button type="button" class="cards-close ghost">Tutup</button>
+        <p class="note">Seret pegangan di kiri kartu untuk mengurutkan. Ketuk judul untuk membuka adegannya.</p>
+        <button type="button" class="cards-close ib" aria-label="Tutup kartu"><i data-ic="close"></i></button>
       </div>
       <div class="cards-scroll"><div class="cards-grid"></div></div>
     </section>
 
-    <div id="findbar" class="floatbar" hidden>
-      <input id="find-q" placeholder="Cari" aria-label="Cari" />
-      <input id="find-r" placeholder="Ganti dengan" aria-label="Ganti dengan" />
-      <label class="mini"><input type="checkbox" id="find-case" /> Aa</label>
-      <span id="find-count" class="count"></span>
-      <button data-find="prev" title="Sebelumnya">↑</button>
-      <button data-find="next" title="Berikutnya">↓</button>
-      <button data-find="one">Ganti</button>
-      <button data-find="all">Semua</button>
-      <button data-find="close" class="ghost" aria-label="Tutup">✕</button>
+    <div id="findbar" class="floatbar findbar" hidden>
+      <div class="fb-row">
+        <span class="fb-ic"><i data-ic="find"></i></span>
+        <input id="find-q" placeholder="Cari di naskah" aria-label="Cari" />
+        <span id="find-count" class="count"></span>
+        <button data-find="prev" class="ib" title="Sebelumnya" aria-label="Sebelumnya"><i data-ic="up"></i></button>
+        <button data-find="next" class="ib" title="Berikutnya" aria-label="Berikutnya"><i data-ic="down"></i></button>
+        <button data-find="close" class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
+      </div>
+      <div class="fb-row">
+        <span class="fb-ic"><i data-ic="swap"></i></span>
+        <input id="find-r" placeholder="Ganti dengan" aria-label="Ganti dengan" />
+        <label class="mini" title="Huruf besar/kecil dibedakan"><input type="checkbox" id="find-case" /> Aa</label>
+        <button data-find="one" class="pill">Ganti</button>
+        <button data-find="all" class="pill">Semua</button>
+      </div>
     </div>
 
-    <div id="readbar" class="floatbar" hidden>
-      <button id="read-play" class="primary">▶ Baca dari kursor</button>
-      <button id="read-pause">⏸</button>
-      <button id="read-stop">■</button>
-      <label class="mini">Cepat <input id="read-rate" type="range" min="6" max="16" value="10" /></label>
+    <div id="readbar" class="floatbar readbar" hidden>
+      <button id="read-play" class="rb-main"><i data-ic="play"></i><span>Baca dari kursor</span></button>
+      <button id="read-pause" class="ib" aria-label="Jeda / lanjut" title="Jeda / lanjut"><i data-ic="pause"></i></button>
+      <button id="read-stop" class="ib" aria-label="Berhenti" title="Berhenti"><i data-ic="stop"></i></button>
+      <label class="rb-rate">Kecepatan <input id="read-rate" type="range" min="6" max="16" value="10" /></label>
       <label class="mini"><input type="checkbox" id="read-actions" checked /> Aksi</label>
       <label class="mini"><input type="checkbox" id="read-headings" /> Judul adegan</label>
-      <button id="read-close" class="ghost" aria-label="Tutup">✕</button>
+      <button id="read-close" class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
     </div>
 
     <nav id="toolbar" class="toolbar" aria-label="Elemen naskah"></nav>
@@ -125,9 +126,7 @@
           <button data-action="library"><b>Naskah saya</b><small>daftar & riwayat</small></button>
           <button data-action="new"><b>Naskah baru</b><small>film, series, teater…</small></button>
           <button data-action="open"><b>Buka file</b><small>.fdx / .fountain</small></button>
-          <button data-action="save"><b>Simpan .fdx</b><small>untuk Final Draft</small></button>
-          <button data-action="pdf"><b>Export PDF</b><small>dengan watermark</small></button>
-          <button data-action="fountain"><b>Ekspor Fountain</b><small>teks biasa</small></button>
+          <button data-action="export"><b>Ekspor…</b><small>PDF, Final Draft, Fountain</small></button>
         </div>
         <h4>Lainnya</h4>
         <div class="menu-grid">
@@ -143,7 +142,7 @@
     <dialog id="dlg-welcome" class="sheet">
       <div class="sheet-body welcome">
         <h2>Selamat datang di Kinotura</h2>
-        <p class="note">Aplikasi nulis naskah gratis. Pilih dulu yang nyaman buat matamu; bisa diganti kapan saja di menu ⋯.</p>
+        <p class="note">Aplikasi nulis naskah gratis. Pilih dulu yang nyaman buat matamu; bisa diganti kapan saja di menu titik tiga (kanan atas).</p>
         <h3>Tema</h3>
         <div class="theme-pick big" role="radiogroup" aria-label="Tema">
           <label class="theme-opt"><input type="radio" name="welcome-theme" value="light" /><span class="sw sw-light"></span>Terang</label>
@@ -163,42 +162,72 @@
       <div class="sheet-body">
         <div class="sheet-head">
           <h2>Naskah saya</h2>
-          <button data-close class="ghost">Tutup</button>
+          <button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
         </div>
         <p id="persist-note" class="note" hidden></p>
-        <button id="btn-new" class="primary wide">+ Naskah baru</button>
+        <button id="btn-new" class="primary wide"><i data-ic="plus"></i> Naskah baru</button>
         <ul id="script-list" class="list"></ul>
-        <h3>Riwayat naskah ini</h3>
+        <h3 class="with-ic"><i data-ic="history"></i> Riwayat naskah ini</h3>
         <p class="note">Disimpan otomatis tiap 5 menit selama kamu nulis (30 terakhir).</p>
         <ul id="snapshot-list" class="list"></ul>
       </div>
     </dialog>
 
-    <dialog id="dlg-pdf" class="sheet">
-      <form method="dialog" class="sheet-body" id="pdf-form">
+    <dialog id="dlg-export" class="sheet export-sheet">
+      <form method="dialog" class="sheet-body" id="export-form">
         <div class="sheet-head">
-          <h2>Export PDF</h2>
-          <button type="button" data-close class="ghost">Tutup</button>
+          <h2>Ekspor</h2>
+          <button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
         </div>
-        <label class="check"><input type="checkbox" id="pdf-numbers" /> Nomor adegan</label>
-        <label class="check" id="pdf-title-row"><input type="checkbox" id="pdf-title" checked /> Sertakan halaman judul</label>
-        <label class="check"><input type="checkbox" id="wm-on" checked /> Pakai watermark</label>
-        <div id="wm-fields">
-          <label>Gaya watermark
-            <select id="wm-style">
-              <option value="pattern">Pola penuh satu halaman</option>
-              <option value="both">Pola + satu besar di tengah</option>
-              <option value="center">Satu besar di tengah</option>
-            </select>
-          </label>
-          <label>Tulisan watermark <input id="wm-text" value="KONFIDENSIAL" maxlength="40" /></label>
-          <label>Untuk siapa <input id="wm-to" placeholder="mis. Budi" maxlength="40" /></label>
-          <label>Ketebalan <input id="wm-opacity" type="range" min="5" max="35" value="12" /></label>
-          <p class="note">Nama penerima dicetak di tiap halaman. Kalau PDF-nya bocor, kelihatan dari siapa.</p>
+        <div class="ex-types" role="radiogroup" aria-label="Jenis file">
+          <label class="ex-type"><input type="radio" name="ex-type" value="pdf" checked /><i data-ic="pdf"></i><b>PDF</b><small>untuk dibaca & dikirim</small></label>
+          <label class="ex-type"><input type="radio" name="ex-type" value="fdx" /><i data-ic="fdx"></i><b>Final Draft</b><small>.fdx · juga WriterDuet</small></label>
+          <label class="ex-type"><input type="radio" name="ex-type" value="fountain" /><i data-ic="fountain"></i><b>Fountain</b><small>.fountain · teks biasa</small></label>
         </div>
-        <button type="submit" class="primary wide">Buat PDF</button>
-        <h3>Pernah dikirim ke</h3>
-        <ul id="share-list" class="list"></ul>
+        <label class="ex-name">Nama file
+          <span class="ex-name-row"><input id="ex-name" maxlength="120" /><span id="ex-ext" class="ex-ext">.pdf</span></span>
+        </label>
+
+        <section class="ex-opts" data-for="pdf">
+          <h3>Isi</h3>
+          <div class="ex-checks">
+            <label class="check"><input type="checkbox" id="ex-title" checked /> <span>Halaman judul <small id="ex-title-note">sampul di depan</small></span></label>
+            <label class="check"><input type="checkbox" id="ex-script" checked /> <span>Naskah</span></label>
+            <label class="check"><input type="checkbox" id="ex-notes" /> <span>Catatan & dokumen <small>di halaman terpisah di belakang</small></span></label>
+            <label class="check"><input type="checkbox" id="pdf-numbers" /> <span>Nomor adegan</span></label>
+          </div>
+          <h3>Watermark</h3>
+          <label class="check"><input type="checkbox" id="wm-on" checked /> <span>Pakai watermark <small>nama penerima di tiap halaman: kalau bocor, ketahuan dari siapa</small></span></label>
+          <div id="wm-fields">
+            <div class="row2">
+              <label>Tulisan <input id="wm-text" value="KONFIDENSIAL" maxlength="40" /></label>
+              <label>Untuk siapa <input id="wm-to" placeholder="mis. Budi" maxlength="40" /></label>
+            </div>
+            <div class="row2">
+              <label>Gaya
+                <select id="wm-style">
+                  <option value="pattern">Pola penuh</option>
+                  <option value="both">Pola + besar di tengah</option>
+                  <option value="center">Besar di tengah</option>
+                </select>
+              </label>
+              <label>Ketebalan <input id="wm-opacity" type="range" min="5" max="35" value="12" /></label>
+            </div>
+          </div>
+          <details class="ex-history"><summary>Pernah dikirim ke</summary><ul id="share-list" class="list"></ul></details>
+        </section>
+
+        <section class="ex-opts" data-for="fdx" hidden>
+          <p class="note">Format Final Draft. Bisa dibuka juga di WriterDuet dan aplikasi lain. Isinya naskah, halaman judul, kartu adegan, revisi, dan setelan halaman. Catatan pribadi dan dokumen tambahan nggak ikut, karena itu cuma ada di Kinotura.</p>
+          <p class="note" id="ex-inplace" hidden>Naskah ini dibuka dari file di perangkat ini: file aslinya akan ditimpa.</p>
+        </section>
+
+        <section class="ex-opts" data-for="fountain" hidden>
+          <label class="check"><input type="checkbox" id="ex-ftitle" checked /> <span>Halaman judul <small>sebagai kunci Fountain (Title:, Credit:, Author:…)</small></span></label>
+          <p class="note">Teks biasa yang bisa dibuka di aplikasi naskah mana pun (Highlander, Slugline, WriterDuet…).</p>
+        </section>
+
+        <button type="submit" id="ex-go" class="primary wide"><i data-ic="export"></i> <span>Ekspor PDF</span></button>
       </form>
     </dialog>
 
@@ -206,7 +235,7 @@
       <form method="dialog" class="sheet-body" id="new-form">
         <div class="sheet-head">
           <h2>Naskah baru</h2>
-          <button type="button" data-close class="ghost">Tutup</button>
+          <button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
         </div>
         <label>Judul <input id="new-title" placeholder="Judul naskah" maxlength="120" /></label>
         <div class="formats" id="new-formats" role="radiogroup" aria-label="Format"></div>
@@ -218,7 +247,7 @@
       <form method="dialog" class="sheet-body" id="settings-form">
         <div class="sheet-head">
           <h2>Pengaturan naskah</h2>
-          <button type="button" data-close class="ghost">Tutup</button>
+          <button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
         </div>
         <details class="set-sec" open>
           <summary>Tampilan <small>perangkat ini</small></summary>
@@ -308,7 +337,7 @@
       <div class="sheet-body">
         <div class="sheet-head">
           <h2>Laporan naskah</h2>
-          <button data-close class="ghost">Tutup</button>
+          <button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
         </div>
         <div id="report-summary" class="summary"></div>
         <div class="tabs" role="tablist">
@@ -325,12 +354,13 @@
       <form method="dialog" class="sheet-body" id="revision-form">
         <div class="sheet-head">
           <h2>Mode revisi</h2>
-          <button type="button" data-close class="ghost">Tutup</button>
+          <button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
         </div>
         <p class="note">Selama mode revisi aktif, setiap paragraf yang diubah ditandai dengan warna set revisi dan
           diberi tanda * di margin kanan PDF, seperti revisi naskah produksi (Final Draft).</p>
-        <label class="check"><input type="checkbox" id="rev-active" /> Mode revisi aktif</label>
-        <label>Set revisi <select id="rev-set"></select></label>
+        <label class="switch"><input type="checkbox" id="rev-active" /> <span>Mode revisi aktif</span></label>
+        <h3>Set revisi (warna)</h3>
+        <div id="rev-set" class="rev-sets" role="radiogroup" aria-label="Set revisi"></div>
         <p class="note" id="rev-count"></p>
         <button type="submit" class="primary wide">Simpan</button>
         <button type="button" id="rev-clear" class="wide danger">Selesaikan revisi (hapus semua tanda)</button>

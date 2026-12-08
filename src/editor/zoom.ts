@@ -21,8 +21,8 @@ export interface ZoomUi {
 const clamp = (z: number) => Math.min(MAX, Math.max(MIN, z));
 
 export function isPageView(): boolean {
-  // On a laptop the page view is always used (the screen is wide enough; zoom if needed).
-  if (isDesktop()) return true;
+  // Only a phone has the flow view; tablets and laptops always show pages (like the PDF).
+  if (isDesktop() || !matchMedia(PHONE).matches) return true;
   const v = prefs().view;
   return v === 'page' || (v === 'auto' && !matchMedia(PHONE).matches);
 }
