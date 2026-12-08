@@ -227,6 +227,14 @@ dialog modal (tanpa editor: 30–60 ms) → kandidat berikutnya (UNVERIFIED peny
 Jawaban pemilik (dialog): lag paling terasa saat **buka panel/dialog**; isi pengganti "Naskah terbaru": minta ide lain yang
 berguna, inovatif, kreatif, efektif (belum memilih).
 
+**PESAN PEMILIK 2026-12-09 ~02:35 WIB (2 gambar + video a21518e8-1000275235.mp4):** bahasa UI harus profesional tapi
+tidak kaku, natural, mudah dimengerti ("nama gw dipertaruhkan"); teks penjelasan "Cara menghitung baris" dilingkari;
+setelah scroll ke paling bawah Pengaturan ada ruang kosong besar di bawah "Simpan pengaturan"; ide panel Dokumen yang
+dipilih: **1 Lanjut nulis + 3 Cek kesehatan naskah** (penempatan, ukuran, desain harus ideal); tonton video sampai
+habis, cari anomali lain. GPT: uji isolasi 4 varian, select tersembunyi jangan fokus/terbaca ganda, revisi layout untuk
+laporan (tunggu layout terbaru bila kotor), batal batch Cards saat ditutup, ukur p95/p99. Gemini: audit selektor mahal
+di atas ProseMirror, coba `contain: style` pada paragraf, coba dialog non-modal + aria-hidden (UNVERIFIED semua).
+
 **PESAN PEMILIK 2026-12-09 ~02:25 WIB (8 gambar + video uploads d90da42c-1000275231.mp4):**
 1. "Naskah terbaru" di panel Dokumen TIDAK perlu (hapus); tanya fitur lain apa yang pantas di situ.
 2. Lembar pintasan: desain kurang; di HP tampil Ctrl saja, "Mac gimana?" → tampilkan pilihan Windows/Mac.
