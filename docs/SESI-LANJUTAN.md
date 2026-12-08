@@ -105,6 +105,12 @@ geometris (muat lebih banyak teks per baris).
 **KEPUTUSAN DESAIN PEMILIK (2026-12-08, setelah pemadatan kedua):** palet **Amber Malam**; huruf antarmuka
 **Inter** (bukan rekomendasi gw Jakarta; keputusan pemilik); logo **A dicoret**, **B (Clapper K) dan C
 (Bingkai & Kursor) disukai** → buat beberapa draf logo lain (variasi B, C, dan gabungan) untuk dipilih.
+**Draf logo putaran 2 sudah dibuat dan dikirim** (`docs/desain/kinotura-logo-putaran2.png`, sumber
+`logo-putaran2.html`, Inter + Amber): B2 Papan Clapper (clapper utuh, K di badan), B3 K Pita Film (lengan atas pita
+film bersproket), C2 Bidik & Rekam (bingkai krem + titik rekam + kursor amber), C3 Bingkai Naskah (baris scene/
+tokoh/dialog + kursor), B×C 1 K Kursor (batang K = I-beam, lengan amber, dalam bingkai), B×C 2 Bingkai Clapper
+(kotak dengan tutup clapper + kursor). Rekomendasi gw: **B×C 1** (unik, gabung tulis + kamera, kebaca di 16px),
+cadangan B3. Kelemahan jujur: B×C 2 terbaca "kotak", C3 terlalu rinci di 16px. Menunggu pilihan pemilik.
 Pemilik sangat khawatir memori hilang saat pemadatan: selalu simpan + push sebelum batas konteks, dan baca
 transkrip penuh bila diminta.
 
