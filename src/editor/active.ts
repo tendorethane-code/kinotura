@@ -47,9 +47,9 @@ export function elementCss(s: Specs): string {
         `text-transform:${e.uppercase ? 'uppercase' : 'none'};font-weight:${e.bold ? 700 : 400};` +
         `font-style:${e.italic ? 'italic' : 'normal'};text-decoration:${deco};line-height:${e.spacing}em}`,
     );
-    // Phone: no paper, indents in proportion to the 6in text column.
+    // Phone, flow view: no paper, indents in proportion to the 6in text column.
     rules.push(
-      `@media (max-width:640px){${sel}{margin-left:${(((e.left - 1.5) / 6) * 100).toFixed(1)}%;width:auto;` +
+      `@media (max-width:640px){body.view-flow ${sel}{margin-left:${(((e.left - 1.5) / 6) * 100).toFixed(1)}%;width:auto;` +
         `margin-right:${(((7.5 - e.right) / 6) * 100).toFixed(1)}%;margin-top:${(e.spaceBefore * 1.4).toFixed(1)}em;` +
         `line-height:${(1.4 * e.spacing).toFixed(1)}em}}`,
     );

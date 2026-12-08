@@ -241,23 +241,84 @@ dialog::backdrop { background: rgb(10 10 14 / 0.5); backdrop-filter: blur(2px); 
 @media (min-width: 1001px) {
   #btn-scenes { display: none; }
 }
-
-/* ---------- phone: no paper margins, indents scaled to the screen ---------- */
-@media (max-width: 640px) {
-  .actions, .status { display: none; }
-
+/* Medium screens: keep room for the title; these are also in the ⋯ menu. */
+@media (max-width: 1100px) {
+  .actions [data-action='library'], .actions [data-action='open'], .actions [data-action='settings'] { display: none; }
+}
+@media (max-width: 820px) {
   .brand { display: none; }
-  .desk { font-size: 16px; padding: 0 0 calc(var(--toolbar-h) + var(--kb) + 40px); }
-  .paper { width: auto; min-height: 100%; border-radius: 0; box-shadow: none; padding: 16px 16px 40px; }
-  .script { line-height: 1.4em; }
-  .script p.el { width: auto; }
-  .pagebreak { margin: 0.8em -16px; height: 1.6em; }
-  .pagebreak::after { right: 16px; }
-  .pagebreak-inline { margin: 0.5em 0; }
-  .pagebreak-inline::after { right: 0; }
-  .toolbar { justify-content: flex-start; }
 }
 
+/* ---------- phone ---------- */
+@media (max-width: 640px) {
+  .actions, .status { display: none; }
+  .brand { display: none; }
+  .toolbar { justify-content: flex-start; }
+  .desk { padding: 12px 6px calc(var(--toolbar-h) + var(--kb) + 56px); }
+  /* Flow view: no paper margins, indents scaled to the screen. */
+  body.view-flow .desk { font-size: 16px; padding: 0 0 calc(var(--toolbar-h) + var(--kb) + 40px); }
+  body.view-flow .paper { width: auto; min-height: 100%; border-radius: 0; box-shadow: none; padding: 16px 16px 40px; }
+  body.view-flow .script { line-height: 1.4em; }
+  body.view-flow .script p.el { width: auto; }
+  body.view-flow .pagebreak { margin: 0.8em -16px; height: 1.6em; }
+  body.view-flow .pagebreak::after { right: 16px; }
+  body.view-flow .pagebreak-inline { margin: 0.5em 0; }
+  body.view-flow .pagebreak-inline::after { right: 0; }
+}
+
+/* ---------- page view: sheets like the PDF ---------- */
+/* The band is: rest of the page, (MORE), bottom margin, gap between sheets, top margin with the
+   page number, the repeated cue. Line height is 1em, so a page is 66em (11in) tall. */
+.pagebreak .pb-fill, .pagebreak .pb-line { display: none; }
+.pagebreak .pb-gap { display: none; }
+body.view-page .pagebreak {
+  height: auto; margin: 0 -6em 0 -9em; padding: 0;
+  background: none; border: 0; text-align: left; text-indent: 0;
+  font-weight: 400; font-style: normal; text-decoration: none; text-transform: none; line-height: 1em;
+}
+body.view-page .pagebreak::after { content: none; }
+body.view-page .pagebreak-inline { margin-left: calc(-1 * var(--pb-left, 9em)); width: 51em; border-top: 0; }
+body.view-page .pagebreak .pb-fill { display: block; }
+body.view-page .pagebreak .pb-line { display: block; height: 1em; white-space: pre; color: var(--muted); }
+body.view-page .pagebreak .pb-gap {
+  display: block; position: relative;
+  /* 1in bottom margin + gap + 1in top margin. */
+  height: calc(12em + 1.5em);
+  background: var(--paper);
+}
+body.view-page .pagebreak .pb-gap::before {
+  /* the gap between two sheets, with soft edges */
+  content: ''; position: absolute; left: -1px; right: -1px; top: 6em; height: 1.5em;
+  background: var(--bg);
+  box-shadow: inset 0 6px 8px -6px rgb(0 0 0 / 0.14), inset 0 -6px 8px -6px rgb(0 0 0 / 0.1);
+}
+body.view-page .pagebreak .pb-gap::after {
+  content: attr(data-page);
+  position: absolute; right: 6em; top: calc(6em + 1.5em + 3em);
+  font-family: var(--mono); color: var(--muted);
+}
+/* The blank line before the first element of a page is not printed. */
+body.view-page .pagebreak + p.el { margin-top: 0; }
+body.view-page .paper { padding-bottom: 6em; }
+
+/* ---------- zoom ---------- */
+.desk { overflow-x: auto; }
+body.paper-shown .desk { touch-action: pan-x pan-y; }
+.paper { transform-origin: 0 0; }
+.zoombar {
+  position: fixed; right: 12px; bottom: calc(var(--toolbar-h) + var(--kb) + env(safe-area-inset-bottom) + 10px);
+  z-index: 16; display: none; align-items: center;
+  background: color-mix(in srgb, var(--chrome) 92%, transparent); backdrop-filter: blur(8px);
+  border-radius: 999px; padding: 3px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+}
+body.paper-shown .zoombar { display: flex; }
+.zoombar button {
+  min-width: 36px; height: 34px; border: 0; border-radius: 999px; background: none;
+  color: var(--chrome-ink); font-size: 18px; line-height: 1;
+}
+.zoombar #zoom-fit { font-size: 12.5px; min-width: 48px; font-variant-numeric: tabular-nums; }
+.zoombar button:hover { background: #2b2b35; }
+#btn-view[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
 /* ---------- SmartType suggestions ---------- */
 .suggest {

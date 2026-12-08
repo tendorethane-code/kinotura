@@ -4,8 +4,9 @@ import { keymap } from 'prosemirror-keymap';
 import { EditorState, Plugin, PluginKey, TextSelection, type Transaction } from 'prosemirror-state';
 import type { Node as PMNode, Slice } from 'prosemirror-model';
 import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
-import { paginate, type Layout } from '../layout/paginate';
-import { newId, type ElementType, type Paragraph, type Script } from '../model/types';
+import { paginate, type Layout, type Line } from '../layout/paginate';
+import { paperOf } from '../model/elements';
+import { newId, type ElementType, type Script } from '../model/types';
 import { active, elementCss, setActiveScript } from './active';
 import { autoDetect, enterCommand, setElement, tabCommand } from './commands';
 import { prefs } from './prefs';
@@ -14,22 +15,53 @@ import { findAll } from './find';
 import { docToParagraphs, schema, scriptToDoc } from './schema';
 
 export interface EditorCallbacks {
-  /** The document changed (typing, element change...). */
-  onChange(paragraphs: Paragraph[]): void;
+  /** The document changed (typing, element change...). Read the paragraphs only when needed. */
+  onChange(): void;
   /** Selection or element under the cursor changed. */
   onCursor(type: ElementType): void;
   /** A new pagination is available. */
-  onLayout(layout: Layout, paragraphs: Paragraph[]): void;
+  onLayout(layout: Layout): void;
 }
 
 const pagesKey = new PluginKey<DecorationSet>('pages');
 
-function pageBreakWidget(page: number, inline: boolean): HTMLElement {
+/** What a page break shows in page view: the rest of the page, (MORE) and the repeated cue. */
+interface BreakInfo {
+  page: number;
+  /** Empty lines left at the bottom of the page before this break. */
+  fill: number;
+  /** Lines the layout adds at the bottom of the page before / the top of this page: (MORE), NAME (CONT'D). */
+  bottom: Line[];
+  top: Line[];
+  /** For a break inside a paragraph: the paragraph's left edge in inches (the band spans the paper). */
+  left?: number;
+}
+
+function addedLine(l: Line, cls: string): HTMLElement {
+  const d = document.createElement('div');
+  d.className = cls;
+  d.textContent = l.text;
+  d.style.marginLeft = `${(l.left * 6).toFixed(2)}em`;
+  return d;
+}
+
+function pageBreakWidget(info: BreakInfo, inline: boolean): HTMLElement {
   const el = document.createElement(inline ? 'span' : 'div');
   el.className = inline ? 'pagebreak pagebreak-inline' : 'pagebreak';
   el.contentEditable = 'false';
-  el.setAttribute('aria-label', `Halaman ${page}`);
-  el.dataset.page = String(page);
+  el.setAttribute('aria-label', `Halaman ${info.page}`);
+  el.dataset.page = String(info.page);
+  if (inline && info.left !== undefined) el.style.setProperty('--pb-left', `${(info.left * 6).toFixed(2)}em`);
+  info.bottom.forEach((l) => el.appendChild(addedLine(l, 'pb-line pb-bottom')));
+  const fill = document.createElement('span');
+  fill.className = 'pb-fill';
+  fill.style.height = `${info.fill}em`;
+  el.appendChild(fill);
+  const gap = document.createElement('span');
+  gap.className = 'pb-gap';
+  gap.dataset.page = `${info.page}.`;
+  el.appendChild(gap);
+  info.top.forEach((l) => el.appendChild(addedLine(l, 'pb-line pb-top')));
   return el;
 }
 
@@ -49,6 +81,55 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
     },
     view(view) {
       let timer: number | undefined;
+      let seq = 0;
+      /** The doc each pending layout request was made from. */
+      const pending = new Map<number, PMNode>();
+      const apply = (doc: PMNode, layout: Layout) => {
+        if (view.isDestroyed) return;
+        if (view.composing) {
+          // Never touch the DOM mid-IME: try again when the word is done.
+          timer = window.setTimeout(() => apply(doc, layout), 400);
+          return;
+        }
+        // Typed since: a newer layout is already scheduled by update().
+        if (doc !== view.state.doc) return;
+        const starts: number[] = [];
+        const types: string[] = [];
+        doc.forEach((n, pos) => {
+          starts.push(pos);
+          types.push(n.attrs.type);
+        });
+        const capacity = paperOf(active.print).lines;
+        const decos = layout.breaks.map((b) => {
+          const start = starts[b.para];
+          const prev = layout.pages[b.page - 2]?.lines ?? [];
+          const here = layout.pages[b.page - 1]?.lines ?? [];
+          const bottom: Line[] = [];
+          // Only the lines the editor does not show: (MORE) and the repeated cue (a double-spaced
+          // element's blank synthetic lines are already there as line height).
+          for (let k = prev.length - 1; k >= 0 && prev[k]?.synthetic; k--) if (prev[k]!.kind === 'more') bottom.unshift(prev[k]!);
+          const top: Line[] = [];
+          for (const l of here) {
+            if (!l?.synthetic) break;
+            if (l.text) top.push(l);
+          }
+          const info: BreakInfo = { page: b.page, fill: Math.max(0, capacity - prev.length), bottom, top };
+          const sig = `${b.page}-${info.fill}-${bottom.map((l) => l.text).join('|')}-${top.map((l) => l.text).join('|')}`;
+          if (b.offset <= 0) return Decoration.widget(start, () => pageBreakWidget(info, false), { side: -1, key: `pb${sig}-${start}` });
+          info.left = active.specs[types[b.para] as ElementType]?.left;
+          return Decoration.widget(start + 1 + b.offset, () => pageBreakWidget(info, true), { side: -1, key: `pbi${sig}-${start}-${b.offset}` });
+        });
+        view.dispatch(view.state.tr.setMeta(pagesKey, DecorationSet.create(doc, decos)).setMeta('addToHistory', false));
+        cb.onLayout(layout);
+      };
+      const worker = layoutWorker();
+      const onMessage = (e: MessageEvent<{ seq: number; layout: Layout }>) => {
+        const doc = pending.get(e.data.seq);
+        if (!doc) return;
+        pending.delete(e.data.seq);
+        if (e.data.seq === seq) apply(doc, e.data.layout);
+      };
+      worker?.addEventListener('message', onMessage);
       const run = () => {
         timer = undefined;
         if (view.isDestroyed) return;
@@ -56,18 +137,15 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
           timer = window.setTimeout(run, 400);
           return;
         }
-        const paragraphs = docToParagraphs(view.state.doc);
-        const layout = paginate(paragraphs, { specs: active.specs, print: active.print });
-        const starts: number[] = [];
-        view.state.doc.forEach((_n, pos) => starts.push(pos));
-        const decos = layout.breaks.map((b) => {
-          const start = starts[b.para];
-          return b.offset <= 0
-            ? Decoration.widget(start, () => pageBreakWidget(b.page, false), { side: -1, key: `pb${b.page}-${start}` })
-            : Decoration.widget(start + 1 + b.offset, () => pageBreakWidget(b.page, true), { side: -1, key: `pbi${b.page}-${start}-${b.offset}` });
-        });
-        view.dispatch(view.state.tr.setMeta(pagesKey, DecorationSet.create(view.state.doc, decos)).setMeta('addToHistory', false));
-        cb.onLayout(layout, paragraphs);
+        const doc = view.state.doc;
+        const paragraphs = docToParagraphs(doc);
+        const opts = { specs: active.specs, print: active.print };
+        if (worker) {
+          seq += 1;
+          pending.clear();
+          pending.set(seq, doc);
+          worker.postMessage({ seq, paragraphs, opts });
+        } else apply(doc, paginate(paragraphs, opts));
       };
       const schedule = (delay: number) => {
         if (timer !== undefined) window.clearTimeout(timer);
@@ -80,10 +158,23 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
         },
         destroy() {
           if (timer !== undefined) window.clearTimeout(timer);
+          worker?.removeEventListener('message', onMessage);
         },
       };
     },
   });
+}
+
+let sharedWorker: Worker | null | undefined;
+/** One pagination worker for the app; null where workers are unavailable (then layout runs inline). */
+function layoutWorker(): Worker | null {
+  if (sharedWorker !== undefined) return sharedWorker;
+  try {
+    sharedWorker = new Worker(new URL('../layout/paginate.worker.ts', import.meta.url), { type: 'module' });
+  } catch {
+    sharedWorker = null;
+  }
+  return sharedWorker;
 }
 
 /** Turns "INT. " into a scene heading etc. Runs after the transaction, never during composition. */
@@ -117,30 +208,37 @@ export function uniqueIdsPlugin(): Plugin {
   return new Plugin({
     appendTransaction(trs, _old, state) {
       if (!trs.some((t) => t.docChanged)) return null;
+      // Cheap pass first (runs on every keystroke): only ids, no copies.
       const seen = new Set<string>();
+      let bad = false;
+      state.doc.forEach((n) => {
+        const id = n.attrs.id as string;
+        if (!id || seen.has(id)) bad = true;
+        else seen.add(id);
+      });
+      if (!bad) return null;
+      seen.clear();
       let maxGroup = 0;
       state.doc.forEach((n) => (maxGroup = Math.max(maxGroup, Number(n.attrs.dualGroup) || 0)));
       const regroup = new Map<number, number>();
       let tr: Transaction | null = null;
       state.doc.forEach((node, pos) => {
         let id = node.attrs.id as string;
+        if (id && !seen.has(id)) {
+          seen.add(id);
+          return;
+        }
         const attrs = { ...node.attrs };
-        let changed = false;
-        if (!id || seen.has(id)) {
-          if (id && attrs.dualGroup) {
-            // A duplicate inside a dual dialogue: this copy belongs to a new group.
-            if (!regroup.has(attrs.dualGroup)) regroup.set(attrs.dualGroup, ++maxGroup);
-            attrs.dualGroup = regroup.get(attrs.dualGroup);
-          }
-          id = newId();
-          attrs.id = id;
-          changed = true;
+        if (id && attrs.dualGroup) {
+          // A duplicate inside a dual dialogue: this copy belongs to a new group.
+          if (!regroup.has(attrs.dualGroup)) regroup.set(attrs.dualGroup, ++maxGroup);
+          attrs.dualGroup = regroup.get(attrs.dualGroup);
         }
+        id = newId();
+        attrs.id = id;
         seen.add(id);
-        if (changed) {
-          tr ??= state.tr;
-          tr.setNodeMarkup(pos, undefined, attrs).setMeta('addToHistory', false);
-        }
+        tr ??= state.tr;
+        tr.setNodeMarkup(pos, undefined, attrs).setMeta('addToHistory', false);
       });
       return tr;
     },
@@ -360,11 +458,14 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
   const view: EditorView = new EditorView(mount, {
     state,
     attributes: { class: 'script', spellcheck: 'true', autocapitalize: 'sentences', 'aria-label': 'Naskah' },
+    // Keep the caret clear of the element toolbar and zoom bar at the bottom of the screen.
+    scrollMargin: { top: 24, bottom: 110, left: 24, right: 24 },
+    scrollThreshold: { top: 24, bottom: 110, left: 24, right: 24 },
     handlePaste: (v, _e, slice) => pasteWholeParagraphs(v, slice),
     dispatchTransaction(tr) {
       const next = view.state.apply(tr);
       view.updateState(next);
-      if (tr.docChanged) cb.onChange(docToParagraphs(next.doc));
+      if (tr.docChanged) cb.onChange();
       if (prefs().typewriter && (tr.docChanged || tr.selectionSet)) requestAnimationFrame(() => centerCaret(view));
       const type = next.selection.$from.parent.attrs.type as ElementType;
       if (type !== lastType) {

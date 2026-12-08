@@ -7,10 +7,18 @@ export interface EditorPrefs {
   suggestions: boolean;
   /** INT./EXT., TO:, NAME:, "(" and all-caps lines change the element automatically. */
   autodetect: boolean;
+  /**
+   * 'page' = sheets like the PDF (real page height, margins, (MORE)/(CONT'D) at the breaks);
+   * 'flow' = continuous text (on a phone: no paper, indents scaled to the screen);
+   * 'auto' = page on tablet/desktop, flow on a phone.
+   */
+  view: 'auto' | 'page' | 'flow';
+  /** Paper zoom, 1 = actual size (1in = 96px); null = fit the width of the screen. */
+  zoom: number | null;
 }
 
 const KEY = 'kinotura:prefs';
-const DEFAULTS: EditorPrefs = { typewriter: false, theme: 'system', suggestions: true, autodetect: true };
+const DEFAULTS: EditorPrefs = { typewriter: false, theme: 'system', suggestions: true, autodetect: true, view: 'auto', zoom: null };
 
 let current: EditorPrefs = load();
 

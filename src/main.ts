@@ -7,6 +7,7 @@ import './style.css';
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
 import { createEditor, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
+import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
 import { TableRead, castFor, speechSupported } from './editor/tableread';
 import { setRevisionMode } from './editor/active';
@@ -15,6 +16,7 @@ import { buildReport, formatEighths, reportCsv, type Report } from './reports';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
 import { active } from './editor/active';
 import { applyTheme, prefs, setPrefs } from './editor/prefs';
+import { initZoom, isPageView } from './editor/zoom';
 import { parseFountain, serializeFountain } from './fountain/fountain';
 import { pickFdx, safeFileName, saveFdx, savePdf, saveText, type FsFileHandle } from './fileio';
 import { paginate, type Layout } from './layout/paginate';
@@ -48,12 +50,46 @@ const LAST_KEY = 'kinotura:last';
 
 let current: StoredScript | undefined;
 let view: EditorView | undefined;
-let paragraphs: Paragraph[] = [];
+let paraCache: Paragraph[] = [];
+let paraDoc: unknown;
+/** The script's paragraphs, built from the editor only when needed (not on every keystroke). */
+function paras(): Paragraph[] {
+  if (view && view.state.doc !== paraDoc) {
+    paraDoc = view.state.doc;
+    paraCache = docToParagraphs(view.state.doc);
+  }
+  return paraCache;
+}
 let layout: Layout | undefined;
 let saveTimer: number | undefined;
 let lastSnapshotAt = 0;
 let dirty = false;
 const handles = new Map<string, FsFileHandle>();
+
+// ---------- page view and zoom ----------
+
+const viewBtn = $<HTMLButtonElement>('#btn-view');
+const zoom = initZoom({
+  desk: $('.desk'),
+  paper,
+  label: $('#zoom-label'),
+  onChange() {
+    const page = isPageView();
+    viewBtn.setAttribute('aria-pressed', String(page));
+    viewBtn.title = page ? 'Tampilan halaman (ketuk untuk tampilan alir)' : 'Tampilan alir (ketuk untuk tampilan halaman)';
+  },
+});
+zoom.apply();
+viewBtn.addEventListener('click', () => {
+  zoom.toggleView();
+  say(isPageView() ? 'Tampilan halaman: cubit dua jari atau pakai − / + untuk zoom.' : 'Tampilan alir.');
+  view?.focus();
+});
+for (const [id, fn] of [['#zoom-in', () => zoom.step(1)], ['#zoom-out', () => zoom.step(-1)], ['#zoom-fit', () => zoom.fit()]] as const) {
+  const b = $<HTMLButtonElement>(id);
+  b.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the keyboard up
+  b.addEventListener('click', fn);
+}
 
 // ---------- feedback ----------
 
@@ -73,7 +109,7 @@ function setStatus(text: string, kind: 'ok' | 'busy' | 'error' = 'ok'): void {
 // ---------- saving ----------
 
 function currentScript(): Script {
-  return { ...current!.script, title: current!.title, paragraphs };
+  return { ...current!.script, title: current!.title, paragraphs: paras() };
 }
 
 async function flushSave(): Promise<void> {
@@ -140,50 +176,70 @@ function pageOfParagraph(l: Layout): Map<number, number> {
   return map;
 }
 
+let scenesKey = '';
 function renderScenes(): void {
   if (!layout) return;
   const pages = pageOfParagraph(layout);
-  sceneList.replaceChildren();
+  const numbered = !!current?.script.print?.sceneNumbers;
+  const items: { i: number; label: string; text: string; page: string }[] = [];
   let n = 0;
-  paragraphs.forEach((p, i) => {
+  paras().forEach((p, i) => {
     if (p.type !== 'scene') return;
     n += 1;
+    items.push({
+      i,
+      label: numbered ? p.extraAttrs?.Number || String(n) : String(n),
+      text: paragraphText(p).toUpperCase() || '(adegan tanpa judul)',
+      page: String(pages.get(i) ?? ''),
+    });
+  });
+  const total = layout.pages.length;
+  // Rebuilding a long list on every pause in typing is what makes a phone stutter: skip if unchanged.
+  const key = `${total}\u0001${items.map((x) => `${x.i}\u0002${x.label}\u0002${x.text}\u0002${x.page}`).join('\u0001')}`;
+  if (key === scenesKey) return;
+  scenesKey = key;
+  const frag = document.createDocumentFragment();
+  for (const it of items) {
     const li = document.createElement('li');
     const b = document.createElement('button');
-    const label = current?.script.print?.sceneNumbers ? p.extraAttrs?.Number || String(n) : String(n);
-    b.innerHTML = `<span class="num"></span><span class="txt"></span><span class="pg">${pages.get(i) ?? ''}</span>`;
-    (b.querySelector('.num') as HTMLElement).textContent = label;
-    (b.querySelector('.txt') as HTMLElement).textContent = paragraphText(p).toUpperCase() || '(adegan tanpa judul)';
-    b.addEventListener('click', () => {
-      if (view) jumpToParagraph(view, i);
-      document.body.classList.remove('scenes-open');
-    });
+    b.dataset.para = String(it.i);
+    b.innerHTML = '<span class="num"></span><span class="txt"></span><span class="pg"></span>';
+    (b.querySelector('.num') as HTMLElement).textContent = it.label;
+    (b.querySelector('.txt') as HTMLElement).textContent = it.text;
+    (b.querySelector('.pg') as HTMLElement).textContent = it.page;
     li.appendChild(b);
-    sceneList.appendChild(li);
-  });
-  if (n === 0) sceneList.innerHTML = '<li class="empty">Belum ada adegan. Ketik INT. atau EXT. untuk mulai.</li>';
-  const total = layout.pages.length;
+    frag.appendChild(li);
+  }
+  sceneList.replaceChildren(frag);
+  if (!items.length) sceneList.innerHTML = '<li class="empty">Belum ada adegan. Ketik INT. atau EXT. untuk mulai.</li>';
   pageCount.textContent = `· ${total} hal.`;
 }
+
+sceneList.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-para]');
+  if (!b || !view) return;
+  jumpToParagraph(view, Number(b.dataset.para));
+  document.body.classList.remove('scenes-open');
+});
 
 function openInEditor(rec: StoredScript): void {
   void flushSave();
   current = rec;
-  paragraphs = rec.script.paragraphs;
+  paraCache = rec.script.paragraphs;
+  paraDoc = undefined;
+  scenesKey = '';
   lastSnapshotAt = 0;
   titleInput.value = rec.title;
   localStorage.setItem(LAST_KEY, rec.id);
   view?.destroy();
   paper.replaceChildren();
   view = createEditor(paper, { ...rec.script, format: rec.script.format ?? 'film' }, {
-    onChange(ps) {
-      paragraphs = ps;
+    onChange() {
       scheduleSave();
     },
     onCursor: renderToolbar,
-    onLayout(l, ps) {
+    onLayout(l) {
       layout = l;
-      paragraphs = ps;
       renderScenes();
     },
   });
@@ -480,7 +536,7 @@ $('#pdf-form').addEventListener('submit', async (e) => {
   try {
     const { layoutToPdf } = await import('./pdf/export');
     const s = currentScript();
-    const layout = paginate(paragraphs, { specs: specsFor(s), print: s.print });
+    const layout = paginate(paras(), { specs: specsFor(s), print: s.print });
     const withTitle = $<HTMLInputElement>('#pdf-title').checked && hasTitlePage(s.titlePage);
     const bytes = await layoutToPdf(layout, { title: current.title, watermark, print: s.print, date, titlePage: withTitle ? titleLines(s.titlePage) : undefined });
     const base = safeFileName(current.title);
@@ -601,8 +657,8 @@ async function actionReport(): Promise<void> {
   if (!current) return;
   await flushSave();
   const s = currentScript();
-  const l = paginate(paragraphs, { specs: specsFor(s), print: s.print });
-  report = buildReport(paragraphs, l, s.print);
+  const l = paginate(paras(), { specs: specsFor(s), print: s.print });
+  report = buildReport(paras(), l, s.print);
   renderReport();
   dlgReport.showModal();
 }
@@ -643,7 +699,7 @@ $('#read-play').addEventListener('click', () => {
   if (!view) return;
   reader.configure({ readActions: $<HTMLInputElement>('#read-actions').checked, readHeadings: $<HTMLInputElement>('#read-headings').checked });
   const from = view.state.selection.$from.index(0);
-  reader.start(paragraphs, from, castFor(paragraphs));
+  reader.start(paras(), from, castFor(paras()));
 });
 $('#read-pause').addEventListener('click', () => (speechSynthesis.paused ? reader.resume() : reader.pause()));
 $('#read-stop').addEventListener('click', () => reader.stop());
@@ -663,7 +719,7 @@ function actionRevision(): void {
   const rm = current.script.revisionMode ?? { active: false, set: 1 };
   $<HTMLInputElement>('#rev-active').checked = rm.active;
   $<HTMLSelectElement>('#rev-set').value = String(rm.set);
-  const n = paragraphs.filter((p) => p.revision).length;
+  const n = paras().filter((p) => p.revision).length;
   $('#rev-count').textContent = n ? `${n} paragraf bertanda revisi.` : 'Belum ada paragraf bertanda revisi.';
   dlgRevision.showModal();
 }
@@ -683,7 +739,7 @@ $('#revision-form').addEventListener('submit', async (e) => {
 $('#rev-clear').addEventListener('click', async () => {
   if (!current || !confirm('Hapus semua tanda revisi? Teksnya tidak berubah.')) return;
   await flushSave();
-  current.script = { ...currentScript(), paragraphs: paragraphs.map(clearRevision) };
+  current.script = { ...currentScript(), paragraphs: paras().map(clearRevision) };
   await putScript(current);
   dlgRevision.close();
   openInEditor(current);
