@@ -8,7 +8,7 @@ import { paginate, type Layout, type Line } from '../layout/paginate';
 import { paperOf } from '../model/elements';
 import { newId, type ElementType, type Script } from '../model/types';
 import { active, elementCss, setActiveScript } from './active';
-import { autoDetect, enterCommand, setElement, tabCommand } from './commands';
+import { autoDetect, enterCommand, setElement, tabCommand, toggleDual } from './commands';
 import { prefs } from './prefs';
 import { suggestPlugin } from './suggest-plugin';
 import { findAll } from './find';
@@ -402,6 +402,88 @@ export function setFindHighlight(view: EditorView, query: string, caseSensitive:
   view.dispatch(view.state.tr.setMeta(findKey, { query, caseSensitive }).setMeta('addToHistory', false));
 }
 
+// ---------- dual dialogue: side by side unless the cursor is in it ----------
+
+interface DualGroupRange {
+  from: number;
+  to: number;
+  /** Paragraph nodes with their positions. */
+  paras: { node: PMNode; pos: number }[];
+}
+
+function dualGroups(doc: PMNode): DualGroupRange[] {
+  const out: DualGroupRange[] = [];
+  let cur: DualGroupRange | null = null;
+  let g: unknown = null;
+  doc.forEach((node, pos) => {
+    const dg = node.attrs.dualGroup;
+    if (dg && dg === g && cur) {
+      cur.paras.push({ node, pos });
+      cur.to = pos + node.nodeSize;
+      return;
+    }
+    cur = null;
+    g = dg;
+    if (dg) {
+      cur = { from: pos, to: pos + node.nodeSize, paras: [{ node, pos }] };
+      out.push(cur);
+    }
+  });
+  // Side by side needs two speeches (two cues).
+  return out.filter((r) => r.paras.filter((p) => p.node.attrs.type === 'character').length === 2 && r.paras[0].node.attrs.type === 'character');
+}
+
+function dualWidget(view: EditorView, r: DualGroupRange): HTMLElement {
+  const el = document.createElement('div');
+  el.className = 'dual-view';
+  el.contentEditable = 'false';
+  el.title = 'Dialog berdampingan: ketuk untuk mengedit (Ctrl+D untuk membatalkan)';
+  const cols = [document.createElement('div'), document.createElement('div')];
+  cols.forEach((c) => (c.className = 'dual-col'));
+  let col = -1;
+  for (const { node } of r.paras) {
+    if (node.attrs.type === 'character') col = Math.min(1, col + 1);
+    const p = document.createElement('div');
+    p.className = `d-el d-${node.attrs.type}`;
+    p.textContent = node.textContent;
+    cols[Math.max(0, col)].appendChild(p);
+  }
+  cols.forEach((c) => el.appendChild(c));
+  const enter = (e: Event) => {
+    e.preventDefault();
+    const pos = r.paras[0].pos + 1 + r.paras[0].node.content.size;
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, Math.min(pos, view.state.doc.content.size))));
+    view.focus();
+  };
+  el.addEventListener('mousedown', enter);
+  el.addEventListener('touchend', enter);
+  return el;
+}
+
+/** Final Draft shows dual dialogue side by side and stacks it while you edit it: same here. */
+function dualPlugin(): Plugin {
+  return new Plugin({
+    props: {
+      decorations(state) {
+        const groups = dualGroups(state.doc);
+        if (!groups.length) return null;
+        const { from, to } = state.selection;
+        const decos: Decoration[] = [];
+        for (const r of groups) {
+          if (from <= r.to && to >= r.from) {
+            for (const p of r.paras) decos.push(Decoration.node(p.pos, p.pos + p.node.nodeSize, { class: 'dual-editing' }));
+            continue;
+          }
+          const sig = r.paras.map((p) => `${p.node.attrs.type}:${p.node.textContent}`).join('|');
+          decos.push(Decoration.widget(r.from, (view) => dualWidget(view, r), { side: -1, key: `dual-${r.from}-${sig}`, ignoreSelection: true }));
+          for (const p of r.paras) decos.push(Decoration.node(p.pos, p.pos + p.node.nodeSize, { class: 'dual-hidden' }));
+        }
+        return DecorationSet.create(state.doc, decos);
+      },
+    },
+  });
+}
+
 const readingKey = new PluginKey<number | null>('reading');
 
 /** Highlights the paragraph being read aloud. */
@@ -461,11 +543,13 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
         'Mod-b': toggleMark(schema.marks.strong),
         'Mod-i': toggleMark(schema.marks.em),
         'Mod-u': toggleMark(schema.marks.underline),
+        'Mod-d': toggleDual,
         ...elementKeys,
       }),
       keymap(baseKeymap),
       uniqueIdsPlugin(),
       revisionPlugin(),
+      dualPlugin(),
       readingPlugin(),
       findPlugin(),
       autoDetectPlugin(),
@@ -525,6 +609,12 @@ export function jumpToParagraph(view: EditorView, index: number): void {
   const dom = view.domAtPos(target).node as HTMLElement;
   (dom.nodeType === 1 ? dom : dom.parentElement)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   view.focus();
+}
+
+export function toggleDualInView(view: EditorView): boolean {
+  const ok = toggleDual(view.state, view.dispatch);
+  view.focus();
+  return ok;
 }
 
 export { undo, redo };

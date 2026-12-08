@@ -461,3 +461,23 @@ body.cards-open .toolbar, body.cards-open .zoombar { display: none; }
 /* A scene heading with a card colour: a small mark in the margin of the script. */
 .script p.el-scene[style*='--card']::before { content: ''; position: absolute; left: -1.2em; top: 0.15em; width: 0.45em; height: 0.7em; border-radius: 2px; background: var(--card); }
 .card-title:placeholder-shown:not(:focus) { font-weight: 400; font-size: 12.5px; padding-top: 0; padding-bottom: 0; }
+
+/* ---------- dual dialogue (side by side unless the cursor is in it) ---------- */
+.script p.el.dual-hidden { display: none; }
+.dual-view {
+  display: grid; grid-template-columns: 17.4em 17.4em; column-gap: 1.2em; width: 36em;
+  margin-top: 1em; cursor: text; border-radius: 3px; white-space: pre-wrap; word-wrap: break-word;
+  font-family: var(--mono); line-height: 1em;
+}
+.dual-view:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.dual-col { min-width: 0; }
+.dual-view .d-character { margin-left: 4.8em; text-transform: uppercase; }
+.dual-view .d-parenthetical { margin-left: 2.4em; margin-right: 1.8em; text-indent: -0.6em; }
+.dual-view .d-dialogue, .dual-view .d-lyrics { margin: 0; }
+.script p.el.dual-editing { box-shadow: -0.6em 0 0 -0.45em var(--accent); }
+body.view-page .pagebreak + .dual-view { margin-top: 0; }
+@media (max-width: 640px) {
+  body.view-flow .dual-view { grid-template-columns: 1fr 1fr; column-gap: 4%; width: auto; line-height: 1.4em; margin-top: 1.4em; }
+  body.view-flow .dual-view .d-character { margin-left: 22%; }
+  body.view-flow .dual-view .d-parenthetical { margin-left: 10%; margin-right: 6%; }
+}

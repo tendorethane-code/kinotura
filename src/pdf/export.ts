@@ -174,8 +174,9 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     // revision named in the header of the page.
     const revs = new Set<number>();
     page.lines.forEach((line, i) => {
-      if (!line?.revision || !line.text) return;
-      revs.add(line.revision);
+      const rev = (line?.text && line.revision) || (line?.right?.text && line.right.revision);
+      if (!line || !rev) return;
+      revs.add(rev);
       p.drawText('*', { x: Math.min(7.75, paper.widthIn - 0.4) * PT, y: baseline(i, h), size: SIZE, font: fonts.regular });
     });
     if (revs.size) {
@@ -184,8 +185,11 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     }
 
     page.lines.forEach((line, i) => {
-      if (!line || !line.text) return;
+      if (!line) return;
       const y = baseline(i, h);
+      // Dual dialogue: the right column's line on the same row.
+      if (line.right?.text) drawSpans(p, fonts, line.right.spans ?? [{ text: line.right.text }], line.right.left, y);
+      if (!line.text) return;
       drawSpans(p, fonts, line.spans ?? [{ text: line.text }], line.left, y);
       if (line.sceneNumber) {
         const n = encodable(fonts.regular, line.sceneNumber);

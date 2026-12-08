@@ -74,6 +74,7 @@ export function buildReport(paragraphs: Paragraph[], layout: Layout, print: Prin
         continue;
       }
       if (!firstPage.has(l.para)) firstPage.set(l.para, pi + 1);
+      if (l.right && !firstPage.has(l.right.para)) firstPage.set(l.right.para, pi + 1);
       linesOf.set(l.para, (linesOf.get(l.para) ?? 0) + 1 + pendingBlank);
       pendingBlank = 0;
     }

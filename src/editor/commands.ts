@@ -126,3 +126,63 @@ export function autoDetect(state: EditorState): Transaction | undefined {
   if (!type) return undefined;
   return state.tr.setNodeMarkup(start, undefined, { ...node.attrs, type });
 }
+
+const SPEECH_PART = ['dialogue', 'parenthetical', 'lyrics'];
+
+/** Paragraph index range [from, to) of the speech (cue + dialogue/parentheticals) at index i, if any. */
+function speechAt(doc: EditorState['doc'], i: number): [number, number] | undefined {
+  let c = i;
+  while (c >= 0 && SPEECH_PART.includes(doc.child(c).attrs.type)) c -= 1;
+  if (c < 0 || doc.child(c).attrs.type !== 'character') return undefined;
+  let end = c + 1;
+  while (end < doc.childCount && SPEECH_PART.includes(doc.child(end).attrs.type)) end += 1;
+  return i < end ? [c, end] : undefined;
+}
+
+/**
+ * Dual dialogue (Final Draft: Format > Dual Dialogue, Cmd+D): the speech at the cursor and the one
+ * right after it (or before it) are printed side by side. In a dual dialogue it undoes it.
+ */
+export const toggleDual: Command = (state, dispatch) => {
+  const doc = state.doc;
+  const i = state.selection.$from.index(0);
+  const group = doc.child(i).attrs.dualGroup;
+  const tr = state.tr;
+  const setGroup = (from: number, to: number, g: number | null) => {
+    let pos = 0;
+    for (let k = 0; k < from; k++) pos += doc.child(k).nodeSize;
+    for (let k = from; k < to; k++) {
+      const n = doc.child(k);
+      tr.setNodeMarkup(pos, undefined, { ...n.attrs, dualGroup: g, dualWrapper: g === null ? null : n.attrs.dualWrapper });
+      pos += n.nodeSize;
+    }
+  };
+  if (group) {
+    let from = i;
+    let to = i + 1;
+    while (from > 0 && doc.child(from - 1).attrs.dualGroup === group) from -= 1;
+    while (to < doc.childCount && doc.child(to).attrs.dualGroup === group) to += 1;
+    if (dispatch) {
+      setGroup(from, to, null);
+      dispatch(tr);
+    }
+    return true;
+  }
+  const here = speechAt(doc, i);
+  if (!here) return false;
+  let pair: [number, number] | undefined;
+  if (here[1] < doc.childCount && doc.child(here[1]).attrs.type === 'character') pair = [here[0], speechAt(doc, here[1])![1]];
+  else if (here[0] > 0) {
+    const before = speechAt(doc, here[0] - 1);
+    if (before && !doc.child(before[0]).attrs.dualGroup) pair = [before[0], here[1]];
+  }
+  if (!pair) return false;
+  if (doc.child(pair[1] - 1).attrs.dualGroup || [...Array(pair[1] - pair[0]).keys()].some((k) => doc.child(pair![0] + k).attrs.dualGroup)) return false;
+  let max = 0;
+  doc.forEach((n) => (max = Math.max(max, Number(n.attrs.dualGroup) || 0)));
+  if (dispatch) {
+    setGroup(pair[0], pair[1], max + 1);
+    dispatch(tr);
+  }
+  return true;
+};

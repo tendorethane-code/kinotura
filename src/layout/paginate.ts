@@ -39,6 +39,8 @@ export interface Line {
   sceneNumber?: string;
   /** Revision set of the paragraph (printed as * in the right margin). */
   revision?: number;
+  /** Dual dialogue: the right column's line printed on the same row. */
+  right?: Line;
 }
 
 export interface Page {
@@ -318,7 +320,23 @@ function splitAt(piece: Piece, at: number): [Line[], Line[]] {
 type Unit =
   | { kind: 'heading'; piece: Piece }
   | { kind: 'speech'; character: Piece; parts: Piece[] }
+  | { kind: 'dual'; character: Piece; parts: Piece[]; right: { character: Piece; parts: Piece[] } }
   | { kind: 'other'; piece: Piece };
+
+/**
+ * Dual dialogue columns, in inches. Final Draft's guide does not give widths (UNVERIFIED): two
+ * columns across the 6in text area with a 0.2in gutter; inside a column the cue, parenthetical and
+ * dialogue keep their usual order of indents.
+ */
+export const DUAL_COLUMNS: [number, number][] = [
+  [1.5, 4.4],
+  [4.6, 7.5],
+];
+function dualSpec(piece: Piece, col: number): Piece {
+  const [l, r] = DUAL_COLUMNS[col];
+  const at = piece.type === 'character' ? [l + 0.8, r] : piece.type === 'parenthetical' ? [l + 0.4, r - 0.3] : [l, r];
+  return { ...piece, spec: { ...piece.spec, left: at[0], right: at[1], firstIndent: piece.type === 'parenthetical' ? -0.1 : 0, align: 'left' } };
+}
 
 function buildUnits(paragraphs: Paragraph[], specs: Specs, print: PrintSettings): Unit[] {
   const pieces = paragraphs.map((p, i) => makePiece(p, i, specs));
@@ -343,6 +361,24 @@ function buildUnits(paragraphs: Paragraph[], specs: Specs, print: PrintSettings)
       while (i + 1 < pieces.length && ['dialogue', 'parenthetical', 'lyrics'].includes(pieces[i + 1].type)) {
         parts.push(pieces[++i]);
       }
+      // Dual dialogue: this speech and the next one share a group (FDX <DualDialogue>).
+      const group = paragraphs[piece.para].dualGroup;
+      const next = pieces[i + 1];
+      if (group !== undefined && next?.type === 'character' && paragraphs[next.para].dualGroup === group) {
+        i += 1;
+        const name2 = characterName(next.text);
+        if (print.autoContd !== false && name2 && name2 === lastSpeaker && !/\(CONT['’]?D\)/i.test(next.text)) next.text += CONTD;
+        lastSpeaker = name2;
+        const parts2: Piece[] = [];
+        while (i + 1 < pieces.length && ['dialogue', 'parenthetical', 'lyrics'].includes(pieces[i + 1].type)) parts2.push(pieces[++i]);
+        units.push({
+          kind: 'dual',
+          character: dualSpec(piece, 0),
+          parts: parts.map((x) => dualSpec(x, 0)),
+          right: { character: dualSpec(next, 1), parts: parts2.map((x) => dualSpec(x, 1)) },
+        });
+        continue;
+      }
       units.push({ kind: 'speech', character: piece, parts });
     } else if (piece.type === 'scene' || piece.type === 'shot') {
       units.push({ kind: 'heading', piece });
@@ -354,13 +390,14 @@ function buildUnits(paragraphs: Paragraph[], specs: Specs, print: PrintSettings)
 }
 
 function firstPiece(u: Unit): Piece {
-  return u.kind === 'speech' ? u.character : u.piece;
+  return u.kind === 'speech' || u.kind === 'dual' ? u.character : u.piece;
 }
 
 /** Fewest lines of a unit that must follow a scene heading on the same page. */
 function minLines(u: Unit): number {
   if (u.kind === 'heading') return toLines(u.piece).length;
   if (u.kind === 'other') return Math.min(2, toLines(u.piece).length);
+  if (u.kind === 'dual') return dualRows(u).length;
   let n = toLines(u.character).length;
   for (const part of u.parts) {
     const len = toLines(part).length;
@@ -400,6 +437,30 @@ class Pager {
       this.cur.lines.push(l);
     }
   }
+}
+
+/** The rows of a dual dialogue: left column lines, each carrying the right column's line beside it. */
+function dualRows(u: Extract<Unit, { kind: 'dual' }>): Line[] {
+  const col = (c: Piece, parts: Piece[]) => [...toLines(c), ...parts.flatMap((x) => toLines(x))];
+  const a = col(u.character, u.parts);
+  const b = col(u.right.character, u.right.parts);
+  const rows: Line[] = [];
+  for (let r = 0; r < Math.max(a.length, b.length); r++) {
+    const left: Line = a[r] ? { ...a[r] } : { text: '', left: DUAL_COLUMNS[0][0], kind: 'dialogue', para: u.character.para, offset: -1, synthetic: true };
+    if (b[r]) left.right = b[r];
+    rows.push(left);
+  }
+  return rows;
+}
+
+/** Dual dialogue moves to the next page whole (as tall as its longer column). */
+function placeDual(pager: Pager, u: Extract<Unit, { kind: 'dual' }>): void {
+  if (u.character.spec.startsNewPage) pager.newPage();
+  const rows = dualRows(u);
+  const s = pager.spaceBefore(u.character.spec);
+  if (!pager.empty && s + rows.length > pager.remaining) pager.newPage();
+  pager.blank(pager.spaceBefore(u.character.spec));
+  pager.push(rows);
 }
 
 function placeHeading(pager: Pager, piece: Piece, next: Unit | undefined): void {
@@ -585,6 +646,7 @@ export function paginate(paragraphs: Paragraph[], opts: LayoutOptions = {}): Lay
   units.forEach((u, k) => {
     if (u.kind === 'heading') placeHeading(pager, u.piece, units[k + 1]);
     else if (u.kind === 'speech') placeSpeech(pager, u.character, u.parts, print, rules);
+    else if (u.kind === 'dual') placeDual(pager, u);
     else placeOther(pager, u.piece, print);
   });
 

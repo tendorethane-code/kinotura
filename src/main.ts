@@ -6,7 +6,7 @@ import './style.css';
 
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
-import { createEditor, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
+import { createEditor, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
 import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
 import { TableRead, castFor, speechSupported } from './editor/tableread';
@@ -766,6 +766,12 @@ const ACTIONS: Record<string, () => unknown> = {
   read: actionRead,
   revision: actionRevision,
   cards: () => cards.open(),
+  dual: () => {
+    if (!view) return;
+    const was = !!view.state.selection.$from.parent.attrs.dualGroup;
+    if (!toggleDualInView(view)) say('Taruh kursor di ucapan tokoh yang langsung diikuti ucapan tokoh lain.', 4500);
+    else say(was ? 'Dialog berdampingan dibatalkan.' : 'Dua ucapan dibuat berdampingan. Ketuk untuk mengedit.');
+  },
   library: actionLibrary,
   new: actionNew,
   open: actionOpen,
