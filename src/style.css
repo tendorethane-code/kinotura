@@ -1044,3 +1044,38 @@ dialog.menu-sheet { width: min(440px, calc(100vw - 16px)); }
   .table-wrap table { font-size: 12.5px; }
   .table-wrap td.mono { font-size: 11.5px; line-height: 1.35; }
 }
+
+/* Dokumen panel: project card on top, recent scripts below. */
+.proj-card { margin: 2px 0 12px; padding: 12px; border-radius: 14px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 18%, var(--paper)), var(--paper)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); box-shadow: var(--shadow-1); }
+.pc-top { display: flex; align-items: center; gap: 10px; }
+.pc-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--accent-grad); color: var(--accent-ink); }
+.pc-ic svg { width: 20px; height: 20px; }
+.pc-t { display: flex; flex-direction: column; min-width: 0; }
+.pc-t b { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-t small { color: var(--muted); font-size: 12px; }
+.pc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.pc-stats span { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 9px; background: color-mix(in srgb, var(--paper) 70%, transparent); font-size: 11px; color: var(--muted); }
+.pc-stats b { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.recent { margin-top: 14px; }
+.recent h4 { margin: 0 4px 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.recent ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.recent button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--paper); border-radius: 12px; padding: 8px 10px; color: var(--ink); }
+.recent button:hover { border-color: var(--accent); }
+.recent .lib-ic { width: 30px; height: 30px; }
+.recent strong { font-size: 14px; font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent small { color: var(--muted); font-size: 12px; }
+.recent .lib-t { min-width: 0; display: flex; flex-direction: column; }
+
+/* Pengaturan: on/off options as rows with a switch on the right instead of bare checkboxes. */
+.set-sec label.check { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px; border-top: 1px solid var(--line); }
+.set-sec label.check > span { flex: 1; min-width: 0; }
+.set-sec label.check input[type='checkbox'] {
+  appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 44px; height: 26px; border-radius: 13px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent); position: relative; transition: background .15s; cursor: pointer;
+}
+.set-sec label.check input[type='checkbox']::before {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .15s;
+}
+.set-sec label.check input[type='checkbox']:checked { background: var(--accent-lo); }
+.set-sec label.check input[type='checkbox']:checked::before { transform: translateX(18px); }

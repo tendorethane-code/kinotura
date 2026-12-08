@@ -390,6 +390,7 @@ function renderScenes(): void {
     });
   });
   const total = layout.pages.length;
+  renderProjectCard(total, n);
   // Rebuilding a long list on every pause in typing is what makes a phone stutter: skip if unchanged.
   const key = `${total}\u0001${items.map((x) => `${x.i}\u0002${x.label}\u0002${x.text}\u0002${x.page}`).join('\u0001')}`;
   if (key === scenesKey) return;
@@ -428,6 +429,7 @@ function openInEditor(rec: StoredScript): void {
   lastSnapshotAt = 0;
   titleInput.value = rec.title;
   localStorage.setItem(LAST_KEY, rec.id);
+  void renderRecent();
   view?.destroy();
   paper.replaceChildren();
   view = createEditor(paper, { ...rec.script, format: rec.script.format ?? 'film' }, {
@@ -501,6 +503,43 @@ const dlgLibrary = $<HTMLDialogElement>('#dlg-library');
 
 function fmtTime(t: number): string {
   return new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+/** Top of the Dokumen panel: what this script is, at a glance. */
+function renderProjectCard(pages: number, scenes: number): void {
+  if (!current) return;
+  const format = current.script.format ?? 'film';
+  const cues = new Set<string>();
+  for (const p of paras()) if (p.type === 'character') cues.add(paragraphText(p).replace(/\(.*?\)/g, '').trim().toUpperCase());
+  cues.delete('');
+  const minutes = pages;
+  $('#proj-card').innerHTML =
+    `<div class="pc-top"><span class="pc-ic">${icon(FORMAT_ICON[format])}</span><span class="pc-t"><b></b><small>${PROFILES[format].label} · disimpan ${fmtTime(current.updatedAt ?? Date.now())}</small></span></div>` +
+    `<div class="pc-stats"><span><b>${pages}</b>halaman</span><span><b>${scenes}</b>scene</span><span><b>${cues.size}</b>tokoh</span><span><b>±${minutes}</b>menit</span></div>`;
+  ($('#proj-card .pc-t b') as HTMLElement).textContent = current.title || 'Tanpa judul';
+}
+
+/** Bottom of the Dokumen panel: the three most recent other scripts, one tap to open. */
+async function renderRecent(): Promise<void> {
+  const box = $('#recent');
+  const list = (await listScripts()).filter((r) => r.id !== current?.id).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3);
+  box.hidden = list.length === 0;
+  const ul = box.querySelector('ul')!;
+  ul.replaceChildren(
+    ...list.map((rec) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = `<span class="lib-ic">${icon(FORMAT_ICON[rec.script.format ?? 'film'])}</span><span class="lib-t"><strong></strong><small>${PROFILES[rec.script.format ?? 'film'].label} · ${fmtTime(rec.updatedAt)}</small></span>`;
+      (b.querySelector('strong') as HTMLElement).textContent = rec.title || 'Tanpa judul';
+      b.addEventListener('click', async () => {
+        const fresh = await getScript(rec.id);
+        if (fresh) openInEditor(fresh);
+      });
+      li.appendChild(b);
+      return li;
+    }),
+  );
 }
 
 async function renderLibrary(): Promise<void> {

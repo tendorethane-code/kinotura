@@ -39,9 +39,11 @@
       <aside id="panel" class="panel" aria-label="Panel">
         <section class="pane" data-pane="docs" hidden>
           <div class="pane-head"><span id="proj-name"></span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
+          <div id="proj-card" class="proj-card"></div>
           <ul id="doc-list" class="doc-list"></ul>
           <button type="button" id="doc-add" class="doc-add">+ Tambah dokumen</button>
           <p class="note pane-note">Catatan dan dokumen tambahan hanya tersimpan di Kinotura. Tidak ikut dicetak ke PDF dan tidak masuk ke file .fdx.</p>
+          <div id="recent" class="recent" hidden><h4>Naskah terbaru</h4><ul></ul></div>
           <div class="pane-foot">
             <button type="button" data-action="library"><i data-ic="library"></i><span>Naskah saya</span></button>
             <button type="button" data-action="new"><i data-ic="plus"></i><span>Naskah baru</span></button>
@@ -155,7 +157,7 @@
         <div class="theme-pick big" role="radiogroup" aria-label="Tema">
           <label class="theme-opt"><input type="radio" name="welcome-theme" value="light" /><span class="sw sw-light"></span>Terang</label>
           <label class="theme-opt"><input type="radio" name="welcome-theme" value="dark" /><span class="sw sw-dark"></span>Gelap</label>
-          <label class="theme-opt"><input type="radio" name="welcome-theme" value="system" checked /><span class="sw sw-system"></span>Ikut HP/laptop</label>
+          <label class="theme-opt"><input type="radio" name="welcome-theme" value="system" checked /><span class="sw sw-system"></span>Ikut perangkat</label>
         </div>
         <h3 class="welcome-view">Tampilan naskah</h3>
         <div class="theme-pick welcome-view" role="radiogroup" aria-label="Tampilan">
@@ -262,7 +264,7 @@
           <div class="theme-pick" role="radiogroup" aria-label="Tema">
             <label class="theme-opt"><input type="radio" name="pref-theme" value="light" /><span class="sw sw-light"></span>Terang</label>
             <label class="theme-opt"><input type="radio" name="pref-theme" value="dark" /><span class="sw sw-dark"></span>Gelap</label>
-            <label class="theme-opt"><input type="radio" name="pref-theme" value="system" /><span class="sw sw-system"></span>Ikut HP/laptop</label>
+            <label class="theme-opt"><input type="radio" name="pref-theme" value="system" /><span class="sw sw-system"></span>Ikut perangkat</label>
           </div>
           <label class="check"><input type="checkbox" id="pref-suggest" /> <span>Saran otomatis <small>nama tokoh, lokasi, waktu, transisi saat mengetik</small></span></label>
           <label class="check"><input type="checkbox" id="pref-detect" /> <span>Deteksi otomatis <small>ketik INT./EXT. jadi judul scene, NAMA: jadi tokoh, "(" jadi kurung</small></span></label>

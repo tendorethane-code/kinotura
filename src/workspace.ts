@@ -99,7 +99,7 @@ export function initWorkspace(host: WorkspaceHost) {
 
   // ---------- documents ----------
   const renderDocs = () => {
-    $('#proj-name').textContent = host.title() || 'Proyek';
+    $('#proj-name').textContent = 'Dokumen proyek';
     const items: { id: string; label: string; hint: string; icon: string }[] = [
       { id: 'script', label: 'Naskah', hint: 'yang dicetak & disimpan ke .fdx', icon: 'script' },
       { id: 'title', label: 'Halaman judul', hint: 'sampul PDF', icon: 'titlepage' },
