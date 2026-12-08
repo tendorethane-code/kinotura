@@ -10,7 +10,7 @@ import { createEditor, jumpToParagraph, setElementInView, setFindHighlight, setR
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
 import { TableRead, castFor, speechSupported } from './editor/tableread';
 import { setRevisionMode } from './editor/active';
-import { REVISION_SETS } from './model/revisions';
+import { REVISION_SETS, clearRevision } from './model/revisions';
 import { buildReport, formatEighths, reportCsv, type Report } from './reports';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
 import { active } from './editor/active';
@@ -683,7 +683,7 @@ $('#revision-form').addEventListener('submit', async (e) => {
 $('#rev-clear').addEventListener('click', async () => {
   if (!current || !confirm('Hapus semua tanda revisi? Teksnya tidak berubah.')) return;
   await flushSave();
-  current.script = { ...currentScript(), paragraphs: paragraphs.map(({ revision: _r, ...p }) => p) };
+  current.script = { ...currentScript(), paragraphs: paragraphs.map(clearRevision) };
   await putScript(current);
   dlgRevision.close();
   openInEditor(current);

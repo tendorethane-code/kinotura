@@ -104,14 +104,18 @@ function parseParagraph(el: Element, serializer: XMLSerializer, dualGroup?: numb
     }
   }
   if (extraXml.length) p.extraXml = extraXml;
-  // Final Draft marks revised text with RevisionID on its runs: Kinotura keeps it per paragraph.
-  let rev = 0;
-  for (const run of p.runs) {
-    const id = Number(run.extra?.RevisionID ?? 0);
-    if (id > rev) rev = id;
-    if (run.extra && 'RevisionID' in run.extra) {
-      delete run.extra.RevisionID;
-      if (!Object.keys(run.extra).length) delete run.extra;
+  // Final Draft marks revised text with RevisionID on its runs. When every run has the same one it
+  // becomes the paragraph's revision; when they differ, each run keeps its own (written back as is)
+  // and the paragraph shows the latest.
+  const ids = p.runs.map((r) => r.extra?.RevisionID);
+  const uniform = ids.length > 0 && ids.every((v) => v !== undefined && v === ids[0]);
+  const rev = Math.max(0, ...ids.map((v) => Number(v ?? 0) || 0));
+  if (uniform || !ids.some((v) => v !== undefined)) {
+    for (const run of p.runs) {
+      if (run.extra && 'RevisionID' in run.extra) {
+        delete run.extra.RevisionID;
+        if (!Object.keys(run.extra).length) delete run.extra;
+      }
     }
   }
   if (rev > 0) p.revision = rev;
@@ -190,6 +194,7 @@ export function parseFdx(xml: string, title = 'Tanpa judul'): ParseResult {
   const elementOverrides = readElementSettings(root);
   const print = readPrintSettings(root);
   const titleLines = readTitlePage(root);
+  const revisionMode = readRevisionMode(root);
 
   while (content.firstChild) content.removeChild(content.firstChild);
   const fdxShell = serializer.serializeToString(doc);
@@ -198,6 +203,7 @@ export function parseFdx(xml: string, title = 'Tanpa judul'): ParseResult {
   if (Object.keys(elementOverrides).length) script.elementOverrides = elementOverrides;
   if (Object.keys(print).length) script.print = print;
   if (titleLines.some((l) => l.text.trim())) script.titlePage = { lines: titleLines };
+  if (revisionMode) script.revisionMode = revisionMode;
   return { script, warnings };
 }
 
@@ -301,12 +307,13 @@ function buildParagraph(doc: Document, p: Paragraph): Element {
 
   const upper = BASE[p.type].uppercase && !p.rawType;
   const runs = p.runs.length ? p.runs : [{ text: '' }];
+  const runLevel = runs.some((r) => r.extra && 'RevisionID' in r.extra);
   const textEl = (run: Run) => {
     const t = doc.createElement('Text');
     for (const [k, v] of Object.entries(run.extra ?? {})) if (k !== 'Style') t.setAttribute(k, v);
     const style = styleOf(run);
     if (style) t.setAttribute('Style', style);
-    if (p.revision) t.setAttribute('RevisionID', String(p.revision));
+    if (p.revision && !runLevel) t.setAttribute('RevisionID', String(p.revision));
     const text = upper ? run.text.toUpperCase() : run.text;
     if (text) t.appendChild(doc.createTextNode(text));
     return t;
@@ -379,21 +386,6 @@ function writeElementSettings(doc: Document, script: Script): void {
   mc.appendChild(db);
   root.appendChild(doc.createTextNode('\n  '));
   root.appendChild(mc);
-  if (script.paragraphs.some((x) => x.revision)) {
-    const revs = doc.createElement('Revisions');
-    revs.setAttribute('ActiveSet', String(script.revisionMode?.set ?? 1));
-    revs.setAttribute('RevisionMode', script.revisionMode?.active ? 'Yes' : 'No');
-    revs.setAttribute('Location', '7.75');
-    for (const r of REVISION_SETS) {
-      const el = doc.createElement('Revision');
-      el.setAttribute('ID', String(r.id));
-      el.setAttribute('Name', r.fdxName);
-      el.setAttribute('Mark', '*');
-      revs.appendChild(el);
-    }
-    root.appendChild(doc.createTextNode('\n  '));
-    root.appendChild(revs);
-  }
   const pl = doc.createElement('PageLayout');
   pl.setAttribute('TopMargin', '72');
   pl.setAttribute('BottomMargin', '72');
@@ -431,12 +423,66 @@ function writeTitlePage(doc: Document, script: Script): void {
   root.appendChild(tp);
 }
 
+/** <Revisions ActiveSet RevisionMode> → Kinotura's revision mode. */
+function readRevisionMode(root: Element): Script['revisionMode'] {
+  const revs = childElements(root).find((c) => c.nodeName === 'Revisions');
+  if (!revs) return undefined;
+  const set = Number(revs.getAttribute('ActiveSet'));
+  return { active: (revs.getAttribute('RevisionMode') ?? '').toLowerCase() === 'yes', set: Number.isInteger(set) && set > 0 ? set : 1 };
+}
+
+/**
+ * Keeps <Revisions> in step with the script: the active set and mode are updated in place (other
+ * attributes and children kept), a <Revision> entry is added for every set the script uses, and the
+ * element is created when a script has revisions but the file had none.
+ */
+function writeRevisions(doc: Document, script: Script): void {
+  const root = doc.documentElement!;
+  const used = new Set<number>();
+  for (const p of script.paragraphs) {
+    if (p.revision) used.add(p.revision);
+    for (const r of p.runs) if (Number(r.extra?.RevisionID) > 0) used.add(Number(r.extra!.RevisionID));
+  }
+  const rm = script.revisionMode;
+  if (rm?.active) used.add(rm.set);
+  let revs = childElements(root).find((c) => c.nodeName === 'Revisions');
+  if (!revs) {
+    if (!used.size) return;
+    revs = doc.createElement('Revisions');
+    revs.setAttribute('ActiveSet', String(rm?.set ?? 1));
+    revs.setAttribute('Location', '7.75');
+    revs.setAttribute('RevisionMode', rm?.active ? 'Yes' : 'No');
+    const layout = childElements(root).find((c) => c.nodeName === 'PageLayout');
+    if (layout) {
+      root.insertBefore(revs, layout);
+      root.insertBefore(doc.createTextNode('\n  '), layout);
+    } else {
+      root.appendChild(doc.createTextNode('\n  '));
+      root.appendChild(revs);
+    }
+  } else if (rm) {
+    const was = readRevisionMode(root)!;
+    if (was.set !== rm.set) revs.setAttribute('ActiveSet', String(rm.set));
+    if (was.active !== rm.active) revs.setAttribute('RevisionMode', rm.active ? 'Yes' : 'No');
+  }
+  const have = new Set(childElements(revs).filter((c) => c.nodeName === 'Revision').map((c) => Number(c.getAttribute('ID'))));
+  for (const r of REVISION_SETS) {
+    if (!used.has(r.id) || have.has(r.id)) continue;
+    const el = doc.createElement('Revision');
+    el.setAttribute('ID', String(r.id));
+    el.setAttribute('Mark', '*');
+    el.setAttribute('Name', r.fdxName);
+    revs.appendChild(el);
+  }
+}
+
 export function serializeFdx(script: Script): string {
   const doc = parseXml(script.fdxShell ?? DEFAULT_SHELL);
   const content = findContent(doc);
   while (content.firstChild) content.removeChild(content.firstChild);
   if (!script.fdxShell) writeElementSettings(doc, script);
   if (script.titlePage?.edited) writeTitlePage(doc, script);
+  writeRevisions(doc, script);
 
   const ps = script.paragraphs;
   const before = (p: Paragraph) => (p.extraBefore ?? []).forEach((raw) => {

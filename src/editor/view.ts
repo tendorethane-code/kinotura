@@ -1,5 +1,5 @@
 import { baseKeymap, toggleMark } from 'prosemirror-commands';
-import { history, redo, undo } from 'prosemirror-history';
+import { history, isHistoryTransaction, redo, undo } from 'prosemirror-history';
 import { keymap } from 'prosemirror-keymap';
 import { EditorState, Plugin, PluginKey, TextSelection, type Transaction } from 'prosemirror-state';
 import type { Node as PMNode, Slice } from 'prosemirror-model';
@@ -168,47 +168,89 @@ function pasteWholeParagraphs(view: EditorView, slice: Slice): boolean {
   return true;
 }
 
+/** Same paragraph content and attributes, ignoring the revision mark itself. */
+function sameParagraph(a: PMNode, b: PMNode): boolean {
+  if (!a.content.eq(b.content)) return false;
+  for (const k of Object.keys(a.attrs)) {
+    if (k === 'revision') continue;
+    if (JSON.stringify(a.attrs[k]) !== JSON.stringify(b.attrs[k])) return false;
+  }
+  return true;
+}
+
+/** Removes per-run RevisionIDs kept from an imported .fdx: the paragraph now has one revision. */
+function stripRunRevisions(node: PMNode): PMNode['content'] | null {
+  let changed = false;
+  const kids: PMNode[] = [];
+  node.forEach((t) => {
+    const marks = t.marks.map((m) => {
+      if (m.type !== schema.marks.fdx || !m.attrs.extra) return m;
+      let extra: Record<string, string>;
+      try {
+        extra = JSON.parse(m.attrs.extra);
+      } catch {
+        return m;
+      }
+      if (!('RevisionID' in extra)) return m;
+      changed = true;
+      delete extra.RevisionID;
+      return Object.keys(extra).length ? schema.marks.fdx.create({ extra: JSON.stringify(extra) }) : null;
+    });
+    kids.push(t.mark(marks.filter((m): m is NonNullable<typeof m> => m !== null)));
+  });
+  return changed ? schema.nodes.para.create(node.attrs, kids).content : null;
+}
+
 /**
- * Revision mode: every paragraph a transaction touches gets the current revision set, the way Final
- * Draft marks revised lines with an asterisk.
+ * Revision mode: every paragraph whose text, styling or element changed gets the current revision
+ * set, the way Final Draft marks revised lines with an asterisk. Paragraphs are compared by id with
+ * the state before the change, so an element change or bold on/off counts, and a paragraph that was
+ * only next to an edit (Enter at its end) does not. Undo/redo restore the marks with the text.
  */
 export function revisionPlugin(): Plugin {
   return new Plugin({
-    appendTransaction(trs, _old, state) {
+    appendTransaction(trs, oldState, state) {
       const rm = active.revision;
       if (!rm?.active) return null;
-      let ranges: [number, number][] = [];
-      for (const t of trs) {
-        if (!t.docChanged || t.getMeta('revisionMark')) {
-          ranges = ranges.map(([a, b]) => [t.mapping.map(a, -1), t.mapping.map(b, 1)]);
-          continue;
+      const edits = trs.filter((t) => t.docChanged && !t.getMeta('revisionMark') && !isHistoryTransaction(t));
+      if (!edits.length) return null;
+      const before = oldState.doc;
+      let byId: Map<string, PMNode> | undefined;
+      const oldById = () => {
+        if (!byId) {
+          byId = new Map();
+          before.forEach((n) => { if (!byId!.has(n.attrs.id)) byId!.set(n.attrs.id, n); });
         }
-        ranges = ranges.map(([a, b]) => [t.mapping.map(a, -1), t.mapping.map(b, 1)]);
-        t.steps.forEach((step, i) => {
-          const rest = t.mapping.slice(i + 1);
-          step.getMap().forEach((_os, _oe, ns, ne) => ranges.push([rest.map(ns, -1), rest.map(ne, 1)]));
-        });
-      }
-      if (!ranges.length) return null;
-      const touched = new Set<number>();
-      const size = state.doc.content.size;
-      for (const [a, b] of ranges) {
-        const from = state.doc.resolve(Math.max(0, Math.min(a, size))).index(0);
-        const to = state.doc.resolve(Math.max(0, Math.min(Math.max(a, b), size))).index(0);
-        for (let k = from; k <= Math.min(to, state.doc.childCount - 1); k++) touched.add(k);
-      }
+        return byId;
+      };
+      const seen = new Set<string>();
       let tr: Transaction | null = null;
-      let k = 0;
-      state.doc.forEach((node, pos) => {
-        if (touched.has(k) && node.attrs.revision !== rm.set) {
-          tr ??= state.tr.setMeta('revisionMark', true);
-          tr.setNodeMarkup(pos, undefined, { ...node.attrs, revision: rm.set });
-        }
-        k += 1;
+      state.doc.forEach((node, pos, i) => {
+        const id = node.attrs.id as string;
+        const dup = !id || seen.has(id);
+        seen.add(id);
+        if (node.attrs.revision === rm.set && !hasRunRevisions(node)) return;
+        if (i < before.childCount && before.child(i) === node) return;
+        let old: PMNode | undefined;
+        if (!dup) old = oldById().get(id);
+        if (old ? sameParagraph(old, node) : node.content.size === 0) return;
+        tr ??= state.tr.setMeta('revisionMark', true);
+        const content = stripRunRevisions(node);
+        if (content) tr.replaceWith(pos, pos + node.nodeSize, schema.nodes.para.create({ ...node.attrs, revision: rm.set }, content));
+        else tr.setNodeMarkup(pos, undefined, { ...node.attrs, revision: rm.set });
       });
       return tr;
     },
   });
+}
+
+/** True when some run still carries its own RevisionID from an imported .fdx. */
+function hasRunRevisions(node: PMNode): boolean {
+  let found = false;
+  node.forEach((t) => {
+    for (const m of t.marks) if (m.type === schema.marks.fdx && m.attrs.extra.includes('"RevisionID"')) found = true;
+  });
+  return found;
 }
 
 interface FindState {

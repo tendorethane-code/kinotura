@@ -1,3 +1,5 @@
+import type { Paragraph } from './types';
+
 // Revision sets, in the order productions use them (Final Draft names; Indonesian labels).
 export interface RevisionSet {
   id: number;
@@ -19,3 +21,17 @@ export const REVISION_SETS: RevisionSet[] = [
 ];
 
 export const revisionSet = (id?: number) => REVISION_SETS.find((r) => r.id === id);
+
+/** The paragraph without any revision mark: its own and the per-run RevisionIDs from a .fdx. */
+export function clearRevision(p: Paragraph): Paragraph {
+  const { revision: _r, ...rest } = p;
+  return {
+    ...rest,
+    runs: p.runs.map((run) => {
+      if (!run.extra || !('RevisionID' in run.extra)) return run;
+      const { RevisionID: _id, ...extra } = run.extra;
+      const { extra: _e, ...plain } = run;
+      return Object.keys(extra).length ? { ...plain, extra } : plain;
+    }),
+  };
+}
