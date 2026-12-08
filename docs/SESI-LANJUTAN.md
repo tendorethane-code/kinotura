@@ -209,6 +209,17 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
 Status 02:20: ✅ panel Dokumen diisi kartu proyek (format, disimpan kapan, halaman/scene/tokoh/±menit) + "Naskah terbaru"
 (3 naskah lain, sekali ketuk buka); ✅ Pengaturan: opsi on/off jadi saklar di baris; label tema seragam "Ikut perangkat".
 ✅ Laporan di HP: baris tabel jadi kartu (nomor badge, judul, label: nilai). SISA: pengatur overlay tunggal (state + tes transisi + tombol Back), sisa teks UI.
+**PESAN PEMILIK 2026-12-09 ~02:25 WIB (8 gambar + video uploads d90da42c-1000275231.mp4):**
+1. "Naskah terbaru" di panel Dokumen TIDAK perlu (hapus); tanya fitur lain apa yang pantas di situ.
+2. Lembar pintasan: desain kurang; di HP tampil Ctrl saja, "Mac gimana?" → tampilkan pilihan Windows/Mac.
+3. Pemilih native (<select>) di Pengaturan (letak toolbar, ukuran kertas, cara hitung baris) jelek → kontrol sendiri.
+4. Daftar Format naskah: kolom ikon dilingkari (desain/rata).
+5. Naskah saya + riwayat berantakan → tombol RIWAYAT khusus dengan ikon, semua riwayat di sana, rapi.
+6. Dialog Pengaturan masih kosong (mode gelap, setelah pilih Series) → video masalahnya dikirim. Mitigasi v2 GAGAL.
+7. Cek kelancaran: lag, patah-patah.
+GPT: label menit = perkiraan; tokoh bicara = definisi; label tabel CSS mungkin tidak terbaca pembaca layar.
+Gemini: tes Back/popstate, rotasi, fokus coarse pointer, buka naskah terbaru saat IME/menulis harus flush dulu.
+
 **PESAN PEMILIK 2026-12-09 ~02:20 WIB:** panel Dokumen (bagian bawah kosong) dan Pengaturan → Tampilan "kurang sreg,
 terlalu kosong, sepi" → isi dengan informasi yang berguna (ringkasan naskah, naskah terbaru) dan kontrol yang lebih kaya
 (saklar). "gas" = lanjut: Laporan versi HP, satu pengatur overlay, sisa teks UI.
