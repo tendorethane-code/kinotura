@@ -1250,6 +1250,11 @@ if (vv) {
 
 async function start(): Promise<void> {
   applyTheme();
+  // Load every Inter weight once the app is idle: a weight used for the first time (bold labels in a panel or
+  // dialog) was fetched on that first open and the panel laid out twice, which made first opens feel heavy.
+  const warm = () => void Promise.all(['400', '500', '600', '700'].map((w) => document.fonts.load(`${w} 14px Inter`))).catch(() => {});
+  if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2000 });
+  else setTimeout(warm, 1200);
   const persisted = await requestPersistence().catch(() => 'unsupported' as const);
   if (persisted !== true) {
     const note = $('#persist-note');

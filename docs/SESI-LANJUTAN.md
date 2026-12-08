@@ -244,7 +244,10 @@ Gemini: dialog bertumpuk (ask di atas Settings), Enter saat IME di prompt, valid
 Status 03:00: ✅ Halaman judul: pratinjau dulu lalu kolom sesuai urutan di sampul (Judul, Kredit, Penulis, Berdasarkan,
 Keterangan tambahan, Versi draf/tanggal, Kontak), tidak ada kolom keluar layar (diuji), Kredit jadi chip; ✅ Naskah saya:
 ikon hapus kembali sebaris; ✅ Laporan: tombol CSV berikon, sel kosong disembunyikan di HP; ✅ ask.ts: fokus awal tombol aman
-untuk aksi hapus, fokus kembali ke pemicu. BELUM: lag saat panel PERTAMA kali dibuka (ukur pertama vs berikutnya).
+untuk aksi hapus, fokus kembali ke pemicu. Lag buka-pertama: diukur (openperf.cjs, CPU 4×): bukaan pertama ±40 ms lebih berat, tapi variasi antar-run besar
+(±50 ms) di emulasi. Dicoba: (a) muat semua ketebalan Inter saat idle → dipasang (aman), efek BELUM terbukti; (b)
+`body:has(dialog[open]) .desk{content-visibility:hidden}` → tidak ada beda jelas, TIDAK dipasang. BERIKUTNYA: rekam trace
+CDP (Performance) per bukaan pertama (Style/Layout/Paint per fase) daripada stopwatch, baru ambil tindakan.
 Status 02:55: ✅ ikon kotak format di tengah (penyebab: aturan lama `.format span` membuat kotak ikon jadi flex kolom;
 diuji: selisih pusat 0,0 px); ✅ dialog sendiri `src/ask.ts` (confirmDialog/promptDialog) menggantikan semua
 confirm()/prompt() (hapus naskah, pulihkan versi, hapus tanda revisi, dokumen baru, hapus dokumen); ✅ kalimat WriterDuet
