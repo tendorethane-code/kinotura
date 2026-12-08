@@ -206,6 +206,25 @@ dicek ke kode. Transkrip sesi kedua sekarang memuat jawaban dialog pilihan pemil
 
 ## 4. Antrean (berurutan)
 
+**PESAN PEMILIK 2026-12-09 ~01:10 WIB (5 screenshot HP + file PEMULIHAN-KONTEKS-kinotura_1.md):**
+Pemilik marah: Claude menganggap enteng pemadatan, lupa kerjaan & protes sebelumnya. File pemulihan (dibuat sesi lain dari
+list_events, 2113 event) ada di uploads sesi: `6af07cc8-PEMULIHAN-KONTEKS-kinotura_1.md`; isinya pesan pemilik apa
+adanya + lampiran per pesan (upload UTC: 13:17 pesan #3, 13:42 #5, 14:12 #6, 14:57 #7, 15:53 #8). Wajib: daftar
+SUDAH/BELUM/SETENGAH per permintaan dengan bukti repo, tunjukkan ke pemilik, simpan ke catatan.
+Permintaan/temuan baru:
+1. Pict 1 (Cards di HP): lingkaran ✕ putih (tombol "tanpa warna") keluar dari baris warna, nongol di kanan: bug tata letak.
+2. Pict 2: "Nomor scene → Mulai dari 10": pemilik tidak tahu fungsinya dan di tampilan halaman tidak berubah apa-apa.
+3. Pict 3→4: ganti Format naskah di Pengaturan → isi dialog jadi kosong putih (bug).
+4. **CARDS BELUM BERES**: masalah yang sudah disebut di pesan #8 (22:53): "panel card kalo udah diklik, pilihan panel lain
+   gk bisa diklik kecuali kalo udah klik tutup". Cek di HP/iPad/laptop, bukan hanya rel desktop.
+5. Pict 5 menu ⋯: desain masih jelek, beberapa isinya sudah ada di tempat lain (dobel); tambahkan logo + tulisan
+   "Kinotura" di bawahnya; UI/UX serius.
+6. **Nomor di halaman pertama naskah: default MATI** (pemilik berubah pikiran; mengganti keputusan 34), nyala hanya bila
+   dinyalakan.
+7. **Bahasa UI: profesional, natural, tidak kaku**; perhatikan tanda baca dan huruf kapital.
+8. Rencana kerja: **organisir naskah** (folder, proyek, isi proyek) supaya rapi.
+9. Pintasan keyboard juga untuk Mac (tampilan ⌘ sudah ada; pastikan semua jalan di Mac/iPad dengan keyboard).
+
 **URUTAN TERBARU (keputusan pemilik 2026-12-08, menggantikan urutan di bawah bila bertentangan):**
 0. ✅ SELESAI (147 tes, regresi 446/446 + 538/538): `===` Fountain dan pagination untuk StartsNewPage pada bagian ucapan
    (pindah ke cue; tes gagal di kode lama), tes Kapital + revisi (lolos di kode lama: tidak ada bug), matriks PDF lewat
