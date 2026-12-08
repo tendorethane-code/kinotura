@@ -15,10 +15,11 @@ import { REVISION_SETS, clearRevision } from './model/revisions';
 import { buildReport, formatEighths, reportCsv, type Report } from './reports';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
 import { active } from './editor/active';
-import { applyTheme, prefs, setPrefs } from './editor/prefs';
+import { applyTheme, applyToolbarPos, isDesktop, prefs, setPrefs, DESKTOP_QUERY } from './editor/prefs';
 import { initZoom, isPageView } from './editor/zoom';
 import { initCards } from './cards';
 import { initWorkspace } from './workspace';
+import { icon } from './icons';
 import { parseFountain, serializeFountain } from './fountain/fountain';
 import { pickFdx, safeFileName, saveFdx, savePdf, saveText, type FsFileHandle } from './fileio';
 import { paginate, type Layout } from './layout/paginate';
@@ -82,6 +83,11 @@ const zoom = initZoom({
   },
 });
 zoom.apply();
+applyToolbarPos();
+matchMedia(DESKTOP_QUERY).addEventListener('change', () => {
+  applyToolbarPos();
+  zoom.apply();
+});
 viewBtn.addEventListener('click', () => {
   zoom.toggleView();
   say(isPageView() ? 'Tampilan halaman: cubit dua jari atau pakai − / + untuk zoom.' : 'Tampilan alir.');
@@ -170,6 +176,8 @@ function welcome(): void {
   const dlg = $<HTMLDialogElement>('#dlg-welcome');
   const phone = matchMedia('(max-width: 640px)').matches;
   dlg.querySelector<HTMLInputElement>(`input[name="welcome-view"][value="${phone ? 'flow' : 'page'}"]`)!.checked = true;
+  // On a laptop the page view is always used: no need to ask.
+  dlg.querySelectorAll<HTMLElement>('.welcome-view').forEach((e) => (e.hidden = isDesktop()));
   dlg.querySelectorAll<HTMLInputElement>('input[name="welcome-theme"]').forEach((r) => r.addEventListener('change', () => setPrefs({ theme: r.value as 'system' | 'light' | 'dark' })));
   $('#welcome-go').addEventListener('click', () => {
     const v = dlg.querySelector<HTMLInputElement>('input[name="welcome-view"]:checked')?.value as 'page' | 'flow';
@@ -258,61 +266,79 @@ function renderToolbar(active?: ElementType): void {
     b.classList.toggle('active', b.dataset.type === active);
     b.setAttribute('aria-pressed', String(b.dataset.type === active));
   });
-  // Dual dialogue is offered where it applies: on a speech.
+  // Dual dialogue applies on a speech: dimmed elsewhere, renamed inside one.
   const dual = toolbar.querySelector<HTMLButtonElement>('.tb-dual');
   if (dual) {
-    dual.hidden = !(active === 'character' || active === 'dialogue' || active === 'parenthetical');
+    dual.classList.toggle('dim', !(active === 'character' || active === 'dialogue' || active === 'parenthetical'));
     const inDual = !!view?.state.selection.$from.parent.attrs.dualGroup;
-    dual.textContent = inDual ? 'Pisahkan dual' : 'Berdampingan';
+    dual.querySelector('span')!.textContent = inDual ? 'Pisahkan' : 'Berdampingan';
   }
+  toolbar.querySelector('.tb-rev')?.setAttribute('aria-pressed', String(!!current?.script.revisionMode?.active));
 }
+
+/** Which half of the element bar shows when both do not fit: elements or tools (like WriterDuet). */
+let toolbarGroup: 'el' | 'tools' = 'el';
 
 function buildToolbar(): void {
   toolbar.replaceChildren();
-  active.profile.toolbar.forEach((type, i) => {
+  const btn = (cls: string, iconName: string, label: string, title: string, fn: () => void) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.dataset.type = type;
-    b.textContent = active.specs[type].label;
-    b.title = `${active.specs[type].label} (Ctrl+${i + 1})`;
+    b.className = cls;
+    b.title = title;
+    b.innerHTML = `${icon(iconName)}<span>${label}</span>`;
     // Keep focus (and the on-screen keyboard) in the editor.
     b.addEventListener('pointerdown', (e) => e.preventDefault());
-    b.addEventListener('click', () => view && setElementInView(view, type));
-    toolbar.appendChild(b);
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const sw = btn('tb-switch', 'swap', 'Alat', 'Ganti: elemen / alat', () => {
+    toolbarGroup = toolbarGroup === 'el' ? 'tools' : 'el';
+    applyToolbarGroup();
   });
-  const d = document.createElement('button');
-  d.type = 'button';
-  d.className = 'tb-dual';
-  d.title = 'Dialog berdampingan: ucapan ini + ucapan berikutnya dicetak dua kolom (Ctrl+D)';
-  d.textContent = 'Berdampingan';
-  d.hidden = true;
-  d.addEventListener('pointerdown', (e) => e.preventDefault());
-  d.addEventListener('click', () => ACTIONS.dual());
-  toolbar.appendChild(d);
-  // Writing tools next to the elements, so nothing common needs the ⋯ menu.
-  const sep = document.createElement('span');
-  sep.className = 'tb-sep';
-  toolbar.appendChild(sep);
-  const tools: [string, string, string, () => void][] = [
-    ['B', 'Tebal (Ctrl+B)', 'tb-b', () => view && runEdit(view, 'bold')],
-    ['I', 'Miring (Ctrl+I)', 'tb-i', () => view && runEdit(view, 'italic')],
-    ['U', 'Garis bawah (Ctrl+U)', 'tb-u', () => view && runEdit(view, 'underline')],
-    ['↶', 'Urungkan (Ctrl+Z)', 'tb-undo', () => view && runEdit(view, 'undo')],
-    ['↷', 'Ulangi (Ctrl+Y)', 'tb-redo', () => view && runEdit(view, 'redo')],
-    ['Cari', 'Cari & ganti (Ctrl+F)', 'tb-find', () => ACTIONS.find()],
-  ];
-  for (const [label, title, cls, fn] of tools) {
-    const t = document.createElement('button');
-    t.type = 'button';
-    t.className = `tb-tool ${cls}`;
-    t.textContent = label;
-    t.title = title;
-    t.setAttribute('aria-label', title);
-    t.addEventListener('pointerdown', (e) => e.preventDefault());
-    t.addEventListener('click', fn);
-    toolbar.appendChild(t);
-  }
+  const els = document.createElement('div');
+  els.className = 'tb-group tb-els';
+  els.setAttribute('role', 'group');
+  els.setAttribute('aria-label', 'Elemen naskah');
+  active.profile.toolbar.forEach((type, i) => {
+    const label = active.specs[type].label;
+    const b = btn('tb-el', type, label, i < 9 ? `${label} (Ctrl+${i + 1})` : label, () => view && setElementInView(view, type));
+    b.dataset.type = type;
+    els.appendChild(b);
+  });
+  const tools = document.createElement('div');
+  tools.className = 'tb-group tb-tools';
+  tools.setAttribute('role', 'group');
+  tools.setAttribute('aria-label', 'Alat tulis');
+  const dual = btn('tb-tool tb-dual', 'dual', 'Berdampingan', 'Dialog berdampingan: ucapan ini + ucapan berikutnya dua kolom (Ctrl+D)', () => ACTIONS.dual());
+  tools.append(
+    btn('tb-tool tb-b', 'general', 'Tebal', 'Tebal (Ctrl+B)', () => view && runEdit(view, 'bold')),
+    btn('tb-tool tb-i', 'general', 'Miring', 'Miring (Ctrl+I)', () => view && runEdit(view, 'italic')),
+    btn('tb-tool tb-u', 'general', 'Garis', 'Garis bawah (Ctrl+U)', () => view && runEdit(view, 'underline')),
+    btn('tb-tool', 'undo', 'Urungkan', 'Urungkan (Ctrl+Z)', () => view && runEdit(view, 'undo')),
+    btn('tb-tool', 'redo', 'Ulangi', 'Ulangi (Ctrl+Y)', () => view && runEdit(view, 'redo')),
+    dual,
+    btn('tb-tool', 'find', 'Cari', 'Cari & ganti (Ctrl+F)', () => ACTIONS.find()),
+    btn('tb-tool tb-rev', 'revision', 'Revisi', 'Mode revisi', () => ACTIONS.revision()),
+    btn('tb-tool', 'read', 'Baca', 'Baca naskah dengan suara', () => ACTIONS.read()),
+  );
+  // B / I / U show the letter itself instead of an icon.
+  for (const [cls, ch] of [['.tb-b', 'B'], ['.tb-i', 'I'], ['.tb-u', 'U']] as const) tools.querySelector(cls)!.querySelector('svg')!.outerHTML = `<b class="tb-letter">${ch}</b>`;
+  toolbar.append(sw, els, tools);
+  applyToolbarGroup();
 }
+
+/** Both groups when they fit; otherwise one at a time with a switch in front. */
+function applyToolbarGroup(): void {
+  toolbar.classList.remove('tabbed');
+  const fits = toolbar.scrollWidth <= toolbar.clientWidth + 2;
+  toolbar.classList.toggle('tabbed', !fits);
+  toolbar.dataset.show = toolbarGroup;
+  const sw = toolbar.querySelector('.tb-switch span');
+  if (sw) sw.textContent = toolbarGroup === 'el' ? 'Alat' : 'Elemen';
+  toolbar.scrollLeft = 0;
+}
+new ResizeObserver(() => applyToolbarGroup()).observe(document.body);
 
 function pageOfParagraph(l: Layout): Map<number, number> {
   const map = new Map<number, number>();
@@ -593,6 +619,7 @@ function actionSettings(): void {
   $<HTMLInputElement>('#pref-detect').checked = pr.autodetect;
   $<HTMLInputElement>('#pref-typewriter').checked = pr.typewriter;
   document.querySelectorAll<HTMLInputElement>('input[name="pref-theme"]').forEach((r) => (r.checked = r.value === pr.theme));
+  $<HTMLSelectElement>('#pref-tbpos').value = pr.toolbarPos ?? 'auto';
   dlgSettings.showModal();
 }
 
@@ -629,7 +656,9 @@ $('#settings-form').addEventListener('submit', async (e) => {
     autodetect: $<HTMLInputElement>('#pref-detect').checked,
     typewriter: $<HTMLInputElement>('#pref-typewriter').checked,
     theme: (document.querySelector<HTMLInputElement>('input[name="pref-theme"]:checked')?.value ?? 'system') as 'system' | 'light' | 'dark',
+    toolbarPos: $<HTMLSelectElement>('#pref-tbpos').value as 'auto' | 'top' | 'bottom',
   });
+  applyToolbarPos();
   current.script = s;
   current.updatedAt = Date.now();
   await putScript(current);
@@ -927,7 +956,9 @@ const vv = window.visualViewport;
 if (vv) {
   const place = () => {
     // iOS shrinks window.innerHeight with the keyboard too; the layout viewport (clientHeight) does not.
-    const covered = Math.max(0, document.documentElement.clientHeight - vv.height - vv.offsetTop);
+    // Only a keyboard-sized gap counts (Safari's bars collapsing are smaller), and not while zoomed.
+    const gap = document.documentElement.clientHeight - vv.height - vv.offsetTop;
+    const covered = vv.scale > 1.02 || gap < 120 ? 0 : gap;
     document.documentElement.style.setProperty('--kb', `${covered}px`);
   };
   vv.addEventListener('resize', place);

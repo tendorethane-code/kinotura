@@ -2,7 +2,7 @@
 // stays sharp, lines wrap the same and the caret lands where the finger is. During a pinch only a
 // CSS transform is applied (cheap, on the GPU); the font size is committed once, when it ends.
 
-import { prefs, setPrefs } from './prefs';
+import { isDesktop, prefs, setPrefs } from './prefs';
 
 const PAPER_EM = 51; // 8.5in
 const MIN = 0.25;
@@ -21,6 +21,8 @@ export interface ZoomUi {
 const clamp = (z: number) => Math.min(MAX, Math.max(MIN, z));
 
 export function isPageView(): boolean {
+  // On a laptop the page view is always used (the screen is wide enough; zoom if needed).
+  if (isDesktop()) return true;
   const v = prefs().view;
   return v === 'page' || (v === 'auto' && !matchMedia(PHONE).matches);
 }
@@ -172,10 +174,13 @@ export function initZoom(ui: ZoomUi): { apply(): void; step(dir: 1 | -1): void; 
 
   // Fit-width zoom follows the screen (rotation, window resize, keyboard does not matter: width only).
   let lastW = desk.clientWidth;
+  let fitTimer: number | undefined;
   new ResizeObserver(() => {
     if (desk.clientWidth === lastW) return;
     lastW = desk.clientWidth;
-    apply();
+    // The panel slides in/out over ~200ms: re-fit once at the end, not on every frame.
+    window.clearTimeout(fitTimer);
+    fitTimer = window.setTimeout(apply, 180);
   }).observe(desk);
   matchMedia(PHONE).addEventListener('change', apply);
 

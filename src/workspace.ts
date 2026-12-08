@@ -2,6 +2,7 @@
 // panel, and documents other than the script (title page, private pad, any note). WriterDuet's
 // project panel was the reference; here it is one panel at a time and works as a drawer on a phone.
 
+import { icon } from './icons';
 import { paperOf } from './model/elements';
 import { TITLE_FIELD_LABELS, fieldsFromLines, titleLinesFromFields } from './model/titlepage';
 import { newId, type NoteDoc, type Script, type TitleFields } from './model/types';
@@ -23,8 +24,8 @@ const TITLE_KEYS = Object.keys(TITLE_FIELD_LABELS) as (keyof TitleFields)[];
 const PRIVATE: NoteDoc = { id: 'private', title: 'Catatan pribadi', text: '', kind: 'private' };
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
-/** Wide screen: the panel sits beside the page; narrower: it slides over it. */
-const docked = () => matchMedia('(min-width: 1100px)').matches;
+/** Tablet and laptop: the panel sits beside the page and stays until closed (like an iPad sidebar). */
+const docked = () => !matchMedia('(max-width: 640px)').matches;
 const phone = () => matchMedia('(max-width: 640px)').matches;
 
 export function initWorkspace(host: WorkspaceHost) {
@@ -44,8 +45,13 @@ export function initWorkspace(host: WorkspaceHost) {
   };
 
   // ---------- rail and panel ----------
+  // Rail icons drawn from the app's icon set.
+  document.querySelectorAll<HTMLButtonElement>('.rail button').forEach((b) => {
+    const name = b.dataset.pane ?? b.dataset.rail ?? 'docs';
+    b.querySelector('svg')!.outerHTML = icon(name === 'docs' ? 'docs' : name);
+  });
   const applyPane = () => {
-    const show = pane !== null && (docked() || document.body.classList.contains('drawer-open') || !phone());
+    const show = pane !== null && (docked() || document.body.classList.contains('drawer-open'));
     document.body.classList.toggle('panel-open', !!pane && show);
     document.body.classList.toggle('panel-docked', !!pane && docked());
     panel.querySelectorAll<HTMLElement>('.pane').forEach((p) => (p.hidden = p.dataset.pane !== pane));
@@ -62,19 +68,13 @@ export function initWorkspace(host: WorkspaceHost) {
   );
   document.querySelectorAll<HTMLButtonElement>('.rail [data-rail]').forEach((b) =>
     b.addEventListener('click', () => {
-      if (!docked()) setPane(null);
+      if (phone()) setPane(null);
       host.rail(b.dataset.rail as 'cards' | 'report' | 'settings');
     }),
   );
   panel.querySelectorAll('.pane-x').forEach((x) => x.addEventListener('click', () => setPane(null)));
-  // Tapping outside an overlaid panel closes it.
-  document.addEventListener('pointerdown', (e) => {
-    if (docked() || !pane) return;
-    const t = e.target as HTMLElement;
-    if (t.closest('#panel, .rail, #btn-scenes')) return;
-    setPane(null);
-  });
-  matchMedia('(min-width: 1100px)').addEventListener('change', applyPane);
+  // The panel never closes by itself: only its rail icon, ✕ or ☰ close it.
+  matchMedia('(max-width: 640px)').addEventListener('change', applyPane);
 
   /** The ☰ button: on a phone it opens a drawer with the rail and the last pane. */
   const toggleDrawer = () => {
@@ -94,9 +94,9 @@ export function initWorkspace(host: WorkspaceHost) {
   const renderDocs = () => {
     $('#proj-name').textContent = host.title() || 'Proyek';
     const items: { id: string; label: string; hint: string; icon: string }[] = [
-      { id: 'script', label: 'Naskah', hint: 'yang dicetak & disimpan ke .fdx', icon: '▤' },
-      { id: 'title', label: 'Halaman judul', hint: 'sampul PDF', icon: '❏' },
-      ...notes().map((n) => ({ id: n.id, label: n.title || 'Tanpa nama', hint: n.kind === 'private' ? 'ide, riset, coretan; tidak dicetak' : 'dokumen tambahan', icon: n.kind === 'private' ? '✎' : '☰' })),
+      { id: 'script', label: 'Naskah', hint: 'yang dicetak & disimpan ke .fdx', icon: 'script' },
+      { id: 'title', label: 'Halaman judul', hint: 'sampul PDF', icon: 'titlepage' },
+      ...notes().map((n) => ({ id: n.id, label: n.title || 'Tanpa nama', hint: n.kind === 'private' ? 'ide, riset, coretan; tidak dicetak' : 'dokumen tambahan', icon: n.kind === 'private' ? 'pad' : 'note' })),
     ];
     docList.replaceChildren(
       ...items.map((it) => {
@@ -106,7 +106,7 @@ export function initWorkspace(host: WorkspaceHost) {
         b.dataset.doc = it.id;
         b.setAttribute('aria-current', String(openDoc === it.id));
         b.innerHTML = '<span class="di"></span><span class="dt"><b></b><small></small></span>';
-        (b.querySelector('.di') as HTMLElement).textContent = it.icon;
+        (b.querySelector('.di') as HTMLElement).innerHTML = icon(it.icon);
         (b.querySelector('b') as HTMLElement).textContent = it.label;
         (b.querySelector('small') as HTMLElement).textContent = it.hint;
         li.appendChild(b);
@@ -129,7 +129,7 @@ export function initWorkspace(host: WorkspaceHost) {
   const show = (id: string) => {
     openDoc = id;
     renderDocs();
-    if (!docked()) setPane(null);
+    if (phone()) setPane(null);
     if (id === 'script') {
       docview.hidden = true;
       document.body.classList.remove('doc-open');
@@ -249,8 +249,9 @@ export function initWorkspace(host: WorkspaceHost) {
       renderDocs();
     },
     renderDocs,
+    /** After jumping to a scene: on a phone the drawer covers the page, so it closes. */
     closeOverlay() {
-      if (!docked()) setPane(null);
+      if (phone()) setPane(null);
     },
   };
 }

@@ -15,10 +15,12 @@ export interface EditorPrefs {
   view: 'auto' | 'page' | 'flow';
   /** Paper zoom, 1 = actual size (1in = 96px); null = fit the width of the screen. */
   zoom: number | null;
+  /** Element bar: 'auto' = top on a laptop (wide screen + mouse), bottom on touch screens. */
+  toolbarPos: 'auto' | 'top' | 'bottom';
 }
 
 const KEY = 'kinotura:prefs';
-const DEFAULTS: EditorPrefs = { typewriter: false, theme: 'system', suggestions: true, autodetect: true, view: 'auto', zoom: null };
+const DEFAULTS: EditorPrefs = { typewriter: false, theme: 'system', suggestions: true, autodetect: true, view: 'auto', zoom: null, toolbarPos: 'auto' };
 
 let current: EditorPrefs = load();
 
@@ -43,6 +45,20 @@ export function setPrefs(p: Partial<EditorPrefs>): void {
     /* private mode: keep in memory */
   }
   applyTheme();
+}
+
+/** Laptop/desktop: wide screen whose main pointer is a mouse or trackpad. */
+export const DESKTOP_QUERY = '(min-width: 1001px) and (hover: hover) and (pointer: fine)';
+export const isDesktop = () => typeof matchMedia !== 'undefined' && matchMedia(DESKTOP_QUERY).matches;
+
+/** Where the element bar goes (body.tb-top / body.tb-bottom). */
+export function applyToolbarPos(): void {
+  if (typeof document === 'undefined') return;
+  const pos = current.toolbarPos ?? 'auto';
+  const top = pos === 'top' || (pos === 'auto' && isDesktop());
+  document.body.classList.toggle('tb-top', top);
+  document.body.classList.toggle('tb-bottom', !top);
+  document.body.classList.toggle('is-desktop', isDesktop());
 }
 
 export function applyTheme(): void {

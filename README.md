@@ -3,10 +3,10 @@
 Aplikasi nulis naskah gratis: film, series, sitkom, teater, radio/podcast.
 Naskah dibuka dan disimpan sebagai `.fdx`, jadi tetap bisa dibuka di Final Draft.
 
-Status: **v0.7**. Dites di HP Android, iPad, dan laptop Windows (ukuran layar disimulasikan di Chromium;
+Status: **v0.8**. Dites di HP Android, iPad, dan laptop Windows (ukuran layar disimulasikan di Chromium;
 perangkat asli diuji pemilik).
 
-## Yang udah bisa (v0.7)
+## Yang udah bisa (v0.8)
 
 **Format naskah** (dipilih waktu bikin naskah baru, bisa diganti di Pengaturan):
 Film · Series/TV (babak, akhir babak) · Sitkom multi-kamera (dialog spasi ganda, aksi kapital, adegan di

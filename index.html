@@ -129,19 +129,13 @@
           <button data-action="pdf"><b>Export PDF</b><small>dengan watermark</small></button>
           <button data-action="fountain"><b>Ekspor Fountain</b><small>teks biasa</small></button>
         </div>
-        <h4>Menulis</h4>
+        <h4>Lainnya</h4>
         <div class="menu-grid">
-          <button data-action="cards"><b>Kartu adegan</b><small>urutkan adegan</small></button>
-          <button data-action="dual"><b>Dialog berdampingan</b><small>Ctrl+D</small></button>
-          <button data-action="find"><b>Cari & ganti</b><small>Ctrl+F</small></button>
           <button data-action="revision"><b>Mode revisi</b><small>tandai perubahan</small></button>
-        </div>
-        <h4>Alat</h4>
-        <div class="menu-grid">
-          <button data-action="report"><b>Laporan</b><small>adegan, tokoh, lokasi</small></button>
           <button data-action="read"><b>Baca naskah</b><small>dengan suara</small></button>
-          <button data-action="settings"><b>Pengaturan</b><small>tampilan, halaman, judul</small></button>
+          <button data-action="settings"><b>Pengaturan</b><small>tampilan, kertas, nomor</small></button>
         </div>
+        <p class="note menu-hint">Elemen, tebal/miring, urungkan, cari, berdampingan ada di toolbar. Dokumen, adegan, kartu, laporan ada di rel kiri.</p>
         <button data-close class="ghost wide">Tutup</button>
       </div>
     </dialog>
@@ -156,8 +150,8 @@
           <label class="theme-opt"><input type="radio" name="welcome-theme" value="dark" /><span class="sw sw-dark"></span>Gelap</label>
           <label class="theme-opt"><input type="radio" name="welcome-theme" value="system" checked /><span class="sw sw-system"></span>Ikut HP/laptop</label>
         </div>
-        <h3>Tampilan naskah</h3>
-        <div class="theme-pick" role="radiogroup" aria-label="Tampilan">
+        <h3 class="welcome-view">Tampilan naskah</h3>
+        <div class="theme-pick welcome-view" role="radiogroup" aria-label="Tampilan">
           <label class="theme-opt"><input type="radio" name="welcome-view" value="page" /><span class="vw vw-page"></span>Halaman<small>seperti PDF, bisa di-zoom</small></label>
           <label class="theme-opt"><input type="radio" name="welcome-view" value="flow" /><span class="vw vw-flow"></span>Alir<small>teks selebar layar, enak di HP</small></label>
         </div>
@@ -236,6 +230,13 @@
           <label class="check"><input type="checkbox" id="pref-suggest" /> <span>Saran otomatis <small>nama tokoh, lokasi, waktu, transisi saat mengetik</small></span></label>
           <label class="check"><input type="checkbox" id="pref-detect" /> <span>Deteksi otomatis <small>ketik INT./EXT. jadi judul adegan, NAMA: jadi tokoh, "(" jadi kurung</small></span></label>
           <label class="check"><input type="checkbox" id="pref-typewriter" /> <span>Mode mesin tik <small>baris yang diketik selalu di tengah layar</small></span></label>
+          <label>Letak toolbar elemen
+            <select id="pref-tbpos">
+              <option value="auto">Otomatis (laptop: atas, HP/iPad: bawah)</option>
+              <option value="top">Selalu di atas</option>
+              <option value="bottom">Selalu di bawah</option>
+            </select>
+          </label>
         </details>
 
         <details class="set-sec">
@@ -252,7 +253,7 @@
               <option value="a4">A4 (kertas biasa di Indonesia)</option>
             </select>
           </label>
-          <label class="check"><input type="checkbox" id="set-firstnum" /> <span>Nomor halaman juga di halaman 1 <small>Final Draft tidak menomori halaman 1; WriterDuet menomorinya</small></span></label>
+          <label class="check"><input type="checkbox" id="set-firstnum" /> <span>Nomor di halaman pertama naskah <small>Biasanya mati: halaman pertama naskah tidak diberi nomor, nomor muncul mulai halaman 2 (bawaan Final Draft). Nyalakan kalau ikut gaya WriterDuet. Halaman judul tidak pernah dihitung.</small></span></label>
           <label>Cara menghitung baris
             <select id="set-grid">
               <option value="standard">Standar Final Draft (10 huruf per inci)</option>

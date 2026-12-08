@@ -596,20 +596,7 @@ body.paper-shown .toast { bottom: calc(var(--toolbar-h) + var(--kb) + env(safe-a
   .toolbar button { min-width: 0; padding: 0 14px; }
 }
 
-/* ---------- laptop/desktop (wide screen, mouse): element bar under the top bar ---------- */
-@media (min-width: 1001px) and (hover: hover) and (pointer: fine) {
-  .toolbar {
-    top: calc(52px + env(safe-area-inset-top)); bottom: auto; height: 46px; padding: 6px 8px;
-    background: color-mix(in srgb, var(--chrome) 96%, transparent); border-bottom: 1px solid #24242c;
-  }
-  .toolbar button { height: 32px; font-size: 13.5px; }
-  .layout { top: calc(52px + 46px + env(safe-area-inset-top)); }
-  .scenes { padding-bottom: 16px; }
-  .desk { padding-bottom: 40px; }
-  .zoombar { bottom: 16px; }
-  body.paper-shown .toast, .toast { bottom: 70px; }
-  .cards { top: calc(52px + env(safe-area-inset-top)); }
-}
+
 
 /* Page break in flow view: say what it is. */
 .pagebreak::after { content: 'Halaman ' attr(data-page); font-family: var(--ui); font-size: 0.75em; letter-spacing: .02em; }
@@ -719,3 +706,110 @@ body.doc-open .desk, body.doc-open .zoombar, body.doc-open .toolbar { display: n
   body.drawer-open.panel-open .panel { left: 68px; }
 }
 .tp-preview { min-height: 66em; }
+
+/* ================= v0.8 visual layer ================= */
+:root {
+  --toolbar-h: 60px;
+  --rail-w: 0px;
+  --chrome: #16161c;
+  --chrome-2: #1d1d25;
+  --chrome-line: #2a2a33;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .06), 0 2px 8px rgb(0 0 0 / .05);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / .06), 0 12px 32px rgb(0 0 0 / .10);
+}
+@media (min-width: 641px) { :root { --rail-w: 76px; } }
+
+/* top bar: a little depth, quieter buttons */
+.topbar { background: linear-gradient(180deg, #1d1d25 0%, #15151b 100%); border-bottom: 1px solid #0b0b0f; box-shadow: 0 1px 0 #ffffff08 inset; }
+.actions button, .icon-btn { background: #24242d; border: 1px solid #30303b; box-shadow: 0 1px 0 #ffffff0d inset; transition: background .15s, border-color .15s; }
+.actions button:hover, .icon-btn:hover { background: #2c2c37; border-color: #3a3a46; }
+.actions .primary { background: linear-gradient(180deg, #f0b44c, #e09b2d); border-color: #d18f25; box-shadow: 0 1px 0 #ffffff40 inset, 0 1px 2px rgb(0 0 0 / .3); }
+body.is-desktop #btn-view { display: none; }
+
+/* ---------- element bar: icon over name, two groups ---------- */
+.toolbar {
+  height: calc(var(--toolbar-h) + env(safe-area-inset-bottom));
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); gap: 4px; align-items: stretch;
+  background: linear-gradient(180deg, #1b1b22, #15151b); border-top: 1px solid #0b0b0f;
+  -webkit-mask-image: none !important; mask-image: none !important;
+}
+body.tb-top .toolbar {
+  top: calc(52px + env(safe-area-inset-top)); bottom: auto; height: var(--toolbar-h); padding: 4px 10px;
+  border-top: 0; border-bottom: 1px solid #0b0b0f; box-shadow: 0 2px 10px rgb(0 0 0 / .12);
+}
+body.tb-top .layout { top: calc(52px + var(--toolbar-h) + env(safe-area-inset-top)); }
+body.tb-top .desk, body.tb-top .panel, body.tb-top .rail { padding-bottom: 16px; }
+body.tb-top .zoombar { bottom: 16px; }
+body.tb-top .toast, body.tb-top.paper-shown .toast { bottom: 70px; }
+.tb-group { display: flex; gap: 2px; align-items: stretch; flex: none; }
+.tb-tools { padding-left: 6px; margin-left: 4px; border-left: 1px solid var(--chrome-line); }
+.toolbar button {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 54px; height: auto; padding: 4px 8px; border: 0; border-radius: 10px;
+  background: none; color: #b9b6ae; font-size: 11px; line-height: 1.1; font-weight: 500;
+  transition: background .12s, color .12s;
+}
+.toolbar button .ic { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.toolbar button .ic circle { fill: none; }
+.toolbar button span { white-space: nowrap; }
+.toolbar button:hover { background: #25252e; color: #f3f1ec; }
+.toolbar button.active { background: linear-gradient(180deg, #f0b44c, #e09b2d); color: #1b1406; font-weight: 700; box-shadow: 0 1px 0 #ffffff40 inset; }
+.toolbar button[aria-pressed='true'].tb-rev { color: var(--accent); }
+.toolbar .tb-letter { font: 700 19px/22px Georgia, 'Times New Roman', serif; height: 22px; }
+.toolbar .tb-i .tb-letter { font-style: italic; }
+.toolbar .tb-u .tb-letter { text-decoration: underline; text-underline-offset: 3px; }
+.toolbar .dim { opacity: .4; }
+.toolbar .tb-switch { display: none; color: var(--accent); }
+.toolbar.tabbed .tb-switch { display: flex; border-right: 1px solid var(--chrome-line); border-radius: 10px 0 0 10px; }
+.toolbar.tabbed[data-show='el'] .tb-tools, .toolbar.tabbed[data-show='tools'] .tb-els { display: none; }
+.toolbar.tabbed .tb-tools { border-left: 0; margin-left: 0; padding-left: 0; }
+.toolbar > :first-child { margin-left: auto; }
+.toolbar > :last-child { margin-right: auto; }
+.toolbar .tb-sep, .toolbar .tb-dual[hidden] { display: none; }
+@media (max-width: 640px) {
+  .toolbar button { min-width: 50px; padding: 4px 6px; font-size: 10.5px; }
+}
+
+/* ---------- rail ---------- */
+.rail { background: linear-gradient(180deg, #1a1a21, #141419); border-right: 1px solid #0b0b0f; padding-top: 10px; gap: 4px; }
+.rail button { position: relative; gap: 4px; padding: 9px 2px 7px; font-size: 10.5px; font-weight: 500; min-width: 0; }
+.rail button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.rail .ic { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rail .ic circle { fill: currentColor; stroke: none; }
+.rail button[aria-pressed='true'] { color: #f3f1ec; background: #262630; }
+.rail button[aria-pressed='true']::before { content: ''; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.rail button[aria-pressed='true'] .ic { color: var(--accent); }
+
+/* ---------- panel: slides, stays until closed (iPad-style sidebar) ---------- */
+.panel {
+  display: block; width: 0; padding: 0; overflow: hidden; border-right: 0;
+  transition: width .22s cubic-bezier(.2,.7,.2,1);
+  background: color-mix(in srgb, var(--bg) 60%, var(--paper));
+}
+.panel > .pane { width: var(--panel-w); padding: 12px 10px calc(var(--toolbar-h) + 16px); height: 100%; overflow-y: auto; }
+body.tb-top .panel > .pane { padding-bottom: 16px; }
+body.panel-open .panel { width: var(--panel-w); border-right: 1px solid var(--line); }
+body.panel-open:not(.panel-docked) .panel { position: static; box-shadow: none; }
+.pane-head { font-weight: 600; }
+.doc-list .di { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--muted); }
+.doc-list .di .ic { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.doc-list button[aria-current='true'] .di { background: var(--accent); color: var(--accent-ink); }
+.doc-list button[aria-current='true'] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* ---------- phone: drawer ---------- */
+@media (max-width: 640px) {
+  body.drawer-open .rail { display: flex; width: 76px; }
+  body.drawer-open.panel-open .panel { position: fixed; top: calc(52px + env(safe-area-inset-top)); bottom: 0; left: 76px; width: min(300px, calc(100vw - 84px)); z-index: 19; box-shadow: 10px 0 30px rgb(0 0 0 / .3); }
+  body.drawer-open.panel-open .panel > .pane { width: 100%; }
+  /* bottom sheets: pinned to both edges, nothing cut off */
+  dialog.menu-sheet, dialog#dlg-welcome { inset: auto 0 0 0; width: auto; max-width: none; margin: 0; }
+}
+
+/* paper and sheets: softer depth */
+.paper { box-shadow: var(--shadow-2); }
+dialog.sheet { box-shadow: 0 24px 70px rgb(0 0 0 / .35); }
+.zoombar { background: color-mix(in srgb, #16161c 90%, transparent); border: 1px solid #2a2a33; }
+@media (max-height: 500px) { .zoombar button { height: 28px; min-width: 30px; font-size: 15px; } }
+.menu-hint { font-size: 12px; margin-top: 4px; }
+.toolbar .tb-tool { min-width: 54px; padding: 4px 8px; font-weight: 500; }
+@media (max-width: 640px) { .toolbar .tb-tool { min-width: 50px; padding: 4px 6px; } }

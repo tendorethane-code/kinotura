@@ -33,6 +33,10 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 25 | Kunci ketik (gembok) hanya di perangkat sentuh | Usul Claude, disetujui pemilik |
 | 26 | Trial Final Draft (30 hari) dipakai sekali sebelum v1, dengan file uji yang disiapkan Claude | Keputusan pemilik; untuk kalibrasi saja, bukan untuk menulis |
 | 27 | Pemilik tidak membuka repo/Markdown: semua status, daftar kerja, dan langkah uji disampaikan di chat | Permintaan pemilik |
+| 28 | Panel kiri seperti sidebar iPad: tidak menutup sendiri, mendorong kertas di iPad/laptop; di HP laci yang menutup saat memilih adegan/dokumen | Permintaan pemilik |
+| 29 | Laptop selalu tampilan halaman; pilihan halaman/alir hanya di layar sentuh | Usul pemilik |
+| 30 | Toolbar: ikon + nama, grup Elemen dan Alat; bila tak muat, satu grup dengan tombol tukar (pola WriterDuet). Letak toolbar bisa dipilih (Otomatis/Atas/Bawah) untuk perangkat hibrida | Pemilik + review GPT/Gemini |
+| 31 | Nomor di halaman pertama naskah: bawaan mati (Final Draft: header tidak tampil di halaman pertama, FD13 User Guide); halaman judul tidak dihitung | VERIFIED dari panduan FD13 |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

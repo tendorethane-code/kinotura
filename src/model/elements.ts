@@ -76,7 +76,7 @@ export interface FormatProfile {
   sceneAutoDetect: boolean;
 }
 
-const FILM_TOOLBAR: ElementType[] = ['scene', 'action', 'character', 'parenthetical', 'dialogue', 'transition', 'shot'];
+const FILM_TOOLBAR: ElementType[] = ['scene', 'action', 'character', 'parenthetical', 'dialogue', 'transition', 'shot', 'general', 'lyrics'];
 
 export const PROFILES: Record<FormatId, FormatProfile> = {
   film: {
@@ -92,7 +92,7 @@ export const PROFILES: Record<FormatId, FormatProfile> = {
     label: 'Series / TV',
     description: 'Seperti film, ditambah babak (cold open, act) dan akhir babak.',
     overrides: {},
-    toolbar: [...FILM_TOOLBAR, 'act', 'endact'],
+    toolbar: [...FILM_TOOLBAR.slice(0, 7), 'act', 'endact', 'general', 'lyrics'],
     sceneAutoDetect: true,
   },
   sitkom: {
