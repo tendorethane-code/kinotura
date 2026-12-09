@@ -6,7 +6,7 @@ export default defineConfig({
   base: process.env.KINOTURA_BASE ?? '/kinotura/',
   plugins: [
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // save-gated update bar in main.ts, never an automatic reload
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       includeAssets: ['icon.svg', 'apple-touch-icon.png', 'icon-maskable-512.png'],
       manifest: {

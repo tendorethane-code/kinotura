@@ -56,8 +56,9 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 48 | Bahasa UI: Indonesia profesional, natural, tidak kaku; istilah naskah English | Permintaan pemilik |
 | 49 | Urungkan/Ulangi hanya di tombol mengambang (tidak di toolbar); tombol **redup saat mengetik/scroll**, tampil penuh lagi setelah jeda, saat disentuh atau di-hover | Pilihan pemilik 9 Des (tombol sempat menutupi TRANSITION di alir HP) |
 | 50 | Toolbar di layar lebar (tidak terbagi) **rata tengah**, sama dengan iPad 11" dan tampilan terbagi | Pilihan pemilik 9 Des |
-| 51 | Toolbar **2 baris** (Elemen di atas, Alat di bawah, keduanya di tengah) di laptop/desktop dan iPad tegak; iPad mendatar 1 baris; HP gonta-ganti grup. Baris Alat: ikon di samping label bila muat, ikon di atas label bila sempit (iPad 11" tegak) | Pilihan pemilik 9 Des (menggantikan sebagian 50) |
+| 51 | Toolbar **2 baris** (**Alat di atas, Elemen di bawah**, keduanya di tengah; dibalik atas pilihan pemilik 9 Des malam) di laptop/desktop dan iPad tegak; iPad mendatar 1 baris; HP gonta-ganti grup. Baris Alat: ikon di samping label bila muat, ikon di atas label bila sempit (iPad 11" tegak) | Pilihan pemilik 9 Des (menggantikan sebagian 50) |
 | 52 | Dialog Ekspor memakai bahasa visual Pengaturan: opsi = baris bersaklar dalam kartu, judul dan tombol Ekspor menempel saat isi digulir | Pemilik: desain Ekspor belum rapi |
+| 53 | Pembaruan app **tidak pernah memuat ulang sendiri**: muncul bar "Versi baru Kinotura siap. Perbarui"; Perbarui menyimpan dulu dan memuat ulang hanya bila simpanan berhasil | Review GPT (autoUpdate bisa memuat ulang sebelum ketikan terakhir tersimpan) |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

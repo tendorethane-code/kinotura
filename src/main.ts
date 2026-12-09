@@ -49,20 +49,47 @@ import {
   type StoredScript,
 } from './storage/db';
 
-// A tab left open (the owner's laptop) only learnt about a new version on a full reload. Check again whenever the
-// tab comes back to the front and every 30 minutes; autoUpdate then reloads into the new version (work is saved
-// on pagehide, see flushSave).
-registerSW({
+
+const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
+
+// New version: never reload on our own (GPT review: autoUpdate could reload before the last edit was stored). A small
+// bar offers "Perbarui"; it saves first and reloads only when the save succeeded. A tab left open (the owner's
+// laptop) checks again whenever it comes back to the front and every 30 minutes.
+let updateWaiting = false;
+const updateSW = registerSW({
   immediate: true,
+  onNeedRefresh() {
+    updateWaiting = true;
+    showUpdateBar();
+  },
   onRegisteredSW(_url, reg) {
     if (!reg) return;
     const check = () => void reg.update().catch(() => {});
-    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      check();
+      if (updateWaiting) showUpdateBar();
+    });
     window.setInterval(check, 30 * 60 * 1000);
   },
 });
-
-const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
+function showUpdateBar(): void {
+  $('#update-bar').hidden = false;
+}
+$('#update-later').addEventListener('click', () => ($('#update-bar').hidden = true));
+$('#update-go').addEventListener('click', async () => {
+  const go = $<HTMLButtonElement>('#update-go');
+  go.disabled = true;
+  if (await saveConfirmed()) {
+    await updateSW(true);
+    // A page that was never controlled by the old worker (first visit) gets no "controlling" event, so no reload
+    // comes; the work is stored at this point, so reload ourselves.
+    window.setTimeout(() => location.reload(), 3000);
+    return;
+  }
+  go.disabled = false;
+  say('Naskah belum berhasil disimpan, jadi pembaruan ditunda. Coba lagi sebentar lagi.', 6000);
+});
 const paper = $('#paper');
 const titleInput = $<HTMLInputElement>('#title');
 const statusEl = $('#status');
@@ -257,7 +284,11 @@ function currentScript(): Script {
   return { ...current!.script, title: current!.title, paragraphs: paras() };
 }
 
+let saving: Promise<void> | undefined;
+let lastSaveFailed = false;
 async function flushSave(): Promise<void> {
+  // A second call while a write is running waits for it (it used to return at once, before the data was stored).
+  while (saving) await saving;
   if (!current || !dirty) return;
   window.clearTimeout(saveTimer);
   saveTimer = undefined;
@@ -265,18 +296,34 @@ async function flushSave(): Promise<void> {
   current.script = currentScript();
   current.updatedAt = Date.now();
   setStatus('Menyimpan…', 'busy');
-  try {
-    await putScript(current);
-    if (Date.now() - lastSnapshotAt >= SNAPSHOT_EVERY_MS) {
-      lastSnapshotAt = Date.now();
-      await addSnapshot(current.id, current.script);
+  const rec = current;
+  saving = (async () => {
+    try {
+      await putScript(rec);
+      if (Date.now() - lastSnapshotAt >= SNAPSHOT_EVERY_MS) {
+        lastSnapshotAt = Date.now();
+        await addSnapshot(rec.id, rec.script);
+      }
+      lastSaveFailed = false;
+      if (!dirty) setStatus('Tersimpan');
+    } catch (e) {
+      dirty = true;
+      lastSaveFailed = true;
+      setStatus('Gagal menyimpan', 'error');
+      say(`Naskah gagal disimpan di perangkat (${(e as Error).message}). Ekspor ke .fdx sekarang sebagai cadangan.`, 8000);
     }
-    if (!dirty) setStatus('Tersimpan');
-  } catch (e) {
-    dirty = true;
-    setStatus('Gagal menyimpan', 'error');
-    say(`Naskah gagal disimpan di perangkat (${(e as Error).message}). Ekspor ke .fdx sekarang sebagai cadangan.`, 8000);
+  })();
+  try {
+    await saving;
+  } finally {
+    saving = undefined;
   }
+}
+
+/** Save now and say whether everything typed so far is really stored (gate for reloading into a new version). */
+async function saveConfirmed(): Promise<boolean> {
+  await flushSave();
+  return !dirty && !lastSaveFailed;
 }
 
 function scheduleSave(): void {
@@ -427,6 +474,8 @@ function buildToolbar(): void {
 }
 
 /** Both groups when they fit; otherwise one at a time with a switch in front. */
+/** Tallest viewport seen per width: the on-screen keyboard (Android) must not flip the toolbar while typing (Gemini). */
+const tallest = new Map<number, number>();
 function applyToolbarGroup(): void {
   toolbar.classList.remove('tabbed', 'stacked');
   document.body.classList.remove('tb-stacked');
@@ -438,7 +487,8 @@ function applyToolbarGroup(): void {
   const room = toolbar.clientWidth - 24;
   const eachFits = !!els && !!tools && els.scrollWidth <= room && tools.scrollWidth <= room;
   // (Height check: a phone turned sideways is wide but too short for two rows.)
-  const stacked = matchMedia(DESKTOP_QUERY).matches || (!fits && eachFits && innerWidth >= 700 && innerHeight >= 700);
+  tallest.set(innerWidth, Math.max(tallest.get(innerWidth) ?? 0, innerHeight));
+  const stacked = matchMedia(DESKTOP_QUERY).matches || (!fits && eachFits && innerWidth >= 700 && tallest.get(innerWidth)! >= 700);
   toolbar.classList.remove('tools-tall');
   document.body.classList.remove('tb-tools-tall');
   toolbar.classList.toggle('stacked', stacked);

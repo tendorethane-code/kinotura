@@ -37,7 +37,13 @@ paragraf berubah); (2) panggilan awal `onCursor` sinkron sebelum `view` terisi �
 scene setelah toolbar dibangun, tanpa menulis posisi. GPT P2: label "posisi perkiraan" bila paragraf hilang. Uji integrasi
 Playwright `pw/gptp1.cjs` (pindah sejenis, buka A→B, A tidak tertimpa, toolbar tersorot, buka ulang A) lolos. Pilihan "Tampilan
 naskah" di Sambutan tetap tampil di laptop (`.theme-pick` menimpa `hidden`) → aturan global `[hidden]{display:none!important}`
-+ audit `pw/hidden.cjs`. Toolbar 2 baris (keputusan 51) dan desain ulang Ekspor (52). Berikutnya: A5 (trace CDP buka-pertama).
++ audit `pw/hidden.cjs`. Toolbar 2 baris (keputusan 51) dan desain ulang Ekspor (52).
+Lalu: baris toolbar dibalik (Alat atas, Elemen bawah; pilihan pemilik). GPT P1 VERIFIED: `autoUpdate` + `flushSave` async bisa
+memuat ulang sebelum simpanan selesai, dan panggilan `flushSave` kedua saat penulisan berjalan langsung kembali → kini
+`registerType: 'prompt'`, bar "Perbarui" (keputusan 53), `saveConfirmed()` menunggu penulisan yang sedang berjalan + melaporkan
+gagal, reload cadangan 3 dtk bila halaman belum dikendalikan SW. Uji `pw/upd.cjs`/`upd2.cjs` (sw.js diubah di server): tanpa
+reload otomatis, bar muncul, ketikan tersimpan setelah reload. Gemini: tinggi viewport terbesar per lebar dipakai untuk
+memilih 2 baris (keyboard Android tidak membalik toolbar; UNVERIFIED di perangkat). Berikutnya: A5 (trace CDP buka-pertama).
 
 ### Aturan kerja (dari teguran pemilik; WAJIB)
 1. Jangan pernah bilang "gw kabarin nanti": Claude hanya bekerja selama gilirannya. Kerjakan sampai satu bagian selesai, lalu
