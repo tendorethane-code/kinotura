@@ -1067,18 +1067,18 @@ dialog.menu-sheet { width: min(440px, calc(100vw - 16px)); }
 .recent .lib-t { min-width: 0; display: flex; flex-direction: column; }
 
 /* Pengaturan: on/off options as rows with a switch on the right instead of bare checkboxes. */
-.set-sec label.check { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px; border-top: 1px solid var(--line); }
-.set-sec label.check > span { flex: 1; min-width: 0; }
-.set-sec label.check input[type='checkbox'] {
+:is(.set-sec, .ex-card) label.check { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px; border-top: 1px solid var(--line); }
+:is(.set-sec, .ex-card) label.check > span { flex: 1; min-width: 0; }
+:is(.set-sec, .ex-card) label.check input[type='checkbox'] {
   appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 44px; height: 26px; border-radius: 13px;
   background: color-mix(in srgb, var(--ink) 18%, transparent); position: relative; transition: background .15s; cursor: pointer;
 }
-.set-sec label.check input[type='checkbox']::before {
+:is(.set-sec, .ex-card) label.check input[type='checkbox']::before {
   content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
   box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .15s;
 }
-.set-sec label.check input[type='checkbox']:checked { background: var(--accent-lo); }
-.set-sec label.check input[type='checkbox']:checked::before { transform: translateX(18px); }
+:is(.set-sec, .ex-card) label.check input[type='checkbox']:checked { background: var(--accent-lo); }
+:is(.set-sec, .ex-card) label.check input[type='checkbox']:checked::before { transform: translateX(18px); }
 
 /* Laporan on a phone: each table row becomes a small card (first column as a badge, the second as the title,
    the rest as label: value pairs), so long scene headings no longer break into narrow columns. */
@@ -1263,3 +1263,49 @@ body.doc-open .undo-fab, body.cards-open .undo-fab { display: none; }
 .undo-fab { transition: opacity .25s ease; }
 body.fab-dim .undo-fab { opacity: .3; }
 body.fab-dim .undo-fab:hover, body.fab-dim .undo-fab:focus-within { opacity: 1; }
+
+/* ---------- Two-row element bar: elements above, tools below (laptop/desktop; iPad portrait) ---------- */
+body.tb-stacked { --toolbar-h: 104px; }
+.toolbar.stacked { flex-wrap: wrap; align-content: stretch; gap: 0; padding-top: 0; padding-bottom: env(safe-area-inset-bottom); }
+body.tb-top .toolbar.stacked { padding: 0 10px; }
+.toolbar.stacked > .tb-switch { display: none; }
+.toolbar.stacked > .tb-els, .toolbar.stacked > .tb-tools { flex: 0 0 100%; justify-content: center; margin: 0; }
+.toolbar.stacked > .tb-els { height: 60px; padding: 4px 0; gap: 4px; }
+.toolbar.stacked > .tb-tools { height: 44px; padding: 5px 0 6px; gap: 4px; border-left: 0; border-top: 1px solid var(--chrome-line); }
+.toolbar.stacked .tb-tools button { flex-direction: row; gap: 7px; min-width: 0; padding: 0 12px; font-size: 12.5px; border-radius: 9px; }
+.toolbar.stacked .tb-tools button .ic { width: 18px; height: 18px; }
+.toolbar.stacked .tb-tools .tb-letter { font-size: 16px; line-height: 18px; height: 18px; }
+body.tb-stacked.tb-tools-tall { --toolbar-h: 114px; }
+.toolbar.stacked.tools-tall > .tb-tools { height: 54px; padding: 3px 0 5px; gap: 2px; }
+.toolbar.stacked.tools-tall .tb-tools button { flex-direction: column; gap: 2px; padding: 2px 6px; font-size: 11px; min-width: 50px; }
+.toolbar.stacked.tools-tall .tb-tools button .ic { width: 20px; height: 20px; }
+
+/* The hidden attribute always wins over a component's own display (the welcome screen's view choice stayed visible
+   on laptops because .theme-pick sets display: grid). */
+[hidden] { display: none !important; }
+
+/* ---------- Export dialog: options as switch rows in cards (same language as Settings) ---------- */
+.ex-h { margin: 4px 2px -4px; font: 600 11.5px/1.2 var(--ui); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.ex-card { border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; background: color-mix(in srgb, var(--ink) 2.5%, var(--paper)); }
+.ex-card > label.check { padding: 11px 0; }
+.ex-card > label.check:first-child { border-top: 0; }
+.ex-card label.check:has(input:disabled) { opacity: .55; }
+.ex-wm { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 14px; border-top: 1px solid var(--line); }
+.ex-range { gap: 8px !important; }
+.ex-range-top { display: flex; justify-content: space-between; align-items: baseline; }
+.ex-range output { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ex-range input[type='range'] { width: 100%; accent-color: var(--accent); }
+.ex-history { border-top: 1px solid var(--line); padding: 11px 0; }
+.ex-history summary { list-style: none; display: flex; align-items: center; justify-content: space-between; cursor: pointer; color: var(--ink); font-size: 14px; font-weight: 500; }
+.ex-history summary::-webkit-details-marker { display: none; }
+.ex-history summary::after { content: ''; width: 7px; height: 7px; border-right: 1.8px solid var(--muted); border-bottom: 1.8px solid var(--muted); transform: rotate(45deg); transition: transform .15s; margin-right: 4px; }
+.ex-history[open] summary::after { transform: rotate(-135deg); }
+.ex-history ul { margin-top: 8px; }
+/* Title and the Export button stay in view while the options scroll (laptop 768 px: the title used to scroll away). */
+#dlg-export .sheet-head { position: sticky; top: 0; z-index: 3; background: var(--paper); margin: -18px -18px 0; padding: 14px 18px 10px; box-shadow: 0 1px 0 var(--line); }
+#dlg-export .ex-foot { position: sticky; bottom: 0; z-index: 3; background: var(--paper); margin: 0 -18px -18px; padding: 12px 18px 18px; box-shadow: 0 -1px 0 var(--line); }
+/* Wider screens: .sheet-body (padding 18px) is the scroller, and sticky offsets start inside that padding. */
+@media (min-width: 641px) {
+  #dlg-export .sheet-head { top: -18px; }
+  #dlg-export .ex-foot { bottom: -18px; }
+}

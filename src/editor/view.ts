@@ -17,8 +17,13 @@ import { docToParagraphs, schema, scriptToDoc } from './schema';
 export interface EditorCallbacks {
   /** The document changed (typing, element change...). Read the paragraphs only when needed. */
   onChange(): void;
-  /** Selection or element under the cursor changed. */
+  /** The element type under the cursor changed (toolbar highlight). Not called when the editor is created. */
   onCursor(type: ElementType): void;
+  /**
+   * The cursor moved to another paragraph (any type), or the paragraph it is in moved. For position memory and
+   * the Scenes highlight. Not called when the editor is created: the initial selection is not a user movement.
+   */
+  onParagraph?(): void;
   /** A new pagination is available. */
   onLayout(layout: Layout): void;
 }
@@ -741,7 +746,10 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
     ],
   });
 
-  let lastType: ElementType | undefined;
+  // Seeded with the initial state: the first real transaction reports only actual changes (GPT review: the old
+  // synchronous initial callback ran before the caller had stored the new view, so it read the previous editor).
+  let lastType = state.selection.$from.parent.attrs.type as ElementType;
+  let lastPara = cursorParagraph(state);
   const view: EditorView = new EditorView(mount, {
     state,
     // autocomplete off: iPadOS shows its password/card/location AutoFill bar over the page otherwise (UNVERIFIED on device).
@@ -760,10 +768,22 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
         lastType = type;
         cb.onCursor(type);
       }
+      if (tr.selectionSet || tr.docChanged) {
+        const para = cursorParagraph(next);
+        if (para.index !== lastPara.index || para.id !== lastPara.id) {
+          lastPara = para;
+          cb.onParagraph?.();
+        }
+      }
     },
   });
-  cb.onCursor(view.state.selection.$from.parent.attrs.type);
   return view;
+}
+
+/** Index and id of the paragraph holding the cursor. */
+export function cursorParagraph(state: EditorState): { index: number; id: string } {
+  const index = state.selection.$head.index(0);
+  return { index, id: (state.doc.maybeChild(index)?.attrs.id as string) ?? '' };
 }
 
 /** Typewriter mode: scroll so the line being typed sits a little above the middle of the screen. */

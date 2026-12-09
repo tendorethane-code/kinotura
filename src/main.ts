@@ -10,7 +10,7 @@ import './style.css';
 
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
-import { createEditor, runEdit, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
+import { createEditor, cursorParagraph, runEdit, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
 import { clearSceneNumbers, fixedSceneNumbers } from './editor/commands';
 import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
@@ -49,7 +49,18 @@ import {
   type StoredScript,
 } from './storage/db';
 
-registerSW({ immediate: true });
+// A tab left open (the owner's laptop) only learnt about a new version on a full reload. Check again whenever the
+// tab comes back to the front and every 30 minutes; autoUpdate then reloads into the new version (work is saved
+// on pagehide, see flushSave).
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, reg) {
+    if (!reg) return;
+    const check = () => void reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check());
+    window.setInterval(check, 30 * 60 * 1000);
+  },
+});
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const paper = $('#paper');
@@ -417,14 +428,37 @@ function buildToolbar(): void {
 
 /** Both groups when they fit; otherwise one at a time with a switch in front. */
 function applyToolbarGroup(): void {
-  toolbar.classList.remove('tabbed');
+  toolbar.classList.remove('tabbed', 'stacked');
+  document.body.classList.remove('tb-stacked');
   const fits = toolbar.scrollWidth <= toolbar.clientWidth + 2;
-  toolbar.classList.toggle('tabbed', !fits);
+  // Two rows (elements above, tools below; owner's choice) on a laptop/desktop always, and on a tablet when one
+  // row is too narrow but each group fits on its own (iPad portrait). Otherwise one group at a time (phone).
+  const els = toolbar.querySelector<HTMLElement>('.tb-els');
+  const tools = toolbar.querySelector<HTMLElement>('.tb-tools');
+  const room = toolbar.clientWidth - 24;
+  const eachFits = !!els && !!tools && els.scrollWidth <= room && tools.scrollWidth <= room;
+  // (Height check: a phone turned sideways is wide but too short for two rows.)
+  const stacked = matchMedia(DESKTOP_QUERY).matches || (!fits && eachFits && innerWidth >= 700 && innerHeight >= 700);
+  toolbar.classList.remove('tools-tall');
+  document.body.classList.remove('tb-tools-tall');
+  toolbar.classList.toggle('stacked', stacked);
+  document.body.classList.toggle('tb-stacked', stacked);
+  // The tools row is icon-beside-label when it fits; on a narrower screen (iPad 11" portrait) icon over label.
+  if (stacked && tools && contentWidth(tools) > room) {
+    toolbar.classList.add('tools-tall');
+    document.body.classList.add('tb-tools-tall');
+  }
+  toolbar.classList.toggle('tabbed', !stacked && !fits);
   toolbar.dataset.show = toolbarGroup;
   labelSwitch();
   toolbar.scrollLeft = 0;
 }
 new ResizeObserver(() => applyToolbarGroup()).observe(document.body);
+/** Width of a group's visible buttons, whatever width the group box itself was given. */
+function contentWidth(group: HTMLElement): number {
+  const kids = [...group.children].filter((k) => (k as HTMLElement).offsetParent !== null).map((k) => k.getBoundingClientRect());
+  return kids.length ? Math.max(...kids.map((r) => r.right)) - Math.min(...kids.map((r) => r.left)) : 0;
+}
 
 function pageOfParagraph(l: Layout): Map<number, number> {
   const map = new Map<number, number>();
@@ -498,8 +532,10 @@ function openInEditor(rec: StoredScript): void {
       scheduleSave();
     },
     // The element at the cursor must reach the toolbar (it highlights the element in use).
-    onCursor: (type?: ElementType) => {
-      renderToolbar(type);
+    onCursor: (type: ElementType) => renderToolbar(type),
+    // Any paragraph change, also between two paragraphs of the same type (GPT review: position and the Scenes
+    // highlight used to follow element-type changes only).
+    onParagraph: () => {
       markCurrentScene();
       rememberPosition();
     },
@@ -510,6 +546,10 @@ function openInEditor(rec: StoredScript): void {
     },
   });
   buildToolbar();
+  // Initial state of the new editor, now that `view` points at it and the toolbar exists. No position write: opening
+  // a script must not overwrite where the writer last was.
+  renderToolbar(view.state.selection.$from.parent.attrs.type as ElementType);
+  markCurrentScene();
   setStatus('Tersimpan');
   workspace.reset();
   applyLock();
@@ -577,9 +617,8 @@ const positions = new PositionMemory(localStorage, (id) => {
 });
 function rememberPosition(): void {
   if (!view || !current) return;
-  const $head = view.state.selection.$head;
-  const index = $head.index(0);
-  positions.schedule(current.id, { pid: (view.state.doc.maybeChild(index)?.attrs.id as string) ?? '', index });
+  const { index, id } = cursorParagraph(view.state);
+  positions.schedule(current.id, { pid: id, index });
 }
 window.addEventListener('pagehide', () => positions.flush());
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && positions.flush());
@@ -602,7 +641,9 @@ function renderResume(): void {
   const target = resolveResume(positions.read(current.id), paras(), layout ? pageOfParagraph(layout) : undefined, !!current.script.print?.sceneNumbers);
   resume.hidden = !target;
   if (!target) return;
-  $('#resume-where').textContent = target.scene ? `Scene ${target.scene.number}${target.scene.page ? ` · hal. ${target.scene.page}` : ''}` : 'Sebelum scene pertama';
+  const where = target.scene ? `Scene ${target.scene.number}${target.scene.page ? ` · hal. ${target.scene.page}` : ''}` : 'Sebelum scene pertama';
+  // The saved paragraph is gone (deleted or replaced): say the spot is approximate (GPT review).
+  $('#resume-where').textContent = target.approximate ? `${where} · posisi perkiraan` : where;
   $('#resume-what').textContent = target.scene?.heading ?? target.text;
   resume.onclick = () => {
     jumpToParagraph(view!, target.index);
@@ -931,11 +972,15 @@ function openExport(type: ExportType): void {
   renderShares();
   syncExportForm();
   syncSegments();
+  showOpacity();
   dlgExport.showModal();
 }
 document.querySelectorAll<HTMLInputElement>('input[name="ex-type"]').forEach((r) => r.addEventListener('change', syncExportForm));
 
 const wmOn = $<HTMLInputElement>('#wm-on');
+const wmOpacity = $<HTMLInputElement>('#wm-opacity');
+const showOpacity = () => ($('#wm-opacity-val').textContent = `${wmOpacity.value}%`);
+wmOpacity.addEventListener('input', showOpacity);
 wmOn.addEventListener('change', syncExportForm);
 
 /** Null when the chosen content would print nothing (see pdfParts). */

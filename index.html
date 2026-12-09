@@ -211,30 +211,32 @@
         </label>
 
         <section class="ex-opts" data-for="pdf">
-          <h3>Isi</h3>
-          <div class="ex-checks">
+          <h3 class="ex-h">Isi PDF</h3>
+          <div class="ex-card">
             <label class="check"><input type="checkbox" id="ex-title" checked /> <span>Halaman judul <small id="ex-title-note">Sampul di bagian depan.</small></span></label>
-            <label class="check"><input type="checkbox" id="ex-script" checked /> <span>Naskah</span></label>
+            <label class="check"><input type="checkbox" id="ex-script" checked /> <span>Naskah <small>Seluruh isi naskah.</small></span></label>
             <label class="check"><input type="checkbox" id="ex-notes" /> <span>Catatan &amp; dokumen <small>Dicetak terpisah di bagian belakang.</small></span></label>
             <label class="check"><input type="checkbox" id="pdf-numbers" /> <span>Nomor scene <small>Hanya untuk PDF ini; setelan naskah tidak berubah.</small></span></label>
           </div>
-          <h3>Watermark</h3>
-          <label class="check"><input type="checkbox" id="wm-on" checked /> <span>Pakai watermark <small>Nama penerima tercetak di setiap halaman, jadi kalau naskah bocor, sumbernya bisa dilacak.</small></span></label>
-          <div id="wm-fields">
-            <div class="row2">
-              <label>Teks <input id="wm-text" value="KONFIDENSIAL" maxlength="40" /></label>
-              <label>Nama penerima <input id="wm-to" placeholder="Contoh: Budi" maxlength="40" /></label>
+          <h3 class="ex-h">Watermark</h3>
+          <div class="ex-card">
+            <label class="check"><input type="checkbox" id="wm-on" checked /> <span>Pakai watermark <small>Nama penerima tercetak di setiap halaman, jadi kalau naskah bocor, sumbernya bisa dilacak.</small></span></label>
+            <div id="wm-fields" class="ex-wm">
+              <div class="row2">
+                <label>Teks <input id="wm-text" value="KONFIDENSIAL" maxlength="40" /></label>
+                <label>Nama penerima <input id="wm-to" placeholder="Contoh: Budi" maxlength="40" /></label>
+              </div>
+              <label>Gaya
+                <select id="wm-style">
+                  <option value="pattern" data-short="Pola" data-hint="Teks diulang memenuhi halaman, paling sulit dihapus.">Pola penuh</option>
+                  <option value="both" data-short="Pola + tengah" data-hint="Pola penuh ditambah teks besar di tengah halaman.">Pola + besar di tengah</option>
+                  <option value="center" data-short="Tengah" data-hint="Satu teks besar di tengah halaman, paling bersih untuk dibaca.">Besar di tengah</option>
+                </select>
+              </label>
+              <label class="ex-range"><span class="ex-range-top">Kepekatan <output id="wm-opacity-val">12%</output></span><input id="wm-opacity" type="range" min="5" max="35" value="12" /></label>
             </div>
-            <label>Gaya
-              <select id="wm-style">
-                <option value="pattern" data-short="Pola" data-hint="Teks diulang memenuhi halaman, paling sulit dihapus.">Pola penuh</option>
-                <option value="both" data-short="Pola + tengah" data-hint="Pola penuh ditambah teks besar di tengah halaman.">Pola + besar di tengah</option>
-                <option value="center" data-short="Tengah" data-hint="Satu teks besar di tengah halaman, paling bersih untuk dibaca.">Besar di tengah</option>
-              </select>
-            </label>
-            <label>Kepekatan <input id="wm-opacity" type="range" min="5" max="35" value="12" /></label>
+            <details class="ex-history"><summary>Riwayat penerima</summary><ul id="share-list" class="list"></ul></details>
           </div>
-          <details class="ex-history"><summary>Riwayat penerima</summary><ul id="share-list" class="list"></ul></details>
         </section>
 
         <section class="ex-opts" data-for="fdx" hidden>
@@ -243,11 +245,13 @@
         </section>
 
         <section class="ex-opts" data-for="fountain" hidden>
-          <label class="check"><input type="checkbox" id="ex-ftitle" checked /> <span>Halaman judul <small>Ditulis sebagai kunci Fountain (Title:, Credit:, Author:, dan seterusnya).</small></span></label>
+          <div class="ex-card">
+            <label class="check"><input type="checkbox" id="ex-ftitle" checked /> <span>Halaman judul <small>Ditulis sebagai kunci Fountain (Title:, Credit:, Author:, dan seterusnya).</small></span></label>
+          </div>
           <p class="note">Teks polos yang bisa dibuka di banyak aplikasi naskah, misalnya Highland, Slugline, dan WriterDuet.</p>
         </section>
 
-        <button type="submit" id="ex-go" class="primary wide"><i data-ic="export"></i> <span>Ekspor PDF</span></button>
+        <div class="ex-foot"><button type="submit" id="ex-go" class="primary wide"><i data-ic="export"></i> <span>Ekspor PDF</span></button></div>
       </form>
     </dialog>
 
