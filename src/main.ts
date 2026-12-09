@@ -369,8 +369,6 @@ function buildToolbar(): void {
     btn('tb-tool tb-i', 'general', 'Miring', 'Miring (Ctrl+I)', () => view && runEdit(view, 'italic')),
     btn('tb-tool tb-u', 'general', 'Garis', 'Garis bawah (Ctrl+U)', () => view && runEdit(view, 'underline')),
     btn('tb-tool tb-s', 'general', 'Coret', 'Coret (Ctrl+Shift+X)', () => view && runEdit(view, 'strike')),
-    btn('tb-tool', 'undo', 'Urungkan', 'Urungkan (Ctrl+Z)', () => view && runEdit(view, 'undo')),
-    btn('tb-tool', 'redo', 'Ulangi', 'Ulangi (Ctrl+Y)', () => view && runEdit(view, 'redo')),
     dual,
     btn('tb-tool', 'caps', 'Kapital', 'Huruf besar untuk teks yang dipilih', () => view && runEdit(view, 'caps')),
     btn('tb-tool tb-np', 'newpage', 'Hal. baru', 'Paragraf ini mulai di halaman baru', () => view && runEdit(view, 'newpage')),

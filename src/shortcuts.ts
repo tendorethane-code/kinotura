@@ -39,7 +39,7 @@ export function shortcutGroups(toolbar: ElementType[], label: (t: ElementType) =
       items: [
         { keys: [mod, 'Z'], what: 'Urungkan' },
         { keys: [mod, 'Y'], what: 'Ulangi' },
-                { keys: [mod, 'D'], what: 'Dialog berdampingan' },
+        { keys: [mod, 'D'], what: 'Dialog berdampingan' },
         { keys: ['↑', '↓', 'Enter'], what: 'Pilih saran (Esc menutup)' },
       ],
     },
