@@ -84,8 +84,8 @@
     <section id="cards" class="cards" aria-label="Scene Cards" hidden>
       <div class="cards-head">
         <h2>Scene Cards <span class="cards-count"></span></h2>
-        <p class="note">Seret pegangan di kiri card untuk mengurutkan. Ketuk scene heading untuk membuka scene-nya.</p>
-        <button type="button" class="cards-close ib" aria-label="Tutup kartu"><i data-ic="close"></i></button>
+        <p class="note">Seret pegangan di sisi kiri card untuk mengubah urutan. Ketuk scene heading untuk membuka scene tersebut di naskah.</p>
+        <button type="button" class="cards-close ib" aria-label="Tutup Cards"><i data-ic="close"></i></button>
       </div>
       <div class="cards-scroll"><div class="cards-grid"></div></div>
     </section>
@@ -102,9 +102,9 @@
       <div class="fb-row">
         <span class="fb-ic"><i data-ic="swap"></i></span>
         <input id="find-r" placeholder="Ganti dengan" aria-label="Ganti dengan" />
-        <label class="mini" title="Huruf besar/kecil dibedakan"><input type="checkbox" id="find-case" /> Aa</label>
+        <label class="mini" title="Bedakan huruf besar dan kecil"><input type="checkbox" id="find-case" /> Aa</label>
         <button data-find="one" class="pill">Ganti</button>
-        <button data-find="all" class="pill">Semua</button>
+        <button data-find="all" class="pill">Ganti semua</button>
       </div>
     </div>
 
@@ -159,7 +159,7 @@
       <div class="sheet-body welcome">
         <img class="welcome-mark" src="icon.svg" alt="" width="64" height="64" />
         <h2>Selamat datang di Kinotura</h2>
-        <p class="note">Aplikasi nulis naskah gratis. Pilih dulu yang nyaman buat matamu; bisa diganti kapan saja di menu titik tiga (kanan atas).</p>
+        <p class="note">Aplikasi gratis untuk menulis naskah. Pilih tampilan yang paling nyaman untukmu. Semuanya bisa diubah kapan saja lewat menu titik tiga di kanan atas.</p>
         <h3>Tema</h3>
         <div class="theme-pick big" role="radiogroup" aria-label="Tema">
           <label class="theme-opt"><input type="radio" name="welcome-theme" value="light" /><span class="sw sw-light"></span>Terang</label>
@@ -168,10 +168,10 @@
         </div>
         <h3 class="welcome-view">Tampilan naskah</h3>
         <div class="theme-pick welcome-view" role="radiogroup" aria-label="Tampilan">
-          <label class="theme-opt"><input type="radio" name="welcome-view" value="page" /><span class="vw vw-page"></span>Halaman<small>seperti PDF, bisa di-zoom</small></label>
-          <label class="theme-opt"><input type="radio" name="welcome-view" value="flow" /><span class="vw vw-flow"></span>Alir<small>teks selebar layar, enak di HP</small></label>
+          <label class="theme-opt"><input type="radio" name="welcome-view" value="page" /><span class="vw vw-page"></span>Halaman<small>Seperti PDF, bisa diperbesar</small></label>
+          <label class="theme-opt"><input type="radio" name="welcome-view" value="flow" /><span class="vw vw-flow"></span>Alir<small>Teks mengikuti lebar layar, nyaman di HP</small></label>
         </div>
-        <button type="button" id="welcome-go" class="primary wide" autofocus>Mulai nulis</button>
+        <button type="button" id="welcome-go" class="primary wide" autofocus>Mulai menulis</button>
       </div>
     </dialog>
 
@@ -190,7 +190,7 @@
     <dialog id="dlg-history" class="sheet" aria-labelledby="hist-h">
       <div class="sheet-body">
         <div class="sheet-head"><h2 id="hist-h" class="with-ic"><i data-ic="history"></i> Riwayat versi</h2><button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button></div>
-        <p class="note">Kinotura menyimpan versi naskah ini otomatis setiap 5 menit selama kamu menulis (30 versi terakhir). Memulihkan versi lama tidak menghapus versi sekarang: versi sekarang disimpan dulu ke riwayat.</p>
+        <p class="note">Selama kamu menulis, Kinotura menyimpan versi naskah ini secara otomatis setiap 5 menit, hingga 30 versi terakhir. Memulihkan versi lama tidak menghapus versi sekarang, karena versi sekarang disimpan dulu ke riwayat.</p>
         <div id="snapshot-list" class="hist"></div>
       </div>
     </dialog>
@@ -202,9 +202,9 @@
           <button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
         </div>
         <div class="ex-types" role="radiogroup" aria-label="Jenis file">
-          <label class="ex-type"><input type="radio" name="ex-type" value="pdf" checked /><i data-ic="pdf"></i><b>PDF</b><small>untuk dibaca & dikirim</small></label>
-          <label class="ex-type"><input type="radio" name="ex-type" value="fdx" /><i data-ic="fdx"></i><b>Final Draft</b><small>.fdx · juga WriterDuet</small></label>
-          <label class="ex-type"><input type="radio" name="ex-type" value="fountain" /><i data-ic="fountain"></i><b>Fountain</b><small>.fountain · teks biasa</small></label>
+          <label class="ex-type"><input type="radio" name="ex-type" value="pdf" checked /><i data-ic="pdf"></i><b>PDF</b><small>Untuk dibaca dan dikirim</small></label>
+          <label class="ex-type"><input type="radio" name="ex-type" value="fdx" /><i data-ic="fdx"></i><b>Final Draft</b><small>.fdx · juga untuk WriterDuet</small></label>
+          <label class="ex-type"><input type="radio" name="ex-type" value="fountain" /><i data-ic="fountain"></i><b>Fountain</b><small>.fountain · teks polos</small></label>
         </div>
         <label class="ex-name">Nama file
           <span class="ex-name-row"><input id="ex-name" maxlength="120" /><span id="ex-ext" class="ex-ext">.pdf</span></span>
@@ -213,40 +213,38 @@
         <section class="ex-opts" data-for="pdf">
           <h3>Isi</h3>
           <div class="ex-checks">
-            <label class="check"><input type="checkbox" id="ex-title" checked /> <span>Halaman judul <small id="ex-title-note">sampul di depan</small></span></label>
+            <label class="check"><input type="checkbox" id="ex-title" checked /> <span>Halaman judul <small id="ex-title-note">Sampul di bagian depan.</small></span></label>
             <label class="check"><input type="checkbox" id="ex-script" checked /> <span>Naskah</span></label>
-            <label class="check"><input type="checkbox" id="ex-notes" /> <span>Catatan & dokumen <small>di halaman terpisah di belakang</small></span></label>
-            <label class="check"><input type="checkbox" id="pdf-numbers" /> <span>Nomor scene <small>untuk PDF ini saja</small></span></label>
+            <label class="check"><input type="checkbox" id="ex-notes" /> <span>Catatan &amp; dokumen <small>Dicetak terpisah di bagian belakang.</small></span></label>
+            <label class="check"><input type="checkbox" id="pdf-numbers" /> <span>Nomor scene <small>Hanya untuk PDF ini; setelan naskah tidak berubah.</small></span></label>
           </div>
           <h3>Watermark</h3>
-          <label class="check"><input type="checkbox" id="wm-on" checked /> <span>Pakai watermark <small>nama penerima di tiap halaman: kalau bocor, ketahuan dari siapa</small></span></label>
+          <label class="check"><input type="checkbox" id="wm-on" checked /> <span>Pakai watermark <small>Nama penerima tercetak di setiap halaman, jadi kalau naskah bocor, sumbernya bisa dilacak.</small></span></label>
           <div id="wm-fields">
             <div class="row2">
-              <label>Tulisan <input id="wm-text" value="KONFIDENSIAL" maxlength="40" /></label>
-              <label>Untuk siapa <input id="wm-to" placeholder="mis. Budi" maxlength="40" /></label>
+              <label>Teks <input id="wm-text" value="KONFIDENSIAL" maxlength="40" /></label>
+              <label>Nama penerima <input id="wm-to" placeholder="Contoh: Budi" maxlength="40" /></label>
             </div>
-            <div class="row2">
-              <label>Gaya
-                <select id="wm-style">
-                  <option value="pattern">Pola penuh</option>
-                  <option value="both">Pola + besar di tengah</option>
-                  <option value="center">Besar di tengah</option>
-                </select>
-              </label>
-              <label>Ketebalan <input id="wm-opacity" type="range" min="5" max="35" value="12" /></label>
-            </div>
+            <label>Gaya
+              <select id="wm-style">
+                <option value="pattern" data-short="Pola" data-hint="Teks diulang memenuhi halaman, paling sulit dihapus.">Pola penuh</option>
+                <option value="both" data-short="Pola + tengah" data-hint="Pola penuh ditambah teks besar di tengah halaman.">Pola + besar di tengah</option>
+                <option value="center" data-short="Tengah" data-hint="Satu teks besar di tengah halaman, paling bersih untuk dibaca.">Besar di tengah</option>
+              </select>
+            </label>
+            <label>Kepekatan <input id="wm-opacity" type="range" min="5" max="35" value="12" /></label>
           </div>
-          <details class="ex-history"><summary>Pernah dikirim ke</summary><ul id="share-list" class="list"></ul></details>
+          <details class="ex-history"><summary>Riwayat penerima</summary><ul id="share-list" class="list"></ul></details>
         </section>
 
         <section class="ex-opts" data-for="fdx" hidden>
-          <p class="note">Format Final Draft. Bisa dibuka juga di WriterDuet dan aplikasi lain. Isinya naskah, halaman judul, cards, revisi, dan setelan halaman. Catatan pribadi dan dokumen tambahan nggak ikut, karena itu cuma ada di Kinotura.</p>
-          <p class="note" id="ex-inplace" hidden>Naskah ini dibuka dari file di perangkat ini: file aslinya akan ditimpa.</p>
+          <p class="note">Format Final Draft, bisa dibuka juga di WriterDuet dan aplikasi naskah lain. Berisi naskah, halaman judul, Cards, tanda revisi, dan setelan halaman. Catatan pribadi dan dokumen tambahan tidak ikut karena hanya tersimpan di Kinotura.</p>
+          <p class="note" id="ex-inplace" hidden>Naskah ini dibuka dari file di perangkat ini, jadi file aslinya akan diperbarui (ditimpa).</p>
         </section>
 
         <section class="ex-opts" data-for="fountain" hidden>
-          <label class="check"><input type="checkbox" id="ex-ftitle" checked /> <span>Halaman judul <small>sebagai kunci Fountain (Title:, Credit:, Author:…)</small></span></label>
-          <p class="note">Teks biasa yang bisa dibuka di aplikasi naskah mana pun (Highlander, Slugline, WriterDuet…).</p>
+          <label class="check"><input type="checkbox" id="ex-ftitle" checked /> <span>Halaman judul <small>Ditulis sebagai kunci Fountain (Title:, Credit:, Author:, dan seterusnya).</small></span></label>
+          <p class="note">Teks polos yang bisa dibuka di banyak aplikasi naskah, misalnya Highland, Slugline, dan WriterDuet.</p>
         </section>
 
         <button type="submit" id="ex-go" class="primary wide"><i data-ic="export"></i> <span>Ekspor PDF</span></button>
@@ -377,14 +375,14 @@
           <h2>Mode revisi</h2>
           <button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button>
         </div>
-        <p class="note">Selama mode revisi aktif, setiap paragraf yang diubah ditandai dengan warna set revisi dan
-          diberi tanda * di margin kanan PDF, seperti revisi naskah produksi (Final Draft).</p>
+        <p class="note">Saat mode revisi aktif, setiap paragraf yang kamu ubah diberi warna set revisi dan tanda * di
+          margin kanan PDF, sesuai kebiasaan revisi naskah produksi.</p>
         <label class="switch"><input type="checkbox" id="rev-active" /> <span>Mode revisi aktif</span></label>
         <h3>Set revisi (warna)</h3>
         <div id="rev-set" class="rev-sets" role="radiogroup" aria-label="Set revisi"></div>
         <p class="note" id="rev-count"></p>
         <button type="submit" class="primary wide">Simpan</button>
-        <button type="button" id="rev-clear" class="wide danger">Selesaikan revisi (hapus semua tanda)</button>
+        <button type="button" id="rev-clear" class="wide danger">Selesaikan revisi dan hapus semua tanda</button>
       </form>
     </dialog>
 

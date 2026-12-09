@@ -107,7 +107,7 @@ matchMedia(DESKTOP_QUERY).addEventListener('change', () => {
 });
 viewBtn.addEventListener('click', () => {
   zoom.toggleView();
-  say(isPageView() ? 'Tampilan halaman: cubit dua jari atau pakai − / + untuk zoom.' : 'Tampilan alir.');
+  say(isPageView() ? 'Tampilan halaman. Cubit dengan dua jari atau pakai tombol − dan + untuk memperbesar.' : 'Tampilan alir: teks mengikuti lebar layar.');
   view?.focus();
 });
 // Lock typing: read and zoom without the keyboard coming up on every tap (this session only).
@@ -123,7 +123,7 @@ lockBtn.addEventListener('click', () => {
   typingLocked = !typingLocked;
   if (typingLocked) (document.activeElement as HTMLElement | null)?.blur();
   applyLock();
-  say(typingLocked ? 'Ketik dikunci: halaman cuma dibaca, keyboard nggak muncul. Ketuk gembok lagi untuk menulis.' : 'Bisa menulis lagi.');
+  say(typingLocked ? 'Mode baca aktif: keyboard tidak muncul saat naskah disentuh. Ketuk gembok lagi untuk kembali menulis.' : 'Mode tulis aktif kembali.');
   if (!typingLocked) view?.focus();
 });
 for (const [id, fn] of [['#zoom-in', () => zoom.step(1)], ['#zoom-out', () => zoom.step(-1)], ['#zoom-fit', () => zoom.fit()]] as const) {
@@ -263,8 +263,8 @@ async function flushSave(): Promise<void> {
     if (!dirty) setStatus('Tersimpan');
   } catch (e) {
     dirty = true;
-    setStatus('Gagal menyimpan!', 'error');
-    say(`Gagal menyimpan ke perangkat: ${(e as Error).message}. Simpan .fdx sekarang sebagai cadangan.`, 8000);
+    setStatus('Gagal menyimpan', 'error');
+    say(`Naskah gagal disimpan di perangkat (${(e as Error).message}). Ekspor ke .fdx sekarang sebagai cadangan.`, 8000);
   }
 }
 
@@ -437,7 +437,7 @@ function renderScenes(): void {
     frag.appendChild(li);
   }
   sceneList.replaceChildren(frag);
-  if (!items.length) sceneList.innerHTML = '<li class="empty">Belum ada scene. Ketik INT. atau EXT. untuk mulai.</li>';
+  if (!items.length) sceneList.innerHTML = '<li class="empty">Belum ada scene. Awali baris dengan INT. atau EXT. untuk membuat scene.</li>';
   pageCount.textContent = `· ${total} hal.`;
   markCurrentScene();
 }
@@ -505,13 +505,13 @@ async function actionOpen(): Promise<void> {
     const isFdx = /\.fdx$/i.test(f.name) || f.text.trimStart().startsWith('<?xml') || f.text.includes('<FinalDraft');
     const isFountain = /\.(fountain|spmd|txt)$/i.test(f.name);
     if (!isFdx && !isFountain) {
-      say('Kinotura bisa membuka .fdx (Final Draft) dan .fountain.');
+      say('Kinotura dapat membuka file .fdx (Final Draft) dan .fountain.');
       return;
     }
     const { script, warnings } = isFdx ? parseFdx(f.text, base) : parseFountain(f.text, base);
     await createAndOpen(script);
     if (f.handle && isFdx) handles.set(current!.id, f.handle);
-    say(warnings.length ? `Dibuka, dengan catatan: ${warnings[0]}` : `“${script.title}” dibuka.`);
+    say(warnings.length ? `Naskah dibuka dengan catatan: ${warnings[0]}` : `“${script.title}” dibuka.`);
   } catch (e) {
     say(e instanceof FdxError ? e.message : `Gagal membuka file: ${(e as Error).message}`, 6000);
   }
@@ -864,7 +864,7 @@ function renderShares(): void {
   const list = $('#share-list');
   list.replaceChildren();
   const shares = current?.shares ?? [];
-  if (!shares.length) list.innerHTML = '<li class="empty">Belum pernah.</li>';
+  if (!shares.length) list.innerHTML = '<li class="empty">Naskah ini belum pernah diekspor dengan nama penerima.</li>';
   for (const s of [...shares].reverse()) {
     const li = document.createElement('li');
     li.textContent = `${s.to} · ${new Date(s.at).toLocaleDateString('id-ID')} · ${s.watermark}`;
@@ -889,7 +889,7 @@ function openExport(type: ExportType): void {
   const exTitle = $<HTMLInputElement>('#ex-title');
   exTitle.disabled = !hasTp;
   exTitle.checked = hasTp;
-  $('#ex-title-note').textContent = hasTp ? 'sampul di depan' : 'belum diisi (panel Dokumen → Halaman judul)';
+  $('#ex-title-note').textContent = hasTp ? 'Sampul di bagian depan.' : 'Belum diisi. Isi lewat panel Dokumen, lalu Halaman judul.';
   const notes = current.script.notes?.filter((n) => n.text.trim()) ?? [];
   const exNotes = $<HTMLInputElement>('#ex-notes');
   exNotes.disabled = !notes.length;
@@ -897,6 +897,7 @@ function openExport(type: ExportType): void {
   $<HTMLInputElement>('#pdf-numbers').checked = !!current.script.print?.sceneNumbers;
   renderShares();
   syncExportForm();
+  syncSegments();
   dlgExport.showModal();
 }
 document.querySelectorAll<HTMLInputElement>('input[name="ex-type"]').forEach((r) => r.addEventListener('change', syncExportForm));
@@ -926,7 +927,7 @@ async function quickPdf(): Promise<void> {
     const how = await savePdf(bytes, `${safeFileName(current.title)}.pdf`);
     if (how !== 'cancelled') say(how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.');
   } catch (err) {
-    say(`Gagal bikin PDF: ${(err as Error).message}`, 6000);
+    say(`PDF gagal dibuat: ${(err as Error).message}`, 6000);
   }
 }
 
@@ -972,12 +973,12 @@ $('#export-form').addEventListener('submit', async (e) => {
         : undefined;
     const o = { title: $<HTMLInputElement>('#ex-title').checked, script: $<HTMLInputElement>('#ex-script').checked, notes: $<HTMLInputElement>('#ex-notes').checked, watermark, sceneNumbers: numbers };
     if (!o.title && !o.script && !o.notes) {
-      say('Pilih minimal satu isi: halaman judul, naskah, atau catatan.');
+      say('Pilih setidaknya satu isi: halaman judul, naskah, atau catatan.');
       return;
     }
     const bytes = await makePdf(o);
     if (!bytes) {
-      say('Isi yang dipilih masih kosong: halaman judul belum diisi atau catatan belum ditulis.', 5000);
+      say('Tidak ada yang bisa diekspor: halaman judul belum diisi atau catatan masih kosong.', 5000);
       return;
     }
     const how = await savePdf(bytes, watermark && to ? `${name} - untuk ${safeFileName(to)}.pdf` : `${name}.pdf`);
@@ -990,7 +991,7 @@ $('#export-form').addEventListener('submit', async (e) => {
     dlgExport.close();
     say(how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.');
   } catch (err) {
-    say(`Gagal ekspor: ${(err as Error).message}`, 6000);
+    say(`Ekspor gagal: ${(err as Error).message}`, 6000);
   }
 });
 
@@ -1043,7 +1044,7 @@ function findStep(kind: string): void {
   else if (kind === 'all') {
     const r = replaceAll(view.state, q, findR.value, findCase.checked);
     if (r.count) view.dispatch(r.tr);
-    say(r.count ? `${r.count} diganti.` : 'Tidak ada yang cocok.');
+    say(r.count ? `${r.count} hasil diganti.` : 'Tidak ada yang cocok.');
     updateFindCount();
     return;
   }
@@ -1130,7 +1131,7 @@ const reader = new TableRead({
 
 function actionRead(): void {
   if (!speechSupported()) {
-    say('Perangkat/browser ini tidak punya fitur suara (Web Speech).', 5000);
+    say('Browser di perangkat ini belum mendukung fitur baca suara.', 5000);
     return;
   }
   speechSynthesis.getVoices();
@@ -1182,7 +1183,7 @@ $('#revision-form').addEventListener('submit', async (e) => {
   dirty = true;
   await flushSave();
   dlgRevision.close();
-  say(rm.active ? `Mode revisi aktif: ${REVISION_SETS.find((r) => r.id === rm.set)?.label}.` : 'Mode revisi mati.');
+  say(rm.active ? `Mode revisi aktif: ${REVISION_SETS.find((r) => r.id === rm.set)?.label}.` : 'Mode revisi dimatikan.');
 });
 
 $('#rev-clear').addEventListener('click', async () => {
@@ -1204,8 +1205,8 @@ const ACTIONS: Record<string, () => unknown> = {
   dual: () => {
     if (!view) return;
     const was = !!view.state.selection.$from.parent.attrs.dualGroup;
-    if (!toggleDualInView(view)) say('Taruh kursor di ucapan tokoh yang langsung diikuti ucapan tokoh lain.', 4500);
-    else say(was ? 'Dialog berdampingan dibatalkan.' : 'Dua ucapan dibuat berdampingan. Ketuk untuk mengedit.');
+    if (!toggleDualInView(view)) say('Letakkan kursor pada dialog tokoh yang langsung diikuti dialog tokoh lain.', 4500);
+    else say(was ? 'Dialog berdampingan dibatalkan.' : 'Dua dialog kini berdampingan. Ketuk salah satunya untuk mengedit.');
     renderToolbar(view.state.selection.$from.parent.attrs.type);
   },
   library: actionLibrary,
@@ -1234,7 +1235,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((b) =>
  * the value holder, so the rest of the code is unchanged; syncSegments() runs when Settings opens.
  */
 const segments: (() => void)[] = [];
-document.querySelectorAll<HTMLSelectElement>('#dlg-settings select').forEach((sel) => {
+document.querySelectorAll<HTMLSelectElement>('#dlg-settings select, #dlg-export select').forEach((sel) => {
   const wrap = document.createElement('div');
   wrap.className = 'seg';
   wrap.setAttribute('role', 'radiogroup');
@@ -1359,7 +1360,7 @@ async function start(): Promise<void> {
   if (persisted !== true) {
     const note = $('#persist-note');
     note.hidden = false;
-    note.textContent = 'Cadangan: browser belum menjamin naskah tersimpan permanen di perangkat ini. Sesekali ekspor ke .fdx (tombol Ekspor) biar aman.';
+    note.textContent = 'Browser belum menjamin naskah tersimpan permanen di perangkat ini. Sesekali ekspor ke .fdx lewat tombol Ekspor sebagai cadangan.';
   }
   const all = await listScripts();
   const last = localStorage.getItem(LAST_KEY);

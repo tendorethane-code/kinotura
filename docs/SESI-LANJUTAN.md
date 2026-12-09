@@ -20,6 +20,17 @@ ulang bila menyentuh `src/layout/`). File pemilik di `private/` (gitignored) hil
 Transkrip sesi ini: making-something `sesi/2026-12-08-kinotura/transkrip.md` (branch `ccr-727eba7d-ycxmfd`). Pemilik juga
 punya file pemulihan `PEMULIHAN-KONTEKS-kinotura_1.md` (di uploads sesi; dibuat sesi lain dari list_events).
 
+**PROGRES SESI 2026-12-09 siang (setelah pemadatan ke-3):** A1 ✅ `src/position.ts` (PositionMemory: id paragraf + indeks,
+tulis langsung saat ganti naskah → A→B→A aman, `forget` saat naskah dihapus, flush saat pagehide; `resolveResume` fallback
+indeks bila paragraf hilang; `renderResume()` terpisah, label ikut saat panel terbuka tanpa cek kesehatan; 13 tes fake-timer).
+A2 ✅ `sceneAt()`: tidak ada sorotan sebelum scene pertama, sorotan dipasang ulang setelah daftar dibangun ulang (Playwright).
+A3 🟡 Urungkan/Ulangi dibuang dari toolbar (sudah ada tombol mengambang) → iPad 11" mendatar kini muat dua grup tanpa
+gonta-ganti; layar lebar tetap rata kiri (iPad 13" selisih 36 px, desktop 1920 rata kiri seperti Final Draft); TEMUAN: di alir
+HP tombol mengambang menutupi teks rata kanan (TRANSITION) → tanya pemilik. A4 ✅ pass bahasa (Ekspor, Cards, Sambutan, Riwayat,
+Revisi, Cari, pesan/toast, keadaan kosong); `<select>` gaya watermark di Ekspor → segmen; "Highlander" → Highland; segmen
+terpilih di mode gelap dipertegas; nama file "Judul: Sub" → "Judul - Sub". Uji emulasi iPad: WAJIB `isMobile + hasTouch`
+(pw/lib.cjs sekarang meneruskannya); tanpa itu iPad terbaca laptop. Berikutnya: A5 (trace CDP buka-pertama).
+
 ### Aturan kerja (dari teguran pemilik; WAJIB)
 1. Jangan pernah bilang "gw kabarin nanti": Claude hanya bekerja selama gilirannya. Kerjakan sampai satu bagian selesai, lalu
    lapor; bila berhenti, katakan terus terang dan minta "gas".

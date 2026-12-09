@@ -59,12 +59,12 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
       if (card.color) el.style.setProperty('--card', card.color);
       el.innerHTML = `
         <header>
-          <button type="button" class="card-drag" aria-label="Seret untuk memindah scene" title="Seret untuk memindah">${icon('drag')}</button>
+          <button type="button" class="card-drag" aria-label="Seret untuk memindahkan scene" title="Seret untuk memindahkan">${icon('drag')}</button>
           <span class="card-no"></span>
           <button type="button" class="card-head" title="Buka scene ini di naskah"></button>
-          <button type="button" class="card-more" aria-label="Pilihan kartu" title="Warna, pindah">${icon('more')}</button>
+          <button type="button" class="card-more" aria-label="Pilihan card" title="Warna dan posisi">${icon('more')}</button>
         </header>
-        <input class="card-title" placeholder="+ judul card" maxlength="80" aria-label="Judul kartu" />
+        <input class="card-title" placeholder="Judul card (opsional)" maxlength="80" aria-label="Judul card" />
         <textarea class="card-sum" rows="3" aria-label="Ringkasan scene"></textarea>
         <footer><span class="card-meta"></span><span class="card-cast"></span></footer>`;
       el.querySelector('.card-no')!.textContent = row.number;
@@ -166,7 +166,7 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
     const tr = moveScene(view.state, from, to);
     if (!tr) return;
     view.dispatch(tr);
-    host.say(`Scene dipindah ke urutan ${to + 1}. Urungkan: Ctrl+Z di naskah.`);
+    host.say(`Scene dipindah ke urutan ${to + 1}. Bisa dibatalkan dengan Urungkan.`);
     // The layout (pages, lengths) follows from the editor shortly; re-render now with the new order.
     render();
   };

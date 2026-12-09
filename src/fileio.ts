@@ -123,5 +123,7 @@ export async function savePdf(bytes: Uint8Array, name: string): Promise<SaveResu
 }
 
 export function safeFileName(title: string): string {
-  return (title.trim() || 'naskah').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80);
+  // "Judul: Subjudul" → "Judul - Subjudul" (not "Judul- Subjudul").
+  const name = (title.trim() || 'naskah').replace(/\s*[\\/:*?"<>|]+\s*/g, ' - ').replace(/^[\s-]+|[\s-]+$/g, '');
+  return (name || 'naskah').slice(0, 80);
 }
