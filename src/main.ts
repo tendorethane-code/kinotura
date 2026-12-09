@@ -34,6 +34,7 @@ import { pdfParts, type PdfContent } from './pdf/compose';
 import { isMac, shortcutGroups } from './shortcuts';
 import { confirmDialog } from './ask';
 import { checkScript } from './health';
+import { PositionMemory, resolveResume, sceneAt } from './position';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
 import { emptyScript, sampleScript } from './sample';
 import {
@@ -440,6 +441,7 @@ function renderScenes(): void {
   sceneList.replaceChildren(frag);
   if (!items.length) sceneList.innerHTML = '<li class="empty">Belum ada scene. Ketik INT. atau EXT. untuk mulai.</li>';
   pageCount.textContent = `· ${total} hal.`;
+  markCurrentScene();
 }
 
 sceneList.addEventListener('click', (e) => {
@@ -538,34 +540,43 @@ function fmtTime(t: number): string {
   return new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
-/** Where the writer was, per script, so the Dokumen panel can offer "Lanjut nulis" on any device session. */
-let posTimer = 0;
+/** Where the writer was, per script, so the Dokumen panel can offer "Lanjut nulis" (src/position.ts). */
+const positions = new PositionMemory(localStorage, (id) => {
+  if (id === current?.id) renderResume();
+});
 function rememberPosition(): void {
-  window.clearTimeout(posTimer);
   if (!view || !current) return;
-  // Captured now: a later script switch must not make this write land under another script (GPT review).
-  const id = current.id;
-  const editor = view;
-  const index = editor.state.selection.$head.index(0);
-  posTimer = window.setTimeout(() => {
-    if (current?.id !== id || view !== editor) return;
-    localStorage.setItem(`kinotura:pos:${id}`, String(index));
-  }, 800);
+  const $head = view.state.selection.$head;
+  const index = $head.index(0);
+  positions.schedule(current.id, { pid: (view.state.doc.maybeChild(index)?.attrs.id as string) ?? '', index });
 }
+window.addEventListener('pagehide', () => positions.flush());
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && positions.flush());
 
-/** Scenes panel: the scene the cursor is in is highlighted and kept in view. */
+/** Scenes panel: the scene the cursor is in is highlighted and kept in view; none before the first scene. */
 function markCurrentScene(): void {
   if (!view) return;
-  const at = view.state.selection.$head.index(0);
-  let best: HTMLElement | undefined;
-  sceneList.querySelectorAll<HTMLElement>('button[data-para]').forEach((b) => {
-    if (Number(b.dataset.para) <= at) best = b;
-    b.removeAttribute('aria-current');
-  });
-  if (best) {
-    best.setAttribute('aria-current', 'true');
-    if (best.offsetParent) best.scrollIntoView({ block: 'nearest' });
-  }
+  const buttons = [...sceneList.querySelectorAll<HTMLElement>('button[data-para]')];
+  const k = sceneAt(buttons.map((b) => Number(b.dataset.para)), view.state.selection.$head.index(0));
+  buttons.forEach((b, j) => (j === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+  const best = buttons[k];
+  if (best?.offsetParent) best.scrollIntoView({ block: 'nearest' });
+}
+
+/** The "Lanjut nulis" button alone: cheap, so it can follow each saved position while the panel is open. */
+function renderResume(): void {
+  const resume = document.getElementById('resume');
+  const card = document.getElementById('proj-card');
+  if (!current || !view || !resume || !card || card.offsetParent === null) return;
+  const target = resolveResume(positions.read(current.id), paras(), layout ? pageOfParagraph(layout) : undefined, !!current.script.print?.sceneNumbers);
+  resume.hidden = !target;
+  if (!target) return;
+  $('#resume-where').textContent = target.scene ? `Scene ${target.scene.number}${target.scene.page ? ` · hal. ${target.scene.page}` : ''}` : 'Sebelum scene pertama';
+  $('#resume-what').textContent = target.scene?.heading ?? target.text;
+  resume.onclick = () => {
+    jumpToParagraph(view!, target.index);
+    workspace.closeOverlay();
+  };
 }
 
 /** "Lanjut nulis" + "Cek kesehatan naskah" in the Dokumen panel; computed only while the panel is visible. */
@@ -574,19 +585,7 @@ function renderDocsExtras(): void {
   if (!current || !view || !card || card.offsetParent === null) return;
   const ps = paras();
   const report = layout ? buildReport(ps, layout, currentScript().print) : undefined;
-  // Lanjut nulis
-  const at = Number(localStorage.getItem(`kinotura:pos:${current.id}`) ?? -1);
-  const resume = $('#resume');
-  const scene = report?.scenes.filter((x) => x.para <= at).at(-1);
-  resume.hidden = !(at > 0 && at < ps.length);
-  if (!resume.hidden) {
-    $('#resume-where').textContent = scene ? `Scene ${scene.number} · hal. ${scene.page}` : 'Awal naskah';
-    $('#resume-what').textContent = scene?.heading ?? paragraphText(ps[at]).slice(0, 60);
-    resume.onclick = () => {
-      jumpToParagraph(view!, at);
-      workspace.closeOverlay();
-    };
-  }
+  renderResume();
   // Cek kesehatan naskah
   const issues = checkScript(ps, report?.scenes ?? []);
   const box = $('#health');
@@ -634,6 +633,7 @@ async function renderLibrary(): Promise<void> {
     li.querySelector('.danger')!.addEventListener('click', async () => {
       if (!(await confirmDialog({ title: 'Hapus naskah?', message: `“${rec.title}” akan dihapus dari perangkat ini, termasuk riwayat versinya. Tindakan ini tidak bisa dibatalkan.`, ok: 'Hapus', danger: true }))) return;
       await deleteScript(rec.id);
+      positions.forget(rec.id);
       if (rec.id === current?.id) {
         const rest = await listScripts();
         if (rest[0]) openInEditor(rest[0]);
