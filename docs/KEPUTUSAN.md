@@ -54,6 +54,8 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 46 | Panel Dokumen: kartu proyek + **Lanjut nulis** + **Cek kesehatan naskah**; "Naskah terbaru" dihapus | Pilihan pemilik (ide 1 + 3) |
 | 47 | Urutan kerja: sisa kualitas/desain → fitur struktur (Story Map dll.) → fitur produksi (breakdown, jadwal, call sheet) | Keputusan pemilik 8–9 Des |
 | 48 | Bahasa UI: Indonesia profesional, natural, tidak kaku; istilah naskah English | Permintaan pemilik |
+| 49 | Urungkan/Ulangi hanya di tombol mengambang (tidak di toolbar); tombol **redup saat mengetik/scroll**, tampil penuh lagi setelah jeda, saat disentuh atau di-hover | Pilihan pemilik 9 Des (tombol sempat menutupi TRANSITION di alir HP) |
+| 50 | Toolbar di layar lebar (tidak terbagi) **rata tengah**, sama dengan iPad 11" dan tampilan terbagi | Pilihan pemilik 9 Des |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

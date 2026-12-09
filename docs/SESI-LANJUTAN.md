@@ -29,7 +29,7 @@ gonta-ganti; layar lebar tetap rata kiri (iPad 13" selisih 36 px, desktop 1920 r
 HP tombol mengambang menutupi teks rata kanan (TRANSITION) → tanya pemilik. A4 ✅ pass bahasa (Ekspor, Cards, Sambutan, Riwayat,
 Revisi, Cari, pesan/toast, keadaan kosong); `<select>` gaya watermark di Ekspor → segmen; "Highlander" → Highland; segmen
 terpilih di mode gelap dipertegas; nama file "Judul: Sub" → "Judul - Sub". Uji emulasi iPad: WAJIB `isMobile + hasTouch`
-(pw/lib.cjs sekarang meneruskannya); tanpa itu iPad terbaca laptop. Berikutnya: A5 (trace CDP buka-pertama).
+(pw/lib.cjs sekarang meneruskannya); tanpa itu iPad terbaca laptop. A3 lanjutan ✅ (pilihan pemilik): tombol Urungkan/Ulangi redup saat mengetik/scroll (keputusan 49), toolbar layar lebar rata tengah (50); d15 tanpa tabrakan. Sisa A3: cek Windows/Mac nyata oleh pemilik. Berikutnya: A5 (trace CDP buka-pertama).
 
 ### Aturan kerja (dari teguran pemilik; WAJIB)
 1. Jangan pernah bilang "gw kabarin nanti": Claude hanya bekerja selama gilirannya. Kerjakan sampai satu bagian selesai, lalu

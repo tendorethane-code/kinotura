@@ -1234,11 +1234,10 @@ dialog.ask-sheet { width: min(400px, calc(100vw - 32px)); border-radius: 18px; }
 .health li button:hover { color: var(--accent-lo); }
 .health-more { margin: 6px 2px 0; color: var(--muted); font-size: 12.5px; }
 
-/* Toolbar split in two (phone, iPad): undo/redo stay pinned next to the switch; the visible group sits centred
-   when there is room (the hidden group used to keep its auto margin and push everything right on iPad). */
-.toolbar .tb-pin { display: none; }
-.toolbar.tabbed .tb-pin { display: flex; border-right: 1px solid var(--chrome-line); }
-.toolbar.tabbed[data-show='tools'] .tb-pin { display: none; }
+/* Toolbar split in two (phone, iPad): the visible group sits centred when there is room (the hidden group used to
+   keep its auto margin and push everything right on iPad). Not split (wide screens): both groups centred too
+   (owner's choice); the hidden switch is the first child, so the auto margin goes on the elements group. */
+.toolbar:not(.tabbed) > .tb-els { margin-left: auto; }
 .toolbar.tabbed > * { margin-left: 0; margin-right: 0; }
 .toolbar.tabbed > .tb-switch { margin-left: auto; }
 .toolbar.tabbed[data-show='el'] > .tb-els, .toolbar.tabbed[data-show='tools'] > .tb-tools { margin-right: auto; }
@@ -1260,3 +1259,7 @@ body.tb-top.paper-shown .undo-fab { bottom: calc(var(--kb) + env(safe-area-inset
 .undo-fab button:hover { background: #2b2b35; }
 .undo-fab svg { width: 19px; height: 19px; }
 body.doc-open .undo-fab, body.cards-open .undo-fab { display: none; }
+/* Fades while typing or scrolling the script, back after a pause, on hover or touch (owner's choice). */
+.undo-fab { transition: opacity .25s ease; }
+body.fab-dim .undo-fab { opacity: .3; }
+body.fab-dim .undo-fab:hover, body.fab-dim .undo-fab:focus-within { opacity: 1; }

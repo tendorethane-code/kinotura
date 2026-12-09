@@ -325,6 +325,39 @@ for (const [id, cmd] of [['#fab-undo', 'undo'], ['#fab-redo', 'redo']] as const)
   b.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the keyboard and the cursor where they are
   b.addEventListener('click', () => view && runEdit(view, cmd));
 }
+// It fades while the writer types or scrolls (it can sit over right-aligned text such as a TRANSITION on a phone)
+// and comes back after a short pause, on hover, or as soon as it is touched (owner's choice).
+const fab = $('.undo-fab');
+let fabTimer = 0;
+let fabHeldUntil = 0;
+function dimFab(): void {
+  // Right after a tap on undo/redo the editor scrolls to the change: stay solid so the next tap is easy to aim.
+  if (performance.now() < fabHeldUntil) return;
+  document.body.classList.add('fab-dim');
+  window.clearTimeout(fabTimer);
+  fabTimer = window.setTimeout(() => document.body.classList.remove('fab-dim'), 1200);
+}
+document.addEventListener(
+  'beforeinput',
+  (e) => {
+    if (e.target instanceof Element && e.target.closest('.ProseMirror')) dimFab();
+  },
+  true,
+);
+document.addEventListener(
+  'scroll',
+  (e) => {
+    const t = e.target;
+    if (t instanceof Element && t.closest('dialog, .panel, .cards')) return; // only the script itself
+    dimFab();
+  },
+  { capture: true, passive: true },
+);
+fab.addEventListener('pointerdown', () => {
+  fabHeldUntil = performance.now() + 1500;
+  window.clearTimeout(fabTimer);
+  document.body.classList.remove('fab-dim');
+});
 
 /** Which half of the element bar shows when both do not fit: elements or tools (like WriterDuet). */
 let toolbarGroup: 'el' | 'tools' = 'el';
