@@ -15,7 +15,7 @@ branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
 ## ★ MULAI DI SINI: KONSOLIDASI 2026-12-09 ±04.00 WIB (paling baru; menggantikan bagian lain bila bertentangan)
 
 **Status (11 Des ±05.00 WIB):** kode terakhir = commit `3867c47` (live, deploy sukses), **169 tes** lolos, typecheck bersih. Pemilik
-sedang MEMAKAI Kinotura untuk menulis naskah (REPRISE, 100 hal., 74 scene) di iPad Pro M4 13" + laptop Windows. Sesi berhenti atas
+sedang MEMAKAI Kinotura untuk menulis naskahnya sendiri di iPad Pro M4 13" + laptop Windows. Sesi berhenti atas
 permintaan pemilik ("simpen, nnti gw lanjut"). **Langkah pertama sesi berikut:** tanya pemilik apakah ada masalah dari pemakaian
 (prioritas di atas antrean), cek apakah text.txt saat ekspor masih muncul (perbaikan share tanpa judul UNVERIFIED di HP), lalu
 lanjut antrean A5. Antrean A5–A15, B, C, D tetap urut seperti di bawah.
@@ -56,8 +56,8 @@ terprogram (keputusan 54); (3) ketuk scene saat halaman judul/catatan terbuka �
 `workspace.toScript`); (4) ekspor .fdx menghasilkan `text.txt` berisi nama file: penyebabnya `navigator.share({files, title})`
 di Android (aplikasi tujuan menyimpan judul sebagai text.txt) → share hanya `files` (berlaku juga PDF/Fountain); UNVERIFIED di
 HP pemilik sampai dia coba; (5) toolbar bisa disembunyikan (keputusan 55). Uji `pw/urgent.cjs`. 11 Des: pemilik minta pensil di kartu proyek & baris Naskah dibuang; judul bar atas satu-satunya tempat
-ganti nama naskah yang terbuka dan kartu ikut saat diketik (dulu basi: atas REPRISE_FINAL, kartu REPRISE_DRAF_7); Cek kesehatan tidak
-lagi menganggap tokoh bernomor (PRAMUNIAGA / PRAMUNIAGA 2) sebagai salah ketik (tes). Catatan: penggantian massal
+ganti nama naskah yang terbuka dan kartu ikut saat diketik (dulu kartu basi sampai layout berikutnya); Cek kesehatan tidak
+lagi menganggap tokoh bernomor (PELAYAN / PELAYAN 2) sebagai salah ketik (tes). Catatan: penggantian massal
 `view.focus()` sempat membuat `focusEditor` memanggil dirinya sendiri (stack overflow di laptop) → tertangkap uji, diperbaiki.
 
 ### Aturan kerja (dari teguran pemilik; WAJIB)
