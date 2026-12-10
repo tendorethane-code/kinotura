@@ -215,7 +215,6 @@ const workspace = initWorkspace({
   backToScript() {
     if (!typingLocked && view) focusEditor(view);
   },
-  renameScript: () => current && void renameScript(current.id),
   say: (m) => say(m),
 });
 
@@ -638,9 +637,12 @@ async function createAndOpen(script: Script): Promise<void> {
   openInEditor(rec);
 }
 
+// The title in the top bar is the one place to rename the open script (owner); the project card follows as you type.
 titleInput.addEventListener('input', () => {
   if (!current) return;
   current.title = titleInput.value;
+  const b = document.querySelector<HTMLElement>('#proj-card .pc-t b');
+  if (b) b.textContent = current.title || 'Tanpa judul';
   scheduleSave();
 });
 
@@ -763,11 +765,10 @@ function renderProjectCard(pages: number, scenes: number): void {
   cues.delete('');
   const minutes = pages;
   $('#proj-card').innerHTML =
-    `<div class="pc-top"><span class="pc-ic">${icon(FORMAT_ICON[format])}</span><span class="pc-t"><b></b><small>${PROFILES[format].label} · disimpan ${fmtTime(current.updatedAt ?? Date.now())}</small></span><button type="button" class="pc-ren" aria-label="Ganti nama naskah" title="Ganti nama">${icon('pad')}</button></div>` +
+    `<div class="pc-top"><span class="pc-ic">${icon(FORMAT_ICON[format])}</span><span class="pc-t"><b></b><small>${PROFILES[format].label} · disimpan ${fmtTime(current.updatedAt ?? Date.now())}</small></span></div>` +
     `<div class="pc-stats"><span><b>${pages}</b>halaman</span><span><b>${scenes}</b>scene</span><span><b>${cues.size}</b>tokoh</span><span><b>±${minutes}</b>menit</span></div>` +
     `<button type="button" id="resume" class="resume" hidden><span class="resume-ic">${icon('play')}</span><span class="resume-t"><b>Lanjut nulis</b><small id="resume-where"></small><span id="resume-what"></span></span></button>`;
   ($('#proj-card .pc-t b') as HTMLElement).textContent = current.title || 'Tanpa judul';
-  ($('#proj-card .pc-ren') as HTMLElement).onclick = () => current && void renameScript(current.id);
 }
 
 /** Rename a script (the open one or one in Naskah saya). */

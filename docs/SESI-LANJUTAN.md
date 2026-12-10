@@ -51,7 +51,9 @@ di layar sentuh: `focusEditor()` di `src/editor/view.ts` (fokus hanya bila edito
 terprogram (keputusan 54); (3) ketuk scene saat halaman judul/catatan terbuka → kembali ke naskah dulu (`goToParagraph`,
 `workspace.toScript`); (4) ekspor .fdx menghasilkan `text.txt` berisi nama file: penyebabnya `navigator.share({files, title})`
 di Android (aplikasi tujuan menyimpan judul sebagai text.txt) → share hanya `files` (berlaku juga PDF/Fountain); UNVERIFIED di
-HP pemilik sampai dia coba; (5) toolbar bisa disembunyikan (keputusan 55). Uji `pw/urgent.cjs`. Catatan: penggantian massal
+HP pemilik sampai dia coba; (5) toolbar bisa disembunyikan (keputusan 55). Uji `pw/urgent.cjs`. 11 Des: pemilik minta pensil di kartu proyek & baris Naskah dibuang; judul bar atas satu-satunya tempat
+ganti nama naskah yang terbuka dan kartu ikut saat diketik (dulu basi: atas REPRISE_FINAL, kartu REPRISE_DRAF_7); Cek kesehatan tidak
+lagi menganggap tokoh bernomor (PRAMUNIAGA / PRAMUNIAGA 2) sebagai salah ketik (tes). Catatan: penggantian massal
 `view.focus()` sempat membuat `focusEditor` memanggil dirinya sendiri (stack overflow di laptop) → tertangkap uji, diperbaiki.
 
 ### Aturan kerja (dari teguran pemilik; WAJIB)

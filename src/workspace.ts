@@ -18,8 +18,6 @@ export interface WorkspaceHost {
   closeCards(): boolean;
   /** The script editor is shown again (focus it). */
   backToScript(): void;
-  /** Rename the open script (asks for the new name). */
-  renameScript(): void;
   say(msg: string): void;
 }
 
@@ -120,13 +118,13 @@ export function initWorkspace(host: WorkspaceHost) {
         (b.querySelector('b') as HTMLElement).textContent = it.label;
         (b.querySelector('small') as HTMLElement).textContent = it.hint;
         li.appendChild(b);
-        // The script and added documents can be renamed right here (owner: no direct way to rename).
-        if (it.id !== 'title' && it.id !== PRIVATE.id) {
+        // Added documents can be renamed right here; the script itself is renamed in the top bar (owner).
+        if (it.id !== 'script' && it.id !== 'title' && it.id !== PRIVATE.id) {
           const r = document.createElement('button');
           r.type = 'button';
           r.className = 'doc-ren';
           r.dataset.ren = it.id;
-          r.setAttribute('aria-label', it.id === 'script' ? 'Ganti nama naskah' : `Ganti nama ${it.label}`);
+          r.setAttribute('aria-label', `Ganti nama ${it.label}`);
           r.title = 'Ganti nama';
           r.innerHTML = icon('pad');
           li.appendChild(r);
@@ -139,7 +137,6 @@ export function initWorkspace(host: WorkspaceHost) {
     const ren = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ren]');
     if (ren) {
       const id = ren.dataset.ren!;
-      if (id === 'script') return host.renameScript();
       const doc = notes().find((n) => n.id === id);
       if (!doc) return;
       const name = (await promptDialog({ title: 'Ganti nama dokumen', value: doc.title, placeholder: 'Nama dokumen', ok: 'Simpan' }))?.trim();

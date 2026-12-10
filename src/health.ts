@@ -34,6 +34,9 @@ function distance(a: string, b: string): number {
 /** Two names that differ by a typo or two (BUDI / BUDDY) but are not short words like ANA / ANI. */
 export function similarNames(a: string, b: string): boolean {
   if (a === b) return false;
+  // Numbered roles are different people, not typos: PRAMUNIAGA / PRAMUNIAGA 2, POLISI 1 / POLISI 2 (owner's script).
+  const base = (s: string) => s.replace(/\s*#?\d+$/, '');
+  if (base(a) === base(b) && (base(a) !== a || base(b) !== b)) return false;
   const n = Math.min(a.length, b.length);
   if (n < 4) return false;
   const d = distance(a, b);

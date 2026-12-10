@@ -14,6 +14,10 @@ describe('cek kesehatan naskah', () => {
     expect(similarNames('ANA', 'ANI')).toBe(false);
     expect(similarNames('MARA', 'OPA')).toBe(false);
     expect(similarNames('MARGARETHA', 'MARGARITHA')).toBe(true);
+    // numbered roles are separate characters
+    expect(similarNames('PRAMUNIAGA', 'PRAMUNIAGA 2')).toBe(false);
+    expect(similarNames('POLISI 1', 'POLISI 2')).toBe(false);
+    expect(similarNames('PRAMUNIAGA 2', 'PRAMUNAIGA 2')).toBe(true);
   });
   it('finds a typo name, a cue without lines, dialogue without a cue, an empty heading and a long scene', () => {
     const ps = [

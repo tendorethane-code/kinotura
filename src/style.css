@@ -1337,9 +1337,6 @@ body.tb-hidden .toolbar { display: none !important; }
 
 /* Rename buttons: project card, document list, Naskah saya. */
 .pc-top { position: relative; }
-.pc-ren { margin-left: auto; flex: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--muted); display: grid; place-items: center; }
-.pc-ren:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); border-color: var(--line); }
-.pc-ren svg, .doc-ren svg { width: 17px; height: 17px; }
 .doc-list li { display: flex; align-items: center; gap: 2px; }
 .doc-list li > button[data-doc] { flex: 1; min-width: 0; }
 .doc-list .doc-ren { flex: none; width: 34px; height: 34px; padding: 0; justify-content: center; color: var(--muted); }
