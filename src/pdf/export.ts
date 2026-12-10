@@ -3,6 +3,7 @@ import { PAGE, paperOf } from '../model/elements';
 import { cellCount, type Layout, type Span } from '../layout/paginate';
 import type { PrintSettings, TitleLine } from '../model/types';
 import { revisionSet } from '../model/revisions';
+import { isInvisible, isWide, prepareFallback, type FallbackGlyph, type FallbackSource } from './fallback';
 
 export type WatermarkStyle = 'pattern' | 'center' | 'both';
 
@@ -29,6 +30,10 @@ export interface PdfOptions {
   date?: string;
   /** Kinotura notes printed after the script, each from a new page (only when the writer asks). */
   notes?: { title: string; text: string }[];
+  /** Fonts for characters Courier cannot draw (CJK, arrows, check marks, emoji…). Without it they print as "?". */
+  fallback?: FallbackSource;
+  /** Characters that still could not be drawn (no font has them, or the fonts could not be loaded). */
+  onMissing?: (chars: string[]) => void;
 }
 
 /** The page number printed on script page idx (0-based), or null. Page 1 is unnumbered unless turned on (Final Draft's way; owner decision 2026-12-09). */
@@ -47,29 +52,88 @@ interface Fonts {
   italic: PDFFont;
   boldItalic: PDFFont;
   mark: PDFFont;
+  /** Character → fallback glyph (embedded font or outline), for characters outside Courier's WinAnsi set. */
+  fallback: Map<string, FallbackGlyph>;
 }
 
 const encodeCache = new WeakMap<PDFFont, Map<string, boolean>>();
 
-/** Replace characters a built-in PDF font cannot encode (WinAnsi) with '?'. */
-function encodable(font: PDFFont, text: string): string {
+/** Can this built-in PDF font encode the character (WinAnsi)? */
+function canEncode(font: PDFFont, ch: string): boolean {
   let cache = encodeCache.get(font);
   if (!cache) encodeCache.set(font, (cache = new Map()));
-  let out = '';
-  for (const ch of text) {
-    let ok = cache.get(ch);
-    if (ok === undefined) {
-      try {
-        font.encodeText(ch);
-        ok = true;
-      } catch {
-        ok = false;
-      }
-      cache.set(ch, ok);
+  let ok = cache.get(ch);
+  if (ok === undefined) {
+    try {
+      font.encodeText(ch);
+      ok = true;
+    } catch {
+      ok = false;
     }
-    out += ok ? ch : '?';
+    cache.set(ch, ok);
   }
+  return ok;
+}
+
+/** Replace characters a built-in PDF font cannot encode (WinAnsi) with '?'. */
+function encodable(font: PDFFont, text: string): string {
+  let out = '';
+  for (const ch of text) out += canEncode(font, ch) ? ch : '?';
   return out;
+}
+
+/**
+ * Draw text in Courier, with characters Courier lacks taken from the fallback fonts. Returns the width used.
+ * Narrow symbols are centred in their Courier cell (or scaled to fit it), so the grid holds; wide characters (CJK,
+ * emoji) keep their own width. Text without such characters takes the old single drawText path.
+ */
+function drawMixed(page: PDFPage | null, fonts: Fonts, font: PDFFont, text: string, x0: number, y: number): number {
+  if (!fonts.fallback.size || [...text].every((ch) => canEncode(font, ch))) {
+    if (page) page.drawText(encodable(font, text), { x: x0, y, size: SIZE, font });
+    return cellCount(text) * CHAR;
+  }
+  let x = x0;
+  let run = '';
+  const flush = () => {
+    if (!run) return;
+    if (page) page.drawText(run, { x, y, size: SIZE, font });
+    x += cellCount(run) * CHAR;
+    run = '';
+  };
+  for (const ch of text) {
+    const cp = ch.codePointAt(0)!;
+    if (canEncode(font, ch)) {
+      run += ch;
+      continue;
+    }
+    if (isInvisible(cp)) continue;
+    flush();
+    const fb = fonts.fallback.get(ch);
+    if (!fb) {
+      if (page) page.drawText('?', { x, y, size: SIZE, font });
+      x += CHAR;
+      continue;
+    }
+    const w = 'font' in fb ? fb.font.widthOfTextAtSize(ch, SIZE) : fb.advance * SIZE;
+    const draw = (gx: number, gy: number, size: number) => {
+      if (!page) return;
+      if ('font' in fb) page.drawText(ch, { x: gx, y: gy, size, font: fb.font });
+      else page.drawSvgPath(fb.d, { x: gx, y: gy, scale: size, color: rgb(0, 0, 0), borderWidth: 0 });
+    };
+    if (!isWide(cp) && w <= CHAR * 1.05) {
+      draw(x + (CHAR - w) / 2, y, SIZE);
+      x += CHAR;
+    } else if (!isWide(cp) && w <= CHAR * 1.9) {
+      const size = (SIZE * CHAR) / w;
+      draw(x, y + (SIZE - size) * 0.3, size);
+      x += CHAR;
+    } else {
+      draw(x, y, SIZE);
+      x += Math.max(CHAR, w);
+    }
+  }
+  flush();
+  return x - x0;
 }
 
 function fontFor(f: Fonts, s: { bold?: boolean; italic?: boolean }): PDFFont {
@@ -85,8 +149,7 @@ function drawSpans(page: PDFPage, fonts: Fonts, spans: Span[], left: number, y: 
   for (const span of spans) {
     if (!span.text) continue;
     const font = fontFor(fonts, span);
-    page.drawText(encodable(font, span.text), { x, y, size: SIZE, font });
-    const w = cellCount(span.text) * CHAR;
+    const w = drawMixed(page, fonts, font, span.text, x, y);
     if (span.underline) {
       page.drawLine({ start: { x, y: y - 1.6 }, end: { x: x + w, y: y - 1.6 }, thickness: 0.6 });
     }
@@ -148,6 +211,7 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     italic: await pdf.embedFont(StandardFonts.CourierOblique),
     boldItalic: await pdf.embedFont(StandardFonts.CourierBoldOblique),
     mark: await pdf.embedFont(StandardFonts.HelveticaBold),
+    fallback: new Map(),
   };
   const print = opts.print ?? {};
   const paper = paperOf(print);
@@ -157,9 +221,30 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
   const sides = print.sceneNumberSides ?? 'both';
   const fill = (tpl: string, page: number) =>
     tpl.replace(/\{TITLE\}/gi, opts.title ?? '').replace(/\{DATE\}/gi, opts.date ?? '').replace(/\{PAGE\}/gi, String(page));
+  // Characters Courier cannot draw, anywhere in the PDF text (script, title page, header/footer, notes).
+  const strange = new Set<string>();
+  const scan = (t: string | undefined) => {
+    if (t) for (const ch of t) if (!canEncode(fonts.regular, ch) && !isInvisible(ch.codePointAt(0)!)) strange.add(ch);
+  };
+  for (const page of layout.pages)
+    for (const line of page.lines) {
+      scan(line?.text);
+      scan(line?.right?.text);
+    }
+  opts.titlePage?.forEach((l) => scan(l.text));
+  opts.notes?.forEach((n) => (scan(n.title), scan(n.text)));
+  scan(print.header && fill(print.header, 1));
+  scan(print.footer && fill(print.footer, 1));
+  if (strange.size) {
+    if (opts.fallback) {
+      const fb = await prepareFallback(pdf, strange, opts.fallback);
+      fonts.fallback = fb.fonts;
+      if (fb.missing.length) opts.onMissing?.(fb.missing);
+    } else opts.onMissing?.([...strange]);
+  }
   const centered = (p: PDFPage, text: string, y: number) => {
-    const t = encodable(fonts.regular, text);
-    p.drawText(t, { x: w / 2 - fonts.regular.widthOfTextAtSize(t, SIZE) / 2, y, size: SIZE, font: fonts.regular });
+    const tw = drawMixed(null, fonts, fonts.regular, text, 0, y);
+    drawMixed(p, fonts, fonts.regular, text, w / 2 - tw / 2, y);
   };
 
   if (opts.titlePage?.some((l) => l.text.trim())) drawTitlePages(pdf, fonts, opts.titlePage, w, h, paper.lines, wm);

@@ -1092,13 +1092,25 @@ wmOn.addEventListener('change', syncExportForm);
 /** Null when the chosen content would print nothing (see pdfParts). */
 async function makePdf(o: PdfContent & { watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean }): Promise<Uint8Array | null> {
   const { layoutToPdf } = await import('./pdf/export');
+  const { webFallbackSource } = await import('./pdf/fallback');
   const base = currentScript();
   const s = o.sceneNumbers === undefined ? base : { ...base, print: { ...base.print, sceneNumbers: o.sceneNumbers } };
   const parts = pdfParts(s, o);
   if (!parts) return null;
   const layout = parts.script ? paginate(paras(), { specs: specsFor(s), print: s.print }) : { pages: [], breaks: [] };
   const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-  return layoutToPdf(layout, { title: current!.title, watermark: o.watermark, print: s.print, date, titlePage: parts.titlePage, notes: parts.notes });
+  return layoutToPdf(layout, {
+    title: current!.title,
+    watermark: o.watermark,
+    print: s.print,
+    date,
+    titlePage: parts.titlePage,
+    notes: parts.notes,
+    // 囍, →, ✓, emoji… come from fonts downloaded on first use (then cached for offline use).
+    fallback: webFallbackSource(import.meta.env.BASE_URL),
+    onMissing: (chars) =>
+      say(`Beberapa karakter tercetak sebagai “?” di PDF: ${chars.slice(0, 8).join(' ')}. ${navigator.onLine ? 'Font untuk karakter ini belum tersedia.' : 'Sambungkan ke internet sekali, lalu ekspor lagi agar font tambahannya terunduh.'}`, 8000),
+  });
 }
 
 /** One tap: title page + script, no watermark, file named after the script. */

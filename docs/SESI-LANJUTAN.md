@@ -60,6 +60,17 @@ ganti nama naskah yang terbuka dan kartu ikut saat diketik (dulu kartu basi samp
 lagi menganggap tokoh bernomor (PELAYAN / PELAYAN 2) sebagai salah ketik (tes). Catatan: penggantian massal
 `view.focus()` sempat membuat `focusEditor` memanggil dirinya sendiri (stack overflow di laptop) → tertangkap uji, diperbaiki.
 
+**PERBAIKAN URGENT 2026-12-11 (pemilik: simbol khusus tidak tercetak di PDF):** penyebab: PDF memakai Courier bawaan PDF
+(WinAnsi) dan `encodable()` mengganti karakter lain dengan "?". Sekarang `src/pdf/fallback.ts` + `drawMixed()` di
+`src/pdf/export.ts`: karakter yang tidak bisa di-encode Courier diambil dari font cadangan (urutan `tools/fallback-fonts.mjs`:
+DejaVu Mono → Noto Sans Mono → Noto Symbols 2 → Noto Math → Noto Symbols → Noto SC → Noto KR → Noto Emoji), file subset
+@fontsource disalin ke `public/fonts/fb/` saat build (plugin Vite, gitignored, + LICENSE), diunduh hanya saat PDF butuh
+(runtime cache Workbox `kinotura-pdf-fonts`, tidak di-precache). Simbol sempit dipusatkan di sel Courier atau diperkecil agar
+muat (grid tetap); CJK/emoji memakai lebarnya sendiri (baris itu bergeser sedikit; pagination tidak berubah). Noto Emoji
+tertanam ditolak pembaca PDF (poppler: "Embedded font file may be invalid") → emoji digambar sebagai path vektor (tidak bisa
+disalin sebagai teks). Huruf yang butuh shaping (Arab, Devanagari, Thai) BELUM didukung. Tes `tests/pdf-fallback.test.ts`
+(pdftotext/pdftoppm bila ada) + uji app `pw/pdfchars.cjs`.
+
 ### Aturan kerja (dari teguran pemilik; WAJIB)
 1. Jangan pernah bilang "gw kabarin nanti": Claude hanya bekerja selama gilirannya. Kerjakan sampai satu bagian selesai, lalu
    lapor; bila berhenti, katakan terus terang dan minta "gas".

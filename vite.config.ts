@@ -1,13 +1,22 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
+// @ts-expect-error plain JS build helper
+import { writeFallbackFonts } from './tools/fallback-fonts.mjs';
 
 // GitHub Pages serves the app at /kinotura/.
 export default defineConfig({
   base: process.env.KINOTURA_BASE ?? '/kinotura/',
   plugins: [
+    // PDF fallback fonts (CJK, symbols, emoji) copied to public/fonts/fb before every build/dev start.
+    { name: 'kinotura-fallback-fonts', buildStart: () => void writeFallbackFonts() },
     VitePWA({
       registerType: 'prompt', // save-gated update bar in main.ts, never an automatic reload
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['fonts/fb/**'],
+        // Fallback fonts are fetched only when a PDF needs them, then kept for offline use.
+        runtimeCaching: [{ urlPattern: /\/fonts\/fb\//, handler: 'CacheFirst', options: { cacheName: 'kinotura-pdf-fonts', expiration: { maxEntries: 300 } } }],
+      },
       includeAssets: ['icon.svg', 'apple-touch-icon.png', 'icon-maskable-512.png'],
       manifest: {
         name: 'Kinotura',

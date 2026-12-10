@@ -62,6 +62,7 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 54 | Di layar sentuh, app **tidak pernah memunculkan keyboard sendiri** (loncat scene, Lanjut nulis, buka naskah, tutup panel); keyboard muncul saat pemilik mengetuk teks | Pemilik 10 Des (sedang menulis naskah) |
 | 55 | Toolbar bisa **disembunyikan/ditampilkan** (tombol di bar atas + Ctrl/⌘+\\), diingat per perangkat; laptop & tablet saja | Pemilik 10 Des: laptop mendatar kehabisan ruang |
 | 56 | Nama naskah yang sedang dibuka diganti **hanya di judul bar atas**; kartu proyek ikut berubah langsung saat diketik. Naskah lain bisa diganti namanya dari Naskah saya; dokumen tambahan dari daftarnya | Pemilik 11 Des (mengoreksi pensil di kartu & baris Naskah dari 10 Des) |
+| 57 | PDF: karakter di luar Courier (CJK seperti 囍, panah, centang, simbol, huruf beraksen non-WinAnsi, Korea, emoji) dicetak dengan **font cadangan tertanam** (DejaVu Mono untuk simbol selebar Courier; Noto SC/KR; emoji Noto digambar sebagai vektor). Teks biasa tetap Courier: halaman & pagination tidak berubah. Font diunduh saat pertama dibutuhkan lalu disimpan untuk offline; bila gagal, karakter jadi "?" dan muncul pesan | Pemilik 11 Des ("penting") |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)
