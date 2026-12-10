@@ -59,6 +59,9 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 51 | Toolbar **2 baris** (**Alat di atas, Elemen di bawah**, keduanya di tengah; dibalik atas pilihan pemilik 9 Des malam) di laptop/desktop dan iPad tegak; iPad mendatar 1 baris; HP gonta-ganti grup. Baris Alat: ikon di samping label bila muat, ikon di atas label bila sempit (iPad 11" tegak) | Pilihan pemilik 9 Des (menggantikan sebagian 50) |
 | 52 | Dialog Ekspor memakai bahasa visual Pengaturan: opsi = baris bersaklar dalam kartu, judul dan tombol Ekspor menempel saat isi digulir | Pemilik: desain Ekspor belum rapi |
 | 53 | Pembaruan app **tidak pernah memuat ulang sendiri**: muncul bar "Versi baru Kinotura siap. Perbarui"; Perbarui menyimpan dulu dan memuat ulang hanya bila simpanan berhasil | Review GPT (autoUpdate bisa memuat ulang sebelum ketikan terakhir tersimpan) |
+| 54 | Di layar sentuh, app **tidak pernah memunculkan keyboard sendiri** (loncat scene, Lanjut nulis, buka naskah, tutup panel); keyboard muncul saat pemilik mengetuk teks | Pemilik 10 Des (sedang menulis naskah) |
+| 55 | Toolbar bisa **disembunyikan/ditampilkan** (tombol di bar atas + Ctrl/⌘+\\), diingat per perangkat; laptop & tablet saja | Pemilik 10 Des: laptop mendatar kehabisan ruang |
+| 56 | Ganti nama naskah langsung dari kartu proyek, baris Naskah di panel Dokumen, dan Naskah saya; dokumen tambahan dari daftarnya | Pemilik 10 Des |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

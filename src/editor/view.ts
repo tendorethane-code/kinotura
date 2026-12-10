@@ -615,14 +615,14 @@ function dualEditBar(view: EditorView, r: DualGroupRange): HTMLElement {
     const next = $after.nodeAfter;
     const pos = next ? end + 1 + next.content.size : end - 1;
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)).scrollIntoView());
-    view.focus();
+    focusEditor(view);
   };
   done.addEventListener('pointerdown', (e) => press(e, finish));
   split.addEventListener('pointerdown', (e) =>
     press(e, () => {
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, r.from + 1)));
       toggleDual(view.state, view.dispatch);
-      view.focus();
+      focusEditor(view);
     }),
   );
   return el;
@@ -800,6 +800,16 @@ function centerCaret(view: EditorView): void {
 
 export function setElementInView(view: EditorView, type: ElementType): void {
   setElement(type)(view.state, view.dispatch);
+  focusEditor(view);
+}
+
+/**
+ * Focus the editor, but on a touch screen only when it already has focus: programmatic focus brought the on-screen
+ * keyboard up after every jump, panel close or script open (owner: "jangan otomatis muncul terus"). On a touch
+ * screen the keyboard comes up when the writer taps the text.
+ */
+export function focusEditor(view: EditorView): void {
+  if (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && !view.hasFocus()) return;
   view.focus();
 }
 
@@ -813,25 +823,25 @@ export function jumpToParagraph(view: EditorView, index: number): void {
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, target)));
   const dom = view.domAtPos(target).node as HTMLElement;
   (dom.nodeType === 1 ? dom : dom.parentElement)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  view.focus();
+  focusEditor(view);
 }
 
 /** Toolbar buttons: style and history commands on the editor. */
 export function runEdit(view: EditorView, what: 'bold' | 'italic' | 'underline' | 'strike' | 'undo' | 'redo' | 'caps' | 'newpage'): void {
   if (what === 'caps' || what === 'newpage') {
     (what === 'caps' ? upperCaseSelection : toggleNewPage)(view.state, view.dispatch);
-    view.focus();
+    focusEditor(view);
     return;
   }
   const cmd =
     what === 'bold' ? toggleMark(schema.marks.strong) : what === 'italic' ? toggleMark(schema.marks.em) : what === 'underline' ? toggleMark(schema.marks.underline) : what === 'strike' ? toggleMark(schema.marks.strike) : what === 'undo' ? undo : redo;
   cmd(view.state, view.dispatch);
-  view.focus();
+  focusEditor(view);
 }
 
 export function toggleDualInView(view: EditorView): boolean {
   const ok = toggleDual(view.state, view.dispatch);
-  view.focus();
+  focusEditor(view);
   return ok;
 }
 

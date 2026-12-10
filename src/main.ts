@@ -10,7 +10,7 @@ import './style.css';
 
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
-import { createEditor, cursorParagraph, runEdit, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
+import { createEditor, cursorParagraph, focusEditor, runEdit, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
 import { clearSceneNumbers, fixedSceneNumbers } from './editor/commands';
 import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
@@ -32,7 +32,7 @@ import { FORMAT_ORDER, PROFILES, specsFor } from './model/elements';
 import { hasTitlePage } from './model/titlepage';
 import { pdfParts, type PdfContent } from './pdf/compose';
 import { isMac, shortcutGroups } from './shortcuts';
-import { confirmDialog } from './ask';
+import { confirmDialog, promptDialog } from './ask';
 import { checkScript } from './health';
 import { PositionMemory, resolveResume, sceneAt } from './position';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
@@ -146,7 +146,7 @@ matchMedia(DESKTOP_QUERY).addEventListener('change', () => {
 viewBtn.addEventListener('click', () => {
   zoom.toggleView();
   say(isPageView() ? 'Tampilan halaman. Cubit dengan dua jari atau pakai tombol − dan + untuk memperbesar.' : 'Tampilan alir: teks mengikuti lebar layar.');
-  view?.focus();
+  if (view) focusEditor(view);
 });
 // Lock typing: read and zoom without the keyboard coming up on every tap (this session only).
 let typingLocked = false;
@@ -162,7 +162,7 @@ lockBtn.addEventListener('click', () => {
   if (typingLocked) (document.activeElement as HTMLElement | null)?.blur();
   applyLock();
   say(typingLocked ? 'Mode baca aktif: keyboard tidak muncul saat naskah disentuh. Ketuk gembok lagi untuk kembali menulis.' : 'Mode tulis aktif kembali.');
-  if (!typingLocked) view?.focus();
+  if (!typingLocked && view) focusEditor(view);
 });
 for (const [id, fn] of [['#zoom-in', () => zoom.step(1)], ['#zoom-out', () => zoom.step(-1)], ['#zoom-fit', () => zoom.fit()]] as const) {
   const b = $<HTMLButtonElement>(id);
@@ -213,8 +213,9 @@ const workspace = initWorkspace({
     return true;
   },
   backToScript() {
-    if (!typingLocked) view?.focus();
+    if (!typingLocked && view) focusEditor(view);
   },
+  renameScript: () => current && void renameScript(current.id),
   say: (m) => say(m),
 });
 
@@ -247,7 +248,7 @@ function welcome(): void {
     markTheme();
     localStorage.setItem(WELCOME_KEY, '1');
     dlg.close();
-    view?.focus();
+    if (view) focusEditor(view);
   });
   dlg.showModal();
 }
@@ -504,6 +505,33 @@ function applyToolbarGroup(): void {
   toolbar.scrollLeft = 0;
 }
 new ResizeObserver(() => applyToolbarGroup()).observe(document.body);
+
+/**
+ * Hide / show the element bar for more writing room (owner: a laptop in landscape loses a lot of height). Laptop and
+ * tablet only: on a phone the bar is how elements are chosen. Remembered on this device. Ctrl/⌘+\ toggles it.
+ */
+const TB_HIDDEN_KEY = 'kinotura:tb-hidden';
+const tbBtn = $<HTMLButtonElement>('#btn-tb');
+function applyToolbarHidden(): void {
+  const hidden = localStorage.getItem(TB_HIDDEN_KEY) === '1' && !matchMedia('(max-width: 640px)').matches;
+  const was = document.body.classList.contains('tb-hidden');
+  document.body.classList.toggle('tb-hidden', hidden);
+  tbBtn.setAttribute('aria-pressed', String(hidden));
+  const label = hidden ? 'Tampilkan toolbar' : 'Sembunyikan toolbar';
+  tbBtn.setAttribute('aria-label', label);
+  tbBtn.title = `${label} (${isMac() ? '⌘' : 'Ctrl'}+\\)`;
+  tbBtn.innerHTML = icon(hidden ? 'tbshow' : 'tbhide');
+  if (was && !hidden) applyToolbarGroup();
+}
+function toggleToolbarHidden(): void {
+  localStorage.setItem(TB_HIDDEN_KEY, document.body.classList.contains('tb-hidden') ? '0' : '1');
+  applyToolbarHidden();
+  say(document.body.classList.contains('tb-hidden') ? 'Toolbar disembunyikan. Pintasan keyboard tetap berfungsi.' : 'Toolbar ditampilkan lagi.');
+}
+tbBtn.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the cursor (and keyboard) where it is
+tbBtn.addEventListener('click', toggleToolbarHidden);
+matchMedia('(max-width: 640px)').addEventListener('change', applyToolbarHidden);
+applyToolbarHidden();
 /** Width of a group's visible buttons, whatever width the group box itself was given. */
 function contentWidth(group: HTMLElement): number {
   const kids = [...group.children].filter((k) => (k as HTMLElement).offsetParent !== null).map((k) => k.getBoundingClientRect());
@@ -561,9 +589,7 @@ function renderScenes(): void {
 
 sceneList.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-para]');
-  if (!b || !view) return;
-  jumpToParagraph(view, Number(b.dataset.para));
-  workspace.closeOverlay();
+  if (b) goToParagraph(Number(b.dataset.para));
 });
 
 function openInEditor(rec: StoredScript): void {
@@ -603,7 +629,7 @@ function openInEditor(rec: StoredScript): void {
   setStatus('Tersimpan');
   workspace.reset();
   applyLock();
-  if (!typingLocked) view.focus();
+  if (!typingLocked) focusEditor(view);
 }
 
 async function createAndOpen(script: Script): Promise<void> {
@@ -673,6 +699,17 @@ function rememberPosition(): void {
 window.addEventListener('pagehide', () => positions.flush());
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && positions.flush());
 
+/**
+ * Jump to a paragraph from a panel (Scenes, Lanjut nulis, Cek kesehatan). If the title page or a note is open, go
+ * back to the script first (owner: tapping a scene while on the title page showed nothing).
+ */
+function goToParagraph(index: number): void {
+  if (!view) return;
+  workspace.toScript();
+  jumpToParagraph(view, index);
+  workspace.closeOverlay();
+}
+
 /** Scenes panel: the scene the cursor is in is highlighted and kept in view; none before the first scene. */
 function markCurrentScene(): void {
   if (!view) return;
@@ -695,10 +732,7 @@ function renderResume(): void {
   // The saved paragraph is gone (deleted or replaced): say the spot is approximate (GPT review).
   $('#resume-where').textContent = target.approximate ? `${where} · posisi perkiraan` : where;
   $('#resume-what').textContent = target.scene?.heading ?? target.text;
-  resume.onclick = () => {
-    jumpToParagraph(view!, target.index);
-    workspace.closeOverlay();
-  };
+  resume.onclick = () => goToParagraph(target.index);
 }
 
 /** "Lanjut nulis" + "Cek kesehatan naskah" in the Dokumen panel; computed only while the panel is visible. */
@@ -716,10 +750,7 @@ function renderDocsExtras(): void {
   box.querySelectorAll<HTMLButtonElement>('button[data-k]').forEach((b) => {
     const x = issues[Number(b.dataset.k)];
     b.textContent = x.text;
-    b.addEventListener('click', () => {
-      jumpToParagraph(view!, x.para);
-      workspace.closeOverlay();
-    });
+    b.addEventListener('click', () => goToParagraph(x.para));
   });
 }
 
@@ -732,10 +763,33 @@ function renderProjectCard(pages: number, scenes: number): void {
   cues.delete('');
   const minutes = pages;
   $('#proj-card').innerHTML =
-    `<div class="pc-top"><span class="pc-ic">${icon(FORMAT_ICON[format])}</span><span class="pc-t"><b></b><small>${PROFILES[format].label} · disimpan ${fmtTime(current.updatedAt ?? Date.now())}</small></span></div>` +
+    `<div class="pc-top"><span class="pc-ic">${icon(FORMAT_ICON[format])}</span><span class="pc-t"><b></b><small>${PROFILES[format].label} · disimpan ${fmtTime(current.updatedAt ?? Date.now())}</small></span><button type="button" class="pc-ren" aria-label="Ganti nama naskah" title="Ganti nama">${icon('pad')}</button></div>` +
     `<div class="pc-stats"><span><b>${pages}</b>halaman</span><span><b>${scenes}</b>scene</span><span><b>${cues.size}</b>tokoh</span><span><b>±${minutes}</b>menit</span></div>` +
     `<button type="button" id="resume" class="resume" hidden><span class="resume-ic">${icon('play')}</span><span class="resume-t"><b>Lanjut nulis</b><small id="resume-where"></small><span id="resume-what"></span></span></button>`;
   ($('#proj-card .pc-t b') as HTMLElement).textContent = current.title || 'Tanpa judul';
+  ($('#proj-card .pc-ren') as HTMLElement).onclick = () => current && void renameScript(current.id);
+}
+
+/** Rename a script (the open one or one in Naskah saya). */
+async function renameScript(id: string): Promise<void> {
+  const rec = id === current?.id ? current : await getScript(id);
+  if (!rec) return;
+  const name = (await promptDialog({ title: 'Ganti nama naskah', value: rec.title, placeholder: 'Judul naskah', ok: 'Simpan' }))?.trim().slice(0, 120);
+  if (!name || name === rec.title) return;
+  if (rec === current) {
+    current.title = name;
+    titleInput.value = name;
+    const b = document.querySelector<HTMLElement>('#proj-card .pc-t b');
+    if (b) b.textContent = name;
+    scheduleSave();
+    await flushSave();
+  } else {
+    rec.title = name;
+    rec.updatedAt = Date.now();
+    await putScript(rec);
+  }
+  if (dlgLibrary.open) await renderLibrary();
+  say(`Nama naskah diganti menjadi “${name}”.`);
 }
 
 async function renderLibrary(): Promise<void> {
@@ -745,13 +799,14 @@ async function renderLibrary(): Promise<void> {
     const li = document.createElement('li');
     li.className = rec.id === current?.id ? 'current' : '';
     const fmt = PROFILES[rec.script.format ?? 'film'];
-    li.innerHTML = `<button class="open"><span class="lib-ic">${icon(FORMAT_ICON[rec.script.format ?? 'film'])}</span><span class="lib-t"><strong></strong><small>${fmt.label} · ${fmtTime(rec.updatedAt)}</small></span></button><button class="ib danger" aria-label="Hapus" title="Hapus">${icon('trash')}</button>`;
+    li.innerHTML = `<button class="open"><span class="lib-ic">${icon(FORMAT_ICON[rec.script.format ?? 'film'])}</span><span class="lib-t"><strong></strong><small>${fmt.label} · ${fmtTime(rec.updatedAt)}</small></span></button><button class="ib lib-ren" aria-label="Ganti nama" title="Ganti nama">${icon('pad')}</button><button class="ib danger" aria-label="Hapus" title="Hapus">${icon('trash')}</button>`;
     (li.querySelector('strong') as HTMLElement).textContent = rec.title || 'Tanpa judul';
     li.querySelector('.open')!.addEventListener('click', async () => {
       const fresh = await getScript(rec.id);
       if (fresh) openInEditor(fresh);
       dlgLibrary.close();
     });
+    li.querySelector('.lib-ren')!.addEventListener('click', () => void renameScript(rec.id));
     li.querySelector('.danger')!.addEventListener('click', async () => {
       if (!(await confirmDialog({ title: 'Hapus naskah?', message: `“${rec.title}” akan dihapus dari perangkat ini, termasuk riwayat versinya. Tindakan ini tidak bisa dibatalkan.`, ok: 'Hapus', danger: true }))) return;
       await deleteScript(rec.id);
@@ -1162,7 +1217,7 @@ function findStep(kind: string): void {
   if (kind === 'close') {
     findbar.hidden = true;
     updateFindCount();
-    view.focus();
+    focusEditor(view);
     return;
   }
   if (!q) return;
@@ -1453,6 +1508,10 @@ window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
     e.preventDefault();
     void actionSave();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
+    e.preventDefault();
+    toggleToolbarHidden();
   }
   if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'f' || e.key.toLowerCase() === 'h')) {
     e.preventDefault();

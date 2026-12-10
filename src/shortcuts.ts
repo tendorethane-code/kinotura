@@ -48,6 +48,7 @@ export function shortcutGroups(toolbar: ElementType[], label: (t: ElementType) =
       items: [
         { keys: [mod, 'S'], what: 'Simpan sebagai .fdx' },
         { keys: [mod, 'F'], what: 'Cari & ganti' },
+        { keys: [mod, '\\'], what: 'Sembunyikan atau tampilkan toolbar' },
         { keys: [mod, 'scroll'], what: 'Perbesar atau perkecil' },
         { keys: [mod, '/'], what: 'Daftar pintasan ini' },
       ],

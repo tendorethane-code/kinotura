@@ -82,7 +82,8 @@ async function shareOrDownload(blob: Blob, name: string): Promise<'shared' | 'do
   const touch = navigator.maxTouchPoints > 0;
   if (touch && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: name });
+      // Files only: with a title, Android share targets (Files, Drive) also saved it as a "text.txt" (owner).
+      await navigator.share({ files: [file] });
       return 'shared';
     } catch (e) {
       if (isAbort(e)) return 'cancelled';

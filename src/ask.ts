@@ -14,7 +14,7 @@ function open(o: AskOptions, input?: { value: string; placeholder?: string }): P
   return new Promise((resolve) => {
     const d = document.createElement('dialog');
     d.className = 'sheet ask-sheet';
-    d.innerHTML = `<form method="dialog" class="sheet-body"><h2></h2><p class="ask-msg"></p>${input ? '<input class="ask-input" maxlength="60" />' : ''}<div class="ask-actions"><button type="button" class="ghost ask-cancel"></button><button type="submit" class="ask-ok"></button></div></form>`;
+    d.innerHTML = `<form method="dialog" class="sheet-body"><h2></h2><p class="ask-msg"></p>${input ? '<input class="ask-input" maxlength="120" />' : ''}<div class="ask-actions"><button type="button" class="ghost ask-cancel"></button><button type="submit" class="ask-ok"></button></div></form>`;
     (d.querySelector('h2') as HTMLElement).textContent = o.title;
     const msg = d.querySelector('.ask-msg') as HTMLElement;
     msg.textContent = o.message ?? '';

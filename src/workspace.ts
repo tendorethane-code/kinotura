@@ -18,6 +18,8 @@ export interface WorkspaceHost {
   closeCards(): boolean;
   /** The script editor is shown again (focus it). */
   backToScript(): void;
+  /** Rename the open script (asks for the new name). */
+  renameScript(): void;
   say(msg: string): void;
 }
 
@@ -102,7 +104,7 @@ export function initWorkspace(host: WorkspaceHost) {
   const renderDocs = () => {
     $('#proj-name').textContent = 'Dokumen proyek';
     const items: { id: string; label: string; hint: string; icon: string }[] = [
-      { id: 'script', label: 'Naskah', hint: 'yang dicetak & disimpan ke .fdx', icon: 'script' },
+      { id: 'script', label: 'Naskah', hint: 'dicetak & disimpan ke .fdx', icon: 'script' },
       { id: 'title', label: 'Halaman judul', hint: 'sampul PDF', icon: 'titlepage' },
       ...notes().map((n) => ({ id: n.id, label: n.title || 'Tanpa nama', hint: n.kind === 'private' ? 'ide, riset, coretan; tidak dicetak' : 'dokumen tambahan', icon: n.kind === 'private' ? 'pad' : 'note' })),
     ];
@@ -118,11 +120,34 @@ export function initWorkspace(host: WorkspaceHost) {
         (b.querySelector('b') as HTMLElement).textContent = it.label;
         (b.querySelector('small') as HTMLElement).textContent = it.hint;
         li.appendChild(b);
+        // The script and added documents can be renamed right here (owner: no direct way to rename).
+        if (it.id !== 'title' && it.id !== PRIVATE.id) {
+          const r = document.createElement('button');
+          r.type = 'button';
+          r.className = 'doc-ren';
+          r.dataset.ren = it.id;
+          r.setAttribute('aria-label', it.id === 'script' ? 'Ganti nama naskah' : `Ganti nama ${it.label}`);
+          r.title = 'Ganti nama';
+          r.innerHTML = icon('pad');
+          li.appendChild(r);
+        }
         return li;
       }),
     );
   };
-  docList.addEventListener('click', (e) => {
+  docList.addEventListener('click', async (e) => {
+    const ren = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ren]');
+    if (ren) {
+      const id = ren.dataset.ren!;
+      if (id === 'script') return host.renameScript();
+      const doc = notes().find((n) => n.id === id);
+      if (!doc) return;
+      const name = (await promptDialog({ title: 'Ganti nama dokumen', value: doc.title, placeholder: 'Nama dokumen', ok: 'Simpan' }))?.trim();
+      if (!name || name === doc.title) return;
+      save(id, { title: name.slice(0, 60) });
+      if (openDoc === id) docTitle.value = name.slice(0, 60);
+      return;
+    }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-doc]');
     if (b) show(b.dataset.doc!);
   });
@@ -303,6 +328,14 @@ export function initWorkspace(host: WorkspaceHost) {
       renderDocs();
     },
     renderDocs,
+    /** Back to the script from the title page or a note (without focusing the editor). */
+    toScript() {
+      if (openDoc === 'script') return;
+      openDoc = 'script';
+      docview.hidden = true;
+      document.body.classList.remove('doc-open');
+      renderDocs();
+    },
     /** After jumping to a scene: on a phone the drawer covers the page, so it closes. */
     closeOverlay() {
       if (phone()) setPane(null);

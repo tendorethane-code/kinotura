@@ -45,6 +45,15 @@ gagal, reload cadangan 3 dtk bila halaman belum dikendalikan SW. Uji `pw/upd.cjs
 reload otomatis, bar muncul, ketikan tersimpan setelah reload. Gemini: tinggi viewport terbesar per lebar dipakai untuk
 memilih 2 baris (keyboard Android tidak membalik toolbar; UNVERIFIED di perangkat). Berikutnya: A5 (trace CDP buka-pertama).
 
+**PERBAIKAN URGENT 2026-12-10 (pemilik sedang memakai Kinotura untuk menulis; antrean A5–A15, B, C, D DITUNDA sampai
+pemilik punya waktu, jangan dibuang):** (1) ganti nama naskah/dokumen langsung (keputusan 56); (2) keyboard tidak muncul sendiri
+di layar sentuh: `focusEditor()` di `src/editor/view.ts` (fokus hanya bila editor sudah fokus) menggantikan semua fokus
+terprogram (keputusan 54); (3) ketuk scene saat halaman judul/catatan terbuka → kembali ke naskah dulu (`goToParagraph`,
+`workspace.toScript`); (4) ekspor .fdx menghasilkan `text.txt` berisi nama file: penyebabnya `navigator.share({files, title})`
+di Android (aplikasi tujuan menyimpan judul sebagai text.txt) → share hanya `files` (berlaku juga PDF/Fountain); UNVERIFIED di
+HP pemilik sampai dia coba; (5) toolbar bisa disembunyikan (keputusan 55). Uji `pw/urgent.cjs`. Catatan: penggantian massal
+`view.focus()` sempat membuat `focusEditor` memanggil dirinya sendiri (stack overflow di laptop) → tertangkap uji, diperbaiki.
+
 ### Aturan kerja (dari teguran pemilik; WAJIB)
 1. Jangan pernah bilang "gw kabarin nanti": Claude hanya bekerja selama gilirannya. Kerjakan sampai satu bagian selesai, lalu
    lapor; bila berhenti, katakan terus terang dan minta "gas".
