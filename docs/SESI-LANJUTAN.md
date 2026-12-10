@@ -14,7 +14,11 @@ branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
 
 ## ★ MULAI DI SINI: KONSOLIDASI 2026-12-09 ±04.00 WIB (paling baru; menggantikan bagian lain bila bertentangan)
 
-**Status:** kode terakhir = commit `4013fa8`; sesudahnya hanya commit dokumen (lihat `git log`). main = `ccr-727eba7d-ycxmfd`, deploy sukses, **156 tes** lolos, typecheck bersih.
+**Status (11 Des ±05.00 WIB):** kode terakhir = commit `3867c47` (live, deploy sukses), **169 tes** lolos, typecheck bersih. Pemilik
+sedang MEMAKAI Kinotura untuk menulis naskah (REPRISE, 100 hal., 74 scene) di iPad Pro M4 13" + laptop Windows. Sesi berhenti atas
+permintaan pemilik ("simpen, nnti gw lanjut"). **Langkah pertama sesi berikut:** tanya pemilik apakah ada masalah dari pemakaian
+(prioritas di atas antrean), cek apakah text.txt saat ekspor masih muncul (perbaikan share tanpa judul UNVERIFIED di HP), lalu
+lanjut antrean A5. Antrean A5–A15, B, C, D tetap urut seperti di bawah.
 Regresi WriterDuet terakhir dijalankan di `aad026b`: 446/446 + 538/538; setelah itu TIDAK ada perubahan pagination (jalankan
 ulang bila menyentuh `src/layout/`). File pemilik di `private/` (gitignored) hilang bila container baru → minta unggah ulang.
 Transkrip sesi ini: making-something `sesi/2026-12-08-kinotura/transkrip.md` (branch `ccr-727eba7d-ycxmfd`). Pemilik juga
