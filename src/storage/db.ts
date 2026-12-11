@@ -5,9 +5,14 @@ import type { Script } from '../model/types';
 // so the UI never says "Tersimpan" for data that is not on disk yet.
 
 export interface ShareRecord {
+  /** Recipient name ('' when none was given). */
   to: string;
   at: string;
+  /** Watermark text ('' when none). */
   watermark: string;
+  /** Hidden trace code of that PDF (src/pdf/protect.ts). */
+  code?: string;
+  level?: 'basic' | 'protected' | 'max';
 }
 
 export interface StoredScript {

@@ -149,6 +149,7 @@
         <div class="menu-rows">
           <button data-action="settings"><i data-ic="settings"></i><span><b>Pengaturan</b><small>Tampilan, kertas, nomor halaman dan scene</small></span></button>
           <button data-action="keys"><i data-ic="keyboard"></i><span><b>Pintasan keyboard</b><small>Ctrl atau ⌘ + /</small></span></button>
+          <button data-action="leak"><i data-ic="shield"></i><span><b>Cek PDF bocor</b><small>Cari tahu PDF itu dikirim ke siapa</small></span></button>
         </div>
       </div>
     </dialog>
@@ -225,6 +226,17 @@
             <label class="check"><input type="checkbox" id="ex-notes" /> <span>Catatan &amp; dokumen <small>Dicetak terpisah di bagian belakang.</small></span></label>
             <label class="check"><input type="checkbox" id="pdf-numbers" /> <span>Nomor scene <small>Angka di kiri dan kanan setiap scene heading, untuk naskah produksi. Biasanya dimatikan untuk naskah yang dikirim ke produser atau lomba. Hanya berlaku untuk PDF ini.</small></span></label>
           </div>
+          <h3 class="ex-h">Keamanan PDF</h3>
+          <div class="ex-card ex-sec">
+            <label>Tingkat keamanan
+              <select id="pdf-sec">
+                <option value="basic" data-short="Biasa" data-hint="Teks bisa disalin dan dicari. Pilih ini kalau naskahnya boleh dibaca dan dikutip bebas.">Biasa</option>
+                <option value="protected" data-short="Terlindungi" data-hint="Tampilannya sama persis, tapi teksnya tidak bisa disalin, dicari, atau diambil aplikasi lain. Cocok untuk dikirim ke produser atau lomba.">Terlindungi</option>
+                <option value="max" data-short="Maksimal" data-hint="Setiap halaman diubah jadi gambar. Paling sulit dicuri, tapi ukuran file lebih besar dan teksnya tidak bisa dicari.">Maksimal</option>
+              </select>
+            </label>
+            <p class="sec-trace"><i data-ic="shield"></i><span><b>Jejak tersembunyi selalu aktif.</b> Setiap PDF diberi kode rahasia yang tidak terlihat. Kalau suatu saat PDF-nya bocor, buka <b>Cek PDF bocor</b> untuk tahu PDF itu dikirim ke siapa.</span></p>
+          </div>
           <h3 class="ex-h">Watermark</h3>
           <div class="ex-card">
             <label class="check"><input type="checkbox" id="wm-on" checked /> <span>Pakai watermark <small>Nama penerima tercetak di setiap halaman, jadi kalau naskah bocor, sumbernya bisa dilacak.</small></span></label>
@@ -242,7 +254,7 @@
               </label>
               <label class="ex-range"><span class="ex-range-top">Kepekatan <output id="wm-opacity-val">12%</output></span><input id="wm-opacity" type="range" min="5" max="35" value="12" /></label>
             </div>
-            <details class="ex-history"><summary>Riwayat penerima</summary><ul id="share-list" class="list"></ul></details>
+            <details class="ex-history"><summary>Riwayat PDF yang dikirim</summary><ul id="share-list" class="list"></ul><button type="button" class="ex-check" data-check-leak><i data-ic="shield"></i> Cek PDF bocor</button></details>
           </div>
         </section>
 
@@ -259,6 +271,22 @@
         </section>
 
         <div class="ex-foot"><button type="submit" id="ex-go" class="primary wide"><i data-ic="export"></i> <span>Ekspor PDF</span></button></div>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-quick" class="sheet quick-sheet" aria-labelledby="quick-h">
+      <form method="dialog" class="sheet-body" id="quick-form">
+        <div class="sheet-head"><h2 id="quick-h">PDF cepat</h2><button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button></div>
+        <p class="note">Halaman judul + naskah, langsung jadi. Pilih dulu tingkat keamanannya.</p>
+        <label>Tingkat keamanan
+          <select id="quick-sec">
+            <option value="basic" data-short="Biasa" data-hint="Teks bisa disalin dan dicari. Pilih ini kalau naskahnya boleh dibaca dan dikutip bebas.">Biasa</option>
+                <option value="protected" data-short="Terlindungi" data-hint="Tampilannya sama persis, tapi teksnya tidak bisa disalin, dicari, atau diambil aplikasi lain. Cocok untuk dikirim ke produser atau lomba.">Terlindungi</option>
+                <option value="max" data-short="Maksimal" data-hint="Setiap halaman diubah jadi gambar. Paling sulit dicuri, tapi ukuran file lebih besar dan teksnya tidak bisa dicari.">Maksimal</option>
+          </select>
+        </label>
+        <p class="sec-trace"><i data-ic="shield"></i><span><b>Jejak tersembunyi selalu aktif.</b> Setiap PDF diberi kode rahasia yang tidak terlihat. Kalau suatu saat PDF-nya bocor, buka <b>Cek PDF bocor</b> untuk tahu PDF itu dikirim ke siapa.</span></p>
+        <button type="submit" class="primary wide"><i data-ic="export"></i> <span>Ekspor PDF</span></button>
       </form>
     </dialog>
 

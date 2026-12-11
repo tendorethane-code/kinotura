@@ -4,6 +4,7 @@ import { cellCount, type Layout, type Span } from '../layout/paginate';
 import type { PrintSettings, TitleLine } from '../model/types';
 import { revisionSet } from '../model/revisions';
 import { isInvisible, isWide, prepareFallback, type FallbackGlyph, type FallbackSource } from './fallback';
+import { drawTraceDots, outlineLabel, outlineText, scrambleText, setTraceInfo, type OutlineLabel, type SecurityLevel } from './protect';
 
 export type WatermarkStyle = 'pattern' | 'center' | 'both';
 
@@ -40,6 +41,47 @@ export interface PdfOptions {
    * 11 Dec: fine in iPad Preview, thin Courier New in OneDrive and on Windows).
    */
   scriptFonts?: { regular: Uint8Array; bold: Uint8Array; italic: Uint8Array; boldItalic: Uint8Array };
+  /** Font for the watermark, drawn as outlines (Inter Bold). Without it the watermark is Helvetica text. */
+  markFont?: Uint8Array;
+  /** 'protected' / 'max': the text layer is scrambled (copy and extraction give junk). 'max' is rasterized later. */
+  security?: SecurityLevel;
+  /** Hidden trace code: in the file's info and as faint dots on every page (src/pdf/protect.ts). */
+  trace?: string;
+}
+
+/** The watermark's text lines, drawn once as outlines and placed as forms. */
+interface Marks {
+  pattern: OutlineLabel;
+  main: OutlineLabel;
+  mainSize: number;
+  sub?: OutlineLabel;
+  footer: OutlineLabel;
+}
+
+async function prepareMarks(pdf: PDFDocument, bytes: Uint8Array | undefined, wm: Watermark | undefined, w: number): Promise<Marks | undefined> {
+  if (!bytes || !wm?.text) return undefined;
+  try {
+    const mod = await import('@pdf-lib/fontkit');
+    const fk = (mod.default ?? mod).create(bytes) as unknown as Parameters<typeof outlineText>[0];
+    const gray = 0.45;
+    const main = wm.text.toUpperCase();
+    const mainSize = Math.min(72, (w * 1.05) / Math.max(1, outlineText(fk, main, 1).width));
+    return {
+      pattern: await outlineLabel(pdf, fk, [main, wm.recipient?.toUpperCase()].filter(Boolean).join('  ·  '), 15, gray),
+      main: await outlineLabel(pdf, fk, main, mainSize, gray),
+      mainSize,
+      sub: wm.recipient ? await outlineLabel(pdf, fk, `UNTUK: ${wm.recipient.toUpperCase()}`, mainSize * 0.4, gray) : undefined,
+      footer: await outlineLabel(pdf, fk, [wm.text, wm.recipient ? `Untuk: ${wm.recipient}` : '', wm.date ?? ''].filter(Boolean).join('  ·  '), 8, gray),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+/** Place an outline label so its baseline starts at (x, y), rotated by `angle` degrees around that point. */
+function placeLabel(p: PDFPage, l: OutlineLabel, x: number, y: number, angle: number, opacity: number): void {
+  const rad = (angle * Math.PI) / 180;
+  p.drawPage(l.page, { x: x + Math.sin(rad) * l.base, y: y - Math.cos(rad) * l.base, rotate: degrees(angle), opacity });
 }
 
 /** The page number printed on script page idx (0-based), or null. Page 1 is unnumbered unless turned on (Final Draft's way; owner decision 2026-12-09). */
@@ -175,17 +217,17 @@ function baseline(i: number, h: number): number {
   return h - PAGE.topIn * PT - i * LINE - LINE * 0.8;
 }
 
-function drawTitlePages(pdf: PDFDocument, fonts: Fonts, lines: TitleLine[], w: number, h: number, maxLines: number, wm?: Watermark): void {
+function drawTitlePages(pdf: PDFDocument, fonts: Fonts, lines: TitleLine[], w: number, h: number, maxLines: number, wm?: Watermark, marks?: Marks): void {
   const left = 1.0;
   const right = 7.5;
   const width = Math.round((right - left) * PAGE.charsPerInch);
   let page = pdf.addPage([w, h]);
-  if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h);
+  if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h, marks);
   let i = 0;
   for (const line of lines) {
     if ((line.newPage && i > 0) || i >= maxLines) {
       page = pdf.addPage([w, h]);
-      if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h);
+      if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h, marks);
       i = 0;
     }
     // Wrap long title lines on the grid.
@@ -278,16 +320,17 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
       if (fb.missing.length) opts.onMissing?.(fb.missing);
     } else opts.onMissing?.([...strange]);
   }
+  const marks = await prepareMarks(pdf, opts.markFont, wm, w);
   const centered = (p: PDFPage, text: string, y: number) => {
     const tw = drawMixed(null, fonts, fonts.regular, text, 0, y);
     drawMixed(p, fonts, fonts.regular, text, w / 2 - tw / 2, y);
   };
 
-  if (opts.titlePage?.some((l) => l.text.trim())) drawTitlePages(pdf, fonts, opts.titlePage, w, h, paper.lines, wm);
+  if (opts.titlePage?.some((l) => l.text.trim())) drawTitlePages(pdf, fonts, opts.titlePage, w, h, paper.lines, wm, marks);
 
   layout.pages.forEach((page, idx) => {
     const p = pdf.addPage([w, h]);
-    if (wm?.text) drawWatermark(p, fonts.mark, wm, w, h);
+    if (wm?.text) drawWatermark(p, fonts.mark, wm, w, h, marks);
     if (print.header?.trim()) centered(p, fill(print.header, idx + 1), h - PAGE.numberTopIn * PT - SIZE);
     if (print.footer?.trim()) centered(p, fill(print.footer, idx + 1), 0.62 * PT);
 
@@ -331,12 +374,23 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     });
   });
 
-  if (opts.notes?.length) drawNotes(pdf, fonts, opts.notes, w, h, paper.lines, wm);
+  if (opts.notes?.length) drawNotes(pdf, fonts, opts.notes, w, h, paper.lines, wm, marks);
+
+  // Hidden trace on every page + in the file info; scrambled text layer for the protected levels.
+  if (opts.trace) {
+    for (const p of pdf.getPages()) drawTraceDots(p, opts.trace);
+    setTraceInfo(pdf, opts.trace);
+  }
+  if (opts.security === 'protected' || opts.security === 'max') {
+    const embedded = [fonts.regular, fonts.bold, fonts.italic, fonts.boldItalic].filter((f) => coverage.has(f));
+    for (const g of fonts.fallback.values()) if ('font' in g) embedded.push(g.font);
+    await scrambleText(pdf, embedded);
+  }
   return pdf.save();
 }
 
 /** Notes after the script: title in bold, text wrapped at 60 characters (the action width). */
-function drawNotes(pdf: PDFDocument, fonts: Fonts, notes: { title: string; text: string }[], w: number, h: number, maxLines: number, wm?: Watermark): void {
+function drawNotes(pdf: PDFDocument, fonts: Fonts, notes: { title: string; text: string }[], w: number, h: number, maxLines: number, wm?: Watermark, marks?: Marks): void {
   const width = 60;
   for (const note of notes) {
     const lines: { text: string; bold?: boolean }[] = [{ text: note.title.toUpperCase(), bold: true }, { text: '' }];
@@ -359,7 +413,7 @@ function drawNotes(pdf: PDFDocument, fonts: Fonts, notes: { title: string; text:
     for (const l of lines) {
       if (!page || i >= maxLines) {
         page = pdf.addPage([w, h]);
-        if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h);
+        if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h, marks);
         i = 0;
       }
       if (l.text) drawSpans(page, fonts, [{ text: l.text, bold: l.bold }], 1.5, baseline(i, h));
@@ -368,12 +422,43 @@ function drawNotes(pdf: PDFDocument, fonts: Fonts, notes: { title: string; text:
   }
 }
 
-function drawWatermark(p: PDFPage, font: PDFFont, wm: Watermark, w: number, h: number): void {
+function drawWatermark(p: PDFPage, font: PDFFont, wm: Watermark, w: number, h: number, marks?: Marks): void {
   const opacity = wm.opacity ?? 0.12;
   const color = rgb(0.45, 0.45, 0.45);
   const style = wm.style ?? 'pattern';
   const angle = 35;
   const rad = (angle * Math.PI) / 180;
+
+  // Outlines (no text a tool could filter out by font: owner, 11 Dec).
+  if (marks) {
+    if (style === 'pattern' || style === 'both') {
+      const tw = marks.pattern.width;
+      const stepX = tw + 70;
+      const stepY = 92;
+      const reach = Math.hypot(w, h);
+      let row = 0;
+      for (let y = -reach / 2; y < reach; y += stepY, row++) {
+        for (let x = -reach / 2 + (row % 2) * (stepX / 2); x < reach; x += stepX) {
+          const cx = w / 2 + (x - w / 2) * Math.cos(rad) - (y - h / 2) * Math.sin(rad);
+          const cy = h / 2 + (x - w / 2) * Math.sin(rad) + (y - h / 2) * Math.cos(rad);
+          if (cx < -tw || cx > w + tw || cy < -tw || cy > h + tw) continue;
+          placeLabel(p, marks.pattern, cx, cy, angle, opacity * 0.75);
+        }
+      }
+    }
+    if (style === 'center' || style === 'both') {
+      const size = marks.mainSize;
+      const textW = marks.main.width;
+      placeLabel(p, marks.main, w / 2 - (Math.cos(rad) * textW) / 2 + (Math.sin(rad) * size) / 3, h / 2 - (Math.sin(rad) * textW) / 2 - (Math.cos(rad) * size) / 3, angle, opacity);
+      if (marks.sub) {
+        const off = size * 0.9;
+        const subW = marks.sub.width;
+        placeLabel(p, marks.sub, w / 2 - (Math.cos(rad) * subW) / 2 + Math.sin(rad) * off, h / 2 - (Math.sin(rad) * subW) / 2 - Math.cos(rad) * off, angle, opacity);
+      }
+    }
+    placeLabel(p, marks.footer, w / 2 - marks.footer.width / 2, 0.32 * PT, 0, Math.min(1, opacity * 4));
+    return;
+  }
 
   if (style === 'pattern' || style === 'both') {
     // Repeat "KONFIDENSIAL · BUDI" over the whole page in a staggered grid, so cropping or

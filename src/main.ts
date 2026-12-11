@@ -10,6 +10,7 @@ import cpRegular from '@fontsource/courier-prime/files/courier-prime-latin-400-n
 import cpBold from '@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff?url';
 import cpItalic from '@fontsource/courier-prime/files/courier-prime-latin-400-italic.woff?url';
 import cpBoldItalic from '@fontsource/courier-prime/files/courier-prime-latin-700-italic.woff?url';
+import interBold from '@fontsource/inter/files/inter-latin-700-normal.woff?url';
 import './style.css';
 
 import type { EditorView } from 'prosemirror-view';
@@ -36,7 +37,8 @@ import { FORMAT_ORDER, PROFILES, specsFor } from './model/elements';
 import { hasTitlePage } from './model/titlepage';
 import { pdfParts, type PdfContent } from './pdf/compose';
 import { isMac, shortcutGroups } from './shortcuts';
-import { confirmDialog, promptDialog } from './ask';
+import { confirmDialog, infoDialog, promptDialog } from './ask';
+import { newTraceCode, type SecurityLevel } from './pdf/tracecode';
 import { checkScript } from './health';
 import { PositionMemory, resolveResume, sceneAt } from './position';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
@@ -270,7 +272,13 @@ const cards = initCards($('#cards'), {
 // ---------- feedback ----------
 
 let toastTimer: number | undefined;
+function hideToast(): void {
+  window.clearTimeout(toastTimer);
+  toast.classList.remove('show');
+}
+
 function say(msg: string, ms = 3200): void {
+  if (!msg) return hideToast();
   toast.textContent = msg;
   toast.classList.add('show');
   window.clearTimeout(toastTimer);
@@ -1048,10 +1056,14 @@ function renderShares(): void {
   const list = $('#share-list');
   list.replaceChildren();
   const shares = current?.shares ?? [];
-  if (!shares.length) list.innerHTML = '<li class="empty">Naskah ini belum pernah diekspor dengan nama penerima.</li>';
-  for (const s of [...shares].reverse()) {
+  if (!shares.length) list.innerHTML = '<li class="empty">Belum ada PDF yang diekspor dari naskah ini.</li>';
+  for (const s of [...shares].reverse().slice(0, 30)) {
     const li = document.createElement('li');
-    li.textContent = `${s.to} · ${new Date(s.at).toLocaleDateString('id-ID')} · ${s.watermark}`;
+    li.className = 'share';
+    li.innerHTML = '<span class="sh-t"><b></b><small></small></span><code></code>';
+    (li.querySelector('b') as HTMLElement).textContent = s.to || 'Tanpa nama penerima';
+    (li.querySelector('small') as HTMLElement).textContent = [new Date(s.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }), s.level ? SEC_LABEL[s.level] : '', s.watermark].filter(Boolean).join(' · ');
+    (li.querySelector('code') as HTMLElement).textContent = s.code ?? '';
     list.appendChild(li);
   }
 }
@@ -1080,6 +1092,7 @@ function openExport(type: ExportType): void {
   exNotes.checked = false;
   $<HTMLInputElement>('#pdf-numbers').checked = !!current.script.print?.sceneNumbers;
   renderShares();
+  $<HTMLSelectElement>('#pdf-sec').value = secPref();
   syncExportForm();
   syncSegments();
   showOpacity();
@@ -1116,11 +1129,17 @@ function courierPrimeBytes() {
 }
 
 /** Null when the chosen content would print nothing (see pdfParts). */
-async function makePdf(o: PdfContent & { watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean }): Promise<Uint8Array | null> {
+async function makePdf(o: PdfContent & { watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean; security?: SecurityLevel; trace?: string }): Promise<Uint8Array | null> {
   const { layoutToPdf } = await import('./pdf/export');
   const { webFallbackSource } = await import('./pdf/fallback');
   const scriptFonts = await courierPrimeBytes();
-  if (!scriptFonts) say('Font Courier Prime belum bisa dimuat, jadi PDF ini memakai Courier bawaan aplikasi pembaca. Coba ekspor lagi saat online.', 7000);
+  if (!scriptFonts)
+    say(
+      o.security === 'protected'
+        ? 'Font Courier Prime belum bisa dimuat, jadi teks PDF ini BELUM terlindungi dari salin. Coba ekspor lagi saat online, atau pilih Maksimal.'
+        : 'Font Courier Prime belum bisa dimuat, jadi PDF ini memakai Courier bawaan aplikasi pembaca. Coba ekspor lagi saat online.',
+      8000,
+    );
   const base = currentScript();
   const s = o.sceneNumbers === undefined ? base : { ...base, print: { ...base.print, sceneNumbers: o.sceneNumbers } };
   const parts = pdfParts(s, o);
@@ -1137,6 +1156,9 @@ async function makePdf(o: PdfContent & { watermark?: import('./pdf/export').Wate
     // 囍, →, ✓, emoji… come from fonts downloaded on first use (then cached for offline use).
     fallback: webFallbackSource(import.meta.env.BASE_URL),
     scriptFonts,
+    markFont: o.watermark ? await interBoldBytes() : undefined,
+    security: o.security,
+    trace: o.trace,
     onMissing: (chars) =>
       say(`Beberapa karakter tercetak sebagai “?” di PDF: ${chars.slice(0, 8).join(' ')}. ${navigator.onLine ? 'Font untuk karakter ini belum tersedia.' : 'Sambungkan ke internet sekali, lalu ekspor lagi agar font tambahannya terunduh.'}`, 8000),
   });
@@ -1145,16 +1167,96 @@ async function makePdf(o: PdfContent & { watermark?: import('./pdf/export').Wate
 /** One tap: title page + script, no watermark, file named after the script. */
 async function quickPdf(): Promise<void> {
   if (!current) return;
+  // Owner: even the quick PDF asks for the security level first (one tap, remembered).
+  $<HTMLSelectElement>('#quick-sec').value = secPref();
+  syncSegments();
+  $<HTMLDialogElement>('#dlg-quick').showModal();
+}
+$('#quick-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!current) return;
+  const level = $<HTMLSelectElement>('#quick-sec').value as SecurityLevel;
+  setSecPref(level);
+  $<HTMLDialogElement>('#dlg-quick').close();
   await flushSave();
   try {
-    const bytes = await makePdf({ title: true, script: true, notes: false });
+    const code = newTraceCode();
+    const bytes = await finishPdf(await makePdf({ title: true, script: true, notes: false, security: level, trace: code }), level);
     if (!bytes) return;
     const how = await savePdf(bytes, `${safeFileName(current.title)}.pdf`);
-    if (how !== 'cancelled') say(how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.');
+    if (how === 'cancelled') return;
+    await recordShare({ to: '', watermark: '', code, level });
+    say(how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.');
   } catch (err) {
     say(`PDF gagal dibuat: ${(err as Error).message}`, 6000);
   }
+});
+
+// ---------- PDF security (src/pdf/protect.ts) ----------
+const SEC_KEY = 'kinotura:pdf-sec';
+const secPref = (): SecurityLevel => {
+  const v = localStorage.getItem(SEC_KEY);
+  return v === 'basic' || v === 'protected' || v === 'max' ? v : 'protected';
+};
+const setSecPref = (v: SecurityLevel) => localStorage.setItem(SEC_KEY, v);
+const SEC_LABEL: Record<SecurityLevel, string> = { basic: 'Biasa', protected: 'Terlindungi', max: 'Maksimal' };
+
+/** "Maksimal": turn the pages into images (pdf.js, loaded only now), with progress. */
+async function finishPdf(bytes: Uint8Array | null, level: SecurityLevel): Promise<Uint8Array | null> {
+  if (!bytes || level !== 'max') return bytes;
+  const { rasterizePdf } = await import('./pdf/rasterize');
+  say('Mengubah halaman jadi gambar…', 60000);
+  const out = await rasterizePdf(bytes, { onProgress: (n, total) => say(`Mengubah halaman jadi gambar… ${n}/${total}`, 60000) });
+  hideToast();
+  return out;
 }
+
+async function recordShare(r: { to: string; watermark: string; code: string; level: SecurityLevel }): Promise<void> {
+  if (!current) return;
+  current.shares = [...(current.shares ?? []), { ...r, at: new Date().toISOString() }];
+  dirty = true;
+  await flushSave();
+}
+
+let interP: Promise<Uint8Array | undefined> | undefined;
+function interBoldBytes(): Promise<Uint8Array | undefined> {
+  return (interP ??= fetch(interBold)
+    .then((r) => (r.ok ? r.arrayBuffer().then((b) => new Uint8Array(b)) : undefined))
+    .catch(() => ((interP = undefined), undefined)));
+}
+
+/** "Cek PDF bocor": read the hidden trace of a PDF and find who it was sent to, across all scripts on this device. */
+async function checkLeak(): Promise<void> {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/pdf,.pdf';
+  const file = await new Promise<File | undefined>((res) => {
+    input.addEventListener('change', () => res(input.files?.[0]));
+    input.addEventListener('cancel', () => res(undefined));
+    input.click();
+  });
+  if (!file) return;
+  say('Memeriksa PDF…', 20000);
+  const { readTracePdf } = await import('./pdf/rasterize');
+  const { code } = await readTracePdf(new Uint8Array(await file.arrayBuffer()));
+  hideToast();
+  if (!code) {
+    await infoDialog({ title: 'Jejak tidak ditemukan', message: 'PDF ini tidak membawa kode Kinotura. Mungkin dibuat dengan aplikasi lain, dicetak ulang, atau difoto. Jejak hanya bisa dibaca dari file PDF yang dibuat Kinotura.' });
+    return;
+  }
+  for (const rec of await listScripts()) {
+    const s = rec.shares?.find((x) => x.code === code);
+    if (!s) continue;
+    const when = new Date(s.at).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    await infoDialog({
+      title: s.to ? `PDF ini dikirim ke ${s.to}` : 'PDF ini ditemukan',
+      message: `Naskah “${rec.title || 'Tanpa judul'}”, diekspor ${when}${s.level ? ` dengan keamanan ${SEC_LABEL[s.level]}` : ''}${s.to ? '' : ', tanpa nama penerima'}. Kode jejak: ${code}.`,
+    });
+    return;
+  }
+  await infoDialog({ title: `Kode jejak: ${code}`, message: 'PDF ini dibuat Kinotura, tetapi kodenya tidak ada di riwayat perangkat ini. Mungkin diekspor dari perangkat lain: periksa di perangkat itu.' });
+}
+document.querySelectorAll('[data-check-leak]').forEach((b) => b.addEventListener('click', () => void checkLeak()));
 
 $('#export-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1201,18 +1303,17 @@ $('#export-form').addEventListener('submit', async (e) => {
       say('Pilih setidaknya satu isi: halaman judul, naskah, atau catatan.');
       return;
     }
-    const bytes = await makePdf(o);
+    const level = $<HTMLSelectElement>('#pdf-sec').value as SecurityLevel;
+    setSecPref(level);
+    const code = newTraceCode();
+    const bytes = await finishPdf(await makePdf({ ...o, security: level, trace: code }), level);
     if (!bytes) {
       say('Tidak ada yang bisa diekspor: halaman judul belum diisi atau catatan masih kosong.', 5000);
       return;
     }
     const how = await savePdf(bytes, watermark && to ? `${name} - untuk ${safeFileName(to)}.pdf` : `${name}.pdf`);
     if (how === 'cancelled') return;
-    if (watermark && to) {
-      current.shares = [...(current.shares ?? []), { to, at: new Date().toISOString(), watermark: text }];
-      dirty = true;
-      await flushSave();
-    }
+    await recordShare({ to: watermark ? to : '', watermark: watermark ? text : '', code, level });
     dlgExport.close();
     say(how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.');
   } catch (err) {
@@ -1443,6 +1544,7 @@ const ACTIONS: Record<string, () => unknown> = {
   pdf: () => openExport('pdf'),
   export: () => openExport('pdf'),
   keys: openShortcuts,
+  leak: () => void checkLeak(),
   history: () => void actionHistory(),
 }; 
 
@@ -1460,7 +1562,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((b) =>
  * the value holder, so the rest of the code is unchanged; syncSegments() runs when Settings opens.
  */
 const segments: (() => void)[] = [];
-document.querySelectorAll<HTMLSelectElement>('#dlg-settings select, #dlg-export select').forEach((sel) => {
+document.querySelectorAll<HTMLSelectElement>('#dlg-settings select, #dlg-export select, #dlg-quick select').forEach((sel) => {
   const wrap = document.createElement('div');
   wrap.className = 'seg';
   wrap.setAttribute('role', 'radiogroup');

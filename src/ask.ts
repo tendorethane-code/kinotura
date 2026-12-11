@@ -8,6 +8,8 @@ interface AskOptions {
   cancel?: string;
   /** Red confirm button for deleting. */
   danger?: boolean;
+  /** Information only: one button, no cancel. */
+  info?: boolean;
 }
 
 function open(o: AskOptions, input?: { value: string; placeholder?: string }): Promise<string | null> {
@@ -20,6 +22,7 @@ function open(o: AskOptions, input?: { value: string; placeholder?: string }): P
     msg.textContent = o.message ?? '';
     msg.hidden = !o.message;
     (d.querySelector('.ask-cancel') as HTMLElement).textContent = o.cancel ?? 'Batal';
+    (d.querySelector('.ask-cancel') as HTMLElement).hidden = !!o.info;
     const ok = d.querySelector('.ask-ok') as HTMLButtonElement;
     ok.textContent = o.ok ?? 'OK';
     ok.classList.add(o.danger ? 'danger-fill' : 'primary');
@@ -59,6 +62,10 @@ function open(o: AskOptions, input?: { value: string; placeholder?: string }): P
 
 export async function confirmDialog(o: AskOptions): Promise<boolean> {
   return (await open(o)) !== null;
+}
+
+export async function infoDialog(o: { title: string; message: string; ok?: string }): Promise<void> {
+  await open({ ...o, ok: o.ok ?? 'Oke', info: true });
 }
 
 export async function promptDialog(o: AskOptions & { value?: string; placeholder?: string }): Promise<string | null> {

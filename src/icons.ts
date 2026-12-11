@@ -58,6 +58,7 @@ const P: Record<string, string> = {
   keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M6.5 13.5h.01M17 13.5h.01M9.5 14h5"/>',
   library: '<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4z"/><path d="m16.2 5.6 3.6-1 3.2 14.6-3.6.8z" transform="translate(-1.4 .4)"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  shield: '<path d="M12 3.5l7 2.8v5.4c0 4.2-2.9 7.4-7 8.8-4.1-1.4-7-4.6-7-8.8V6.3z"/><path d="M9 12l2.1 2.1L15.3 10"/>',
   // Toolbar: hide (chevron up under a bar) / show (chevron down)
   tbhide: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 9.5h17"/><path d="M9 15.5l3-3 3 3"/>',
   tbshow: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 9.5h17"/><path d="M9 12.5l3 3 3-3"/>',

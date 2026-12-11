@@ -79,6 +79,15 @@ saat subset WOFF2 → pakai .woff; di-precache Workbox `assets/courier-prime-lat
 WinAnsi; Latin Extended Courier Prime jadi cadangan pertama. Tes: semua font `emb yes` (pdffonts), teks & jumlah halaman sama
 dengan Courier bawaan. Keputusan 58.
 
+**FITUR 2026-12-11 (3): Keamanan PDF + jejak tersembunyi** (keputusan 59–61). `src/pdf/tracecode.ts` (kode, bit, CRC; tanpa
+pdf-lib agar bundel awal kecil), `src/pdf/protect.ts` (titik jejak `DOTS`, info `KinoturaTrace`, `scrambleText` = ToUnicode ke
+Private Use Area, watermark garis `outlineLabel`), `src/pdf/rasterize.ts` (pdf.js dimuat saat perlu: `rasterizePdf`,
+`readTracePdf`). UI: `#pdf-sec` (Ekspor), `#dlg-quick` (PDF cepat), riwayat `#share-list`, `[data-check-leak]` + menu `leak`.
+ShareRecord kini menyimpan `code` + `level` untuk SETIAP ekspor PDF. Tes `tests/protect.test.ts` (render identik vs teks acak,
+titik terbaca dari render) + `pw/sec.cjs`, `pw/leak2.cjs` (info dibuang lewat pdftocairo → kode tetap terbaca dari titik).
+Batas jujur: foto/scan/ketik ulang menghilangkan jejak; Terlindungi = sandi substitusi (bisa dipecahkan ahli); Maksimal bisa di-OCR.
+Antrean D (setelah v1): font Kinotura sendiri.
+
 ### Aturan kerja (dari teguran pemilik; WAJIB)
 1. Jangan pernah bilang "gw kabarin nanti": Claude hanya bekerja selama gilirannya. Kerjakan sampai satu bagian selesai, lalu
    lapor; bila berhenti, katakan terus terang dan minta "gas".
