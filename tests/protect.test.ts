@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { paginate } from '../src/layout/paginate';
 import { layoutToPdf } from '../src/pdf/export';
 import { codeFromBits, getTraceInfo, newTraceCode, readTraceDots, traceBits } from '../src/pdf/protect';
+import { grey4 } from '../src/pdf/rasterize';
 import { makeParagraph } from '../src/model/types';
 
 const has = (cmd: string) => {
@@ -111,5 +112,15 @@ describe('PDF protection', () => {
       expect(readTraceDots(render(bytes, 150).lum)).toBe('Z3W8R1KD');
     }
     expect(readTraceDots(render(await layoutToPdf(layout(), { scriptFonts }), 150).lum)).toBeUndefined();
+  });
+});
+
+describe('Maksimal: page image packing', () => {
+  it('16-level grey, two pixels per byte, odd widths padded with white', () => {
+    const px = (v: number) => [v, v, v, 255];
+    // 3 x 2 image: black, white, mid grey / white, black, black
+    const rgba = new Uint8Array([...px(0), ...px(255), ...px(136), ...px(255), ...px(0), ...px(0)]);
+    const out = grey4(rgba, 3, 2);
+    expect([...out]).toEqual([0x0f, 0x8f, 0xf0, 0x0f]);
   });
 });
