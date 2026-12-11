@@ -14,11 +14,11 @@ branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
 
 ## ★ MULAI DI SINI: KONSOLIDASI 2026-12-09 ±04.00 WIB (paling baru; menggantikan bagian lain bila bertentangan)
 
-**Status (11 Des ±05.00 WIB):** kode terakhir = commit `3867c47` (live, deploy sukses), **169 tes** lolos, typecheck bersih. Pemilik
-sedang MEMAKAI Kinotura untuk menulis naskahnya sendiri di iPad Pro M4 13" + laptop Windows. Sesi berhenti atas
-permintaan pemilik ("simpen, nnti gw lanjut"). **Langkah pertama sesi berikut:** tanya pemilik apakah ada masalah dari pemakaian
-(prioritas di atas antrean), cek apakah text.txt saat ekspor masih muncul (perbaikan share tanpa judul UNVERIFIED di HP), lalu
-lanjut antrean A5. Antrean A5–A15, B, C, D tetap urut seperti di bawah.
+**Status (11 Des ±12.00 WIB):** kode terakhir = commit `22b8adb` (live, deploy sukses), **184 tes** lolos, typecheck bersih. Pemilik
+sedang MEMAKAI Kinotura untuk menulis naskahnya sendiri (iPad Pro M4 13" + laptop Windows) dan akan mengumpulkan naskah. Perbaikan
+urgent hari ini: simbol khusus di PDF, Courier Prime tertanam, Keamanan PDF + jejak tersembunyi, Maksimal 300 dpi (lihat blok di
+bawah). **Langkah pertama sesi berikut:** tanya pemilik masalah dari pemakaian (prioritas di atas antrean); cek text.txt saat ekspor
+.fdx di HP (UNVERIFIED); ukur waktu Maksimal di iPad asli; lalu antrean A5. Antrean A5–A15, B, C, D tetap urut seperti di bawah.
 Regresi WriterDuet terakhir dijalankan di `aad026b`: 446/446 + 538/538; setelah itu TIDAK ada perubahan pagination (jalankan
 ulang bila menyentuh `src/layout/`). File pemilik di `private/` (gitignored) hilang bila container baru → minta unggah ulang.
 Transkrip sesi ini: making-something `sesi/2026-12-08-kinotura/transkrip.md` (branch `ccr-727eba7d-ycxmfd`). Pemilik juga
@@ -87,6 +87,10 @@ ShareRecord kini menyimpan `code` + `level` untuk SETIAP ekspor PDF. Tes `tests/
 titik terbaca dari render) + `pw/sec.cjs`, `pw/leak2.cjs` (info dibuang lewat pdftocairo → kode tetap terbaca dari titik).
 Batas jujur: foto/scan/ketik ulang menghilangkan jejak; Terlindungi = sandi substitusi (bisa dipecahkan ahli); Maksimal bisa di-OCR.
 Antrean D (setelah v1): font Kinotura sendiri.
+**Uji serangan (11 Des, skrip `alat/attack-watermark.mts` + `pw/wm3.cjs` di making-something):** ambil-teks-saja → Biasa: naskah
+bersih (memang boleh disalin), Terlindungi: acak, Maksimal: tanpa teks; kosongkan semua Form XObject → watermark hilang di Biasa &
+Terlindungi (lapisan vektor terpisah; teks Terlindungi tetap acak), Maksimal tidak terpengaruh; jejak titik tetap terbaca di ketiga
+tingkat setelah serangan. Saran ke pemilik: Terlindungi untuk penerima kredibel, Maksimal untuk yang belum dipercaya.
 
 ### Aturan kerja (dari teguran pemilik; WAJIB)
 1. Jangan pernah bilang "gw kabarin nanti": Claude hanya bekerja selama gilirannya. Kerjakan sampai satu bagian selesai, lalu
