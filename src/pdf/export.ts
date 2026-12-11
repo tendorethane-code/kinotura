@@ -34,6 +34,12 @@ export interface PdfOptions {
   fallback?: FallbackSource;
   /** Characters that still could not be drawn (no font has them, or the fonts could not be loaded). */
   onMissing?: (chars: string[]) => void;
+  /**
+   * Courier Prime (regular, bold, italic, bold italic: TTF/WOFF/WOFF2 bytes), embedded so the script looks the same in
+   * every viewer. Without it the PDF names the built-in "Courier", which each viewer replaces with its own (owner,
+   * 11 Dec: fine in iPad Preview, thin Courier New in OneDrive and on Windows).
+   */
+  scriptFonts?: { regular: Uint8Array; bold: Uint8Array; italic: Uint8Array; boldItalic: Uint8Array };
 }
 
 /** The page number printed on script page idx (0-based), or null. Page 1 is unnumbered unless turned on (Final Draft's way; owner decision 2026-12-09). */
@@ -57,9 +63,13 @@ interface Fonts {
 }
 
 const encodeCache = new WeakMap<PDFFont, Map<string, boolean>>();
+/** Characters an embedded font has (an embedded font does not throw for missing glyphs, it draws an empty box). */
+const coverage = new WeakMap<PDFFont, Set<number>>();
 
-/** Can this built-in PDF font encode the character (WinAnsi)? */
+/** Can this font draw the character? (Built-in: WinAnsi encodable; embedded: has a glyph.) */
 function canEncode(font: PDFFont, ch: string): boolean {
+  const cov = coverage.get(font);
+  if (cov) return cov.has(ch.codePointAt(0)!);
   let cache = encodeCache.get(font);
   if (!cache) encodeCache.set(font, (cache = new Map()));
   let ok = cache.get(ch);
@@ -198,14 +208,40 @@ function drawTitlePages(pdf: PDFDocument, fonts: Fonts, lines: TitleLine[], w: n
   }
 }
 
+/** Embed Courier Prime (subset to the glyphs used). Undefined when not given or unreadable: built-in Courier then. */
+async function embedScriptFonts(pdf: PDFDocument, f: PdfOptions['scriptFonts']): Promise<Fonts | undefined> {
+  if (!f) return undefined;
+  try {
+    const mod = await import('@pdf-lib/fontkit');
+    const fontkit = (mod.default ?? mod) as unknown as { create(b: Uint8Array): { characterSet: number[] } };
+    pdf.registerFontkit(fontkit as never);
+    const embed = async (b: Uint8Array) => {
+      const font = await pdf.embedFont(b, { subset: true });
+      coverage.set(font, new Set(fontkit.create(b).characterSet));
+      return font;
+    };
+    return {
+      regular: await embed(f.regular),
+      bold: await embed(f.bold),
+      italic: await embed(f.italic),
+      boldItalic: await embed(f.boldItalic),
+      mark: await pdf.embedFont(StandardFonts.HelveticaBold),
+      fallback: new Map(),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(opts.title ?? 'Naskah');
   pdf.setCreator('Kinotura');
   pdf.setProducer('Kinotura');
 
-  // The built-in Courier faces: monospaced at exactly 0.6em (10 characters per inch at 12pt).
-  const fonts: Fonts = {
+  // Script faces: Courier Prime embedded when given (same look everywhere; 0.5996em ≈ Courier's 0.6em, and every
+  // span is placed on the grid, so nothing drifts), else the built-in Courier faces (exactly 0.6em).
+  const fonts: Fonts = (await embedScriptFonts(pdf, opts.scriptFonts)) ?? {
     regular: await pdf.embedFont(StandardFonts.Courier),
     bold: await pdf.embedFont(StandardFonts.CourierBold),
     italic: await pdf.embedFont(StandardFonts.CourierOblique),

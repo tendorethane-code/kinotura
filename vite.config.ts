@@ -12,7 +12,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt', // save-gated update bar in main.ts, never an automatic reload
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // + Courier Prime WOFF: embedded in every PDF (src/main.ts courierPrimeBytes), so export works offline.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'assets/courier-prime-latin-*.woff'],
         globIgnores: ['fonts/fb/**'],
         // Fallback fonts are fetched only when a PDF needs them, then kept for offline use.
         runtimeCaching: [{ urlPattern: /\/fonts\/fb\//, handler: 'CacheFirst', options: { cacheName: 'kinotura-pdf-fonts', expiration: { maxEntries: 300 } } }],

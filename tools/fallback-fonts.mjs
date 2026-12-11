@@ -10,6 +10,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Priority order: monospaced first (keeps the Courier grid), then symbols, then CJK, then emoji. */
 export const FALLBACK_PACKAGES = [
+  // Courier Prime's Latin Extended file (ā, ő, ł…): the same face as the script text, so those letters match.
+  'courier-prime',
   // DejaVu Mono: one file holds the whole font (arrows, check marks, stars, box drawing, Greek, Cyrillic…), 0.6em wide
   // like Courier; its CSS only lists the Latin range, so it is offered for every character and checked per glyph.
   'dejavu-mono',

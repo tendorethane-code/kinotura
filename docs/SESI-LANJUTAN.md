@@ -71,6 +71,14 @@ tertanam ditolak pembaca PDF (poppler: "Embedded font file may be invalid") → 
 disalin sebagai teks). Huruf yang butuh shaping (Arab, Devanagari, Thai) BELUM didukung. Tes `tests/pdf-fallback.test.ts`
 (pdftotext/pdftoppm bila ada) + uji app `pw/pdfchars.cjs`.
 
+**PERBAIKAN URGENT 2026-12-11 (2): huruf PDF tipis di OneDrive/Windows.** Penyebab: PDF menyebut font standar "Courier"
+tanpa menanamnya; iPad Preview memakai Courier Apple (tebal), OneDrive/Windows memakai Courier New (tipis). Riset: Final Draft
+memakai font sendiri "Courier Final Draft"; Courier Prime (OFL, Quote-Unquote Apps) dibuat untuk naskah, metriknya sama dengan
+Courier/Courier Final Draft. Sekarang `PdfOptions.scriptFonts` (src/pdf/export.ts) menanam Courier Prime WOFF (fontkit CRASH
+saat subset WOFF2 → pakai .woff; di-precache Workbox `assets/courier-prime-latin-*.woff`); `coverage` per font menggantikan cek
+WinAnsi; Latin Extended Courier Prime jadi cadangan pertama. Tes: semua font `emb yes` (pdffonts), teks & jumlah halaman sama
+dengan Courier bawaan. Keputusan 58.
+
 ### Aturan kerja (dari teguran pemilik; WAJIB)
 1. Jangan pernah bilang "gw kabarin nanti": Claude hanya bekerja selama gilirannya. Kerjakan sampai satu bagian selesai, lalu
    lapor; bila berhenti, katakan terus terang dan minta "gas".

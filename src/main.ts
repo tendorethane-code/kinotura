@@ -6,6 +6,10 @@ import '@fontsource/courier-prime/400.css';
 import '@fontsource/courier-prime/400-italic.css';
 import '@fontsource/courier-prime/700.css';
 import '@fontsource/courier-prime/700-italic.css';
+import cpRegular from '@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff?url';
+import cpBold from '@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff?url';
+import cpItalic from '@fontsource/courier-prime/files/courier-prime-latin-400-italic.woff?url';
+import cpBoldItalic from '@fontsource/courier-prime/files/courier-prime-latin-700-italic.woff?url';
 import './style.css';
 
 import type { EditorView } from 'prosemirror-view';
@@ -1089,10 +1093,34 @@ const showOpacity = () => ($('#wm-opacity-val').textContent = `${wmOpacity.value
 wmOpacity.addEventListener('input', showOpacity);
 wmOn.addEventListener('change', syncExportForm);
 
+/**
+ * Courier Prime for the PDF (WOFF: fontkit crashes subsetting the WOFF2 files), precached by the service worker so
+ * it works offline.
+ * Embedded so the script looks identical in every viewer (owner: thin Courier New in OneDrive / on Windows).
+ */
+let cpBytes: Promise<{ regular: Uint8Array; bold: Uint8Array; italic: Uint8Array; boldItalic: Uint8Array } | undefined> | undefined;
+function courierPrimeBytes() {
+  return (cpBytes ??= Promise.all(
+    [cpRegular, cpBold, cpItalic, cpBoldItalic].map((u) =>
+      fetch(u).then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.arrayBuffer().then((b) => new Uint8Array(b));
+      }),
+    ),
+  )
+    .then(([regular, bold, italic, boldItalic]) => ({ regular, bold, italic, boldItalic }))
+    .catch(() => {
+      cpBytes = undefined; // try again next time
+      return undefined;
+    }));
+}
+
 /** Null when the chosen content would print nothing (see pdfParts). */
 async function makePdf(o: PdfContent & { watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean }): Promise<Uint8Array | null> {
   const { layoutToPdf } = await import('./pdf/export');
   const { webFallbackSource } = await import('./pdf/fallback');
+  const scriptFonts = await courierPrimeBytes();
+  if (!scriptFonts) say('Font Courier Prime belum bisa dimuat, jadi PDF ini memakai Courier bawaan aplikasi pembaca. Coba ekspor lagi saat online.', 7000);
   const base = currentScript();
   const s = o.sceneNumbers === undefined ? base : { ...base, print: { ...base.print, sceneNumbers: o.sceneNumbers } };
   const parts = pdfParts(s, o);
@@ -1108,6 +1136,7 @@ async function makePdf(o: PdfContent & { watermark?: import('./pdf/export').Wate
     notes: parts.notes,
     // 囍, →, ✓, emoji… come from fonts downloaded on first use (then cached for offline use).
     fallback: webFallbackSource(import.meta.env.BASE_URL),
+    scriptFonts,
     onMissing: (chars) =>
       say(`Beberapa karakter tercetak sebagai “?” di PDF: ${chars.slice(0, 8).join(' ')}. ${navigator.onLine ? 'Font untuk karakter ini belum tersedia.' : 'Sambungkan ke internet sekali, lalu ekspor lagi agar font tambahannya terunduh.'}`, 8000),
   });
