@@ -86,7 +86,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 - ✅ Mode mesin tik
 - ✅ Profil format (series, sitkom, teater, radio)
 - ⬜ Catatan/komentar di naskah (ScriptNote) **(v1)**
-- ✅ Story Map: Act dan Sequence, target vs panjang nyata (1 Jan 2027, belum live)
+- ✅ Story Map: Act dan Sequence, target vs panjang nyata (1 Jan 2027, live)
 - ⬜ Papan beat / outline (Beat Board)
 - ⬜ Kunci halaman + halaman A/B (Lock Pages)
 - ⬜ Kunci nomor adegan + 12A + Omit Scene

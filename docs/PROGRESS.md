@@ -1,6 +1,8 @@
-# PROGRESS (disimpan sebelum pemadatan, 1 Jan 2027)
+# PROGRESS (1 Jan 2027)
 
-Baca file ini dulu, lalu `docs/SESI-LANJUTAN.md` bagian ★, lalu lanjut dari poin 9.
+Baca file ini dulu, lalu `docs/SESI-LANJUTAN.md` bagian ★, lalu lanjut dari poin 9. Poin 1–10 disimpan sebelum pemadatan ke-4; poin 11
+hasil pemulihan sesudahnya dan lebih baru. **Posisi: tugas 1–5 kodenya ada, belum pernah dicoba di browser, belum live. Langkah berikutnya:
+poin 9 nomor 1 (sambungkan Beat Board dan Tokoh).** Pemilik belum menyuruh lanjut sesudah pemulihan; tunggu "gas".
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -192,3 +194,34 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 2. `saveAsProject` dan `backupAll` memanggil `putScript` dengan isi sebelum ketikan terbaru bila pemilik mengetik saat dialog simpan terbuka. Autosave berikutnya menutupnya, tapi buktikan dengan tes seperti `loss.cjs`.
 3. `src/scenepick.ts` memakai `showModal()` langsung, bukan `showDialog()`.
 4. `body.cards-open` dipakai bersama semua layar penuh: pastikan membuka satu layar menutup yang lain (`workspace.rail`, `closeCards`).
+
+### Bagian 4: 08.34–08.41 (baris 1291–1521), menghasilkan `deb5ecb`, `39a1c4e`
+- `src/people.ts` ditulis pukul 08.36 saat pesan "tahan simpen dulu" sudah masuk (08.35.45) tapi baru terbaca sesudah perintah itu selesai. Sesudahnya tidak ada kode baru.
+- Batas pemadatan dulu 400 ribu token; sejak 08.38 menjadi 1 juta (terpicu di sekitar 901 ribu).
+- **Event terakhir yang dibaca: baris 1521, pesan pemilik no. 7, 08.41.03 UTC.** Sesudah itu hanya pemulihan ini.
+
+### Cara dan cakupan pembacaan
+- `.jsonl`: semua pesan, semua perintah, dan semua hasil dari baris 1 sampai 1521 dibaca. 82 hasil yang panjangnya di atas 3.000 huruf hanya dibaca awal dan akhirnya; hampir semuanya isi file yang masih ada di repo, sisanya keluaran ukur/log yang intinya sudah tercatat.
+- `list_events`: 9 halaman sampai event pertama (06.47.43), jenis user/result/other/control_request. Event assistant, system, dan log lingkungan tidak diambil dari server karena isinya sudah ada di `.jsonl`.
+- Pencocokan: tiap event user dan result di server dicari id-nya di `.jsonl`. Tidak ada pesan pemilik yang hilang. Yang tidak ada di lokal hanya catatan teknis (permintaan kontrol dan ringkasan akhir giliran).
+- Isi file dibanding teks yang dulu ditulis: 13 file sama persis, 9 berbeda karena suntingan berikutnya di rekaman yang sama (`editor/rename.ts`, `model/beats.ts`, `model/people.ts`, `model/structure.ts`, `project.ts`, `story.ts`, dan tiga file tes). Tidak ada file yang hilang.
+
+### Kondisi file sekarang (08.44 UTC)
+- 257/257 tes, typecheck bersih, build berhasil (pertama kalinya dicoba sesudah tugas 1–5).
+- Git: tidak ada perubahan tertinggal, tidak ada file baru yang belum di-track, tidak ada stash. `main` = live = `0620c3a`. Tidak ada proses latar.
+- `beats`/`people` memang belum disambungkan dan belum punya CSS; `.ex-types` masih 3 kolom.
+
+### Riwayat dan file yang berbeda (yang dipercaya: file)
+1. `SESI-LANJUTAN.md` ★ dan `ROADMAP.md` masih bilang live = `9643bab` dan Story Map belum live. Kenyataannya live `0620c3a`. Sudah dibetulkan.
+2. Keputusan 4 di `KEPUTUSAN.md` bilang file proyek = zip (`.fdx` + metadata). Yang dibangun satu file JSON. Alasannya: satu file teks tidak bisa pecah isinya dan semua data, termasuk data asing dari .fdx, ikut di dalamnya (ada tesnya). Belum ditinjau pemilik; catat sebagai keputusan 63.
+3. Baris toolbar "Tengah" dan kartu cadangan sudah ada di kode tapi belum ada di situs live.
+
+### Permintaan lama pemilik yang belum tercantum di daftar tugas (sekarang ditambahkan ke deskripsi tugas)
+- Tugas 4: Beat Board "yang bisa diatur tampilannya". `src/beats.ts` baru punya satu tampilan (kolom per Act).
+- Tugas 5: judul scene bisa disunting langsung di navigator; statistik inklusivitas; suara per tokoh untuk Baca naskah (sudah ada di `tableread.ts`, belum terhubung ke layar Tokoh).
+- Tugas 6: structure lines di atas naskah dengan 3 baris (Acts, Sequences, Scenes) + penggaris halaman + strip judul scene, bukan hanya garis di margin.
+- Tugas 7: warna komentar per peran (contoh "Producer").
+- Tugas 12: kamus nama tokoh untuk pemeriksa ejaan (nama tidak digaris merah). Dari ROADMAP dan belum punya tugas: penanda/bookmark, highlight per tokoh, cast list sitkom, format AV dua kolom. Kata sandi PDF digantikan tingkat keamanan (keputusan 59), tapi ROADMAP masih menulisnya wajib v1: tanyakan.
+
+### Jejak lokasi
+- making-something commit `3664758`: `hasil/rekaman-teks.txt.gz` (rekaman teks lengkap tanpa gambar, email, dan isi memori), `transkrip.md` terbaru, `alat/render.py`, `alat/pg.py`. Ini mengganti catatan di poin 7 bahwa rekaman tidak disalin; yang tidak disalin sekarang hanya `.jsonl` aslinya.
