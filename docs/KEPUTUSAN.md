@@ -96,6 +96,7 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 88 | Lacak perubahan membandingkan dengan salinan awal, tidak menandai teksnya | Default Claude 1 Jan 2027: .fdx tetap bersih, mengetik tidak melambat |
 | 89 | (CONTINUED) dari file impor tidak dinyalakan otomatis | Default Claude 1 Jan 2027 |
 | 90 | File yang tidak menyimpan jenis barisnya selalu lewat layar Cek hasil baca sebelum jadi naskah | Default Claude 1 Jan 2027, sesuai permintaan pemilik "PDF dengan tahap tinjau" |
+| 91 | .sex/.mmsx tidak dibuat; gantinya CSV, PDF, .ics | Syarat pemilik: "kalau formatnya bisa dibuktikan"; tidak terbukti (1 Jan 2027) |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

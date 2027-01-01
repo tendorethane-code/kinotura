@@ -6,6 +6,7 @@ import '@fontsource/courier-prime/400.css';
 import '@fontsource/courier-prime/400-italic.css';
 import '@fontsource/courier-prime/700.css';
 import '@fontsource/courier-prime/700-italic.css';
+import interRegular from '@fontsource/inter/files/inter-latin-400-normal.woff?url';
 import cpRegular from '@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff?url';
 import cpBold from '@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff?url';
 import cpItalic from '@fontsource/courier-prime/files/courier-prime-latin-400-italic.woff?url';
@@ -373,6 +374,50 @@ const marks = initComments({ ...appHost, alternates: () => alternates.open(), pa
 
 const production = initProduction({
   ...appHost,
+  async giveProduction(kind, d, dayId) {
+    if (!current) return false;
+    try {
+      const m = await import('./model/production');
+      const name = safeFileName(current.title);
+      const { prod, rows } = d;
+      const give = (data: string | Uint8Array, file: string, type: string) => saveBlob(new Blob([data as BlobPart], { type }), `${name} - ${file}`);
+      let how;
+      // With the mark that tells Excel it is UTF-8.
+      if (kind === 'breakdown-csv') how = await give(`\uFEFF${m.breakdownCsv(prod, rows)}`, 'breakdown.csv', 'text/csv');
+      else if (kind === 'schedule-csv') how = await give(`\uFEFF${m.scheduleCsv(prod, rows)}`, 'jadwal.csv', 'text/csv');
+      else if (kind === 'ics') {
+        if (!prod.days?.some((x) => x.date)) {
+          say('Isi dulu tanggal syutingnya di Jadwal.');
+          return false;
+        }
+        how = await give(m.calendarIcs(current.title, prod, rows), 'jadwal.ics', 'text/calendar');
+      } else {
+        say('Menyiapkan PDF…', 20_000);
+        const pdf = await import('./pdf/sheets');
+        const get = async (url: string) => new Uint8Array(await (await fetch(url)).arrayBuffer());
+        const [regular, bold] = await Promise.all([get(interRegular), get(interBold)]);
+        const job = { title: current.title || 'Tanpa judul', prod, rows, fonts: { regular, bold }, a4: current.script.print?.pageSize === 'a4' };
+        const at = m.dayViews(prod, rows).find((v) => v.day.id === dayId);
+        if (kind === 'breakdown-pdf') how = await savePdf(await pdf.breakdownPdf(job), `${name} - breakdown.pdf`);
+        else if (kind === 'schedule-pdf') how = await savePdf(await pdf.schedulePdf(job), `${name} - jadwal.pdf`);
+        else if (kind === 'dood-pdf') how = await savePdf(await pdf.doodPdf(job), `${name} - day out of days.pdf`);
+        else if (at) how = await savePdf(await pdf.callSheetPdf(job, at.day.id), `${name} - call sheet hari ${at.n}.pdf`);
+        if (how && how !== 'cancelled') {
+          if (kind === 'sheet-pdf' && at) appHost.patch({ production: m.sentSheet(prod, at) });
+          if (kind === 'schedule-pdf') appHost.patch({ production: m.sharedPlan(prod) });
+        }
+      }
+      if (!how || how === 'cancelled') {
+        hideToast();
+        return false;
+      }
+      say(how === 'shared' ? 'File dibagikan.' : 'File diunduh.');
+      return true;
+    } catch (err) {
+      say(`File gagal dibuat: ${(err as Error).message}`, 7000);
+      return false;
+    }
+  },
   setPrint(p) {
     if (!current) return;
     current.script = { ...currentScript(), print: { ...current.script.print, ...p } };

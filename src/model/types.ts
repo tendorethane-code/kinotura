@@ -252,6 +252,91 @@ export interface Person {
   voice?: string;
 }
 
+/** Something a scene needs, besides its actors. One entry per thing, with all the scenes it is in. */
+export interface BreakdownTag {
+  id: string;
+  /** Id of a category (src/model/production.ts). */
+  cat: string;
+  name: string;
+  /** Heading ids. */
+  scenes: string[];
+}
+export interface CastInfo {
+  /** Cast ID, once given; kept when the script changes. */
+  no?: number;
+  actor?: string;
+  phone?: string;
+}
+/** Where a location of the script is really shot. Several can share one place. */
+export interface Place {
+  name?: string;
+  address?: string;
+  parking?: string;
+  hospital?: string;
+}
+export interface SceneInfo {
+  note?: string;
+  /** People in the scene who do not speak, and speakers who are only heard. */
+  add?: string[];
+  drop?: string[];
+  /** The text as it was when the scene was planned (a hash): tells that the script has changed since. */
+  seen?: string;
+}
+export interface CallSheet {
+  /** General call, "06:30". */
+  call?: string;
+  wrap?: string;
+  /** Times per character: pick-up, make-up, on set. */
+  people?: Record<string, { pickup?: string; makeup?: string; set?: string }>;
+  /** Call per department. */
+  depts?: Record<string, string>;
+  /** Location of the base, when it is not simply the place of the first scene. */
+  place?: Place;
+  weather?: string;
+  /** City whose sunrise and sunset are shown, or times typed by hand. */
+  city?: string;
+  sunrise?: string;
+  sunset?: string;
+  notes?: string;
+  /** Last shared: what the plan and the script were then. */
+  sent?: { at: number; plan: string; script: string };
+}
+export interface ShootDay {
+  id: string;
+  /** "2027-01-05". */
+  date?: string;
+  /** Heading ids in shooting order. */
+  scenes: string[];
+  note?: string;
+  sheet?: CallSheet;
+}
+export interface CrewMember {
+  id: string;
+  dept: string;
+  role?: string;
+  name: string;
+  phone?: string;
+}
+export interface Production {
+  tags?: BreakdownTag[];
+  /** By character name. */
+  cast?: Record<string, CastInfo>;
+  /** By location as the headings write it. */
+  places?: Record<string, Place>;
+  /** By heading id. */
+  scenes?: Record<string, SceneInfo>;
+  days?: ShootDay[];
+  /** Weekdays without shooting (0 = Sunday). */
+  off?: number[];
+  /** Most eighths of a page in one day, for the automatic plan. */
+  perDay?: number;
+  crew?: CrewMember[];
+  /** Company, director and so on, for the head of the sheets. */
+  company?: string;
+  /** The schedule as last shared: one hash per day. */
+  shared?: { at: number; plan: Record<string, string> };
+}
+
 /** When a scene happens, where the writer corrected what the heading suggests (src/model/timeline.ts). */
 export interface SceneTime {
   /** Day of the story within its period, 1 = the first. Scenes after it count on from here. */
@@ -364,6 +449,8 @@ export interface Script {
   beats?: Beat[];
   plots?: Plot[];
   timeline?: Timeline;
+  /** Breakdown, shooting schedule and call sheets (src/model/production.ts). Never in .fdx. */
+  production?: Production;
   track?: Tracking;
   /** Character notes by name. */
   people?: Record<string, Person>;

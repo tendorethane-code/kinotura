@@ -93,7 +93,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Kunci nomor adegan + 12A + Omit Scene
 - ✅ Bandingkan dua draf (Script Compare)
 - ✅ Dialog alternatif (Add Alt)
-- ⬜ Breakdown produksi / tagging (properti, kostum, lokasi)
+- ✅ Breakdown produksi / tagging (properti, kostum, lokasi)
 - ✅ Profil tokoh (dari naskah + catatan)
 - ✅ Target halaman/kata, statistik menulis, sprint timer
 - ✅ Navigator / penanda (bookmark)
@@ -102,7 +102,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Highlight per tokoh (latihan baca)
 - ✅ Track Changes, cek kesalahan format (Format Assistant), PDF berwarna sesuai tema (Navigator dengan filter/kolom/CSV ✅)
 - ✅ Structure lines (strip, margin, PDF); template struktur, statistik tokoh, tempo, setup/payoff, inklusivitas ✅
-- ⬜ Stripboard, DOOD, call sheet
+- ✅ Stripboard, DOOD, call sheet
 
 ## E. File & data
 - ✅ Buka/simpan .fdx, data asing dijaga
@@ -113,7 +113,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ File proyek `.kinotura` (satu file JSON, live), untuk pindah perangkat tanpa kehilangan data Kinotura **(v1)**
 - ⬜ Penanda "terakhir diekspor" + peringatan versi basi antar perangkat **(v1)**
 - ✅ Ekspor Word, RTF, teks, web; impor PDF, Word, RTF, web, Celtx, Highland, Fade In
-- ⬜ CSV dan .ics untuk produksi
+- ✅ CSV dan .ics untuk produksi
 - ✅ Folder dan proyek berisi beberapa naskah
 - ⬜ Sync antar perangkat lewat Google Drive pemilik (keputusan 32); kolaborasi realtime tetap butuh server
 

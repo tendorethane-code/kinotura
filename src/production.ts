@@ -1,5 +1,5 @@
 // Produksi: what a script needs once people are working from it. This part: scene numbers and pages that stay put,
-// omitted scenes, (CONTINUED), and revisions.
+// omitted scenes, (CONTINUED), and revisions. The other tabs: breakdown, schedule and call sheets.
 
 import { confirmDialog, choiceDialog, promptDialog } from './ask';
 import { isAPage, lockNumbers, lockPages, omitScene, omittedText, pagesLocked, restoreScene, setSceneNumber, unlockPages } from './editor/locks';
@@ -9,7 +9,12 @@ import { icon } from './icons';
 import { pageName } from './layout/paginate';
 import { REVISION_SETS, revisionSet } from './model/revisions';
 import { buildStoryMap, type MapScene } from './model/structure';
-import { paragraphText, type Paragraph, type PrintSettings } from './model/types';
+import { paragraphText, type Paragraph, type PrintSettings, type Production } from './model/types';
+import { breakdownTab } from './breakdown';
+import { callSheetTab } from './callsheet';
+import { castList, sceneRows } from './model/production';
+import { toTime, type GiveKind, type ProdCtx, type ProdData, type Tab } from './prodtabs';
+import { scheduleTab } from './schedule';
 import { makeSheet, type AppHost, type Screen } from './sheet';
 import { esc, stepper } from './ui';
 
@@ -17,6 +22,8 @@ export interface ProductionHost extends AppHost {
   setPrint(p: Partial<PrintSettings>): void;
   setRevision(r: { active: boolean; set: number; dates?: Record<string, string> }): void;
   exportRevised(): void;
+  /** Make a file of the breakdown, the schedule or a call sheet; true when it was shared or downloaded. */
+  giveProduction(kind: GiveKind, d: ProdData, dayId?: string): Promise<boolean>;
 }
 
 
@@ -35,10 +42,75 @@ export function initProduction(host: ProductionHost): Screen & { showOmitted(id:
       `<label class="check"><input type="checkbox" name="${name}" ${on ? 'checked' : ''} /> <span>${label} <small>${hint}</small></span></label>`;
     const card = (title: string, html: string) => `<section class="pd-card"><h3>${title}</h3>${html}</section>`;
 
+    // ---------- tabs ----------
+    let tab: 'script' | 'breakdown' | 'schedule' | 'sheet' = 'script';
+    let shown = '';
+    const past: (Production | undefined)[] = [];
+    const get = (): ProdData => {
+      const script = host.script() ?? { timeline: undefined, production: undefined };
+      const ps = host.paragraphs();
+      const l = host.layout();
+      const rows = l ? sceneRows(script, ps, l, host.print()) : [];
+      const prod = script.production ?? {};
+      return { prod, rows, ps, cast: castList(prod, rows) };
+    };
+    const ctx: ProdCtx = {
+      host,
+      s,
+      get,
+      set(p, o) {
+        past.push(host.script()?.production);
+        if (past.length > 60) past.shift();
+        host.patch({ production: p });
+        if (o?.quiet) s.drawSoon();
+        else s.draw();
+      },
+      async give(kind, day) {
+        s.pending.flush();
+        return host.giveProduction(kind, get(), day);
+      },
+      go(to, day) {
+        if (day) sheet.show(day);
+        openTab(to);
+      },
+    };
+    const sheet = callSheetTab(ctx);
+    const tabs: Record<'breakdown' | 'schedule' | 'sheet', Tab> = { breakdown: breakdownTab(ctx), schedule: scheduleTab(ctx), sheet };
+    const openTab = (to: typeof tab) => {
+      s.pending.flush();
+      tab = to;
+      s.draw();
+      s.scroller.scrollTop = 0;
+    };
+    const bar = () =>
+      `<div class="pd-tabs"><div class="seg" role="tablist">${([['script', 'Naskah'], ['breakdown', 'Breakdown'], ['schedule', 'Jadwal'], ['sheet', 'Call sheet']] as const).map(([v, t]) => `<button type="button" role="tab" data-ptab="${v}" aria-selected="${v === tab}">${t}</button>`).join('')}</div>${tab !== 'script' && past.length ? `<button type="button" class="ib" data-undo aria-label="Urungkan perubahan terakhir di Produksi" title="Urungkan">${icon('undo')}</button>` : ''}</div>`;
+    const write = (key: string, value: string) => {
+      if (tab === 'script') return;
+      const next = tabs[tab].field?.(key, value, get());
+      if (next) ctx.set(next, { quiet: true });
+    };
+    body.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      const key = t.dataset.f;
+      // Numbers and times are complete only when the field is left.
+      if (key && !/^(no:|call$|wrap$|sunrise$|sunset$|dept:|people\.)/.test(key)) s.pending.schedule(key, () => write(key, t.value));
+    });
+
     const render = () => {
       const view = host.view();
       const l = host.layout();
       if (!view || !l) return;
+      if (host.script()?.title !== shown) {
+        // Another script: nothing of the one before it may come back with Undo.
+        past.length = 0;
+        shown = host.script()?.title ?? '';
+        Object.values(tabs).forEach((t) => t.reset?.());
+      }
+      if (tab !== 'script') {
+        body.innerHTML = bar() + tabs[tab].html(get());
+        tabs[tab].ready?.();
+        return;
+      }
       const print = host.print();
       const ps = host.paragraphs();
       const at = cursorParagraph(view.state).index;
@@ -60,7 +132,7 @@ export function initProduction(host: ProductionHost): Screen & { showOmitted(id:
       const revised = l.pages.flatMap((p, i) => (p.lines.some((x) => x?.revision === rm.set || x?.right?.revision === rm.set) ? [names[i]] : []));
       const where = here ? `Scene ${esc(here.number)}${here.heading ? `, ${esc(here.heading.length > 42 ? `${here.heading.slice(0, 42)}…` : here.heading)}` : ''}` : '';
 
-      body.innerHTML = `
+      body.innerHTML = `${bar()}
         <p class="note pd-intro">Untuk naskah yang sudah dibagikan ke kru: nomor scene dan halaman yang sudah beredar tidak boleh berubah lagi. Untuk naskah yang masih ditulis, biarkan semuanya terbuka.</p>
         ${card(
           'Nomor scene',
@@ -115,6 +187,17 @@ export function initProduction(host: ProductionHost): Screen & { showOmitted(id:
       const t = e.target as HTMLInputElement;
       const view = host.view();
       if (!view) return;
+      const key = t.dataset.f ?? (t.name === 'perDay' ? t.name : undefined);
+      if (key) {
+        s.pending.cancel(key);
+        // Times are tidied where they stand: the screen itself waits until the last field is left.
+        if (/^(call|wrap|sunrise|sunset)$|^(dept|people\.\w+):/.test(key)) {
+          const tidy = toTime(t.value);
+          if (t.value.trim() && !tidy) host.say('Tulis jamnya seperti 06:30.');
+          t.value = tidy;
+        }
+        return write(key, t.value);
+      }
       if (t.name === 'pageStart') {
         host.setPrint({ pageStart: Math.min(999, Math.max(1, Number(t.value.replace(/\D/g, '')) || 1)) });
         return s.drawSoon();
@@ -136,7 +219,7 @@ export function initProduction(host: ProductionHost): Screen & { showOmitted(id:
         s.draw();
       }
     });
-    body.addEventListener('keydown', (e) => e.key === 'Enter' && !e.isComposing && (e.target as HTMLElement).matches('input') && (e.target as HTMLElement).blur());
+    body.addEventListener('keydown', (e) => e.key === 'Enter' && !e.isComposing && (e.target as HTMLElement).matches('input') && !(e.target as HTMLInputElement).form && (e.target as HTMLElement).blur());
 
     const see = async (id: string) => {
       const p = host.paragraphs().find((x) => x.id === id);
@@ -161,6 +244,24 @@ export function initProduction(host: ProductionHost): Screen & { showOmitted(id:
       const view = host.view();
       const l = host.layout();
       if (!b || !view || !l) return;
+      if (b.dataset.ptab) return openTab(b.dataset.ptab as typeof tab);
+      if ('undo' in b.dataset) {
+        s.pending.flush();
+        host.patch({ production: past.pop() });
+        return s.draw();
+      }
+      if (tab !== 'script') {
+        s.pending.flush();
+        if (b.dataset.give) {
+          const day = sheet.day();
+          b.setAttribute('aria-busy', 'true');
+          const ok = await ctx.give(b.dataset.give as GiveKind, day);
+          if (b.isConnected) b.removeAttribute('aria-busy');
+          if (ok) s.draw();
+          return;
+        }
+        return void tabs[tab].click?.(b, get());
+      }
       const rm = host.script()?.revisionMode ?? { active: false, set: 1 };
       if (b.dataset.by) {
         const n = Math.min(999, Math.max(1, (host.print().pageStart ?? 1) + Number(b.dataset.by)));

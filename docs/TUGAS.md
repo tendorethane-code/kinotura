@@ -17,7 +17,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 7 | Komentar di naskah, warna per peran | ✅ (ScriptNote .fdx menunggu bukti format; kecil, belum: sesudah menggabung file, sebutkan berapa komentar yang letaknya perlu dilihat lagi) |
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ✅ |
 | 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ✅ |
-| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ⬜ |
+| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ✅ |
 | 11 | Impor/ekspor lebih luas (.docx, .txt, .rtf, .html, Celtx, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ✅ |
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
 | 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | ⬜ |
@@ -28,9 +28,9 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | E | Format AV dua kolom (iklan) | ✅ |
 | F | Highlight per tokoh untuk latihan baca | ✅ |
 | G | Rapikan semua dialog + setelan default terbaik + ukuran huruf tampilan app | ✅ |
-| H | Rincian tugas 10: cast ID, day break, 3 peringatan (jadwal berubah, naskah berubah, call sheet basi) | ⬜ |
-| I | Isi call sheet: jam panggil umum + per pemain + per departemen; lokasi + parkir + rumah sakit terdekat; cuaca + matahari terbit/terbenam (boleh manual); scene hari itu + panjang halaman + pemain; kontak kru; catatan khusus; jadwal besok. Jadi PDF dan dibagikan dari HP | ⬜ |
-| J | Ekspor jadwal .sex/.mmsx, kalau formatnya bisa dibuktikan | ⬜ |
+| H | Rincian tugas 10: cast ID, day break, 3 peringatan (jadwal berubah, naskah berubah, call sheet basi) | ✅ |
+| I | Isi call sheet: jam panggil umum + per pemain + per departemen; lokasi + parkir + rumah sakit terdekat; cuaca + matahari terbit/terbenam (boleh manual); scene hari itu + panjang halaman + pemain; kontak kru; catatan khusus; jadwal besok. Jadi PDF dan dibagikan dari HP | ✅ |
+| J | Ekspor jadwal .sex/.mmsx, kalau formatnya bisa dibuktikan | ❌ tidak bisa dibuktikan (format tertutup) |
 | K | Halaman judul: draf/tanggal sebaris dengan kontak | ✅ PDF; .fdx tetap bertumpuk sampai terbukti di Final Draft |
 | L | PDF: aksara Arab, Thai, Devanagari | ✅ |
 | M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ⬜ 🔒 |

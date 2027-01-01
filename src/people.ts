@@ -1,6 +1,7 @@
 // Tokoh: who is in the script and when, how each one speaks, what the writer knows about them; plus the tempo of the
 // script and the list of setups and payoffs. Everything counted comes from the text; the rest is typed by the writer.
 
+import { renameInProduction } from './model/production';
 import { choiceDialog, confirmDialog } from './ask';
 import { findName, nameKey, renameCharacter, speakingNames } from './editor/rename';
 import { icon } from './icons';
@@ -91,6 +92,8 @@ export async function renameDialog(host: AppHost, preset = ''): Promise<string |
       // The notes go along. The old entry stays: Undo brings the old name back, and then its notes are still there.
       const people = host.script()?.people;
       if (people?.[from] && !people[key]) host.patch({ people: { ...people, [key]: people[from] } });
+      const production = host.script()?.production;
+      if (production) host.patch({ production: renameInProduction(production, from, key) });
       done = key;
       d.close();
       host.say(`${from} menjadi ${key}. Tekan Urungkan untuk membatalkan.`, 5000);

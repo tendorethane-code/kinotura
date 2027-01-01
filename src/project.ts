@@ -4,7 +4,7 @@
 
 import { locate } from './model/anchor';
 import { BASE } from './model/elements';
-import { newId, paragraphText, type Paragraph, type Run, type Script } from './model/types';
+import { newId, paragraphText, type CallSheet, type Paragraph, type Production, type Run, type Script } from './model/types';
 import type { StoredScript } from './storage/db';
 
 /** Raised when an older Kinotura could not read the file correctly. */
@@ -39,6 +39,7 @@ const FIELDS: Record<keyof Script, Kind> = {
   beats: 'array',
   plots: 'array',
   timeline: 'object',
+  production: 'object',
   track: 'object',
   people: 'object',
   setups: 'array',
@@ -146,12 +147,46 @@ function readScript(v: unknown): Script {
       ...(isObject(scenes) ? { scenes: Object.fromEntries(Object.entries(scenes).filter(([, x]) => isObject(x)).map(([k, x]) => { const s = x as Record<string, unknown>; return [k, { ...(Number.isInteger(s.day) ? { day: s.day } : {}), ...(typeof s.era === 'string' ? { era: s.era } : {}) }]; })) } : {}),
     };
   }
+  if (out.production) out.production = readProduction(out.production as Record<string, unknown>);
   const seen = new Map<string, Paragraph[]>();
   out.paragraphs = v.paragraphs.map((p) => readParagraph(p, seen)).filter((p) => p !== null);
   out.title = typeof v.title === 'string' ? v.title : '';
   const script = out as unknown as Script;
   clearTwins(script, seen);
   return script;
+}
+
+/** Everything the production screens count on is there and of the right kind; the rest is left out. */
+function readProduction(v: Record<string, unknown>): Production {
+  const str = (o: Record<string, unknown>, keys: string[]) => Object.fromEntries(keys.filter((k) => typeof o[k] === 'string' && o[k]).map((k) => [k, (o[k] as string).slice(0, 4000)]));
+  const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
+  const map = <T>(x: unknown, f: (r: Record<string, unknown>) => T): Record<string, T> => (isObject(x) ? Object.fromEntries(Object.entries(x).filter(([, r]) => isObject(r)).map(([k, r]) => [k, f(r as Record<string, unknown>)])) : {});
+  const list = (x: unknown) => (Array.isArray(x) ? x.filter((r): r is Record<string, unknown> => isObject(r) && typeof r.id === 'string') : []);
+  const place = (r: Record<string, unknown>) => str(r, ['name', 'address', 'parking', 'hospital']);
+  const whole = (x: unknown, lo: number, hi: number) => typeof x === 'number' && Number.isInteger(x) && x >= lo && x <= hi;
+  const sheet = (r: Record<string, unknown>): CallSheet => {
+    const sent = r.sent;
+    return {
+      ...str(r, ['call', 'wrap', 'weather', 'city', 'sunrise', 'sunset', 'notes']),
+      ...(isObject(r.people) ? { people: map(r.people, (x) => str(x, ['pickup', 'makeup', 'set'])) } : {}),
+      ...(isObject(r.depts) ? { depts: str(r.depts, Object.keys(r.depts)) } : {}),
+      ...(isObject(r.place) ? { place: place(r.place) } : {}),
+      ...(isObject(sent) && typeof sent.at === 'number' && typeof sent.plan === 'string' && typeof sent.script === 'string' ? { sent: { at: sent.at, plan: sent.plan, script: sent.script } } : {}),
+    };
+  };
+  const shared = v.shared;
+  return {
+    ...(Array.isArray(v.tags) ? { tags: list(v.tags).filter((t) => typeof t.cat === 'string' && typeof t.name === 'string').map((t) => ({ id: t.id as string, cat: t.cat as string, name: t.name as string, scenes: strings(t.scenes) })) } : {}),
+    ...(isObject(v.cast) ? { cast: map(v.cast, (r) => ({ ...(whole(r.no, 1, 9999) ? { no: r.no as number } : {}), ...str(r, ['actor', 'phone']) })) } : {}),
+    ...(isObject(v.places) ? { places: map(v.places, place) } : {}),
+    ...(isObject(v.scenes) ? { scenes: map(v.scenes, (r) => ({ ...str(r, ['note', 'seen']), ...(Array.isArray(r.add) ? { add: strings(r.add) } : {}), ...(Array.isArray(r.drop) ? { drop: strings(r.drop) } : {}) })) } : {}),
+    ...(Array.isArray(v.days) ? { days: list(v.days).map((d) => ({ id: d.id as string, ...(typeof d.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.date) ? { date: d.date } : {}), scenes: strings(d.scenes), ...str(d, ['note']), ...(isObject(d.sheet) ? { sheet: sheet(d.sheet) } : {}) })) } : {}),
+    ...(Array.isArray(v.off) ? { off: v.off.filter((x) => whole(x, 0, 6)) as number[] } : {}),
+    ...(whole(v.perDay, 1, 400) ? { perDay: v.perDay as number } : {}),
+    ...(Array.isArray(v.crew) ? { crew: list(v.crew).map((c) => ({ id: c.id as string, dept: '', name: '', ...str(c, ['dept', 'role', 'name', 'phone']) })) } : {}),
+    ...str(v, ['company']),
+    ...(isObject(shared) && typeof shared.at === 'number' && isObject(shared.plan) ? { shared: { at: shared.at, plan: str(shared.plan, Object.keys(shared.plan)) as Record<string, string> } } : {}),
+  };
 }
 
 export const looksLikeProject = (name: string, text: string): boolean => /\.kinotura(\.json|\.txt)?$/i.test(name) || /^\s*\{\s*"kinotura"\s*:/.test(text);

@@ -21,6 +21,9 @@ const P: Record<string, string> = {
   video: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M10.3 9.3v5.4l4.4-2.7z"/>',
   audio: '<path d="M12 4.5a2.6 2.6 0 0 1 2.6 2.6v4.4a2.6 2.6 0 0 1-5.2 0V7.1A2.6 2.6 0 0 1 12 4.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3"/>',
   av: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M12 4.5v15"/><path d="M6.5 10v4l3-2zM15 9.5h3M15 12h3M15 14.5h2"/>',
+  left: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  right: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+  warn: '<path d="M12 4.5 21 19.5H3z"/><path d="M12 10.2v4.3"/><circle class="dot" cx="12" cy="17" r=".9"/>',
   // tools
   undo: '<path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/>',
   redo: '<path d="M15 14l4.5-4.5L15 5"/><path d="M19.5 9.5H10a5.5 5.5 0 0 0 0 11h3"/>',
