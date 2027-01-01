@@ -89,7 +89,7 @@
       </div>
       <div class="zoombar" role="group" aria-label="Zoom">
         <button type="button" id="zoom-out" aria-label="Perkecil">−</button>
-        <button type="button" id="zoom-fit" title="Pas lebar layar" aria-label="Pas lebar layar"><span id="zoom-label"></span></button>
+        <button type="button" id="zoom-fit" title="Pas lebar layar"><span id="zoom-label"></span></button>
         <button type="button" id="zoom-in" aria-label="Perbesar">+</button>
         <button type="button" id="zoom-lock" aria-label="Kunci ketik (baca saja)" aria-pressed="false" title="Kunci ketik: baca dan zoom tanpa keyboard muncul">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0" /></svg>
@@ -134,6 +134,14 @@
       <div class="cards-head">
         <h2>Tabel scene</h2>
         <button type="button" class="cards-close ib" aria-label="Tutup tabel scene"><i data-ic="close"></i></button>
+      </div>
+      <div class="cards-scroll"><div class="story-body"></div></div>
+    </section>
+
+    <section id="checkup" class="cards story" aria-label="Cek kesehatan naskah" hidden>
+      <div class="cards-head">
+        <h2>Cek kesehatan naskah</h2>
+        <button type="button" class="cards-close ib" aria-label="Tutup cek kesehatan"><i data-ic="close"></i></button>
       </div>
       <div class="cards-scroll"><div class="story-body"></div></div>
     </section>
@@ -206,6 +214,7 @@
           <button data-action="navigator"><i data-ic="table"></i><span><b>Tabel scene</b><small>Filter, sunting heading dan ringkasan, unduh CSV</small></span></button>
           <button data-action="writing"><i data-ic="timer"></i><span><b>Target &amp; sprint</b><small>Target harian, statistik, menulis berwaktu</small></span></button>
           <button data-action="rename"><i data-ic="character"></i><span><b>Ganti nama tokoh</b><small>Sekaligus di seluruh naskah</small></span></button>
+          <button data-action="tips"><i data-ic="bulb"></i><span><b>Tips</b><small>Hal-hal kecil yang mempercepat kerja</small></span></button>
           <button data-action="keys"><i data-ic="keyboard"></i><span><b>Pintasan keyboard</b><small>Ctrl atau ⌘ + /</small></span></button>
           <button data-action="leak"><i data-ic="shield"></i><span><b>Cek PDF bocor</b><small>Cari tahu PDF itu dikirim ke siapa</small></span></button>
         </div>
@@ -226,6 +235,14 @@
         <p class="note">Menulis tanpa bolak-balik ke mouse. Pintasan elemen mengikuti format naskah yang sedang dibuka.</p>
         <div class="seg keys-os" role="radiogroup" aria-label="Keyboard"><button type="button" role="radio" data-os="win">Windows</button><button type="button" role="radio" data-os="mac">Mac</button></div>
         <div id="keys-list" class="keys-list"></div>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-tips" class="sheet">
+      <div class="sheet-body">
+        <div class="sheet-head"><h2>Tips</h2><button type="button" class="ib" data-close aria-label="Tutup"><i data-ic="close"></i></button></div>
+        <div id="tips-list" class="tips-list"></div>
+        <button type="button" id="tips-again" class="linkish">Tampilkan lagi tips di tiap layar</button>
       </div>
     </dialog>
 
@@ -396,6 +413,7 @@
           <label class="check"><input type="checkbox" id="pref-suggest" /> <span>Saran otomatis <small>Menyarankan nama tokoh, lokasi, waktu, dan transisi saat mengetik.</small></span></label>
           <label class="check"><input type="checkbox" id="pref-detect" /> <span>Deteksi otomatis <small>Mengenali elemen dari ketikanmu: INT./EXT. menjadi scene heading, NAMA: menjadi tokoh, tanda kurung menjadi parenthetical.</small></span></label>
           <label class="check"><input type="checkbox" id="pref-typewriter" /> <span>Mode mesin tik <small>Baris yang sedang ditulis selalu berada di tengah layar.</small></span></label>
+          <label class="check"><input type="checkbox" id="pref-spell" /> <span>Pemeriksa ejaan <small>Garis merah dari browser atau perangkatmu, sesuai bahasa yang terpasang di sana. Nama tokoh tidak ikut digarisbawahi.</small></span></label>
           <label>Ukuran tulisan aplikasi
             <select id="pref-ui">
               <option value="0.92" data-short="Kecil" data-hint="Muat lebih banyak di layar. Ukuran naskah tidak berubah.">Kecil</option>

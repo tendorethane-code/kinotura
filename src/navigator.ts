@@ -31,10 +31,10 @@ export function initNavigator(host: AppHost & { saveCsv(text: string): Promise<v
 
     const cell = (r: SceneInfo, c: ColumnId): string => {
       const label = COLUMNS.find((x) => x.id === c)!.label;
-      if (c === 'heading') return `<span class="nv-c" data-l="${label}"><input class="nv-in nv-h" data-f="heading" value="${esc(r.heading)}" placeholder="INT. LOKASI - WAKTU" aria-label="Scene heading ${esc(r.number)}" maxlength="200" /></span>`;
-      if (c === 'summary') return `<span class="nv-c" data-l="${label}"><textarea class="nv-in" data-f="summary" rows="1" placeholder="Apa yang terjadi?" aria-label="Ringkasan scene ${esc(r.number)}">${esc(r.summary)}</textarea></span>`;
+      if (c === 'heading') return `<span role="cell" class="nv-c" data-l="${label}"><input class="nv-in nv-h" data-f="heading" value="${esc(r.heading)}" placeholder="INT. LOKASI - WAKTU" aria-label="Scene heading ${esc(r.number)}" maxlength="200" /></span>`;
+      if (c === 'summary') return `<span role="cell" class="nv-c" data-l="${label}"><textarea class="nv-in" data-f="summary" rows="1" placeholder="Apa yang terjadi?" aria-label="Ringkasan scene ${esc(r.number)}">${esc(r.summary)}</textarea></span>`;
       const t = c === 'length' ? pages(r.eighths) : cellText(r, c);
-      return `<span class="nv-c${t ? '' : ' none'}" data-l="${label}">${esc(t)}</span>`;
+      return `<span role="cell" class="nv-c${t ? '' : ' none'}" data-l="${label}">${esc(t)}</span>`;
     };
 
     const draw = () => {
@@ -48,7 +48,7 @@ export function initNavigator(host: AppHost & { saveCsv(text: string): Promise<v
       const list = body.querySelector<HTMLElement>('.nv-list');
       const tools = `<input type="search" class="nv-q" placeholder="Cari scene, tokoh, ringkasan" aria-label="Cari" value="${esc(f.q)}" />${chip('who', 'Tokoh')}${chip('setting', 'INT/EXT')}${chip('time', 'Waktu')}${rows.some((r) => r.act) ? chip('act', 'Act') : ''}${on ? '<button type="button" class="linkish" data-do="clear">Hapus filter</button>' : ''}`;
       const html = shown.length
-        ? `<div class="nv-row nv-head" role="row"><span>No.</span>${cols.map((c) => `<span role="columnheader">${COLUMNS.find((x) => x.id === c)!.label}</span>`).join('')}</div>${shown.map((r) => `<div class="nv-row" role="row" data-id="${esc(r.id)}" ${hex(r.color) ? `style="--card:${hex(r.color)}"` : ''}><button type="button" class="num" data-do="jump" title="Buka scene ini">${esc(r.number)}</button>${cols.map((c) => cell(r, c)).join('')}</div>`).join('')}`
+        ? `<div class="nv-row nv-head" role="row"><span role="columnheader">No.</span>${cols.map((c) => `<span role="columnheader">${COLUMNS.find((x) => x.id === c)!.label}</span>`).join('')}</div>${shown.map((r) => `<div class="nv-row" role="row" data-id="${esc(r.id)}" ${hex(r.color) ? `style="--card:${hex(r.color)}"` : ''}><span role="cell" class="nv-n"><button type="button" class="num" data-do="jump" title="Buka scene ini" aria-label="Buka scene ${esc(r.number)}">${esc(r.number)}</button></span>${cols.map((c) => cell(r, c)).join('')}</div>`).join('')}`
         : `<p class="note nv-none">${rows.length ? 'Tidak ada scene yang cocok dengan filter ini.' : 'Belum ada scene di naskah.'}</p>`;
       const foot = `<span>${shown.length === rows.length ? `${rows.length} scene` : `${shown.length} dari ${rows.length} scene`} · ${pages(total)}</span><button type="button" class="pill" data-do="cols">${icon('settings')} Kolom</button><button type="button" class="pill" data-do="csv" ${shown.length ? '' : 'disabled'}>${icon('export')} Unduh CSV</button>`;
       if (list) {

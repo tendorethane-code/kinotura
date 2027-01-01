@@ -11,6 +11,7 @@ import { PendingWrites } from './pending';
 import { buildReport, formatEighths } from './reports';
 import { paragraphText, type Paragraph, type PrintSettings, type SceneCard } from './model/types';
 import { ghostOf, viewRect } from './ui';
+import { showTip } from './tips';
 
 export const CARD_COLORS: { color: string; label: string }[] = [
   { color: '#d9534f', label: 'Merah' },
@@ -238,6 +239,7 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
     back.opened();
     railBtn()?.setAttribute('aria-pressed', 'true');
     root.hidden = false;
+    showTip(root);
     document.body.classList.add('cards-open');
     render();
   };

@@ -284,6 +284,8 @@ export interface Script {
   comments?: Comment[];
   /** Deleted comments by id (src/model/merge.ts), so an older copy of the script does not bring them back. */
   gone?: Record<string, number>;
+  /** Issues of Cek kesehatan naskah the writer waved away (HealthIssue.key). */
+  healthOk?: string[];
   bookmarks?: Bookmark[];
   writing?: WritingLog;
   /** Show the speeches of characters with a colour highlighted. */

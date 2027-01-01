@@ -19,6 +19,7 @@ const P: Record<string, string> = {
   // tools
   undo: '<path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/>',
   redo: '<path d="M15 14l4.5-4.5L15 5"/><path d="M19.5 9.5H10a5.5 5.5 0 0 0 0 11h3"/>',
+  bulb: '<path d="M9 17.5h6M10 20.5h4"/><path d="M12 3.5a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v1.1h5v-1.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3.5Z"/><path d="M12 13.5v4"/>',
   find: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
   dual: '<rect x="3.5" y="5" width="7.5" height="14" rx="1.5"/><rect x="13" y="5" width="7.5" height="14" rx="1.5"/><path d="M5.8 9h3M5.8 12h3M15.3 9h3M15.3 12h3"/>',
   revision: '<path d="M12 4v8M8.5 6l7 4M15.5 6l-7 4"/><path d="M5 18.5h14"/>',

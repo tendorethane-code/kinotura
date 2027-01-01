@@ -41,6 +41,7 @@ const FIELDS: Record<keyof Script, Kind> = {
   setups: 'array',
   comments: 'array',
   gone: 'object',
+  healthOk: 'array',
   bookmarks: 'array',
   highlight: 'boolean',
   writing: 'object',
@@ -102,6 +103,7 @@ function readScript(v: unknown): Script {
   const count = (x: unknown) => typeof x === 'number' && Number.isInteger(x) && x >= 0;
   for (const c of (out.comments ?? []) as Record<string, unknown>[]) for (const k of ['rev', 'textRev', 'doneRev']) if (!count(c[k])) delete c[k];
   if (out.gone) out.gone = Object.fromEntries(Object.entries(out.gone as object).filter(([, n]) => count(n)));
+  if (out.healthOk) out.healthOk = (out.healthOk as unknown[]).filter((x) => typeof x === 'string');
   if (out.people) out.people = Object.fromEntries(Object.entries(out.people as object).filter(([, x]) => isObject(x)));
   // Lists inside those records too: a screen calls includes() or join() on them.
   for (const [rec, key] of [...((out.beats ?? []) as Record<string, unknown>[]).map((b) => [b, 'scenes'] as const), ...Object.values((out.people ?? {}) as Record<string, Record<string, unknown>>).map((x) => [x, 'traits'] as const)])

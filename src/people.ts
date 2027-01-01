@@ -156,7 +156,7 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
             </button></li>`;
           })
           .join('')}</ul>
-        <section class="pp-box"><h4>Keseimbangan tokoh</h4>${
+        <section class="pp-box"><h3>Keseimbangan tokoh</h3>${
           rep.by.length
             ? `<ul class="pp-rep">${rep.by.map((x) => `<li><span>${x.people} ${label[x.gender]}</span><span class="pp-bar"><i style="width:${pct(x.words / known)}"></i></span><b>${Math.round((x.words / known) * 100)}%</b></li>`).join('')}</ul>
                <p class="note">Bagian dialog dari tokoh yang gendernya sudah diisi.${rep.unknown ? ` ${rep.unknown} tokoh belum diisi.` : ''}${rep.womenTalk ? ` Dua tokoh perempuan berbicara berurutan di ${rep.womenTalk.length} scene.` : ''}</p>`
@@ -178,7 +178,7 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
       let last = -2;
       const lines = shown
         .map((l) => {
-          const head = l.scene !== last && l.scene >= 0 ? `<h5><span class="num">${sceneNo(l.scene)}</span>${esc(m.scenes[l.scene].heading || '(scene tanpa heading)')}</h5>` : '';
+          const head = l.scene !== last && l.scene >= 0 ? `<h4><span class="num">${sceneNo(l.scene)}</span>${esc(m.scenes[l.scene].heading || '(scene tanpa heading)')}</h4>` : '';
           last = l.scene;
           return `${head}<button type="button" class="pp-line" data-para="${l.para}">${esc(l.text)}</button>`;
         })
@@ -191,17 +191,17 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
           ${tile(minutes(p.screen), 'perkiraan panjang scene-nya')}
           ${tile(p.gap ? pages(p.gap.length) : 'Tidak ada', p.gap ? `menghilang, scene ${sceneNo(p.gap.from)} sampai ${sceneNo(p.gap.to)}` : 'jeda kemunculan')}
         </div>
-        <section class="pp-box"><h4>Kemunculan</h4><div class="pp-big" data-strip>${strip(p, m)}</div><p class="pp-key"><span><i class="on"></i>Berbicara</span><span><i></i>Hadir tanpa dialog</span></p></section>
-        <section class="pp-box"><h4>Cara bicara</h4>
+        <section class="pp-box"><h3>Kemunculan</h3><div class="pp-big" data-strip>${strip(p, m)}</div><p class="pp-key"><span><i class="on"></i>Berbicara</span><span><i></i>Hadir tanpa dialog</span></p></section>
+        <section class="pp-box"><h3>Cara bicara</h3>
           <p>${p.perSpeech.toFixed(1).replace('.', ',')} kata per dialog${pace ? `, ${pace}` : ''}. ${p.lines.length ? `${Math.round(p.questions * 100)}% dialognya bertanya.` : ''}</p>
           ${p.ownWords.length ? `<p class="pp-words"><span>Kata yang jauh lebih sering dia pakai:</span> ${p.ownWords.map((w) => `<b>${esc(w)}</b>`).join(' ')}</p>` : '<p class="note">Kata khas akan terlihat setelah dialognya lebih banyak.</p>'}
         </section>
-        <section class="pp-box"><h4>Latihan baca</h4>
+        <section class="pp-box"><h3>Latihan baca</h3>
           <div class="st-line"><span>Warna sorot dialog</span>${swatches(CARD_COLORS.map((c) => c.color), me.color, true)}</div>
           ${me.color ? `<label class="switch pp-hl"><input type="checkbox" data-hl ${host.script()?.highlight ? 'checked' : ''} /> <span>Tampilkan sorotan di naskah</span></label>` : '<p class="note">Pilih warna supaya dialog tokoh ini mudah ditemukan, di naskah maupun di PDF untuk pemainnya.</p>'}
           ${speechSupported() ? `<div class="st-line"><span>Suara di Baca naskah</span><button type="button" class="pill" data-do="voice">${icon('voice')} ${esc(me.voice ?? 'Otomatis')}</button></div>` : ''}
         </section>
-        <section class="pp-box pp-form"><h4>Profil</h4>
+        <section class="pp-box pp-form"><h3>Profil</h3>
           <span class="lbl">Peran</span>${seg('role', ROLES, me.role)}
           <span class="lbl">Gender</span>${seg('gender', GENDERS, me.gender)}
           ${field('age', 'Umur', 'Misalnya 34 atau 30-an', me.age, 20)}
@@ -212,13 +212,13 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
         </section>
         ${
           p.with.length
-            ? `<section class="pp-box"><h4>Satu scene dengan</h4><ul class="pp-rep">${p.with
+            ? `<section class="pp-box"><h3>Satu scene dengan</h3><ul class="pp-rep">${p.with
                 .slice(0, 12)
                 .map((w) => `<li><button type="button" class="linkish" data-who="${esc(w.name)}">${esc(w.name)}</button><span class="pp-bar"><i style="width:${pct(w.scenes / Math.max(1, p.appears.length))}"></i></span><b>${w.scenes}</b></li>`)
                 .join('')}</ul></section>`
             : ''
         }
-        <section class="pp-box"><h4>Semua dialog</h4><div class="pp-lines">${lines || '<p class="note">Belum ada dialog.</p>'}</div>${shown.length < p.lines.length ? `<button type="button" class="pill" data-do="all">Tampilkan ${p.lines.length - shown.length} dialog lainnya</button>` : ''}</section>`;
+        <section class="pp-box"><h3>Semua dialog</h3><div class="pp-lines">${lines || '<p class="note">Belum ada dialog.</p>'}</div>${shown.length < p.lines.length ? `<button type="button" class="pill" data-do="all">Tampilkan ${p.lines.length - shown.length} dialog lainnya</button>` : ''}</section>`;
     };
 
     const tempo = (m: StoryMap): string => {
@@ -234,14 +234,14 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
           ${tile(`${Math.round((t.exterior / all) * 100)}%`, `scene luar ruang (EXT.), ${t.exterior} dari ${all}`)}
           ${tile(`${Math.round((t.night / all) * 100)}%`, `scene malam, ${t.night} dari ${all}`)}
         </div>
-        <section class="pp-box"><h4>Panjang tiap scene</h4>
+        <section class="pp-box"><h3>Panjang tiap scene</h3>
           <p class="note">Lebar dan tinggi batang mengikuti panjang scene. Ketuk atau geser untuk melihat scene-nya.</p>
           <div class="tp-plot" data-bars tabindex="0" role="slider" aria-label="Scene" aria-valuemin="1" aria-valuemax="${all}" aria-valuenow="${k + 1}" aria-valuetext="${esc(sel.heading)}"><span class="tp-max">${pages(max)}</span>${m.scenes
             .map((x, i) => `<i data-k="${i}" class="${i === k ? 'sel' : ''}" style="left:${pct(x.start / (m.total || 1))};width:${pct(Math.max(x.length, 0.5) / (m.total || 1))};height:${pct(x.length / max)}"></i>`)
             .join('')}</div>
           <div class="tp-info"><span class="num">${esc(sel.number)}</span><span><b>${esc(sel.heading || '(scene tanpa heading)')}</b><small>Halaman ${sel.page} · ${pages(sel.length)}</small></span><button type="button" class="pill" data-para="${sel.para}">Buka</button></div>
         </section>
-        <section class="pp-box"><h4>Porsi dialog</h4>
+        <section class="pp-box"><h3>Porsi dialog</h3>
           <p class="note">Bagian kata yang diucapkan tokoh, dibanding Action.</p>
           <ul class="pp-rep tp-talk">${t.talk.map((b) => `<li><span>Hal. ${b.from}${b.to > b.from ? `–${b.to}` : ''}</span><span class="pp-bar"><i style="width:${pct(b.share)}"></i></span><b>${b.words ? `${Math.round(b.share * 100)}%` : '–'}</b></li>`).join('')}</ul>
         </section>`;
@@ -280,7 +280,7 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
         ['tempo', 'Tempo'],
         ['setups', 'Setup & payoff'],
       ] as const;
-      body.innerHTML = `<div class="seg pp-tabs" role="tablist">${tabs.map(([v, t]) => `<button type="button" role="tab" data-tab="${v}" aria-checked="${v === tab}" aria-selected="${v === tab}">${t.replace('&', '&amp;')}</button>`).join('')}</div>${tab === 'tempo' ? tempo(map) : tab === 'setups' ? setupList(map) : p ? detail(p, map) : list(map)}`;
+      body.innerHTML = `<div class="seg pp-tabs" role="tablist">${tabs.map(([v, t]) => `<button type="button" role="tab" data-tab="${v}" aria-selected="${v === tab}">${t.replace('&', '&amp;')}</button>`).join('')}</div>${tab === 'tempo' ? tempo(map) : tab === 'setups' ? setupList(map) : p ? detail(p, map) : list(map)}`;
       autosize(...body.querySelectorAll('textarea'));
     };
     const top = () => {

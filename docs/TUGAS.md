@@ -19,7 +19,8 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ⬜ |
 | 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ⬜ |
 | 11 | Impor/ekspor lebih luas (.docx, .txt, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
-| 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas, EN/ID | ⬜ |
+| 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
+| 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | ⬜ |
 | A | Kunci halaman + halaman A/B | ⬜ |
 | B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ⬜ |
 | C | Bookmark di naskah | ✅ |
@@ -37,7 +38,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | O | APK Android dan .exe Windows | ⬜ 🔒 kunci tanda tangan di GitHub Secrets |
 | P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ⬜ 🔒 |
 | R | Track Changes: lihat, terima, tolak perubahan | ⬜ baru |
-| S | Cek kesalahan format naskah (Format Assistant) | ⬜ baru |
+| S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
 | T | PDF berwarna sesuai tema | ⬜ baru |
 | U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
 | V | Riset fitur WriterDuet sampai tuntas (baru halaman harga + blog), lalu cocokkan lagi ke daftar ini | ⬜ baru |

@@ -1,6 +1,8 @@
 // Our own confirm / prompt dialogs. The browser's (window.confirm, window.prompt) show the site address as a title
 // ("tendorethane-code.github.io menyatakan") and cannot be styled.
 
+import { nameDialog } from './a11y';
+
 interface AskOptions {
   title: string;
   message?: string;
@@ -51,6 +53,7 @@ function open(o: AskOptions, input?: { value: string; placeholder?: string }): P
     const opener = document.activeElement as HTMLElement | null;
     d.addEventListener('close', () => opener?.isConnected && opener.focus({ preventScroll: true }));
     document.body.appendChild(d);
+    nameDialog(d);
     d.showModal();
     if (field) {
       field.focus();
@@ -98,6 +101,7 @@ export function choiceDialog<T extends string>(o: { title: string; message?: str
       resolve(result);
     });
     document.body.appendChild(d);
+    nameDialog(d);
     d.showModal();
     (d.querySelector<HTMLElement>('.ask-choice.main') ?? d.querySelector<HTMLElement>('.ask-choice'))?.focus();
   });

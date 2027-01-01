@@ -54,8 +54,11 @@ import { pdfParts, type PdfContent } from './pdf/compose';
 import { isMac, shortcutGroups } from './shortcuts';
 import { choiceDialog, confirmDialog, infoDialog, promptDialog } from './ask';
 import { newTraceCode, type SecurityLevel } from './pdf/tracecode';
+import { initKeyboard, nameDialog } from './a11y';
+import { initCheckup } from './checkup';
 import { checkScript } from './health';
 import { SaveQueue } from './saves';
+import { renderTips, resetTips } from './tips';
 import { PositionMemory, resolveResume, sceneAt } from './position';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
 import { emptyScript, sampleScript } from './sample';
@@ -347,6 +350,7 @@ const people = initPeople(appHost);
 const marks = initComments({ ...appHost, pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks'), adopt: (p) => current && (current.script = { ...current.script, ...p }) });
 
 const compare = initCompare(appHost);
+const checkup = initCheckup(appHost);
 const navigator2 = initNavigator({
   ...appHost,
   async saveCsv(text) {
@@ -357,8 +361,8 @@ const navigator2 = initNavigator({
 const writing = initWriting({ ...appHost, flush: () => void flushSave() });
 
 /** The screens that cover the page, by rail button. */
-function screens(): Partial<Record<RailAction | 'compare' | 'navigator', { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
-  return { cards, beats, story, people, compare, navigator: navigator2 };
+function screens(): Partial<Record<RailAction | 'compare' | 'navigator' | 'checkup', { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
+  return { cards, beats, story, people, compare, checkup, navigator: navigator2 };
 }
 /** True when one was open. */
 function closeScreens(): boolean {
@@ -1043,6 +1047,7 @@ async function actionSave(): Promise<void> {
 /** Open a dialog from its top: a dialog keeps the scroll position it was closed with otherwise. */
 function showDialog(d: HTMLDialogElement): void {
   if (d.open) return;
+  nameDialog(d);
   d.showModal();
   for (const el of [d, ...d.querySelectorAll<HTMLElement>('.sheet-body, .table-wrap')]) el.scrollTop = 0;
 }
@@ -1110,15 +1115,16 @@ function renderDocsExtras(): void {
   const report = buildReport(ps, freshLayout(), currentScript().print);
   renderResume();
   // Cek kesehatan naskah
-  const issues = checkScript(ps, report.scenes);
+  const issues = checkScript(ps, report.scenes, { ignored: current.script.healthOk, cursor: cursorParagraph(view.state).id });
   const box = $('#health');
-  const head = `<div class="health-head"><span class="health-ic ${issues.length ? 'warn' : 'ok'}">${icon(issues.length ? 'find' : 'check')}</span><span><b>Cek kesehatan naskah</b><small>${issues.length ? `${issues.length} hal perlu dicek` : 'Tidak ada masalah yang terdeteksi'}</small></span></div>`;
-  box.innerHTML = head + (issues.length ? `<ul>${issues.slice(0, 8).map((_, k) => `<li><button type="button" data-k="${k}"></button></li>`).join('')}</ul>${issues.length > 8 ? `<p class="health-more">dan ${issues.length - 8} lainnya</p>` : ''}` : '');
+  const head = `<button type="button" class="health-head" data-all><span class="health-ic ${issues.length ? 'warn' : 'ok'}">${icon(issues.length ? 'find' : 'check')}</span><span><b>Cek kesehatan naskah</b><small>${issues.length ? `${issues.length} hal perlu dicek` : 'Tidak ada masalah yang terdeteksi'}</small></span></button>`;
+  box.innerHTML = head + (issues.length ? `<ul>${issues.slice(0, 3).map((_, k) => `<li><button type="button" data-k="${k}"></button></li>`).join('')}</ul><button type="button" class="linkish health-more" data-all>${issues.length > 3 ? `Lihat semua dan betulkan (${issues.length})` : 'Betulkan'}</button>` : '');
   box.querySelectorAll<HTMLButtonElement>('button[data-k]').forEach((b) => {
     const x = issues[Number(b.dataset.k)];
     b.textContent = x.text;
     b.addEventListener('click', () => goToParagraph(x.para));
   });
+  box.querySelectorAll<HTMLButtonElement>('[data-all]').forEach((b) => b.addEventListener('click', () => void ACTIONS.checkup()));
 }
 
 /** Top of the Dokumen panel: what this script is, at a glance. */
@@ -1276,7 +1282,7 @@ async function renderHistory(): Promise<void> {
     const dayLabel = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
     if (dayLabel !== day) {
       day = dayLabel;
-      const h = document.createElement('h4');
+      const h = document.createElement('h3');
       h.textContent = dayLabel;
       group = document.createElement('div');
       group.className = 'hist-group';
@@ -1402,6 +1408,7 @@ function actionSettings(): void {
   const pr = prefs();
   $<HTMLInputElement>('#pref-suggest').checked = pr.suggestions;
   $<HTMLInputElement>('#pref-detect').checked = pr.autodetect;
+  $<HTMLInputElement>('#pref-spell').checked = pr.spellcheck;
   $<HTMLInputElement>('#pref-typewriter').checked = pr.typewriter;
   document.querySelectorAll<HTMLInputElement>('input[name="pref-theme"]').forEach((r) => (r.checked = r.value === pr.theme));
   $<HTMLSelectElement>('#pref-tbpos').value = pr.toolbarPos ?? 'auto';
@@ -1441,6 +1448,7 @@ $('#settings-form').addEventListener('submit', async (e) => {
   setPrefs({
     suggestions: $<HTMLInputElement>('#pref-suggest').checked,
     autodetect: $<HTMLInputElement>('#pref-detect').checked,
+    spellcheck: $<HTMLInputElement>('#pref-spell').checked,
     typewriter: $<HTMLInputElement>('#pref-typewriter').checked,
     theme: (document.querySelector<HTMLInputElement>('input[name="pref-theme"]:checked')?.value ?? 'system') as 'system' | 'light' | 'dark',
     toolbarPos: $<HTMLSelectElement>('#pref-tbpos').value as 'auto' | 'top' | 'bottom',
@@ -1979,7 +1987,17 @@ $('#rev-clear').addEventListener('click', async () => {
   say('Semua tanda revisi dihapus.');
 });
 
+$('#tips-again').addEventListener('click', () => {
+  resetTips();
+  say('Tips akan muncul lagi saat layarnya dibuka.');
+});
+
 const ACTIONS: Record<string, () => unknown> = {
+  tips: () => {
+    dlgMenu.close();
+    renderTips($('#tips-list'));
+    showDialog($<HTMLDialogElement>('#dlg-tips'));
+  },
   find: actionFind,
   report: actionReport,
   read: actionRead,
@@ -1990,6 +2008,11 @@ const ACTIONS: Record<string, () => unknown> = {
     closeScreens();
     workspace.closeOverlay();
     navigator2.open();
+  },
+  checkup: () => {
+    closeScreens();
+    workspace.closeOverlay();
+    checkup.open();
   },
   dual: () => {
     if (!view) return;
@@ -2179,4 +2202,5 @@ async function start(): Promise<void> {
   });
 }
 
+initKeyboard();
 void start();

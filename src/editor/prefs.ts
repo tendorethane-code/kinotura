@@ -19,10 +19,12 @@ export interface EditorPrefs {
   toolbarPos: 'auto' | 'top' | 'bottom';
   /** Size of panels, menus and dialogs (not of the script), 1 = normal. */
   uiSize: number;
+  /** The browser's spell checker in the script; names of characters are left out (names.ts). */
+  spellcheck: boolean;
 }
 
 const KEY = 'kinotura:prefs';
-const DEFAULTS: EditorPrefs = { typewriter: false, theme: 'system', suggestions: true, autodetect: true, view: 'auto', zoom: null, toolbarPos: 'auto', uiSize: 1 };
+const DEFAULTS: EditorPrefs = { typewriter: false, theme: 'system', suggestions: true, autodetect: true, view: 'auto', zoom: null, toolbarPos: 'auto', uiSize: 1, spellcheck: true };
 
 let current: EditorPrefs = load();
 

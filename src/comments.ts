@@ -129,7 +129,7 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
     const pages = l ? host.pageOf(l) : new Map<number, number>();
     const marks = bookmarks();
     const done = comments().length - n;
-    const tabs = `<div class="seg" role="tablist"><button type="button" role="tab" data-tab2="comments" aria-checked="${tab === 'comments'}" aria-selected="${tab === 'comments'}">Komentar${n ? ` ${n}` : ''}</button><button type="button" role="tab" data-tab2="bookmarks" aria-checked="${tab === 'bookmarks'}" aria-selected="${tab === 'bookmarks'}">Penanda${marks.length ? ` ${marks.length}` : ''}</button></div>`;
+    const tabs = `<div class="seg" role="tablist"><button type="button" role="tab" data-tab2="comments" aria-selected="${tab === 'comments'}">Komentar${n ? ` ${n}` : ''}</button><button type="button" role="tab" data-tab2="bookmarks" aria-selected="${tab === 'bookmarks'}">Penanda${marks.length ? ` ${marks.length}` : ''}</button></div>`;
     let html: string;
     if (tab === 'comments') {
       const list = inOrder(comments().filter((c) => showDone || !c.done), ps);

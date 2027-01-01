@@ -17,6 +17,7 @@ import { storyPlugin } from './story';
 import { marksPlugin } from './marks';
 import { speechColors } from '../model/marks';
 
+import { LAID_OUT, namesPlugin } from './names';
 import { sawInput, typedWords } from './typed';
 
 export interface EditorCallbacks {
@@ -80,6 +81,7 @@ function pageBreakWidget(info: BreakInfo, inline: boolean): HTMLElement {
   const el = document.createElement(inline ? 'span' : 'div');
   el.className = inline ? 'pagebreak pagebreak-inline' : 'pagebreak';
   el.contentEditable = 'false';
+  el.setAttribute('role', 'separator');
   el.setAttribute('aria-label', `Halaman ${info.page}`);
   el.dataset.page = String(info.page);
   if (inline && info.left !== undefined) el.style.setProperty('--pb-left', `${(info.left * 6).toFixed(2)}em`);
@@ -163,7 +165,7 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
             }
           }
         }
-        view.dispatch(view.state.tr.setMeta(pagesKey, DecorationSet.create(doc, decos)).setMeta('addToHistory', false));
+        view.dispatch(view.state.tr.setMeta(pagesKey, DecorationSet.create(doc, decos)).setMeta(LAID_OUT, true).setMeta('addToHistory', false));
         view.dom.closest('.paper')?.classList.toggle('number-first', pr.numberFirstPage === true);
         cb.onLayout(layout);
       };
@@ -766,6 +768,7 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
       readingPlugin(),
       findPlugin(),
       marksPlugin(),
+      ...(prefs().spellcheck ? [namesPlugin()] : []),
       autoDetectPlugin(),
       pagesPlugin(cb),
     ],
@@ -778,7 +781,7 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
   const view: EditorView = new EditorView(mount, {
     state,
     // autocomplete off: iPadOS shows its password/card/location AutoFill bar over the page otherwise (UNVERIFIED on device).
-    attributes: { class: 'script', spellcheck: 'true', autocapitalize: 'sentences', autocomplete: 'off', 'aria-label': 'Naskah' },
+    attributes: { class: 'script', spellcheck: String(prefs().spellcheck), autocapitalize: 'sentences', autocomplete: 'off', 'aria-label': 'Naskah', role: 'textbox', 'aria-multiline': 'true' },
     // Keep the caret clear of the element toolbar and zoom bar at the bottom of the screen.
     scrollMargin: { top: 24, bottom: 110, left: 24, right: 24 },
     scrollThreshold: { top: 24, bottom: 110, left: 24, right: 24 },

@@ -6,6 +6,7 @@ import { BackLayer } from './back';
 import type { Layout } from './layout/paginate';
 import type { Paragraph, PrintSettings, Script } from './model/types';
 import { PendingWrites } from './pending';
+import { showTip } from './tips';
 
 /** What every screen needs from the app. */
 export interface AppHost {
@@ -106,6 +107,7 @@ export function makeSheet(id: string, host: Pick<AppHost, 'view'>, build: (s: Sh
       root.hidden = false;
       document.body.classList.add('cards-open');
       draw();
+      showTip(root);
       scroller.scrollTop = 0;
       scroller.scrollLeft = 0;
     },

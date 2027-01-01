@@ -28,6 +28,7 @@ import {
 import type { FormatId, Paragraph, PrintSettings, StoryStructure } from './model/types';
 import { PendingWrites } from './pending';
 import { esc, hex, pages, pct, stepper, viewRect } from './ui';
+import { showTip } from './tips';
 
 export interface StoryHost {
   view(): EditorView | undefined;
@@ -447,6 +448,7 @@ export function initStory(root: HTMLElement, host: StoryHost): { open(): void; c
     back.opened();
     railBtn()?.setAttribute('aria-pressed', 'true');
     root.hidden = false;
+    showTip(root);
     document.body.classList.add('cards-open');
     render();
     root.querySelector('.cards-scroll')!.scrollTop = 0;

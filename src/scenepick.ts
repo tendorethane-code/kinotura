@@ -1,5 +1,6 @@
 // Choose one or more scenes from a list (beats, setup and payoff). Shows numbers, headings and pages, with a search.
 
+import { nameDialog } from './a11y';
 import { icon } from './icons';
 import type { MapScene } from './model/structure';
 import { esc } from './ui';
@@ -49,6 +50,7 @@ export function pickScenes(o: { title: string; note?: string; scenes: MapScene[]
       resolve(result);
     });
     document.body.appendChild(d);
+    nameDialog(d);
     d.showModal();
     d.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' });
   });

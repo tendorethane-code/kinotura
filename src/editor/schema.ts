@@ -68,6 +68,7 @@ export const schema = new Schema({
           'data-type': type,
           'data-label': (active.specs[type as ElementType] ?? BASE.general).label,
           'data-id': id,
+          ...(type === 'character' || type === 'transition' ? { spellcheck: 'false' } : {}), // names, fixed terms
         };
         if (align === 'center' || align === 'right' || align === 'left') attrs.style = `text-align:${align}`;
         if (revision) {
