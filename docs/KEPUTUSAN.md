@@ -102,6 +102,9 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 94 | APK dan .exe adalah pembungkus tipis yang membuka situs live (ikut ter-update sendiri), bukan salinan app | Default Claude 1 Jan 2027: pemilik tidak mau pasang ulang berulang (keputusan 8) |
 | 95 | Google Drive disembunyikan di dalam APK dan .exe | Kebijakan Google: login OAuth tidak boleh di dalam WebView |
 | 96 | Bahasa Inggris dipasang saat build dari satu kamus (`src/i18n/en.json`); kode tetap berbahasa Indonesia; bawaan tetap Indonesia walau perangkatnya berbahasa Inggris | Default Claude 1 Jan 2027: satu sumber teks, uji gagal kalau ada yang belum diterjemahkan |
+| 97 | Naskah yang belum tersimpan saat halaman ditinggalkan dititipkan ke localStorage, lalu dipulihkan saat app dibuka | Default Claude 1 Jan 2027: IndexedDB tidak sempat selesai (16 dari 24 kali hilang), dan di Safari bisa mengunci database |
+| 98 | ScriptNote di dalam paragraf .fdx ditampilkan sebagai komentar, XML-nya tetap apa adanya; komentar Kinotura belum ditulis ke .fdx | Bentuknya terbukti dari file Final Draft lama saja |
+| 99 | Rilis APK/.exe hanya lewat workflow yang dijalankan tangan, sesudah pemilik bilang siap dan domain dipilih | Aturan pemilik: tidak ada rilis sebelum selesai |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

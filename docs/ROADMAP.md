@@ -15,8 +15,8 @@ Terakhir diperbarui: 2027-01-01 (pemulihan ke-6). Tabel dihitung ulang dari daft
 | D. Fitur Pro | 18 | 1 | 8 | 0 |
 | E. File & data | 7 | 0 | 3 | 0 |
 | F. Kecocokan dengan Final Draft | 2 | 0 | 0 | 4 |
-| G. Rilis | 1 | 0 | 3 | 1 |
-| **Total** | **69** | **3** | **19** | **6** |
+| G. Rilis | 3 | 0 | 1 | 3 |
+| **Total** | dihitung ulang di `TUGAS.md` | | | |
 
 Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 
@@ -128,6 +128,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 ## G. Rilis
 - ✅ PWA di GitHub Pages, deploy otomatis tiap push
 - ⬜ v1: pemilik menulis satu naskah utuh tanpa hambatan **(v1)**
-- ⬜ APK (Android) dan .exe (Windows), masuk v1
-- ⬜ Font Kinotura sendiri, paling akhir
-- 🔒 Nama domain / ikon final / halaman perkenalan (opsional)
+- 🔒 APK (Android) dan .exe (Windows): lolos uji, menunggu kunci tanda tangan dan kata "siap" dari pemilik
+- 🔒 Font Kinotura sendiri: tiga pilihan bentuk, menunggu pilihan pemilik
+- ✅ Halaman perkenalan (`/tentang/`); 🔒 domain menunggu pilihan pemilik
+- ✅ Bahasa Inggris di seluruh aplikasi

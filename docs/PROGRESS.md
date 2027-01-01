@@ -1020,3 +1020,10 @@ Gambarnya menunjuk pemadatan otomatis pukul 17.12 UTC, di tengah uji PDF bersand
 - **Sisa tugas 7**: sesudah menggabung komentar, disebutkan berapa yang letaknya perlu dilihat (`astray()`). **ScriptNote**: dibaca dari dalam paragraf .fdx jadi komentar; XML-nya ditulis balik apa adanya. Buktinya file contoh Final Draft lama di paket `afterwriting` (Version 1) dan satu pustaka lain; bentuk Final Draft 13 tetap belum terbukti, jadi komentar Kinotura belum ditulis ke .fdx.
 - README ditulis ulang. CI `0d69d80`: Android dan Windows lolos semua.
 - Belum bisa dicek di sini: PDF bersandi di Acrobat dan Pratinjau Apple, iPad/HP asli, file asli aplikasi lain.
+
+#### M, N, O, P, Q: yang menunggu pemilik sudah disiapkan semua
+- **O**: `.github/workflows/rilis.yml` (hanya dijalankan tangan: APK bertanda tangan + pemasang Windows → GitHub Release). Belum pernah dijalankan. Menyimpan Secrets dari sini ditolak proxy (403), jadi pemilik yang menempel `KINOTURA_KEYSTORE_B64` dan `KINOTURA_KEYSTORE_PASSWORD`. Kunci (PKCS12, RSA 4096, 50 tahun) dibuat di `$S/kunci/`, di luar repo; dicoba di sini: APK rilis terbentuk dan `apksigner verify` sah. Isinya hanya dikirim ke pemilik lewat chat, tidak disalin ke repo mana pun.
+- **Alamat APK/.exe** ada di `HOME` (`MainActivity.java`) dan `windows/Program.cs`: kalau pemilik memilih domain, ganti dulu sebelum rilis pertama.
+- **N + M + P**: "Panduan Kinotura.pdf" (3 halaman; menu Google dari halaman bantuan resmi, menu Final Draft dari buku panduan FD13 Mac) dan file uji `.fdx`. Hasil pencarian: trial Final Draft 13 30 hari dan trial Suite 5 hari sama-sama disebut di situsnya; tawaran yang berlaku belum bisa dipastikan dari sini.
+- **Q**: tiga calon bentuk font dari Courier Prime (`font/mk.py`: A Tinta, B Tajam, C Layar) dengan lebar semua huruf sama persis (diperiksa per glif). Pemilik memilih dulu; baru satu yang dikerjakan penuh (4 gaya, Latin Extended, PDF, nama, lisensi OFL).
+
