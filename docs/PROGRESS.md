@@ -415,7 +415,7 @@ Di luar Kinotura: perbaikan pembersih HAR di repo `bookmarklet-decrypt` (laporan
 ## 13. Pemulihan sesudah compact ke-5 (1 Jan 2027, mulai 09.19 UTC)
 **Posisi: pemulihan selesai. Berikutnya langsung mengerjakan langkah di bawah.**
 
-### EVENT TERAKHIR TERCATAT
+### Penanda event awal pemulihan (diganti di poin 14)
 - Baris `.jsonl` 3149, id `2e109ffe-a970-4149-99e1-7463d2f8400b`, 2027-01-01T09:21:14.327Z (assistant). Sesudah compact berikutnya, baca mulai baris 3150.
 
 ### Pesan pemilik no. 11 (baris 2933, id `ebda8670-cd4f-8c4c-9d18-8be1992285d9`, 09.19.32 UTC)
@@ -498,3 +498,8 @@ Selesai dan live: 1–5, 7, 8, C, F, G, K. Berikutnya urut: 12 (cek konsistensi,
 Perintah uji: `$S/serve.sh dist-new 4175`, lalu di `$S/pw`: `URL=http://localhost:4175/kinotura/ node t1..t6.cjs` (`ONLY=hp|ip11|ip13p|lap` untuk t4–t6), `dlg.cjs`, `tb.cjs`, `e2e.cjs ../fx/mid.fdx`, `loss.cjs`, `key2.cjs` (kecepatan, berpasangan dengan build lama).
 Belum terbukti: semua di perangkat asli; suara per tokoh (Chromium di sini tanpa suara); regresi WriterDuet 446/538 (file perlu diunggah ulang; `src/layout` tidak berubah, hasil layout 3 naskah identik).
 
+### EVENT TERAKHIR TERCATAT
+- Baris `.jsonl` 3920, id `4f1126c6-379f-406a-98cb-e0300bea042c`, 2027-01-01T10:00:21.455Z. Sesudah compact berikutnya, baca mulai baris 3921. Sejak pesan no. 11 tidak ada pesan pemilik baru.
+
+### Live
+- `main` = live = `738ccd6` (isi aplikasi). Diuji di situs live: t1, t2, t3, t4 (HP), t6 (laptop), loss: semua lolos. `src/layout` dan `src/fdx` tidak berubah sejak `0620c3a`. Tidak ada proses latar yang ditinggalkan.
