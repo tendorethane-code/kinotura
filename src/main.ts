@@ -53,12 +53,14 @@ import { isMac, shortcutGroups } from './shortcuts';
 import { choiceDialog, confirmDialog, infoDialog, promptDialog } from './ask';
 import { newTraceCode, type SecurityLevel } from './pdf/tracecode';
 import { checkScript } from './health';
+import { SaveQueue } from './saves';
 import { PositionMemory, resolveResume, sceneAt } from './position';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
 import { emptyScript, sampleScript } from './sample';
 import {
   SNAPSHOT_EVERY_MS,
   addSnapshot,
+  changeScript,
   deleteScript,
   getScript,
   listScripts,
@@ -100,7 +102,9 @@ $('#update-go').addEventListener('click', async () => {
   const go = $<HTMLButtonElement>('#update-go');
   go.disabled = true;
   if (await saveConfirmed()) {
-    await updateSW(true);
+    // Nothing may be typed between this moment and the reload: it could no longer be stored.
+    document.body.inert = true;
+    await updateSW(true).catch(() => {});
     // A page that was never controlled by the old worker (first visit) gets no "controlling" event, so no reload
     // comes; the work is stored at this point, so reload ourselves.
     window.setTimeout(() => location.reload(), 3000);
@@ -145,7 +149,6 @@ function freshLayout(): Layout {
   return layout;
 }
 let saveTimer: number | undefined;
-let lastSnapshotAt = 0;
 let dirty = false;
 const handles = new Map<string, FsFileHandle>();
 
@@ -389,22 +392,47 @@ function currentScript(): Script {
   return { ...current!.script, title: current!.title, paragraphs: paras() };
 }
 
-let saving: Promise<void> | undefined;
-let lastSaveFailed = false;
+/** Last history version per script, by the clock of this session. */
+const snapshotAt = new Map<string, number>();
+const saves = new SaveQueue<StoredScript>(
+  async (rec) => {
+    await putScript(rec);
+    otherTabs?.postMessage({ id: rec.id, updatedAt: rec.updatedAt });
+    if (Date.now() - (snapshotAt.get(rec.id) ?? 0) < SNAPSHOT_EVERY_MS) return;
+    snapshotAt.set(rec.id, Date.now());
+    // The script itself is stored by now: a full history must not count as an unsaved script.
+    await addSnapshot(rec.id, rec.script).catch(() => say('Naskah tersimpan, tetapi riwayat versinya tidak bisa ditambah. Penyimpanan perangkat mungkin penuh.', 6000));
+  },
+  (rec, error, first) => {
+    window.clearTimeout(retryTimer);
+    if (saves.hasFailed) retryTimer = window.setTimeout(() => void saves.settle(), 10_000);
+    const open = rec.id === current?.id;
+    if (error) {
+      setStatus(open ? 'Gagal menyimpan' : 'Ada naskah yang belum tersimpan', 'error');
+      if (first) say(`${open ? 'Naskah ini' : `“${rec.title || 'Tanpa judul'}”`} gagal disimpan di perangkat (${error.message}). Kinotura akan mencoba lagi. Jangan tutup aplikasinya; ${open ? 'ekspor sekarang' : 'buka naskah itu, lalu ekspor'} sebagai cadangan.`, 10_000);
+    } else if (saves.hasFailed) setStatus('Ada naskah yang belum tersimpan', 'error');
+    else if (!dirty && (open || statusEl.dataset.kind === 'error')) setStatus('Tersimpan');
+  },
+);
+let retryTimer: number | undefined;
+/** A stored script with what is not written yet: storage alone can be older. */
+const readScript = async (id: string): Promise<StoredScript | undefined> => saves.peek(id) ?? (await getScript(id));
+async function readScripts(): Promise<StoredScript[]> {
+  const stored = await listScripts();
+  const newer = saves.all();
+  if (!newer.length) return stored;
+  return [...newer, ...stored.filter((r) => !saves.peek(r.id))].sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
 async function flushSave(): Promise<void> {
-  // A second call while a write is running waits for it (it used to return at once, before the data was stored).
   // Words just typed in a note, the title page or a card are still waiting for their own timer: take them along.
   flushPending();
-  while (saving) await saving;
   const rec = takeDirty();
-  if (!rec) return;
-  setStatus('Menyimpan…', 'busy');
-  saving = writeRecord(rec);
-  try {
-    await saving;
-  } finally {
-    saving = undefined;
+  if (rec) {
+    setStatus('Menyimpan…', 'busy');
+    void saves.put(rec);
   }
+  await saves.settle();
 }
 
 /** The open script with everything typed so far, if it has unsaved changes; it counts as handed over for saving. */
@@ -439,25 +467,6 @@ function noteWriting(rec: StoredScript): void {
   if (rec === current) writing.wrote(sum(log!.days) - sum(was));
 }
 
-function writeRecord(rec: StoredScript): Promise<void> {
-  return (async () => {
-    try {
-      await putScript(rec);
-      if (Date.now() - lastSnapshotAt >= SNAPSHOT_EVERY_MS) {
-        lastSnapshotAt = Date.now();
-        await addSnapshot(rec.id, rec.script);
-      }
-      lastSaveFailed = false;
-      if (!dirty && rec === current) setStatus('Tersimpan');
-    } catch (e) {
-      if (rec === current) dirty = true;
-      lastSaveFailed = true;
-      setStatus('Gagal menyimpan', 'error');
-      say(`Naskah gagal disimpan di perangkat (${(e as Error).message}). Ekspor sekarang sebagai cadangan.`, 8000);
-    }
-  })();
-}
-
 function flushPending(): void {
   workspace.flush();
   Object.values(screens()).forEach((s) => s.flush());
@@ -466,7 +475,7 @@ function flushPending(): void {
 /** Save now and say whether everything typed so far is really stored (gate for reloading into a new version). */
 async function saveConfirmed(): Promise<boolean> {
   await flushSave();
-  return !dirty && !lastSaveFailed;
+  return !dirty && saves.clean;
 }
 
 function scheduleSave(): void {
@@ -480,6 +489,32 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') void flushSave();
 });
 window.addEventListener('pagehide', () => void flushSave());
+// Only when storing really failed: leaving now would lose the words that are in memory alone.
+window.addEventListener('beforeunload', (e) => saves.hasFailed && e.preventDefault());
+
+// ---------- the same script in two tabs or windows ----------
+
+/** Every save is announced, so another tab with that script open goes on from it instead of writing its older copy over it. */
+const otherTabs = 'BroadcastChannel' in window ? new BroadcastChannel('kinotura-saved') : undefined;
+if (otherTabs)
+  otherTabs.onmessage = async (e: MessageEvent<{ id: string; updatedAt: number }>) => {
+    const mine = current;
+    if (!mine || e.data.id !== mine.id) return;
+    const theirs = await getScript(mine.id);
+    if (!theirs || current !== mine || theirs.updatedAt <= mine.updatedAt) return;
+    if (dirty || saves.peek(mine.id) || document.querySelector('dialog[open]')) {
+      // Typed in both at the same moment: this tab goes on, the other version stays in the history.
+      await addSnapshot(theirs.id, theirs.script, theirs.updatedAt);
+      say('Naskah ini juga ditulis di tab lain. Versi dari sana disimpan di Riwayat versi.', 6000);
+      return;
+    }
+    const at = view ? cursorParagraph(view.state).index : 0;
+    const desk = $('.desk');
+    const top = desk.scrollTop;
+    openInEditor(theirs);
+    if (view && !document.hasFocus()) desk.scrollTop = top;
+    else if (view) jumpToParagraph(view, at);
+  };
 
 // ---------- editor ----------
 
@@ -758,7 +793,7 @@ function openInEditor(rec: StoredScript): void {
   if (current !== rec) {
     flushPending();
     const leaving = takeDirty();
-    if (leaving) void writeRecord(leaving);
+    if (leaving) void saves.put(leaving);
   }
   if (current !== rec) writing.reset();
   counted = { paras: rec.script.paragraphs };
@@ -769,7 +804,7 @@ function openInEditor(rec: StoredScript): void {
   paraCache = rec.script.paragraphs;
   paraDoc = undefined;
   scenesKey = '';
-  lastSnapshotAt = 0;
+  snapshotAt.delete(rec.id);
   titleInput.value = rec.title;
   localStorage.setItem(LAST_KEY, rec.id);
   view?.destroy();
@@ -802,7 +837,7 @@ function openInEditor(rec: StoredScript): void {
   // a script must not overwrite where the writer last was.
   renderToolbar(view.state.selection.$from.parent.attrs.type as ElementType);
   markCurrentScene();
-  setStatus('Tersimpan');
+  setStatus(saves.hasFailed ? 'Ada naskah yang belum tersimpan' : 'Tersimpan', saves.hasFailed ? 'error' : 'ok');
   workspace.reset();
   marks.reset();
   applyLock();
@@ -811,7 +846,7 @@ function openInEditor(rec: StoredScript): void {
 
 async function createAndOpen(script: Script, folder?: string): Promise<void> {
   const rec: StoredScript = { id: newId(), title: script.title, updatedAt: Date.now(), script, ...(folder ? { folder } : {}) };
-  await putScript(rec);
+  await saves.put(rec);
   openInEditor(rec);
 }
 
@@ -861,7 +896,7 @@ async function openProject(recs: StoredScript[]): Promise<void> {
   let kept = 0;
   let last: StoredScript | undefined;
   for (const rec of recs) {
-    const local = await getScript(rec.id);
+    const local = await readScript(rec.id);
     const how = compareWithLocal(rec, local);
     // The same script, and it came from a file: that copy is a backup of this very state.
     const backup = { at: Date.now(), updatedAt: rec.updatedAt };
@@ -872,7 +907,7 @@ async function openProject(recs: StoredScript[]): Promise<void> {
     }
     if (how === 'new') {
       last = { ...rec, backup };
-      await putScript(last);
+      await saves.put(last);
       added++;
       continue;
     }
@@ -902,7 +937,7 @@ async function openProject(recs: StoredScript[]): Promise<void> {
       last = { ...rec, backup, shares: mergeShares(local!.shares, rec.shares) };
       replaced++;
     }
-    await putScript(last);
+    await saves.put(last);
   }
   if (!many) {
     if (last) openInEditor(last);
@@ -910,7 +945,7 @@ async function openProject(recs: StoredScript[]): Promise<void> {
     return;
   }
   // The open script may just have been replaced: show what is stored now.
-  const open = current && (await getScript(current.id));
+  const open = current && (await readScript(current.id));
   if (open && open.updatedAt !== current!.updatedAt) openInEditor(open);
   await actionLibrary();
   say([added && `${added} naskah ditambahkan`, replaced && `${replaced} diperbarui`, kept && `${kept} sudah yang terbaru`].filter(Boolean).join(', ') + '.', 6000);
@@ -941,7 +976,7 @@ async function saveAsProject(name: string): Promise<boolean> {
 /** "Cadangkan semua": every script on this device in one file. */
 async function backupAll(): Promise<void> {
   await flushSave();
-  await saveBackup(await listScripts(), `Kinotura - semua naskah ${new Date().toISOString().slice(0, 10)}.kinotura`);
+  await saveBackup(await readScripts(), `Kinotura - semua naskah ${new Date().toISOString().slice(0, 10)}.kinotura`);
 }
 /** These scripts in one file, each noted as backed up in the state it was in (patchRecord reads a newer one again). */
 async function saveBackup(all: StoredScript[], file: string): Promise<void> {
@@ -1091,7 +1126,7 @@ function renderProjectCard(pages: number, scenes: number): void {
 
 /** Rename a script (the open one or one in Naskah saya). */
 async function renameScript(id: string): Promise<void> {
-  const rec = id === current?.id ? current : await getScript(id);
+  const rec = id === current?.id ? current : await readScript(id);
   if (!rec) return;
   const name = (await promptDialog({ title: 'Ganti nama naskah', value: rec.title, placeholder: 'Judul naskah', ok: 'Simpan' }))?.trim().slice(0, 120);
   if (!name || name === rec.title) return;
@@ -1103,55 +1138,61 @@ async function renameScript(id: string): Promise<void> {
     scheduleSave();
     await flushSave();
   } else {
-    rec.title = name;
-    rec.updatedAt = Date.now();
-    await putScript(rec);
+    await changeRecord(id, (x) => {
+      x.title = name;
+      x.updatedAt = Date.now();
+    });
   }
   if (dlgLibrary.open) await renderLibrary();
   say(`Nama naskah diganti menjadi “${name}”.`);
 }
 
-/** Change fields of a stored script outside its text; the open one is changed where it is being edited. */
-async function patchRecord(id: string, patch: Partial<Pick<StoredScript, 'backup' | 'folder'>>): Promise<void> {
-  const rec = id === current?.id ? current : await getScript(id);
-  if (!rec) return;
-  Object.assign(rec, patch);
-  await putScript(rec);
+/** Change a script outside its text, wherever its newest state is: in the editor, waiting to be written, or stored. */
+async function changeRecord(id: string, change: (rec: StoredScript) => void): Promise<void> {
+  const rec = id === current?.id ? current : saves.peek(id);
+  if (!rec) return void (await changeScript(id, change));
+  change(rec);
+  await saves.put(rec);
 }
+const patchRecord = (id: string, patch: Partial<Pick<StoredScript, 'backup' | 'folder'>>): Promise<void> => changeRecord(id, (rec) => void Object.assign(rec, patch));
 
 let newFolder: string | undefined;
 const library = initLibrary($('#script-list'), {
-  list: listScripts,
+  list: readScripts,
   currentId: () => current?.id,
   async open(id) {
-    const fresh = id === current?.id ? undefined : await getScript(id);
+    const fresh = id === current?.id ? undefined : await readScript(id);
     if (fresh) openInEditor(fresh);
     dlgLibrary.close();
   },
   rename: renameScript,
   async remove(rec) {
     if (!(await confirmDialog({ title: 'Hapus naskah?', message: `“${rec.title}” akan dihapus dari perangkat ini, termasuk riwayat versinya. Tindakan ini tidak bisa dibatalkan.`, ok: 'Hapus', danger: true }))) return;
+    const open = rec.id === current?.id;
+    if (open) {
+      current = undefined; // deleted: nothing of it may be saved again when the next script opens
+      dirty = false;
+      window.clearTimeout(saveTimer);
+    }
+    await saves.forget(rec.id);
     await deleteScript(rec.id);
     positions.forget(rec.id);
-    if (rec.id !== current?.id) return;
-    current = undefined; // deleted: nothing of it may be saved again when the next script opens
-    dirty = false;
-    window.clearTimeout(saveTimer);
-    const rest = await listScripts();
+    if (!open) return;
+    const rest = await readScripts();
     if (rest[0]) openInEditor(rest[0]);
     else await createAndOpen(emptyScript());
   },
   async duplicate(id) {
     await flushSave();
-    const rec = await getScript(id);
+    const rec = await readScript(id);
     if (!rec) return;
     const title = `${rec.title || 'Tanpa judul'} (salinan)`;
     const { backup: _b, shares: _s, ...rest } = rec;
-    await putScript({ ...rest, id: newId(), title, updatedAt: Date.now(), script: { ...rec.script, title } });
+    await saves.put({ ...rest, id: newId(), title, updatedAt: Date.now(), script: { ...rec.script, title } });
     say(`“${title}” dibuat.`);
   },
   async compare(id) {
-    const rec = await getScript(id);
+    const rec = await readScript(id);
     if (!rec) return;
     dlgLibrary.close();
     showCompare(rec.script.paragraphs, rec.title || 'Tanpa judul');
@@ -1159,7 +1200,7 @@ const library = initLibrary($('#script-list'), {
   setFolder: (id, folder) => patchRecord(id, { folder }),
   async exportAll(recs, name) {
     await flushSave();
-    const all = (await Promise.all(recs.map((r) => getScript(r.id)))).filter((r): r is StoredScript => !!r);
+    const all = (await Promise.all(recs.map((r) => readScript(r.id)))).filter((r): r is StoredScript => !!r);
     await saveBackup(all, `${safeFileName(name)}.kinotura`);
   },
   newIn(folder) {
@@ -1242,7 +1283,7 @@ async function renderHistory(): Promise<void> {
       // The writing log is a diary, not part of a version.
       current.script = { ...s.script, title: current.title, writing: current.script.writing };
       current.updatedAt = Date.now();
-      await putScript(current);
+      await saves.put(current);
       openInEditor(current);
       dlgHistory.close();
       say('Versi lama dipulihkan.');
@@ -1388,7 +1429,7 @@ $('#settings-form').addEventListener('submit', async (e) => {
   applyToolbarPos();
   current.script = s;
   current.updatedAt = Date.now();
-  await putScript(current);
+  await saves.put(current);
   dlgSettings.close();
   openInEditor(current);
   say('Pengaturan disimpan.');
@@ -1622,7 +1663,7 @@ async function checkLeak(): Promise<void> {
     await infoDialog({ title: 'Jejak tidak ditemukan', message: 'PDF ini tidak membawa kode Kinotura. Mungkin dibuat dengan aplikasi lain, dicetak ulang, atau difoto. Jejak hanya bisa dibaca dari file PDF yang dibuat Kinotura.' });
     return;
   }
-  for (const rec of await listScripts()) {
+  for (const rec of await readScripts()) {
     const s = rec.shares?.find((x) => x.code === code);
     if (!s) continue;
     const when = new Date(s.at).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1913,7 +1954,7 @@ $('#rev-clear').addEventListener('click', async () => {
   if (!current || !(await confirmDialog({ title: 'Hapus semua tanda revisi?', message: 'Hanya tandanya yang dihapus. Isi naskah tidak berubah.', ok: 'Hapus tanda', danger: true }))) return;
   await flushSave();
   current.script = { ...currentScript(), paragraphs: paras().map(clearRevision) };
-  await putScript(current);
+  await saves.put(current);
   dlgRevision.close();
   openInEditor(current);
   say('Semua tanda revisi dihapus.');

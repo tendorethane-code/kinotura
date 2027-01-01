@@ -71,6 +71,18 @@ export async function putScript(rec: StoredScript): Promise<void> {
   await tx.done;
 }
 
+/** Change a stored script, reading and writing in one transaction: nothing another tab stores in between is undone. */
+export async function changeScript(id: string, change: (rec: StoredScript) => void): Promise<boolean> {
+  const tx = (await db()).transaction('scripts', 'readwrite');
+  const rec = await tx.store.get(id);
+  if (rec) {
+    change(rec);
+    await tx.store.put(rec);
+  }
+  await tx.done;
+  return !!rec;
+}
+
 export async function deleteScript(id: string): Promise<void> {
   const d = await db();
   const tx = d.transaction(['scripts', 'snapshots'], 'readwrite');

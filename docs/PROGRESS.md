@@ -542,3 +542,22 @@ Belum terbukti: semua di perangkat asli; suara per tokoh (Chromium di sini tanpa
 ### Yang berbeda antara catatan dan file (file yang dipercaya)
 1. `ROADMAP.md` masih menulis tugas 1–5, 7, 8, C, F, G, K sebagai belum, dan tabelnya hitungan v0.7. Ditandai ulang dan dihitung ulang dengan skrip.
 2. `SESI-LANJUTAN.md` masih bilang live `0620c3a` dan menunjuk poin 12. Dibetulkan.
+
+### Temuan review GPT/Gemini (pesan no. 13), dinilai ke kode dan tes
+| Kode | Temuan | Nilai | Status |
+| --- | --- | --- | --- |
+| Z1 | GPT: simpanan naskah yang ditinggalkan tidak ditunggu sebelum memperbarui app; kegagalannya tertutup keberhasilan naskah lain | **BENAR**, terulang di versi live (`loss2.cjs`: 4 gagal). Lebih parah dari yang GPT tulis: naskah yang gagal disimpan hilang dari memori | ✅ `src/saves.ts` (`SaveQueue`), semua penulisan naskah lewat sini |
+| Z1b | Temuan Claude sendiri: naskah yang sama terbuka di dua tab saling menimpa | **BENAR**, terulang di live: tulisan satu tab hilang total | ✅ tiap simpanan diumumkan (`BroadcastChannel`); tab lain melanjutkan dari versi itu; bila diketik bersamaan, versi lain masuk Riwayat |
+| Z1c | Gemini: baca ulang lalu tulis cap cadangan dalam dua transaksi | **BENAR** | ✅ `changeScript()` satu transaksi |
+| Z2 | Jangkar komentar: kata yang sama dua kali, split, merge, tempel | menunggu | ⬜ |
+| Z3 | Id paragraf ganda di `.kinotura` memindahkan komentar | menunggu | ⬜ |
+| Z4 | Batas 60 kata per simpanan: mengetik cepat dan dikte dibuang, tempelan pendek dihitung | menunggu | ⬜ |
+| Z5 | Pasangan diff untuk dialog pendek | menunggu | ⬜ |
+| Z6 | Gabung komentar dari `.kinotura` | menunggu | ⬜ |
+| Z7 | `getBoundingClientRect` + `zoom` di Safari sebelum 26.4 | menunggu | ⬜ |
+| Z8 | Impor pustaka: sebut naskah mana yang diganti (jam perangkat bisa beda) | menunggu | ⬜ |
+| – | Contoh .fdx FD13 (ScriptNote, baris dua sisi, dan lain-lain) | tidak ada yang punya; masuk daftar isi file uji tugas N | 🔒 |
+| – | Gemini: identitas halaman `{dasar, akhiran}` sebelum 12A/12B | diterima sebagai rancangan tugas 9 dan A | catatan |
+
+Aturan baru: jangan memanggil `putScript` langsung; pakai `saves.put()` atau `changeRecord()`, dan baca lewat `readScript()`/`readScripts()`.
+Uji Z1: 288 tes, `loss2.cjs` 7/7 (versi live gagal 6), `loss` 5/5, e2e 43/43, t1, t2, t4 (iPad 11"), t5 (HP, laptop), `upg.cjs` dari versi live: lolos.
