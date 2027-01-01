@@ -14,8 +14,8 @@ branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
 
 ## ★ MULAI DI SINI: KONSOLIDASI 2026-12-09 ±04.00 WIB (paling baru; menggantikan bagian lain bila bertentangan)
 
-**STATUS 1 JAN 2027 (paling baru; antrean A SELESAI kecuali A11 opsional).** Branch `claude/amazing-lamport-fgjxl8`; `main`/live masih
-`95ca2c3` sampai pemilik setuju deploy (cek `git log origin/main` dulu). 199 tes di `9643bab`, 223 tes setelah Story Map, typecheck bersih.
+**STATUS 1 JAN 2027 (paling baru; antrean A SELESAI kecuali A11 opsional).** Branch `claude/amazing-lamport-fgjxl8`; `main`/live =
+`9643bab` (deploy sukses, `loss.cjs` lolos 5/5 di situs live). 199 tes di `9643bab`, 223 tes setelah Story Map, typecheck bersih.
 - **Temuan terpenting: ketikan bisa hilang** (versi live 95ca2c3 gagal 5/5 di `loss.cjs`, versi baru lolos 5/5): catatan, halaman judul
   dan isi Cards ditulis dengan jeda ±0,4 dtk memakai satu timer bersama; pindah dokumen/naskah atau menutup app di jeda itu menghilangkan
   ketikan terakhir, dan halaman judul bisa masuk ke naskah lain. Kini `src/pending.ts` (timer per kunci + `flush()`), dipanggil saat
@@ -34,8 +34,7 @@ branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
 - BELUM diuji: regresi PDF WriterDuet (file `private/` hilang; gantinya: layout dua naskah buatan identik dengan `origin/main` di mode
   standar dan `AUTO_CONTD=off WD=1`); perangkat asli pemilik; `urgent.cjs` basi (mencari pensil kartu proyek yang sudah dibuang).
 - Skrip uji baru: making-something `sesi/2027-01-01-kinotura/`. **Berikutnya:** lihat B di antrean.
-- **Jawaban pemilik 1 Jan 2027:** (1) perbaikan antrean A (`9643bab`) boleh di-push ke main; cek `git log origin/main` apakah sudah, sebab push
-  sempat tertahan pemeriksaan otomatis. (2) Mulai dari Story Map; Beat Board dan Character Navigator tetap di daftar (B2, B3).
+- **Jawaban pemilik 1 Jan 2027:** (1) perbaikan antrean A (`9643bab`) di-push ke main: ✅ live. (2) Mulai dari Story Map; Beat Board dan Character Navigator tetap di daftar (B2, B3).
   (3) Permintaan baru: **alat menulis di tengah** ("THE END" dan sejenisnya) → B1a.
 - **B1 Story Map ✅ di branch sesi, BELUM live** (menunggu pemilik). `src/model/structure.ts` (hitungan murni), `src/editor/story.ts` (tanda awal
   Act/Sequence), `src/story.ts` (layar), `tests/structure.test.ts`, `storye2e.cjs`, `story.cjs`. Rencana (nama, target, warna) di
