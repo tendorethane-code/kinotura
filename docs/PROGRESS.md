@@ -736,7 +736,7 @@ Pesan no. 13 (baris 4002) sudah dicatat di poin 16. Di antara keduanya tidak ada
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
 
 ## 18. Pemulihan sesudah compact ke-7 (1 Jan 2027, mulai 16.30 UTC)
-**Posisi: pemulihan selesai. Langsung mengerjakan tugas 6, lalu terus menurut urutan `TUGAS.md` tanpa menunggu "gas".**
+**Posisi: sudah lewat, lihat poin 19.**
 
 ### Pesan pemilik no. 15 (baris 5295, id `29c408c2-c61b-8f24-9e68-fce756c55106`, 16.29.58 UTC)
 Sama persis dengan pesan no. 11 (poin 13), dicocokkan dengan skrip, kecuali satu kalimat baru di paragraf "Lapor singkat":
@@ -810,3 +810,47 @@ Artinya: sesudah satu bagian selesai, diuji, dan live, langsung lanjut ke bagian
 - **M (kode siap, belum menyala)**: `src/model/sync.ts` (mesin, tanpa Google), `src/drive.ts` (Google Identity Services + Drive API v3, izin `drive.file`), `src/drivesync.ts` (kartu di Naskah saya). Tersembunyi selama `GOOGLE_CLIENT_ID` di `src/config.ts` kosong. Dua versi bertabrakan: yang satu tetap di depan, yang lain masuk Riwayat kedua perangkat dengan nama. Hapus tidak pernah menyebar. Fakta resmi (dibaca 1 Jan 2027): `drive.file` tidak sensitif; tanpa biaya; status *Testing* membuat izin kedaluwarsa 7 hari, jadi harus *In production*; kunci akses pendek dan perlu ketukan pengguna (±1 jam).
   Uji: 300 riwayat acak 3 perangkat dengan koneksi putus dan penyelipan: tidak ada kata hilang, semua berakhir sama; mesin sengaja dirusak 4 cara, 2 yang berbahaya tertangkap, 2 lainnya terbukti tidak menghilangkan kata; `t16.cjs`, `t17.cjs` dengan tiruan server Google. **Belum pernah menyentuh Google sungguhan.** Risiko tersisa: Drive tidak bisa "ganti hanya kalau belum berubah", jadi dua perangkat yang mengirim di detik yang sama bisa bersilangan (kedua versi tetap ada di Riwayat perangkat masing-masing).
 - **N**: `tools/fd-trial.ts` membuat file uji (18 halaman, 21 scene, semua karangan; hasilnya di `private/`). Panduannya dikirim di chat.
+
+## 19. Persiapan compact ke-8 (1 Jan 2027, mulai 18.12 UTC)
+**Posisi: berhenti atas permintaan pemilik di tengah tugas 12b (bahasa Inggris) dan O (APK/.exe). Semua kode ada di branch kerja, commit WIP `61b07b4`. `main` = live = `feb57d3`. Kode app tidak diubah sesudah pesan no. 16.**
+
+### Pesan pemilik no. 16 (baris 7641, id `a7e89add-9248-4473-9738-ad1d94bf78ba`, 2027-01-01T18:11:54.738Z), kutipan persis
+   > Tahan dulu, gw mau compact. Jangan mulai kerjaan baru. Selesaikan perintah yang sedang jalan, lalu simpan semuanya. Push cuma ke branch kerja, jangan ke main. Jangan ubah isi kode app.
+   >
+   > Aturan privasi: repo kinotura publik. Naskah gw (.fdx, PDF), kunci APK, token, dan data pribadi jangan pernah di-commit, catat lokasinya saja. Naskah contoh buatan buat tes boleh. Waktu mengutip pesan gw di PROGRESS.md, ganti data pribadi dan isi cerita gw dengan [disensor].
+   >
+   > 1. AMANKAN DULU: cek git status, git diff, git diff --staged, stash, dan file yang belum di-track di kedua repo. Periksa isi tiap file yang belum di-commit. Kode dan dokumen: commit apa adanya sebagai WIP, lalu push.
+   > 2. Catat intinya ke docs/PROGRESS.md: pesan gw yang belum tercatat (kutip persis), status tiap tugas, posisi terakhir, dan langkah berikutnya persis + perintahnya. Langsung commit + push.
+   > 3. Baru lengkapi sisanya di PROGRESS.md:
+   >    - jawaban gw di dialog pilihan
+   >    - keputusan + alasan
+   >    - file yang diubah dan tes yang wajib diulang
+   >    - hasil tes terakhir + di commit mana
+   >    - error + solusi, cara yang gagal
+   >    - yang belum kebukti dan yang butuh gw
+   >    - apa yang sudah live dan yang belum
+   >    - "EVENT TERAKHIR TERCATAT" (ID + jam + nomor baris .jsonl), ganti penanda yang lama
+   > 4. Cocokkan semua permintaan gw dengan daftar tugas. Yang belum masuk, tambahkan. Salin daftar tugas lengkap ke PROGRESS.md.
+   > 5. Tes yang masih jalan: tunggu kalau sebentar. Kalau lama, catat perintah + lokasi hasilnya. Catat juga proses background yang masih jalan.
+   > 6. Salin skrip, log, dan hasil penting dari folder sementara + rekaman teks sesi ke repo private (tanpa email dan data pribadi).
+   > 7. Commit, push, cocokkan dengan server di kedua repo, lalu baca ulang PROGRESS.md dari server buat mastiin nggak ada yang kurang.
+   >
+   > Baru bilang "aman" kalau semua sudah terbukti. Sebutkan juga apa yang nggak tersimpan. Habis itu berhenti, tunggu gw compact.
+
+Masuk di tengah kerja, bukan sebagai giliran sendiri. Tidak ada pesan pemilik lain antara no. 15 dan no. 16 (dicek baris 5295 sampai 7683).
+
+### Status tugas (ringkas)
+- **Selesai dan live** (`feb57d3`): 1–12, 6, Y, A, B, D, E, F, G, H, I, K, L, R, S, T, U, V, 0b, AA, AB, AC, AD. **J** tidak dibuat (format tertutup, keputusan 91).
+- **M** (Google Drive): kode live tetapi tersembunyi sampai pemilik memberi Client ID. **N**: file uji Final Draft sudah dibuat, belum dikirim ke pemilik.
+- **Sedang dikerjakan, hanya di branch kerja (BELUM live)**: **12b** bahasa Inggris, **O** pembungkus Android dan Windows, **P** halaman perkenalan (`public/tentang/`).
+- **Belum mulai**: 13 (cek ulang menyeluruh), Q (font, paling akhir). **Ditunda**: W, keadaan tokoh per scene. **Bareng pemilik**: X.
+
+### Langkah berikutnya (persis), sesudah pemilik mengirim prompt pemulihan atau bilang lanjut
+Alat ada di repo pribadi `sesi/2027-01-01-kinotura/alat/`; folder sementara `$S=/tmp/claude-0/s/978373085408/scratchpad` bisa hilang.
+1. `cd /home/user/kinotura && git status -sb && npm ci && npx tsc --noEmit && npx vitest run` (harapan 470/470; butuh `pdftotext`, `pandoc`, `python3` dengan `pypdf`).
+2. **12b**, hal yang kurang: (a) tambah ke `texts` di `src/i18n/en.json`: `(MORE) dan (CONT'D)` → `(MORE) and (CONT'D)`, hapus dari `same`, lalu hapus pengecualiannya di `tests/i18n.test.ts`; (b) `$S/pw/en.cjs` masih menganggap isi naskah contoh di placeholder Cards, Beats, dan Tokoh sebagai sisa bahasa Indonesia: pakai naskah berbahasa Inggris atau naskah `bignama`, lalu jalankan `ONLY=hp|ip11p|ip13|lap [DARK=1] node en.cjs`; (c) label rel "Characters" terpotong jadi "Charact..." di Inggris: pakai kata lebih pendek ("Cast" sudah dipakai untuk pemain; coba "People") atau kecilkan hurufnya; (d) judul kartu ekspor "Kinotura project" disamakan jadi "Kinotura Project"; (e) cek PDF jadwal dan call sheet dalam bahasa Inggris; (f) ukur: pindah bahasa tidak memperlambat bukaan dan mengetik (`key4.cjs`).
+3. Regresi penuh bahasa Indonesia sebelum live, karena semua teks kini lewat build: `reg.sh` (e2e, loss, loss2, tb, storye2e, t2, t3, t4–t17, hidden, anchor, dlg), tiga sampai empat bersamaan, lalu `dump-layout` 3 naskah × 2 mode.
+4. **O**: lihat hasil CI `61b07b4` (`$S/ci.sh`, atau `gh api repos/tendorethane-code/kinotura/actions/workflows/aplikasi.yml/runs`). Betulkan sampai Android dan Windows lolos. Jangan terbitkan APK/.exe sebelum kunci tanda tangan ada di GitHub Secrets.
+5. Live-kan dengan `$S/commit.sh "..." live`, lalu **wajib** `$S/live.sh` sampai tertulis "LIVE benar".
+6. Lanjut 13 (termasuk README yang masih v0.9), lalu laporan di chat dengan blok GPT/Gemini lengkap yang mencakup semua sejak `d55883c`. Kirim file uji Final Draft ke pemilik.
+
