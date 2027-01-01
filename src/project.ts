@@ -19,7 +19,7 @@ interface ProjectFile {
 export class ProjectError extends Error {}
 
 export function serializeProject(recs: StoredScript[], now = new Date()): string {
-  const scripts = recs.map(({ backup: _backup, ...r }) => r); // when it was backed up is this device's business
+  const scripts = recs.map(({ backup: _backup, exports: _exports, drive: _drive, ...r }) => r); // when it was backed up is this device's business
   return JSON.stringify({ kinotura: PROJECT_VERSION, savedAt: now.toISOString(), scripts } satisfies ProjectFile);
 }
 
@@ -210,6 +210,8 @@ export function parseProject(text: string): StoredScript[] {
       title,
       updatedAt: typeof r.updatedAt === 'number' ? r.updatedAt : Date.now(),
       script: { ...script, title },
+      ...(isObject(r.edits) ? { edits: Object.fromEntries(Object.entries(r.edits).filter(([, n]) => typeof n === 'number' && Number.isInteger(n) && n > 0)) as Record<string, number> } : {}),
+      ...(isObject(r.by) && typeof r.by.id === 'string' && typeof r.by.name === 'string' ? { by: { id: r.by.id, name: r.by.name.slice(0, 40) } } : {}),
       ...(Array.isArray(r.shares) ? { shares: r.shares.filter(isObject) as unknown as StoredScript['shares'] } : {}),
       ...(typeof r.folder === 'string' && r.folder ? { folder: r.folder } : {}),
       ...(Array.isArray(r.versions) ? { versions: r.versions.filter((x): x is Record<string, unknown> => isObject(x) && typeof x.at === 'number' && typeof x.name === 'string' && isObject(x.script) && Array.isArray(x.script.paragraphs)).map((x) => ({ at: x.at as number, name: x.name as string, script: readScript(x.script) })) } : {}),
@@ -222,13 +224,28 @@ export function parseProject(text: string): StoredScript[] {
 /** The same text for the same content, whatever the order of its fields. */
 const sorted = (v: unknown): string => JSON.stringify(v, (_k, x: unknown) => (isObject(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
 
-/** How a script from a file relates to the one with the same id on this device. */
-export function compareWithLocal(file: StoredScript, local: StoredScript | undefined): 'new' | 'same' | 'differs' | 'file-newer' | 'local-newer' {
+/** How a script from a file relates to the one with the same id on this device. 'both' = each has changes the other lacks. */
+export function compareWithLocal(file: StoredScript, local: StoredScript | undefined): 'new' | 'same' | 'differs' | 'file-newer' | 'local-newer' | 'both' {
   if (!local) return 'new';
-  // Equal times alone do not make them equal: look at what is in them.
+  if (file.edits && local.edits) {
+    const more = (a: Record<string, number>, b: Record<string, number>) => Object.entries(a).some(([k, n]) => n > (b[k] ?? 0));
+    const ahead = more(file.edits, local.edits);
+    const behind = more(local.edits, file.edits);
+    if (ahead && behind) return sorted(file.script) === sorted(local.script) ? 'same' : 'both';
+    if (ahead !== behind) return ahead ? 'file-newer' : 'local-newer';
+    return sorted(file.script) === sorted(local.script) ? 'same' : 'differs';
+  }
+  // One of them comes from before the counting: only the clock is left. Equal times alone do not make them equal.
   if (file.updatedAt === local.updatedAt) return sorted(file.script) === sorted(local.script) ? 'same' : 'differs';
   return file.updatedAt > local.updatedAt ? 'file-newer' : 'local-newer';
 }
+
+/** The counts of a copy that holds, or has in its history, what both had. */
+export const mergeEdits = (a: StoredScript['edits'], b: StoredScript['edits']): StoredScript['edits'] => {
+  const out = { ...a };
+  for (const [k, n] of Object.entries(b ?? {})) out[k] = Math.max(out[k] ?? 0, n);
+  return Object.keys(out).length ? out : undefined;
+};
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Is it time to remind the writer? Only for work worth losing sleep over, and never the same week twice. */

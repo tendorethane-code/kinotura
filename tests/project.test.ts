@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseFdx } from '../src/fdx/fdx';
-import { ProjectError, backupState, compareWithLocal, looksLikeProject, parseProject, serializeProject } from '../src/project';
+import { ProjectError, backupState, compareWithLocal, looksLikeProject, mergeEdits, parseProject, serializeProject } from '../src/project';
 import type { Script } from '../src/model/types';
 import type { StoredScript } from '../src/storage/db';
 
@@ -91,6 +91,21 @@ describe('.kinotura project file', () => {
     expect(compareWithLocal(rec, rec)).toBe('same');
     expect(compareWithLocal(rec, { ...rec, updatedAt: 999 })).toBe('file-newer');
     expect(compareWithLocal(rec, { ...rec, updatedAt: 1001 })).toBe('local-newer');
+  });
+
+  it('two devices: older, newer, or both changed, whatever their clocks say', () => {
+    const at = (edits: Record<string, number>, updatedAt: number, title = 'x') => ({ ...rec, edits, updatedAt, script: { ...full, title } });
+    const local = at({ hp: 4, ipad: 2 }, 50);
+    expect(compareWithLocal(at({ hp: 4, ipad: 3 }, 10, 'y'), local)).toBe('file-newer'); // its clock runs behind
+    expect(compareWithLocal(at({ hp: 3, ipad: 2 }, 99, 'y'), local)).toBe('local-newer'); // and ahead
+    expect(compareWithLocal(at({ hp: 3, ipad: 3 }, 99, 'y'), local)).toBe('both');
+    expect(compareWithLocal(at({ hp: 3, ipad: 3 }, 99), local)).toBe('same');
+    expect(compareWithLocal(at({ hp: 4, ipad: 2 }, 50, 'y'), local)).toBe('differs');
+    expect(compareWithLocal({ ...at({}, 99, 'y'), edits: undefined }, local)).toBe('file-newer'); // from before the counting
+    expect(mergeEdits({ hp: 4, ipad: 2 }, { ipad: 3, laptop: 1 })).toEqual({ hp: 4, ipad: 3, laptop: 1 });
+    const back = parseProject(serializeProject([{ ...local, by: { id: 'hp', name: 'HP Android' }, exports: { pdf: { at: 1, text: 'x' } } }]))[0];
+    expect(back).toMatchObject({ edits: { hp: 4, ipad: 2 }, by: { id: 'hp', name: 'HP Android' } });
+    expect(back.exports).toBeUndefined();
   });
 
   it('reminds only when work would really be lost', () => {

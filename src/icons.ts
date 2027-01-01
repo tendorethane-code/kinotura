@@ -24,6 +24,7 @@ const P: Record<string, string> = {
   left: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
   right: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
   warn: '<path d="M12 4.5 21 19.5H3z"/><path d="M12 10.2v4.3"/><circle class="dot" cx="12" cy="17" r=".9"/>',
+  cloud: '<path d="M7.2 18.5a4.2 4.2 0 0 1-.5-8.4 5.6 5.6 0 0 1 10.8 1 3.8 3.8 0 0 1-.6 7.4z"/><path d="M12 16.5v-5M9.9 13.4l2.1-2.1 2.1 2.1"/>',
   // tools
   undo: '<path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/>',
   redo: '<path d="M15 14l4.5-4.5L15 5"/><path d="M19.5 9.5H10a5.5 5.5 0 0 0 0 11h3"/>',

@@ -776,3 +776,13 @@ dialog.import-sheet { width: min(720px, calc(100vw - 24px)); max-width: none; he
 .sd-strip .num { padding: 0; background: none; color: #1b1b1f; text-align: center; }
 /* What scrolls by must not show above the bar. */
 .pd-tabs { box-shadow: 0 -24px 0 var(--bg); }
+
+/* ---------- Google Drive in Naskah saya ---------- */
+.dv-box { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; margin: 12px 0 4px; }
+.dv-box[hidden] { display: none; }
+.dv { display: flex; align-items: flex-start; gap: 12px; }
+.dv .bk-ic { flex: none; }
+.dv .bk-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
+.dv small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.dv[data-state='warn'] small[role='status'] { color: color-mix(in srgb, var(--danger) 70%, var(--ink)); }
+#toast { width: max-content; max-width: min(92vw, 560px); }

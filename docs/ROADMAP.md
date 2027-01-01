@@ -111,11 +111,11 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Kartu adegan ke SceneProperties (hanya bila diubah)
 - ✅ Revisi ke .fdx
 - ✅ File proyek `.kinotura` (satu file JSON, live), untuk pindah perangkat tanpa kehilangan data Kinotura **(v1)**
-- ⬜ Penanda "terakhir diekspor" + peringatan versi basi antar perangkat **(v1)**
+- ✅ Penanda "terakhir diekspor" + peringatan versi basi antar perangkat **(v1)**
 - ✅ Ekspor Word, RTF, teks, web; impor PDF, Word, RTF, web, Celtx, Highland, Fade In
 - ✅ CSV dan .ics untuk produksi
 - ✅ Folder dan proyek berisi beberapa naskah
-- ⬜ Sync antar perangkat lewat Google Drive pemilik (keputusan 32); kolaborasi realtime tetap butuh server
+- 🔒 (kode siap, menunggu Client ID pemilik) Sync antar perangkat lewat Google Drive pemilik (keputusan 32); kolaborasi realtime tetap butuh server
 
 ## F. Kecocokan dengan Final Draft (butuh trial Final Draft di laptop pemilik)
 - ✅ Riset panduan resmi FD13 (dikutip di KEPUTUSAN.md)

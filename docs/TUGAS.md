@@ -33,14 +33,14 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | J | Ekspor jadwal .sex/.mmsx, kalau formatnya bisa dibuktikan | ❌ tidak bisa dibuktikan (format tertutup) |
 | K | Halaman judul: draf/tanggal sebaris dengan kontak | ✅ PDF; .fdx tetap bertumpuk sampai terbukti di Final Draft |
 | L | PDF: aksara Arab, Thai, Devanagari | ✅ |
-| M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ⬜ 🔒 |
-| N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ⬜ 🔒 |
+| M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ✅ kode; 🔒 menunggu Client ID dari pemilik |
+| N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ✅ file dan panduan; 🔒 menunggu pemilik memakai trial |
 | O | APK Android dan .exe Windows | ⬜ 🔒 kunci tanda tangan di GitHub Secrets |
 | P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ⬜ 🔒 |
 | R | Track Changes: lihat, terima, tolak perubahan | ✅ |
 | S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
 | T | PDF berwarna sesuai tema | ✅ |
-| U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
+| U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ✅ |
 | V | Riset fitur WriterDuet sampai tuntas, lalu cocokkan lagi ke daftar ini | ✅ `RISET-WRITERDUET.md` (105 artikel resmi). Menunggu jawaban pemilik: mind map, layar terbagi dua, elemen buatan sendiri, margin per elemen, uji Bechdel |
 | AA | Sides: ekspor scene atau halaman pilihan, atau semua scene satu tokoh; komentar ikut di PDF bila dicentang | ✅ |
 | AB | Laci potongan: simpan teks yang dibuang, ambil lagi kapan saja | ✅ |

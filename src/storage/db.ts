@@ -15,6 +15,8 @@ export interface ShareRecord {
   level?: 'basic' | 'protected' | 'max';
 }
 
+export type ExportKind = 'pdf' | 'fdx' | 'fountain' | 'kinotura' | 'doc';
+
 export interface StoredScript {
   id: string;
   title: string;
@@ -23,6 +25,13 @@ export interface StoredScript {
   shares?: ShareRecord[];
   /** Last time everything of this script left the device as a .kinotura file, and which state that was. */
   backup?: { at: number; updatedAt: number };
+  /** How often it was saved on each device (src/device.ts), and the last one that did. */
+  edits?: Record<string, number>;
+  by?: { id: string; name: string };
+  /** When it last left as a file of each kind, and how its text read then. This device's business only. */
+  exports?: Partial<Record<ExportKind, { at: number; text: string }>>;
+  /** Its file in Google Drive, and what had been sent when they were last the same (src/model/sync.ts). */
+  drive?: { fileId: string; sum: string; edits?: Record<string, number> };
   /** Folder in Naskah saya; absent = no folder. */
   folder?: string;
   /** Only in a project file: the versions with a name. On the device they are in the history. */

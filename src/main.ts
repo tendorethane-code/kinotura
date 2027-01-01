@@ -43,6 +43,8 @@ import { initLanes } from './lanes';
 import { structureLines, type StructureLine } from './model/lanes';
 import { buildStoryMap } from './model/structure';
 import { initTimeline } from './timeline';
+import { deviceId, exported, textState, touched } from './device';
+import { driveForget, driveOn, initDrive } from './drivesync';
 import { initProduction } from './production';
 import { parasOfScenes, pickPages, scenesOf } from './model/pick';
 import { pickScenes } from './scenepick';
@@ -58,7 +60,7 @@ import type { DocOptions } from './convert/blocks';
 import type { Imported } from './convert/import';
 import { serializeFountain } from './fountain/fountain';
 import { pickFile, safeFileName, saveFdx, savePdf, saveBlob, saveProject, saveText, type FsFileHandle, type OpenedFile } from './fileio';
-import { ProjectError, backupState, compareWithLocal, looksLikeProject, parseProject, serializeProject } from './project';
+import { ProjectError, backupState, compareWithLocal, looksLikeProject, mergeEdits, parseProject, serializeProject } from './project';
 import { pageName, paginate, type Layout } from './layout/paginate';
 import { bandDate, sameBands } from './model/bands';
 import { FORMAT_ORDER, PROFILES, sceneLabel, specsFor } from './model/elements';
@@ -77,7 +79,7 @@ import { SaveQueue } from './saves';
 import { renderTips, resetTips } from './tips';
 import { PositionMemory, resolveResume, sceneAt } from './position';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
-import { emptyScript, sampleScript } from './sample';
+import { SAMPLE_TITLE, emptyScript, sampleScript } from './sample';
 import {
   SNAPSHOT_EVERY_MS,
   addSnapshot,
@@ -91,6 +93,7 @@ import {
   seenScript,
   requestPersistence,
   type StoredScript,
+  type ExportKind,
 } from './storage/db';
 
 
@@ -505,6 +508,7 @@ const saves = new SaveQueue<StoredScript>(
   async (rec) => {
     if (await putScript(rec)) say('Naskah ini juga ditulis di tab lain. Versi dari sana disimpan di Riwayat versi.', 6000);
     otherTabs?.postMessage({ id: rec.id, updatedAt: rec.updatedAt });
+    drive.soon();
     if (Date.now() - (snapshotAt.get(rec.id) ?? 0) < SNAPSHOT_EVERY_MS) return;
     snapshotAt.set(rec.id, Date.now());
     // The script itself is stored by now: a full history must not count as an unsaved script.
@@ -550,7 +554,7 @@ function takeDirty(): StoredScript | undefined {
   dirty = false;
   marks.settle();
   current.script = currentScript();
-  current.updatedAt = Date.now();
+  touched(current);
   const textWas = textChanged;
   noteWriting(current);
   if (textWas && current.script.track) current.script = { ...current.script, track: signChanges(current.script.track, current.script.paragraphs, me().name, Date.now()) };
@@ -1072,23 +1076,24 @@ async function openProject(recs: StoredScript[]): Promise<void> {
       continue;
     }
     const older = how === 'local-newer';
+    const from = rec.by && rec.by.id !== deviceId() ? ` di ${rec.by.name}` : '';
     const mine = mergeComments(local!.script, rec.script);
     const pick = many
-      ? older || how === 'differs' ? 'keep' : 'replace' // a whole library: the newest version of each wins, the other goes to its history
+      ? older || how === 'differs' || how === 'both' ? 'keep' : 'replace' // a whole library: the newest version of each wins, the other goes to its history
       : await choiceDialog({
-          title: older ? 'Versi di perangkat ini lebih baru' : 'Naskah ini sudah ada di perangkat ini',
-          message: `“${rec.title || 'Tanpa judul'}” di file disimpan ${fmtTime(rec.updatedAt)}, yang di perangkat ini ${fmtTime(local!.updatedAt)}.`,
+          title: how === 'both' ? 'Naskah ini diubah di dua tempat' : older ? 'File ini versi lama' : how === 'file-newer' ? 'File ini lebih baru' : 'Naskah ini sudah ada di perangkat ini',
+          message: `“${rec.title || 'Tanpa judul'}” di file disimpan ${fmtTime(rec.updatedAt)}${from}, yang di perangkat ini ${fmtTime(local!.updatedAt)}.${how === 'both' ? ' Masing-masing berisi perubahan yang tidak ada di yang lain. Simpan sebagai naskah terpisah, lalu pakai Bandingkan di Riwayat versi untuk melihat bedanya.' : older ? ' Semua isinya sudah ada di versi perangkat ini.' : ''}`,
           choices: [
             ...(mine.news ? [{ id: 'comments', label: `Ambil komentarnya saja (${mine.news} baru)`, hint: 'Isi naskah di perangkat ini tidak berubah.', primary: older }] : []),
-            { id: 'replace', label: 'Pakai isi file', hint: 'Versi di perangkat ini masuk dulu ke Riwayat versi. Komentarnya digabung.', primary: !older },
-            { id: 'copy', label: 'Simpan sebagai naskah terpisah', hint: 'Keduanya ada di Naskah saya.', primary: older && !mine.news },
+            { id: 'replace', label: 'Pakai isi file', hint: 'Versi di perangkat ini masuk dulu ke Riwayat versi. Komentarnya digabung.', primary: !older && how !== 'both' },
+            { id: 'copy', label: 'Simpan sebagai naskah terpisah', hint: 'Keduanya ada di Naskah saya.', primary: how === 'both' || (older && !mine.news) },
           ],
         });
     if (!pick) return;
     if (pick === 'comments') {
       await changeRecord(rec.id, (x) => {
         x.script = { ...x.script, comments: mine.comments, gone: mine.gone };
-        x.updatedAt = Date.now();
+        touched(x);
       });
       if (rec.id !== current?.id) openInEditor((await readScript(rec.id))!);
       marks.update();
@@ -1096,19 +1101,20 @@ async function openProject(recs: StoredScript[]): Promise<void> {
       return say(`${mine.news} komentar dan balasan baru ditambahkan. Isi naskah tidak berubah.`, 5000);
     }
     if (pick === 'keep') {
-      await addSnapshot(rec.id, rec.script, rec.updatedAt);
+      // Changes that are only in the file: a version with a name, so it is not thrown away when it gets old.
+      await addSnapshot(rec.id, rec.script, rec.updatedAt, how === 'both' ? `Dari file${from}` : undefined);
       kept++;
       continue;
     }
     if (pick === 'copy') {
-      last = { ...rec, id: newId(), title: `${rec.title || 'Tanpa judul'} (dari file)` };
+      last = { ...rec, id: newId(), title: `${rec.title || 'Tanpa judul'} (dari file)`, edits: undefined };
       last.script = { ...last.script, title: last.title };
       added++;
     } else {
       await addSnapshot(local!.id, local!.script);
       const both = mergeComments(rec.script, local!.script);
       carried += both.news;
-      last = { ...rec, ...(both.news ? {} : { backup }), script: { ...rec.script, comments: both.comments, gone: both.gone }, shares: mergeShares(local!.shares, rec.shares) };
+      last = { ...rec, ...(both.news ? {} : { backup }), script: { ...rec.script, comments: both.comments, gone: both.gone }, shares: mergeShares(local!.shares, rec.shares), edits: mergeEdits(local!.edits, rec.edits) };
       names.push(`“${rec.title || 'Tanpa judul'}”`);
       replaced++;
     }
@@ -1144,6 +1150,7 @@ async function saveAsProject(name: string): Promise<boolean> {
   if (res.how === 'cancelled') return false;
   if (res.handle) projectHandles.set(rec.id, res.handle);
   await patchRecord(rec.id, { backup: stamp });
+  await noteExport('kinotura');
   renderBackup();
   say({ 'in-place': `Cadangan tersimpan ke ${res.handle?.name ?? 'file'}.`, shared: 'File proyek dibagikan.', downloaded: 'File proyek diunduh.' }[res.how], 4000);
   return true;
@@ -1192,7 +1199,10 @@ async function actionSave(): Promise<void> {
     const res = await saveFdx(xml, `${safeFileName(current.title)}.fdx`, handles.get(current.id));
     if (res.handle) handles.set(current.id, res.handle);
     const msg = { 'in-place': `Tersimpan ke ${res.handle?.name ?? 'file'}.`, shared: 'File .fdx dibagikan.', downloaded: 'File .fdx diunduh.', cancelled: '' }[res.how];
-    if (msg) say(msg);
+    if (msg) {
+      await noteExport('fdx');
+      say(msg);
+    }
   } catch (e) {
     say(`Gagal menyimpan .fdx: ${(e as Error).message}`, 6000);
   }
@@ -1290,14 +1300,18 @@ function renderProjectCard(pages: number, scenes: number): void {
   cues.delete('');
   const minutes = pages;
   $('#proj-card').innerHTML =
-    `<div class="pc-top"><span class="pc-ic">${icon(FORMAT_ICON[format])}</span><span class="pc-t"><b></b><small>${PROFILES[format].label} · disimpan ${fmtTime(current.updatedAt ?? Date.now())}</small></span></div>` +
+    `<div class="pc-top"><span class="pc-ic">${icon(FORMAT_ICON[format])}</span><span class="pc-t"><b></b><small>${PROFILES[format].label} · disimpan ${fmtTime(current.updatedAt ?? Date.now())}${current.by && current.by.id !== deviceId() ? ` di ${esc(current.by.name)}` : ''}</small></span></div>` +
     `<div class="pc-stats"><span><b>${pages}</b>halaman</span><span><b>${scenes}</b>scene</span><span><b>${cues.size}</b>tokoh</span><span><b>±${minutes}</b>menit</span></div>` +
     `<button type="button" id="resume" class="resume" hidden><span class="resume-ic">${icon('play')}</span><span class="resume-t"><b>Lanjut nulis</b><small id="resume-where"></small><span id="resume-what"></span></span></button>` +
     `<button type="button" id="writing" class="backup writing"><span class="bk-ic">${icon('timer')}</span><span class="bk-t"><b></b><small></small><span class="wr-bar" hidden><i></i></span></span></button>` +
-    `<button type="button" id="backup" class="backup"><span class="bk-ic">${icon('shield')}</span><span class="bk-t"><b></b><small></small></span></button>`;
+    `<button type="button" id="backup" class="backup"><span class="bk-ic">${icon('shield')}</span><span class="bk-t"><b></b><small></small></span></button>` +
+    `<button type="button" id="exported" class="backup" hidden><span class="bk-ic">${icon('export')}</span><span class="bk-t"><b></b><small></small></span></button>`;
+  const lastKind = (Object.entries(current.exports ?? {}) as [ExportKind, { at: number }][]).filter(([k]) => k !== 'kinotura').sort((a, b) => b[1].at - a[1].at)[0]?.[0] ?? 'pdf';
+  $('#exported').onclick = () => openExport(lastKind);
   $('#backup').onclick = () => openExport('kinotura');
   $('#writing').onclick = () => writing.open();
   renderBackup();
+  renderExported();
   writing.renderCard();
   ($('#proj-card .pc-t b') as HTMLElement).textContent = current.title || 'Tanpa judul';
 }
@@ -1319,7 +1333,7 @@ async function renameScript(id: string): Promise<void> {
   } else {
     await changeRecord(id, (x) => {
       x.title = name;
-      x.updatedAt = Date.now();
+      touched(x);
     });
   }
   if (dlgLibrary.open) await renderLibrary();
@@ -1333,7 +1347,7 @@ async function changeRecord(id: string, change: (rec: StoredScript) => void): Pr
   change(rec);
   await saves.put(rec);
 }
-const patchRecord = (id: string, patch: Partial<Pick<StoredScript, 'backup' | 'folder'>>): Promise<void> => changeRecord(id, (rec) => void Object.assign(rec, patch));
+const patchRecord = (id: string, patch: Partial<Pick<StoredScript, 'backup' | 'folder' | 'exports'>>): Promise<void> => changeRecord(id, (rec) => void Object.assign(rec, patch));
 
 let newFolder: string | undefined;
 const library = initLibrary($('#script-list'), {
@@ -1355,6 +1369,7 @@ const library = initLibrary($('#script-list'), {
     }
     await saves.forget(rec.id);
     await deleteScript(rec.id);
+    if (rec.drive || driveOn()) driveForget(rec.id);
     positions.forget(rec.id);
     if (!open) return;
     const rest = await readScripts();
@@ -1367,7 +1382,9 @@ const library = initLibrary($('#script-list'), {
     if (!rec) return;
     const title = `${rec.title || 'Tanpa judul'} (salinan)`;
     const { backup: _b, shares: _s, ...rest } = rec;
-    await saves.put({ ...rest, id: newId(), title, updatedAt: Date.now(), script: { ...rec.script, title } });
+    const copy: StoredScript = { ...rest, id: newId(), title, updatedAt: 0, edits: undefined, exports: undefined, script: { ...rec.script, title } };
+    touched(copy);
+    await saves.put(copy);
     say(`“${title}” dibuat.`);
   },
   async compare(id) {
@@ -1390,7 +1407,37 @@ const library = initLibrary($('#script-list'), {
   time: fmtTime,
   say: (m, ms) => say(m, ms),
 });
-const renderLibrary = () => library.render();
+const renderLibrary = () => (drive.render(), library.render());
+
+const drive = initDrive($('#drive'), {
+  flush: () => flushSave(),
+  // The example and a new empty script are on every device by themselves: nothing to keep the same until they are written in.
+  list: async () => (await readScripts()).filter((r) => r.edits || r.drive || (r.title !== SAMPLE_TITLE && r.script.paragraphs.some((x) => paragraphText(x).trim()))),
+  /** Only when nothing was typed or stored since: the next round looks again. */
+  async swap(was, next) {
+    const open = current?.id === next.id;
+    if (open && (dirty || saves.peek(next.id) || (view?.composing ?? false))) return false;
+    const now = await getScript(next.id);
+    if (now?.updatedAt !== was?.updatedAt || (now && JSON.stringify(now.edits) !== JSON.stringify(was!.edits))) return false;
+    if (now) seenScript(now);
+    await putScript(next);
+    if (!open || current?.id !== next.id) return true;
+    const same = JSON.stringify(was!.script) === JSON.stringify(next.script);
+    if (!same && !dirty) openInEditor(next);
+    else {
+      // Something was typed in this very instant: it stays in front, and what came in is a version in the history.
+      if (!same) await addSnapshot(next.id, next.script, next.updatedAt, `Versi dari ${next.by?.name ?? 'perangkat lain'}`);
+      current.drive = next.drive;
+      current.edits = mergeEdits(current.edits, next.edits);
+    }
+    return true;
+  },
+  snapshot: (id, script, at, name) => addSnapshot(id, script, at, name || undefined),
+  touch: touched,
+  changed: () => void (dlgLibrary.open && library.render()),
+  time: (t) => fmtTime(t),
+  say: (m, ms) => say(m, ms),
+});
 
 /** Compare the script as it is now with an older or another one. */
 function showCompare(old: Paragraph[], name: string): void {
@@ -1470,7 +1517,7 @@ async function renderHistory(): Promise<void> {
       // The writing log is a diary, not part of a version, and comments written since are not thrown away with the text.
       const { comments, gone } = mergeComments(s.script, current.script);
       current.script = { ...s.script, title: current.title, writing: current.script.writing, comments, gone, scraps: current.script.scraps };
-      current.updatedAt = Date.now();
+      touched(current);
       await saves.put(current);
       openInEditor(current);
       dlgHistory.close();
@@ -1644,7 +1691,7 @@ $('#settings-form').addEventListener('submit', async (e) => {
   });
   applyToolbarPos();
   current.script = s;
-  current.updatedAt = Date.now();
+  touched(current);
   await saves.put(current);
   dlgSettings.close();
   openInEditor(current);
@@ -1691,6 +1738,34 @@ async function writeDocument(kind: DocKind, s: Script, o: DocOptions): Promise<B
   return new Blob([data as BlobPart], { type: mime });
 }
 
+/** This kind of file was made from the open script just now. */
+async function noteExport(kind: ExportKind): Promise<void> {
+  if (!current) return;
+  await patchRecord(current.id, { exports: exported({ ...current, script: currentScript() }, kind) });
+  renderExported();
+}
+const KIND_NAME: Record<ExportKind, string> = { pdf: 'PDF', fdx: 'Final Draft', fountain: 'Fountain', kinotura: 'Proyek Kinotura', doc: 'Dokumen' };
+/** When this script last left the device, and whether what was sent still holds. */
+function renderExported(): void {
+  if (!current) return;
+  const all = Object.entries(current.exports ?? {}) as [ExportKind, { at: number; text: string }][];
+  const now = all.length ? textState({ paragraphs: paras() }) : '';
+  const t = exType();
+  const mine = current.exports?.[t];
+  const line = $('#ex-last');
+  line.hidden = !mine;
+  if (mine) line.textContent = `${KIND_NAME[t]} terakhir dibuat ${fmtTime(mine.at)}. ${mine.text === now ? 'Isi naskah masih sama.' : 'Naskah sudah berubah sesudah itu.'}`;
+  const last = all.filter(([k]) => k !== 'kinotura').sort((a, b) => b[1].at - a[1].at)[0];
+  const card = document.getElementById('exported');
+  if (!card) return;
+  card.hidden = !last;
+  if (!last) return;
+  const old = last[1].text !== now;
+  card.dataset.state = old ? 'changed' : 'fresh';
+  card.querySelector('b')!.textContent = old ? `${KIND_NAME[last[0]]} yang terakhir sudah basi` : `${KIND_NAME[last[0]]} terakhir masih sama`;
+  card.querySelector('small')!.textContent = `Dibuat ${fmtTime(last[1].at)}${old ? ', naskah berubah sesudahnya' : ''}`;
+}
+
 function renderShares(): void {
   const list = $('#share-list');
   list.replaceChildren();
@@ -1714,6 +1789,7 @@ function syncExportForm(): void {
   $('#ex-go span').textContent = { pdf: 'Ekspor PDF', fdx: 'Simpan .fdx', fountain: 'Ekspor Fountain', kinotura: 'Simpan proyek', doc: 'Ekspor dokumen' }[t];
   $('#ex-inplace').hidden = !(t === 'fdx' && current && handles.has(current.id));
   $('#wm-fields').hidden = !wmOn.checked;
+  renderExported();
 }
 
 /** Acts and sequences that have a starting scene, for the lines in the PDF's margin. */
@@ -1951,6 +2027,7 @@ $('#quick-form').addEventListener('submit', async (e) => {
     const how = await savePdf(bytes, `${safeFileName(current.title)}.pdf`);
     if (how === 'cancelled') return;
     await recordShare({ to: '', watermark: '', code, level });
+    await noteExport('pdf');
     say(how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.');
   } catch (err) {
     say(`PDF gagal dibuat: ${(err as Error).message}`, 6000);
@@ -2050,6 +2127,7 @@ $('#export-form').addEventListener('submit', async (e) => {
       const msg = { 'in-place': `Tersimpan ke ${res.handle?.name ?? 'file'}.`, shared: 'File .fdx dibagikan.', downloaded: 'File .fdx diunduh.', cancelled: '' }[res.how];
       if (res.how === 'cancelled') return;
       dlgExport.close();
+      await noteExport('fdx');
       if (msg) say(msg);
       return;
     }
@@ -2063,6 +2141,7 @@ $('#export-form').addEventListener('submit', async (e) => {
       const how = await saveBlob(await writeDocument(kind, currentScript(), opts), `${name}.${kind}`);
       if (how === 'cancelled') return;
       dlgExport.close();
+      await noteExport('doc');
       say(how === 'shared' ? 'Dokumen dibagikan.' : 'Dokumen diunduh.');
       return;
     }
@@ -2072,6 +2151,7 @@ $('#export-form').addEventListener('submit', async (e) => {
       const how = await saveText(text, `${name}.fountain`, 'text/plain');
       if (how === 'cancelled') return;
       dlgExport.close();
+      await noteExport('fountain');
       say(how === 'shared' ? 'File .fountain dibagikan.' : 'File .fountain diunduh.');
       return;
     }
@@ -2114,6 +2194,8 @@ $('#export-form').addEventListener('submit', async (e) => {
     if (how === 'cancelled') return;
     await recordShare({ to: watermark ? to : '', watermark: watermark ? text : '', code, level });
     dlgExport.close();
+    // Some pages only: the whole script did not go out.
+    if (exPart() === 'all') await noteExport('pdf');
     say(`${how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.'}${lock.password ? ' Kirim kata sandinya lewat jalur lain, jangan bersama filenya.' : ''}`, lock.password ? 6000 : undefined);
   } catch (err) {
     say(`Ekspor gagal: ${(err as Error).message}`, 6000);

@@ -17,8 +17,9 @@ const LINES: [ElementType, string][] = [
   ['action', 'Matahari baru naik. Sari duduk dengan dua gelas kopi. Satu untuknya, satu lagi sudah dingin.'],
 ];
 
+export const SAMPLE_TITLE = 'Contoh: Draf Terakhir';
 export function sampleScript(): Script {
-  return { title: 'Contoh: Draf Terakhir', format: 'film', paragraphs: LINES.map(([t, s]) => makeParagraph(t, s)) };
+  return { title: SAMPLE_TITLE, format: 'film', paragraphs: LINES.map(([t, s]) => makeParagraph(t, s)) };
 }
 
 const FIRST: Record<FormatId, ElementType> = { film: 'scene', series: 'act', sitkom: 'act', teater: 'act', radio: 'scene', av: 'video' };
