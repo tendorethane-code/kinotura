@@ -18,7 +18,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ✅ |
 | 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ⬜ |
 | 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ⬜ |
-| 11 | Impor/ekspor lebih luas (.docx, .txt, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
+| 11 | Impor/ekspor lebih luas (.docx, .txt, .rtf, .html, Celtx, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
 | 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | ⬜ |
 | A | Kunci halaman + halaman A/B | ⬜ |
@@ -41,7 +41,11 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
 | T | PDF berwarna sesuai tema | ⬜ baru |
 | U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
-| V | Riset fitur WriterDuet sampai tuntas (baru halaman harga + blog), lalu cocokkan lagi ke daftar ini | ⬜ baru |
+| V | Riset fitur WriterDuet sampai tuntas, lalu cocokkan lagi ke daftar ini | ✅ `RISET-WRITERDUET.md` (105 artikel resmi) |
+| AA | Sides: ekspor scene atau halaman pilihan, atau semua scene satu tokoh; komentar ikut di PDF bila dicentang | ⬜ dari V |
+| AB | Laci potongan: simpan teks yang dibuang, ambil lagi kapan saja | ⬜ dari V |
+| AC | Pendekkan naskah: cari kata menggantung yang menambah satu baris atau halaman | ⬜ dari V |
+| AD | Versi bernama di Riwayat; riwayat satu baris | ⬜ dari V |
 | W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
 | Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ⬜ baru, disetujui pemilik 1 Jan 2027 |
