@@ -1,7 +1,7 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 16), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
-**Posisi: lihat poin 16 (terbaru), 15, dan 14 (rincian).** Pemilik sudah minta lanjut (pesan no. 11, 1 Jan 09.19 UTC); push live sesudah diuji berlaku lagi.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 17), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+**Posisi: lihat poin 17 (terbaru), 16, dan 14 (rincian).** Pemilik sudah minta lanjut (pesan no. 11, 1 Jan 09.19 UTC); push live sesudah diuji berlaku lagi.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -590,3 +590,43 @@ Menunggu pemilik: masalah dari pemakaian nyata; coba di HP/iPad (garis merah di 
 
 ### Live (d55883c)
 - `main` = live = `d55883c`, diuji di situs live: loss2 9/9, loss 5/5, t2, t7 (laptop), t8 (HP), anchor (iPad 11"): lolos. Tidak ada proses latar. Laporan + blok GPT/Gemini dikirim ke pemilik sesudah catatan ini.
+
+## 17. Persiapan compact ke-7 (1 Jan 2027, mulai 16.24 UTC)
+**Posisi: semua yang dikerjakan sesudah pemulihan ke-6 selesai dan live (`d55883c`). Tidak ada kerjaan setengah jalan, tidak ada file tertinggal, tidak ada proses latar. Tidak ada kode app yang diubah sesudah `d55883c`. Pemilik minta tahan; kerjaan baru belum dimulai.**
+
+### Pesan pemilik no. 14 (baris 5205, id `88f91f08-231d-88ef-90ef-dbe2ad0defde`, 2027-01-01T16:23:47.731Z), kutipan persis
+   > Tahan dulu, gw mau compact. Jangan mulai kerjaan baru. Selesaikan perintah yang sedang jalan, lalu simpan semuanya. Push cuma ke branch kerja, jangan ke main. Jangan ubah isi kode app.
+   >
+   > Aturan privasi: repo kinotura publik. Naskah gw (.fdx, PDF), kunci APK, token, dan data pribadi jangan pernah di-commit, catat lokasinya saja. Naskah contoh buatan buat tes boleh. Waktu mengutip pesan gw di PROGRESS.md, ganti data pribadi dan isi cerita gw dengan [disensor].
+   >
+   > 1. AMANKAN DULU: cek git status, git diff, git diff --staged, stash, dan file yang belum di-track di kedua repo. Periksa isi tiap file yang belum di-commit. Kode dan dokumen: commit apa adanya sebagai WIP, lalu push.
+   > 2. Catat intinya ke docs/PROGRESS.md: pesan gw yang belum tercatat (kutip persis), status tiap tugas, posisi terakhir, dan langkah berikutnya persis + perintahnya. Langsung commit + push.
+   > 3. Baru lengkapi sisanya di PROGRESS.md:
+   >    - jawaban gw di dialog pilihan
+   >    - keputusan + alasan
+   >    - file yang diubah dan tes yang wajib diulang
+   >    - hasil tes terakhir + di commit mana
+   >    - error + solusi, cara yang gagal
+   >    - yang belum kebukti dan yang butuh gw
+   >    - apa yang sudah live dan yang belum
+   >    - "EVENT TERAKHIR TERCATAT" (ID + jam + nomor baris .jsonl), ganti penanda yang lama
+   > 4. Cocokkan semua permintaan gw dengan daftar tugas. Yang belum masuk, tambahkan. Salin daftar tugas lengkap ke PROGRESS.md.
+   > 5. Tes yang masih jalan: tunggu kalau sebentar. Kalau lama, catat perintah + lokasi hasilnya. Catat juga proses background yang masih jalan.
+   > 6. Salin skrip, log, dan hasil penting dari folder sementara + rekaman teks sesi ke repo private (tanpa email dan data pribadi).
+   > 7. Commit, push, cocokkan dengan server di kedua repo, lalu baca ulang PROGRESS.md dari server buat mastiin nggak ada yang kurang.
+   >
+   > Baru bilang "aman" kalau semua sudah terbukti. Sebutkan juga apa yang nggak tersimpan. Habis itu berhenti, tunggu gw compact.
+
+Pesan no. 13 (baris 4002) sudah dicatat di poin 16. Di antara keduanya tidak ada pesan pemilik; tiga baris "[Image: original …]" adalah catatan otomatis dari alat.
+
+### Status tugas (ringkas)
+- **Selesai dan live:** 0b (temuan review), 1, 2, 3, 4, 5, 7, 8, 12 (tanpa EN/ID), C, F, G, K, S, V, AB, AC, AD.
+- **Belum, urut:** 6 + jalur outline → Y → 9, R, T, AA, A, B, D, E, L, 11 → 10/H/I/J → U, M, N → O, P → 12b (EN/ID) → 13 → Q.
+- **Ditunda:** W, keadaan tokoh per scene. **Berjalan di pemilik:** 0 (masalah pemakaian nyata), X.
+
+### Langkah berikutnya (persis), sesudah pemilik mengirim prompt pemulihan atau bilang lanjut
+1. `cd /home/user/kinotura && git checkout claude/amazing-lamport-fgjxl8 && git pull && npm ci && npx vitest run && npm run typecheck` (harus 344/344, bersih).
+2. Baca `.jsonl` mulai baris sesudah penanda di bawah; `memory_list`, lalu buka memori blok GPT/Gemini.
+3. Cek jawaban pemilik atas tiga hal yang diminta dicoba dan pertanyaan fitur WriterDuet (bagian "Menunggu pemilik"); masalah waktu menulis selalu didahulukan.
+4. Mulai tugas 6: header/footer di tampilan halaman (termasuk yang dibawa .fdx), structure lines dan strip struktur di atas naskah (Acts, Sequences, Scenes + penggaris halaman), jalur outline. Data sudah ada di `src/model/structure.ts` dan `Script.beats`; jangan sentuh `src/layout`. Lalu tugas Y.
+5. Alat uji: `S=/tmp/claude-0/s/978373085408/scratchpad; $S/serve.sh dist-new 4174`, lalu `cd $S/pw && URL=http://localhost:4174/kinotura/ ONLY=hp|ip11|ip13p|lap node t7.cjs`. Bila `$S` kosong: salin dari making-something `sesi/2027-01-01-kinotura/alat/` (lihat poin 9).
