@@ -34,6 +34,8 @@ const P: Record<string, string> = {
   story: '<path d="M3.5 8h4.5M10.5 8h6M19 8h1.5"/><path d="M3.5 15.5h6.5M12.5 15.5h3.5"/><path d="M9.2 4.5v5M11.2 13v5"/><circle class="dot" cx="19.2" cy="15.5" r="1.5"/>',
   // Three lanes over a page of text.
   lanes: '<path d="M3.5 5h8M14 5h6.5M3.5 9h4.5M10.5 9h10"/><path d="M6 13.5v7M10 14h10.5M10 17.2h10.5M10 20.4h6"/>',
+  // Scenes climbing through time, with one step back.
+  timeline: '<path d="M4 4v16h16.5"/><path d="M7.5 16.5l3.5-4 2.5 2.5 6-8"/><circle class="dot" cx="11" cy="12.5" r="1.3"/><circle class="dot" cx="19.5" cy="7" r="1.3"/>',
   // Beats pinned on a board, one of them being moved.
   beats: '<path d="M3.5 4.5h17"/><rect x="4" y="8" width="6.5" height="4.5" rx="1.3"/><rect x="4" y="15.5" width="6.5" height="4.5" rx="1.3"/><path d="M14.3 9.2l5.6-1.3 1 4.3-5.6 1.3z"/><path d="M13.5 20h6.5"/>',
   // Two people; the first one speaks.

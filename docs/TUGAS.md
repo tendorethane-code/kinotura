@@ -48,7 +48,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | AD | Versi bernama di Riwayat; riwayat satu baris | ✅ |
 | W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
-| Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ⬜ baru, disetujui pemilik 1 Jan 2027 |
+| Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ✅ |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap. Ikut dicek (dari review GPT/Gemini 1 Jan 2027): kolom isian di bawah 16 px saat tulisan aplikasi Kecil bisa memicu zoom otomatis di iPad; Split View/Stage Manager dan rotasi dengan panel terbuka; tinggi kolom (`field-sizing`) dan gambar tertunda (`content-visibility`) di Safari iPad; kelambatan p95/p99, bukan hanya median; HP mode gelap untuk fitur sesudah `738ccd6`; README diperbarui (masih v0.9) | ⬜ |
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
 

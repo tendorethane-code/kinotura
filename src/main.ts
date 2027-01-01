@@ -39,6 +39,7 @@ import { initLibrary } from './library';
 import { initLanes } from './lanes';
 import { structureLines, type StructureLine } from './model/lanes';
 import { buildStoryMap } from './model/structure';
+import { initTimeline } from './timeline';
 import { initNavigator } from './navigator';
 import { initWriting } from './writing';
 import { NOT_TYPED, TypedCount } from './editor/typed';
@@ -334,6 +335,7 @@ const story = initStory($('#story'), {
   jump: (i) => goToParagraph(i),
   say: (m) => say(m),
   showDialog: (d) => showDialog(d),
+  openTimeline: () => timeline.open(),
 });
 
 // ---------- beat board, characters ----------
@@ -357,6 +359,7 @@ const appHost: AppHost = {
 };
 const beats = initBeats({ ...appHost, openStory: () => story.open() });
 const people = initPeople(appHost);
+const timeline = initTimeline({ ...appHost, openStory: () => story.open() });
 const marks = initComments({ ...appHost, pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks'), adopt: (p) => current && (current.script = { ...current.script, ...p }), lineHistory: async () => current && openLineHistory(appHost, await listSnapshots(current.id), fmtTime) });
 
 const compare = initCompare(appHost);
@@ -386,8 +389,8 @@ function toggleLanes(): void {
 const writing = initWriting({ ...appHost, flush: () => void flushSave() });
 
 /** The screens that cover the page, by rail button. */
-function screens(): Partial<Record<RailAction | 'compare' | 'navigator' | 'checkup', { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
-  return { cards, beats, story, people, compare, checkup, navigator: navigator2 };
+function screens(): Partial<Record<RailAction | 'compare' | 'navigator' | 'checkup' | 'timeline', { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
+  return { cards, beats, story, people, compare, checkup, timeline, navigator: navigator2 };
 }
 /** True when one was open. */
 function closeScreens(): boolean {
@@ -2101,6 +2104,11 @@ const ACTIONS: Record<string, () => unknown> = {
     navigator2.open();
   },
   lanes: toggleLanes,
+  timeline: () => {
+    closeScreens();
+    workspace.closeOverlay();
+    timeline.open();
+  },
   checkup: () => {
     closeScreens();
     workspace.closeOverlay();

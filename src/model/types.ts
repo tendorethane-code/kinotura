@@ -221,6 +221,21 @@ export interface Person {
   voice?: string;
 }
 
+/** When a scene happens, where the writer corrected what the heading suggests (src/model/timeline.ts). */
+export interface SceneTime {
+  /** Day of the story within its period, 1 = the first. Scenes after it count on from here. */
+  day?: number;
+  /** Timeline.eras id; '' = outside time (dream, imagination). */
+  era?: string;
+}
+
+/** Chronology of the story. Scenes by heading Paragraph.id. */
+export interface Timeline {
+  /** Periods in the order they happened; absent = only the present. */
+  eras?: { id: string; name: string }[];
+  scenes?: Record<string, SceneTime>;
+}
+
 /** Something planted in one scene that pays off in another. Scenes by heading Paragraph.id. */
 export interface Setup {
   id: string;
@@ -307,6 +322,7 @@ export interface Script {
   /** Beat Board, in story order. */
   beats?: Beat[];
   plots?: Plot[];
+  timeline?: Timeline;
   /** Character notes by name. */
   people?: Record<string, Person>;
   setups?: Setup[];

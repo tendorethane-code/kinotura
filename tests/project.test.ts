@@ -20,6 +20,7 @@ const full: Required<Script> = {
   notes: [{ id: 'private', title: 'Catatan pribadi', text: 'rahasia', kind: 'private' }],
   structure: { parts: [{ id: 'p1', level: 'act', title: 'Act 1', target: 25, color: '#2f8fb5' }] },
   beats: [{ id: 'b1', title: 'Pulang', text: 'Dia pulang', part: 'p1', scenes: ['a1'], pages: 3, plot: 'pl' }],
+  timeline: { eras: [{ id: 'now', name: 'Sekarang' }, { id: 'e2', name: '2030' }], scenes: { a1: { day: 3, era: 'e2' } } },
   plots: [{ id: 'pl', name: 'Cerita utama', color: '#2f8fb5' }],
   people: { RATIH: { color: '#3f6fd8', voice: 'X', role: 'main', traits: ['keras'], want: 'pulang' } },
   setups: [{ id: 's1', title: 'Kunci', setup: 'a1' }],

@@ -4,7 +4,8 @@ import { namesIn } from '../editor/rename';
 import { formatEighths, parseHeading } from '../reports';
 import { openComments } from './marks';
 import type { StoryMap } from './structure';
-import { paragraphText, type Comment, type Paragraph } from './types';
+import { NOW, erasOf, timeScenes } from './timeline';
+import { paragraphText, type Comment, type Paragraph, type Timeline } from './types';
 
 export interface SceneInfo {
   para: number;
@@ -22,6 +23,8 @@ export interface SceneInfo {
   location: string;
   time: string;
   comments: number;
+  /** Day of the story, with its period when that is not the present. */
+  day: string;
 }
 
 export const COLUMNS = [
@@ -34,12 +37,15 @@ export const COLUMNS = [
   { id: 'setting', label: 'INT/EXT' },
   { id: 'location', label: 'Lokasi' },
   { id: 'time', label: 'Waktu' },
+  { id: 'day', label: 'Hari cerita' },
   { id: 'comments', label: 'Komentar' },
 ] as const;
 export type ColumnId = (typeof COLUMNS)[number]['id'];
 export const DEFAULT_COLUMNS: ColumnId[] = ['heading', 'summary', 'page', 'length', 'characters'];
 
-export function sceneTable(ps: Paragraph[], map: StoryMap, comments: Comment[] | undefined): SceneInfo[] {
+export function sceneTable(ps: Paragraph[], map: StoryMap, comments: Comment[] | undefined, timeline?: Timeline): SceneInfo[] {
+  const times = timeScenes(ps, timeline);
+  const eras = new Map(erasOf(timeline, times).map((e) => [e.id, e.name]));
   const ends = [...map.scenes.slice(1).map((s) => s.para), ps.length];
   return map.scenes.map((s, k) => {
     const names = new Set<string>();
@@ -65,6 +71,7 @@ export function sceneTable(ps: Paragraph[], map: StoryMap, comments: Comment[] |
       setting: setting.replace(/\.$/, '').replace(/\./g, ''),
       location,
       time,
+      day: !times[k] || !times[k].era ? 'Di luar waktu' : `${times[k].era === NOW ? '' : `${eras.get(times[k].era)}, `}hari ${times[k].day}`,
       comments: openComments((comments ?? []).filter((c) => ids.has(c.para))),
     };
   });
@@ -92,7 +99,7 @@ export function filterScenes(rows: SceneInfo[], f: SceneFilter): SceneInfo[] {
 }
 
 export const cellText = (r: SceneInfo, c: ColumnId): string =>
-  ({ heading: r.heading.toUpperCase(), summary: r.summary, page: String(r.page), length: formatEighths(r.eighths), act: [r.act, r.seq].filter(Boolean).join(' · '), characters: r.characters.join(', '), setting: r.setting, location: r.location, time: r.time, comments: r.comments ? String(r.comments) : '' })[c];
+  ({ heading: r.heading.toUpperCase(), summary: r.summary, page: String(r.page), length: formatEighths(r.eighths), act: [r.act, r.seq].filter(Boolean).join(' · '), characters: r.characters.join(', '), setting: r.setting, location: r.location, time: r.time, day: r.day, comments: r.comments ? String(r.comments) : '' })[c];
 
 /** A cell a spreadsheet shows as text: quotes doubled, and never read as a formula. */
 export function csvCell(v: string): string {

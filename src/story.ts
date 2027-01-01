@@ -41,6 +41,7 @@ export interface StoryHost {
   jump(para: number): void;
   say(msg: string): void;
   showDialog(d: HTMLDialogElement): void;
+  openTimeline(): void;
 }
 
 /** Usual length per format, only the value the length field starts with. */
@@ -103,11 +104,13 @@ export function initStory(root: HTMLElement, host: StoryHost): { open(): void; c
     render();
   };
 
+  const TABS = '<div class="seg tl-tabs" role="radiogroup" aria-label="Story Map atau kronologi"><button type="button" role="radio" aria-checked="true">Peta</button><button type="button" role="radio" data-do="time" aria-checked="false">Kronologi</button></div>';
+
   // ---------- first use ----------
   const renderStart = (m: StoryMap) => {
     length ||= USUAL[host.format()];
     const acts = host.paragraphs().filter((p) => p.type === 'act').length;
-    body.innerHTML = `
+    body.innerHTML = `${TABS}
       <div class="st-start">
         <h3>Rencanakan bentuk cerita</h3>
         <p class="note">Bagi naskah menjadi Act dan Sequence, lalu lihat panjang yang sudah ditulis dibanding rencananya. Semua bisa diubah kapan saja dan hanya tersimpan di Kinotura, tidak masuk ke file .fdx.</p>
@@ -231,7 +234,7 @@ export function initStory(root: HTMLElement, host: StoryHost): { open(): void; c
     const diff = m.total - m.target * 8;
     const open = m.before.scenes && m.parts.some((p) => p.scene >= 0);
     const top = root.querySelector<HTMLElement>('.cards-scroll')!.scrollTop;
-    body.innerHTML = `
+    body.innerHTML = `${TABS}
       <div class="st-sum">
         <div><strong>${pages(m.total)}</strong><span>Naskah sekarang</span></div>
         <div><strong>${m.target ? `${m.target} hal.` : '–'}</strong><span>${plannedAll ? 'Target' : 'Target sementara'}</span></div>
@@ -355,6 +358,10 @@ export function initStory(root: HTMLElement, host: StoryHost): { open(): void; c
     const btn = t.closest<HTMLElement>('button');
     if (!btn || !view) return;
     pending.flush();
+    if (btn.dataset.do === 'time') {
+      close();
+      return host.openTimeline();
+    }
     const s = host.structure();
     const id = btn.closest<HTMLElement>('[data-id]')?.dataset.id ?? '';
     if (btn.dataset.by) {

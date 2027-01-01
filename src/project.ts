@@ -38,6 +38,7 @@ const FIELDS: Record<keyof Script, Kind> = {
   structure: 'object',
   beats: 'array',
   plots: 'array',
+  timeline: 'object',
   people: 'object',
   setups: 'array',
   comments: 'array',
@@ -122,6 +123,13 @@ function readScript(v: unknown): Script {
     const days = isObject(w.days) ? Object.fromEntries(Object.entries(w.days).filter(([k, d]) => /^\d{4}-\d\d-\d\d$/.test(k) && isObject(d) && num(d.w) && num(d.m))) : {};
     const g = w.goal;
     out.writing = { days, ...(isObject(g) && (g.unit === 'words' || g.unit === 'minutes') && num(g.amount) && g.amount ? { goal: { unit: g.unit, amount: g.amount } } : {}) };
+  }
+  if (out.timeline) {
+    const { eras, scenes } = out.timeline as Record<string, unknown>;
+    out.timeline = {
+      ...(Array.isArray(eras) ? { eras: eras.filter((e) => isObject(e) && typeof e.id === 'string' && typeof e.name === 'string') } : {}),
+      ...(isObject(scenes) ? { scenes: Object.fromEntries(Object.entries(scenes).filter(([, x]) => isObject(x)).map(([k, x]) => { const s = x as Record<string, unknown>; return [k, { ...(Number.isInteger(s.day) ? { day: s.day } : {}), ...(typeof s.era === 'string' ? { era: s.era } : {}) }]; })) } : {}),
+    };
   }
   const seen = new Map<string, Paragraph[]>();
   out.paragraphs = v.paragraphs.map((p) => readParagraph(p, seen)).filter((p) => p !== null);

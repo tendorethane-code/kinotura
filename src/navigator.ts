@@ -19,7 +19,7 @@ function readCols(): ColumnId[] {
   }
 }
 /** Widths on a wide screen; the two that are written in take the room that is left. */
-const WIDTH: Record<ColumnId, string> = { heading: 'minmax(210px, 2fr)', summary: 'minmax(190px, 2.4fr)', page: '64px', length: '76px', act: 'minmax(96px, .8fr)', characters: 'minmax(130px, 1.3fr)', setting: '74px', location: 'minmax(120px, 1.1fr)', time: '90px', comments: '84px' };
+const WIDTH: Record<ColumnId, string> = { heading: 'minmax(210px, 2fr)', summary: 'minmax(190px, 2.4fr)', page: '64px', length: '76px', act: 'minmax(96px, .8fr)', characters: 'minmax(130px, 1.3fr)', setting: '74px', location: 'minmax(120px, 1.1fr)', time: '90px', day: '110px', comments: '84px' };
 
 export function initNavigator(host: AppHost & { saveCsv(text: string): Promise<void> }): Screen {
   let cols = readCols();
@@ -40,7 +40,7 @@ export function initNavigator(host: AppHost & { saveCsv(text: string): Promise<v
     const draw = () => {
       const l = host.layout();
       if (!l) return;
-      rows = sceneTable(host.paragraphs(), buildStoryMap(host.script()?.structure, host.paragraphs(), l, host.print()), host.script()?.comments);
+      rows = sceneTable(host.paragraphs(), buildStoryMap(host.script()?.structure, host.paragraphs(), l, host.print()), host.script()?.comments, host.script()?.timeline);
       const shown = filterScenes(rows, f);
       const on = Object.entries(f).some(([k, v]) => k !== 'q' && v);
       const chip = (k: keyof SceneFilter, label: string) => `<button type="button" class="pill${f[k] ? ' on' : ''}" data-pick="${k}">${esc(f[k] || label)}${icon('down')}</button>`;

@@ -17,6 +17,7 @@ export const TIPS: Tip[] = [
   { screen: 'beats', title: 'Beat Board', text: 'Seret beat lewat pegangan di pojoknya ke Act mana pun. Tombol ⋯ menjadikannya scene baru di naskah.' },
   { screen: 'story', title: 'Story Map', text: 'Act dan Sequence menempel di scene tempat ia dimulai. Geser jari di peta untuk melihat scene-nya, lalu bandingkan target dengan panjang yang sebenarnya.' },
   { title: 'Garis struktur', text: 'Act, Sequence, beat, dan scene di atas naskah, lengkap dengan nomor halaman. Nyalakan dari menu atau panel Scenes, lalu ketuk satu bagian untuk membukanya. Di HP dan tablet, geser ke samping.' },
+  { screen: 'timeline', title: 'Kronologi', text: 'Hari dihitung sendiri dari PAGI, SIANG, MALAM, dan kata seperti FLASHBACK atau 3 HARI KEMUDIAN. Ketuk satu scene untuk membetulkan harinya, scene sesudahnya ikut menyesuaikan.' },
   { screen: 'people', title: 'Tokoh', text: 'Ketuk satu tokoh untuk catatan, warna dialog, dan suaranya. Lama tampil adalah perkiraan: satu halaman kira-kira satu menit.' },
   { screen: 'navigator', title: 'Tabel scene', text: 'Heading dan ringkasan bisa diubah langsung di tabel. Unduh CSV berisi persis yang sedang tampil.' },
   { screen: 'compare', title: 'Bandingkan versi', text: 'Hijau ditambah, merah dihapus, kuning diubah, biru dipindah. Tiap perubahan bisa dikembalikan satu per satu.' },
