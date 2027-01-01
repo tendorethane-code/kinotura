@@ -47,6 +47,8 @@ export interface TitlePage {
   lines?: TitleLine[];
   /** True once edited in Kinotura: the .fdx TitlePage is regenerated from `fields` on save. */
   edited?: boolean;
+  /** Draft/date above the contact instead of on the same lines. */
+  stacked?: boolean;
 }
 
 export interface PrintSettings {

@@ -58,11 +58,11 @@
           </div>
         </section>
         <section class="pane scenes" id="scenes" data-pane="scenes" aria-label="Scenes" hidden>
-          <div class="pane-head scenes-head">Scenes <span id="page-count"></span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
+          <div class="pane-head scenes-head">Scenes <span id="page-count"></span><button type="button" class="ib" data-action="navigator" aria-label="Tabel scene" title="Tabel scene: filter, sunting, CSV"><i data-ic="table"></i></button><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
           <ol id="scene-list"></ol>
         </section>
         <section class="pane" data-pane="marks" aria-label="Komentar dan penanda" hidden>
-          <div class="pane-head"><span>Komentar &amp; penanda</span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
+          <div class="pane-head"><span>Komentar</span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
           <div class="mk-body"></div>
         </section>
       </aside>
@@ -126,6 +126,14 @@
       <div class="cards-head">
         <h2>Tokoh &amp; tempo</h2>
         <button type="button" class="cards-close ib" aria-label="Tutup Tokoh"><i data-ic="close"></i></button>
+      </div>
+      <div class="cards-scroll"><div class="story-body"></div></div>
+    </section>
+
+    <section id="navigator" class="cards story" aria-label="Tabel scene" hidden>
+      <div class="cards-head">
+        <h2>Tabel scene</h2>
+        <button type="button" class="cards-close ib" aria-label="Tutup tabel scene"><i data-ic="close"></i></button>
       </div>
       <div class="cards-scroll"><div class="story-body"></div></div>
     </section>
@@ -195,6 +203,7 @@
         </div>
         <div class="menu-rows">
           <button data-action="settings"><i data-ic="settings"></i><span><b>Pengaturan</b><small>Tampilan, kertas, nomor halaman dan scene</small></span></button>
+          <button data-action="navigator"><i data-ic="table"></i><span><b>Tabel scene</b><small>Filter, sunting heading dan ringkasan, unduh CSV</small></span></button>
           <button data-action="writing"><i data-ic="timer"></i><span><b>Target &amp; sprint</b><small>Target harian, statistik, menulis berwaktu</small></span></button>
           <button data-action="rename"><i data-ic="character"></i><span><b>Ganti nama tokoh</b><small>Sekaligus di seluruh naskah</small></span></button>
           <button data-action="keys"><i data-ic="keyboard"></i><span><b>Pintasan keyboard</b><small>Ctrl atau ⌘ + /</small></span></button>
@@ -387,6 +396,14 @@
           <label class="check"><input type="checkbox" id="pref-suggest" /> <span>Saran otomatis <small>Menyarankan nama tokoh, lokasi, waktu, dan transisi saat mengetik.</small></span></label>
           <label class="check"><input type="checkbox" id="pref-detect" /> <span>Deteksi otomatis <small>Mengenali elemen dari ketikanmu: INT./EXT. menjadi scene heading, NAMA: menjadi tokoh, tanda kurung menjadi parenthetical.</small></span></label>
           <label class="check"><input type="checkbox" id="pref-typewriter" /> <span>Mode mesin tik <small>Baris yang sedang ditulis selalu berada di tengah layar.</small></span></label>
+          <label>Ukuran tulisan aplikasi
+            <select id="pref-ui">
+              <option value="0.92" data-short="Kecil" data-hint="Muat lebih banyak di layar. Ukuran naskah tidak berubah.">Kecil</option>
+              <option value="1" data-short="Normal" data-hint="Untuk panel, menu, dan dialog. Ukuran naskah diatur sendiri lewat tombol zoom.">Normal</option>
+              <option value="1.14" data-short="Besar" data-hint="Lebih nyaman dibaca. Ukuran naskah tidak berubah.">Besar</option>
+              <option value="1.28" data-short="Terbesar" data-hint="Untuk mata yang cepat lelah. Ukuran naskah tidak berubah.">Terbesar</option>
+            </select>
+          </label>
           <label>Letak toolbar elemen
             <select id="pref-tbpos">
               <option value="auto" data-short="Otomatis" data-hint="Laptop di atas, HP dan iPad di bawah.">Otomatis (laptop: atas, HP/iPad: bawah)</option>

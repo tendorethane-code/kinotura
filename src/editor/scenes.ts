@@ -46,6 +46,17 @@ export function moveScene(state: EditorState, from: number, to: number): Transac
   return tr.scrollIntoView();
 }
 
+/** Other words for the heading with this paragraph id. Null when nothing changes. */
+export function setHeading(state: EditorState, id: string, text: string): Transaction | null {
+  let tr: Transaction | null = null;
+  state.doc.forEach((node, pos) => {
+    if (tr || node.attrs.id !== id || node.textContent === text) return;
+    const marks = node.firstChild?.marks ?? [];
+    tr = text ? state.tr.replaceWith(pos + 1, pos + 1 + node.content.size, schema.text(text, marks)) : state.tr.delete(pos + 1, pos + 1 + node.content.size);
+  });
+  return tr;
+}
+
 /** Set (or clear) the card of the scene whose heading has this paragraph id. */
 export function setSceneCard(state: EditorState, id: string, card: SceneCard): Transaction | null {
   let tr: Transaction | null = null;

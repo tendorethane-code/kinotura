@@ -35,13 +35,13 @@
 #beats .cards-scroll { overflow: auto; }
 #beats .story-body { max-width: none; min-height: 100%; width: max-content; min-width: 100%; }
 /* The board may be wider than the screen; what is not the board stays in view. */
-.beat-look, #beats .st-foot, #beats .st-start { position: sticky; left: 0; width: calc(100vw - var(--rail-w, 0px) - 34px); }
+.beat-look, #beats .st-foot, #beats .st-start { position: sticky; left: 0; width: calc((100vw - var(--rail-w, 0px) - 34px) / var(--uz, 1)); }
 #beats .st-start { max-width: 760px; }
 .beat-look { display: flex; flex-wrap: wrap; gap: 8px; }
 .beat-look .seg { width: 190px; }
 #beats .st-foot { justify-content: flex-start; }
 .beat-board.board { display: grid; grid-template-columns: repeat(var(--n), minmax(264px, 340px)); gap: 14px; align-items: start; }
-.beat-board.list { display: flex; flex-direction: column; gap: 20px; width: calc(100vw - var(--rail-w, 0px) - 34px); max-width: 760px; }
+.beat-board.list { display: flex; flex-direction: column; gap: 20px; width: calc((100vw - var(--rail-w, 0px) - 34px) / var(--uz, 1)); max-width: 760px; }
 .beat-col { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .beat-board.board .beat-col { padding: 0 8px 10px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
 .beat-col-head { position: sticky; top: -16px; z-index: 2; display: flex; flex-direction: column; gap: 1px; padding: 10px 6px 8px; border-top: 4px solid var(--c); background: color-mix(in srgb, var(--ink) 4%, var(--bg)); }
@@ -85,7 +85,7 @@
 .drop-line { height: 4px; border-radius: 2px; background: var(--accent); flex: none; }
 body.drag-on { user-select: none; -webkit-user-select: none; cursor: grabbing; }
 @media (max-width: 640px) {
-  .beat-look, #beats .st-foot, #beats .st-start, .beat-board.list { width: calc(100vw - 20px); }
+  .beat-look, #beats .st-foot, #beats .st-start, .beat-board.list { width: calc((100vw - 20px) / var(--uz, 1)); }
   .beat-look .seg { flex: 1; width: auto; }
   .beat-board.board { grid-template-columns: repeat(var(--n), minmax(264px, 78vw)); }
   .beat-col-head { top: -10px; }
@@ -339,3 +339,54 @@ body.tb-top.paper-shown .mark-pop { bottom: calc(var(--kb) + env(safe-area-inset
 .sheet button.wide .ic { width: 18px; height: 18px; }
 .pp-tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 640px) { .pp-tiles.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- scene table ---------- */
+#navigator .story-body { max-width: 1400px; gap: 10px; container: nav / inline-size; }
+.nv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nv-q { flex: 1 1 220px; min-width: 0; max-width: 380px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 400 16px var(--ui); }
+.nv-tools .pill.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--paper)); font-weight: 650; }
+.nv-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.nv-foot > span { margin-right: auto; }
+.nv-foot .pill:disabled { opacity: .5; }
+.nv-list { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.nv-row { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 0 10px; padding: 5px 10px 5px 8px; border-left: 4px solid var(--card, transparent); font-size: 13.5px; content-visibility: auto; contain-intrinsic-size: auto 46px; }
+.nv-row + .nv-row { border-top: 1px solid var(--line); }
+.nv-row:first-child { border-radius: 12px 12px 0 0; }
+.nv-head { position: sticky; top: -16px; z-index: 2; content-visibility: visible; background: color-mix(in srgb, var(--ink) 5%, var(--paper)); color: var(--muted); font-size: 12px; font-weight: 600; }
+.nv-row .num { border: 0; width: 100%; height: 30px; }
+.nv-row .num:hover { background: var(--accent-grad); color: var(--accent-ink); }
+.nv-c { min-width: 0; overflow-wrap: anywhere; }
+.nv-in { display: block; width: 100%; min-width: 0; padding: 6px 7px; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--ink); font: 400 13.5px/1.4 var(--ui); resize: none; overflow: hidden; field-sizing: content; }
+input.nv-in { field-sizing: fixed; }
+.nv-in:hover { border-color: var(--line); }
+.nv-in:focus { outline: none; border-color: var(--accent); background: var(--bg); }
+.nv-h { font: 700 13px/1.4 var(--mono); text-transform: uppercase; text-overflow: ellipsis; }
+.nv-none { padding: 18px; text-align: center; }
+/* By the room the table has, not the screen: with larger app text a tablet gets the card form too. */
+@container nav (max-width: 800px) {
+  .nv-head { display: none; }
+  .nv-row { grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 2px 8px; padding: 8px 10px 10px 6px; contain-intrinsic-size: auto 130px; }
+  .nv-row .num { grid-row: 1 / span 9; }
+  .nv-c { grid-column: 2; }
+  .nv-c:not(:has(.nv-in))::before { content: attr(data-l) ': '; color: var(--muted); font-size: 12.5px; }
+  .nv-c.none { display: none; }
+  .nv-c:not(:has(.nv-in)) { padding-left: 8px; }
+  .nv-in { font-size: 16px; }
+  .nv-h { font-size: 15px; }
+}
+.scenes-head .ib { margin-left: auto; }
+.scenes-head .ib + .pane-x { margin-left: 0; }
+
+/* ---------- size of the app's own text (Pengaturan) ---------- */
+.ui-zoomed :is(.sheet-body, .panel > .pane, .cards-head, .cards-scroll > *, .mark-pop, .export-pop, .toast, .update-bar, .findbar, .readbar) { zoom: var(--uz); }
+.ui-zoomed .panel > .pane { width: calc(var(--panel-w) / var(--uz)); }
+@media (max-width: 640px) { .ui-zoomed body.drawer-open.panel-open .panel > .pane { width: 100%; } }
+.ui-zoomed .sheet-body { max-height: none; overflow: visible; }
+.ui-zoomed .rail button { font-size: calc(10.5px * min(var(--uz), 1.1)); }
+.ui-zoomed .toolbar button span { font-size: calc(11.5px * min(var(--uz), 1.14)); }
+/* Hidden radio inputs are placed inside the scrolling body, not the dialog: the dialog itself could be scrolled into
+   empty space otherwise (found in Pengaturan with all sections open). */
+.sheet-body { position: relative; }
+/* Larger text may take two lines instead of being cut off. */
+.ui-zoomed :is(.rail button span, .seg button) { white-space: normal; text-align: center; }
+.ui-zoomed #report-summary strong { font-size: 15px; }

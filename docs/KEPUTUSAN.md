@@ -79,6 +79,10 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 71 | Kolaborasi realtime **ditunda**; gantinya bergantian kirim `.kinotura` + komentar + bandingkan versi. Sync Google Drive (keputusan 32) tetap dikerjakan | Pemilik setuju 1 Jan 2027 |
 | 72 | Kronologi cerita **masuk** daftar; peta lokasi digabung ke breakdown; keadaan tokoh per scene **ditunda** | Pemilik setuju 1 Jan 2027 |
 | 73 | Riwayat commit lama **tidak ditulis ulang** | Pemilik setuju 1 Jan 2027: hanya nama, bukan isi cerita |
+| 74 | Komentar/penanda lewat tombol di grup mengambang, bukan toolbar; iPad mendatar tetap satu baris toolbar | Default Claude 1 Jan 2027, menjaga keputusan 51 |
+| 75 | Folder di Naskah saya = proyek, satu tingkat; menghapus folder tidak menghapus naskah | Default Claude 1 Jan 2027 |
+| 76 | Statistik menulis per naskah; teks tempelan tidak dihitung, menghapus tidak mengurangi | Default Claude 1 Jan 2027 |
+| 77 | Draf/tanggal sebaris dengan kontak di PDF (bawaan menyala, mengganti bentuk bertumpuk di keputusan 41); .fdx tetap bertumpuk | Permintaan pemilik (tugas K); bentuk .fdx UNVERIFIED |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

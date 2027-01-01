@@ -17,7 +17,7 @@ export interface WorkspaceHost {
   script(): Script | undefined;
   title(): string;
   setNotes(notes: NoteDoc[]): void;
-  setTitleFields(fields: TitleFields): void;
+  setTitleFields(fields: TitleFields, stacked: boolean): void;
   rail(action: RailAction): void;
   /** Close the scene cards (they cover the page) when another panel is chosen; true if they were open. */
   closeCards(): boolean;
@@ -255,8 +255,10 @@ export function initWorkspace(host: WorkspaceHost) {
       }
       return f;
     };
+    let stacked = !!s?.titlePage?.stacked;
+    const store = (f: TitleFields) => pending.schedule('title', () => host.setTitleFields(f, stacked));
     const draw = (f: TitleFields) => {
-      const lines = titleLinesFromFields(f, paperOf(s?.print).lines);
+      const lines = titleLinesFromFields(f, paperOf(s?.print).lines, !stacked);
       preview.replaceChildren(
         ...lines.map((l) => {
           const d = document.createElement('div');
@@ -303,7 +305,7 @@ export function initWorkspace(host: WorkspaceHost) {
         input.addEventListener('input', () => {
           const f = read();
           draw(f);
-          pending.schedule('title', () => host.setTitleFields(f));
+          store(f);
         });
         label.append(sel, input);
         form.appendChild(label);
@@ -318,11 +320,22 @@ export function initWorkspace(host: WorkspaceHost) {
       input.addEventListener('input', () => {
         const f = read();
         draw(f);
-        pending.schedule('title', () => host.setTitleFields(f));
+        store(f);
       });
       label.appendChild(input);
       form.appendChild(label);
     }
+    const row = document.createElement('label');
+    row.className = 'switch';
+    row.innerHTML = '<input type="checkbox" name="row" /> <span>Draf/tanggal sebaris dengan kontak</span>';
+    const box2 = row.querySelector('input')!;
+    box2.checked = !stacked;
+    box2.addEventListener('change', () => {
+      stacked = !box2.checked;
+      draw(read());
+      store(read());
+    });
+    form.appendChild(row);
     draw({ ...fields, credit: fields.credit ?? 'Written by' });
     const box = document.createElement('div');
     box.className = 'tp-box';

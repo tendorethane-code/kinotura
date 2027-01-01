@@ -17,10 +17,12 @@ export interface EditorPrefs {
   zoom: number | null;
   /** Element bar: 'auto' = top on a laptop (wide screen + mouse), bottom on touch screens. */
   toolbarPos: 'auto' | 'top' | 'bottom';
+  /** Size of panels, menus and dialogs (not of the script), 1 = normal. */
+  uiSize: number;
 }
 
 const KEY = 'kinotura:prefs';
-const DEFAULTS: EditorPrefs = { typewriter: false, theme: 'system', suggestions: true, autodetect: true, view: 'auto', zoom: null, toolbarPos: 'auto' };
+const DEFAULTS: EditorPrefs = { typewriter: false, theme: 'system', suggestions: true, autodetect: true, view: 'auto', zoom: null, toolbarPos: 'auto', uiSize: 1 };
 
 let current: EditorPrefs = load();
 
@@ -64,6 +66,9 @@ export function applyToolbarPos(): void {
 export function applyTheme(): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
+  const z = [0.92, 1, 1.14, 1.28].includes(current.uiSize) ? current.uiSize : 1;
+  root.style.setProperty('--uz', String(z));
+  root.classList.toggle('ui-zoomed', z !== 1);
   if (current.theme === 'system') delete root.dataset.theme;
   else root.dataset.theme = current.theme;
 }

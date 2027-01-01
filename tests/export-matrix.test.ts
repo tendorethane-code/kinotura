@@ -215,6 +215,18 @@ describe('title page bottom blocks', () => {
     expect(filled.filter((l) => l.align === 'right').map((l) => l.text)).toEqual(['Draf 1', '13 Januari']);
   });
 
+  it('side by side: both blocks end on the last lines, each at its own margin; stacked when they do not fit', async () => {
+    const { titleLines, titleLinesFromFields } = await import('../src/model/titlepage');
+    const f = { title: 'JUDUL', draftDate: 'Draf 1\n13 Januari', contact: 'Rumah Contoh\n© 2027\nnama@contoh.id' };
+    const lines = titleLines({ fields: f, edited: true });
+    expect(lines).toHaveLength(54);
+    expect(lines.slice(-3).map((l) => l.text)).toEqual(['Rumah Contoh', '© 2027'.padEnd(59) + 'Draf 1', 'nama@contoh.id'.padEnd(55) + '13 Januari']);
+    expect(titleLines({ fields: f, edited: true, stacked: true })).toEqual(titleLinesFromFields(f));
+    const long = { ...f, contact: 'x'.repeat(60) };
+    expect(titleLines({ fields: long, edited: true })).toEqual(titleLinesFromFields(long));
+    expect(titleLines({ fields: { title: 'A', contact: 'K' }, edited: true })).toEqual(titleLinesFromFields({ title: 'A', contact: 'K' }));
+  });
+
   it('in the PDF: draft ends at the right margin, contact starts at the left margin, title is centred', async () => {
     const { titleLinesFromFields } = await import('../src/model/titlepage');
     const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');

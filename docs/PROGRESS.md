@@ -485,3 +485,16 @@ Sesudahnya ada giliran "Tool loaded." (otomatis, sama seperti pemulihan sebelumn
 - Cacat yang ditemukan skrip lama: fokus keyboard hilang sesudah daftar naskah digambar ulang. Diperbaiki. `e2e.cjs` disesuaikan dengan menu ⋯ baru.
 - Kecepatan mengetik sama dengan versi lama (28,0–28,7 ms berpasangan). Uji: 278 tes, `t5.cjs` di HP, iPad 11" tegak, laptop.
 
+### Tugas 5 (sisa), G, K: tabel scene, ukuran tulisan app, rapikan dialog, halaman judul
+- Tabel scene (`src/navigator.ts`, `src/model/navigator.ts`; dari panel Scenes dan menu ⋯): cari, filter (tokoh, INT/EXT, waktu, Act), pilih kolom, sunting heading dan ringkasan langsung (Enter turun baris, bisa Urungkan), CSV sesuai yang tampil (aman dari rumus spreadsheet).
+- Ukuran tulisan aplikasi: Kecil/Normal/Besar/Terbesar di Pengaturan (`prefs.uiSize`, CSS `zoom` lewat `--uz`). Ukuran naskah tidak ikut.
+- Halaman judul: draf/tanggal sebaris dengan kontak, bawaan menyala, bisa dimatikan (`TitlePage.stacked`). Hanya PDF dan pratinjau; `.fdx` tetap dua blok karena bentuk sebaris di Final Draft belum terbukti. Tidak muat 65 huruf → otomatis ditumpuk.
+- Semua dialog dipotret dan diperiksa otomatis (`dlg.cjs`) di 4 perangkat × 2 ukuran. Ditemukan: Pengaturan punya dua area gulir di laptop/iPad (bisa tergulir ke ruang kosong); diperbaiki dengan `.sheet-body { position: relative }`.
+- Setelan bawaan lama sudah diputuskan pemilik 8 Des; fitur baru: sorot mati, target mati, draf sebaris menyala.
+- Uji: 283 tes, `t6.cjs`, `dlg.cjs`, lalu regresi e2e, loss, t2, t4, storye2e, tb: lolos.
+
+### Posisi dan langkah berikutnya
+Selesai dan live: 1–5, 7, 8, C, F, G, K. Berikutnya urut: 12 (cek konsistensi, kamus nama, tips, aksesibilitas, EN/ID) → V (riset WriterDuet) → 6 + jalur outline, Y → 9, R, S, T, A, B, D, E, L, 11 → 10/H/I/J → U, M, N → O, P → 13 → Q.
+Perintah uji: `$S/serve.sh dist-new 4175`, lalu di `$S/pw`: `URL=http://localhost:4175/kinotura/ node t1..t6.cjs` (`ONLY=hp|ip11|ip13p|lap` untuk t4–t6), `dlg.cjs`, `tb.cjs`, `e2e.cjs ../fx/mid.fdx`, `loss.cjs`, `key2.cjs` (kecepatan, berpasangan dengan build lama).
+Belum terbukti: semua di perangkat asli; suara per tokoh (Chromium di sini tanpa suara); regresi WriterDuet 446/538 (file perlu diunggah ulang; `src/layout` tidak berubah, hasil layout 3 naskah identik).
+

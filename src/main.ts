@@ -36,6 +36,7 @@ import type { AppHost } from './sheet';
 import { initComments } from './comments';
 import { initCompare } from './compare';
 import { initLibrary } from './library';
+import { initNavigator } from './navigator';
 import { initWriting } from './writing';
 import { countWords, logWriting } from './model/writing';
 import { plain, speechColors } from './model/marks';
@@ -205,6 +206,10 @@ for (const [id, fn] of [['#zoom-in', () => zoom.step(1)], ['#zoom-out', () => zo
 document.querySelectorAll<HTMLInputElement>('input[name="pref-theme"]').forEach((r) =>
   r.addEventListener('change', () => setPrefs({ theme: r.value as 'system' | 'light' | 'dark' })),
 );
+$('#pref-ui').addEventListener('change', (e) => {
+  setPrefs({ uiSize: Number((e.target as HTMLSelectElement).value) });
+  applyToolbarGroup();
+});
 // Header/footer: insert a field where the cursor was in the last focused box.
 let lastHF: HTMLInputElement = $<HTMLInputElement>('#set-header');
 for (const id of ['#set-header', '#set-footer']) $<HTMLInputElement>(id).addEventListener('focus', (e) => (lastHF = e.target as HTMLInputElement));
@@ -226,11 +231,12 @@ const workspace = initWorkspace({
     current.script = { ...currentScript(), notes };
     scheduleSave();
   },
-  setTitleFields(fields) {
+  setTitleFields(fields, stacked) {
     if (!current) return;
     const s = currentScript();
-    if (JSON.stringify(s.titlePage?.fields ?? {}) === JSON.stringify(fields) && s.titlePage?.edited) return;
-    current.script = { ...s, titlePage: { ...s.titlePage, fields, edited: true } };
+    if (JSON.stringify(s.titlePage?.fields ?? {}) === JSON.stringify(fields) && s.titlePage?.edited && !!s.titlePage.stacked === stacked) return;
+    const { stacked: _old, ...tp } = s.titlePage ?? {};
+    current.script = { ...s, titlePage: { ...tp, fields, edited: true, ...(stacked ? { stacked } : {}) } };
     scheduleSave();
   },
   rail(action) {
@@ -336,11 +342,18 @@ const people = initPeople(appHost);
 const marks = initComments({ ...appHost, pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks') });
 
 const compare = initCompare(appHost);
+const navigator2 = initNavigator({
+  ...appHost,
+  async saveCsv(text) {
+    // BOM so Excel reads UTF-8 correctly.
+    await saveText(`\uFEFF${text}`, `${safeFileName(current?.title ?? '')} - scene.csv`, 'text/csv');
+  },
+});
 const writing = initWriting({ ...appHost, flush: () => void flushSave() });
 
 /** The screens that cover the page, by rail button. */
-function screens(): Partial<Record<RailAction | 'compare', { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
-  return { cards, beats, story, people, compare };
+function screens(): Partial<Record<RailAction | 'compare' | 'navigator', { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
+  return { cards, beats, story, people, compare, navigator: navigator2 };
 }
 /** True when one was open. */
 function closeScreens(): boolean {
@@ -1332,6 +1345,7 @@ function actionSettings(): void {
   $<HTMLInputElement>('#pref-typewriter').checked = pr.typewriter;
   document.querySelectorAll<HTMLInputElement>('input[name="pref-theme"]').forEach((r) => (r.checked = r.value === pr.theme));
   $<HTMLSelectElement>('#pref-tbpos').value = pr.toolbarPos ?? 'auto';
+  $<HTMLSelectElement>('#pref-ui').value = String(pr.uiSize ?? 1);
   syncSegments();
   showDialog(dlgSettings);
 }
@@ -1912,6 +1926,11 @@ const ACTIONS: Record<string, () => unknown> = {
   revision: actionRevision,
   rename: () => renameDialog(appHost),
   writing: () => writing.open(),
+  navigator: () => {
+    closeScreens();
+    workspace.closeOverlay();
+    navigator2.open();
+  },
   dual: () => {
     if (!view) return;
     const was = !!view.state.selection.$from.parent.attrs.dualGroup;
