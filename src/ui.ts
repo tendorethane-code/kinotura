@@ -29,3 +29,49 @@ export function autosize(...list: HTMLTextAreaElement[]): void {
   const heights = list.map((t) => t.scrollHeight + 2);
   list.forEach((t, k) => (t.style.height = `${heights[k]}px`));
 }
+
+// ---------- positions inside zoomed panels (Pengaturan, Ukuran tulisan aplikasi) ----------
+
+/** CSS zoom of an element with everything around it. */
+export function zoomOf(el: Element): number {
+  let z = 1;
+  for (let e: Element | null = el; e; e = e.parentElement) z *= parseFloat(getComputedStyle(e).getPropertyValue('zoom')) || 1;
+  return z;
+}
+
+let unscaled: boolean | undefined;
+/** Safari before 26.4 (WebKit 162325730) leaves CSS zoom out of getBoundingClientRect, while the pointer's place has it. */
+function rectsUnscaled(): boolean {
+  if (unscaled === undefined) {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;zoom:2;visibility:hidden';
+    document.body.appendChild(box);
+    unscaled = box.getBoundingClientRect().width < 15;
+    box.remove();
+  }
+  return unscaled;
+}
+
+/** Where an element is on the screen, in the same units as a pointer's clientX and clientY. */
+export function viewRect(el: Element): DOMRect {
+  const r = el.getBoundingClientRect();
+  const z = rectsUnscaled() ? zoomOf(el) : 1;
+  return z === 1 ? r : new DOMRect(r.x * z, r.y * z, r.width * z, r.height * z);
+}
+
+/** A copy of `el` to drag along, of the same size on the screen, in a box that is not zoomed itself. */
+export function ghostOf(el: HTMLElement, cls: string): HTMLElement {
+  const r = viewRect(el);
+  const z = zoomOf(el);
+  const ghost = document.createElement('div');
+  ghost.className = cls;
+  ghost.style.cssText = `width:${r.width}px;height:${r.height}px;left:${r.left}px;top:${r.top}px`;
+  const copy = el.cloneNode(true) as HTMLElement;
+  copy.style.setProperty('zoom', String(z));
+  copy.style.width = `${r.width / z}px`;
+  copy.style.height = `${r.height / z}px`;
+  copy.style.margin = '0';
+  copy.style.contentVisibility = 'visible';
+  ghost.appendChild(copy);
+  return ghost;
+}

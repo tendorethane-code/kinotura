@@ -83,6 +83,10 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 75 | Folder di Naskah saya = proyek, satu tingkat; menghapus folder tidak menghapus naskah | Default Claude 1 Jan 2027 |
 | 76 | Statistik menulis per naskah; teks tempelan tidak dihitung, menghapus tidak mengurangi | Default Claude 1 Jan 2027 |
 | 77 | Draf/tanggal sebaris dengan kontak di PDF (bawaan menyala, mengganti bentuk bertumpuk di keputusan 41); .fdx tetap bertumpuk | Permintaan pemilik (tugas K); bentuk .fdx UNVERIFIED |
+| 78 | Komentar yang letak katanya tidak pasti **bilang tidak pasti**, tidak pernah menebak | Review GPT; default Claude 1 Jan 2027 |
+| 79 | Naskah yang sama di dua tab: tab lain melanjutkan dari simpanan terbaru; diketik bersamaan → versi lain masuk Riwayat | Default Claude 1 Jan 2027 |
+| 80 | Membuka `.kinotura` naskah yang sudah ada: bisa mengambil **komentarnya saja**; teks naskah tidak pernah digabung otomatis | Review GPT/Gemini; default Claude 1 Jan 2027 |
+| 81 | Kata yang dihitung sebagai tulisan dinilai per suntingan (ketik/dikte ya; tempel, Urungkan, ganti nama tidak) | Mengganti batas 60 kata per simpanan di keputusan 76 |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

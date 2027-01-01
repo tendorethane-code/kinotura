@@ -27,7 +27,7 @@ import {
 } from './model/structure';
 import type { FormatId, Paragraph, PrintSettings, StoryStructure } from './model/types';
 import { PendingWrites } from './pending';
-import { esc, hex, pages, pct, stepper } from './ui';
+import { esc, hex, pages, pct, stepper, viewRect } from './ui';
 
 export interface StoryHost {
   view(): EditorView | undefined;
@@ -287,7 +287,7 @@ export function initStory(root: HTMLElement, host: StoryHost): { open(): void; c
   const sceneAtX = (x: number): number => {
     const track = body.querySelector<HTMLElement>('.scenes-row');
     if (!map?.scenes.length || !track) return -1;
-    const r = track.getBoundingClientRect();
+    const r = viewRect(track);
     const e = ((x - r.left) / r.width) * Math.max(map.target, map.total / 8, 1) * 8;
     let k = 0;
     while (k + 1 < map.scenes.length && map.scenes[k + 1].start <= e) k++;

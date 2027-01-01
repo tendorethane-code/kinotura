@@ -22,6 +22,7 @@ const full: Required<Script> = {
   beats: [{ id: 'b1', title: 'Pulang', text: 'Dia pulang', part: 'p1', scenes: ['a1'], pages: 3 }],
   people: { RATIH: { color: '#3f6fd8', voice: 'X', role: 'main', traits: ['keras'], want: 'pulang' } },
   setups: [{ id: 's1', title: 'Kunci', setup: 'a1' }],
+  gone: { lama: 2 },
   comments: [{ id: 'c1', para: 'a2', quote: 'Ya', text: 'kurang', role: 'producer', at: 5, replies: [{ id: 'r1', text: 'siap', at: 6 }] }],
   bookmarks: [{ id: 'm1', para: 'a1', label: 'cek' }],
   highlight: true,

@@ -549,15 +549,18 @@ Belum terbukti: semua di perangkat asli; suara per tokoh (Chromium di sini tanpa
 | Z1 | GPT: simpanan naskah yang ditinggalkan tidak ditunggu sebelum memperbarui app; kegagalannya tertutup keberhasilan naskah lain | **BENAR**, terulang di versi live (`loss2.cjs`: 4 gagal). Lebih parah dari yang GPT tulis: naskah yang gagal disimpan hilang dari memori | ✅ `src/saves.ts` (`SaveQueue`), semua penulisan naskah lewat sini |
 | Z1b | Temuan Claude sendiri: naskah yang sama terbuka di dua tab saling menimpa | **BENAR**, terulang di live: tulisan satu tab hilang total | ✅ tiap simpanan diumumkan (`BroadcastChannel`); tab lain melanjutkan dari versi itu; bila diketik bersamaan, versi lain masuk Riwayat |
 | Z1c | Gemini: baca ulang lalu tulis cap cadangan dalam dua transaksi | **BENAR** | ✅ `changeScript()` satu transaksi |
-| Z2 | Jangkar komentar: kata yang sama dua kali, split, merge, tempel | menunggu | ⬜ |
-| Z3 | Id paragraf ganda di `.kinotura` memindahkan komentar | menunggu | ⬜ |
-| Z4 | Batas 60 kata per simpanan: mengetik cepat dan dikte dibuang, tempelan pendek dihitung | menunggu | ⬜ |
-| Z5 | Pasangan diff untuk dialog pendek | menunggu | ⬜ |
-| Z6 | Gabung komentar dari `.kinotura` | menunggu | ⬜ |
-| Z7 | `getBoundingClientRect` + `zoom` di Safari sebelum 26.4 | menunggu | ⬜ |
-| Z8 | Impor pustaka: sebut naskah mana yang diganti (jam perangkat bisa beda) | menunggu | ⬜ |
+| Z2 | Jangkar komentar: kata yang sama dua kali, split, merge, tempel | **BENAR** (GPT dan Gemini). Undo sesudah impor: bukan masalah, impor selalu membuka editor baru (GPT benar, Gemini tidak) | ✅ `src/model/anchor.ts`: dicari lewat kata + 24 huruf di kiri-kanannya, mengikuti suntingan; ragu = bilang ragu. Ditemukan sendiri: salinan yang ditempel DI ATAS aslinya mencuri id (komentar, beat), diperbaiki di `uniqueIdsPlugin` |
+| Z3 | Id paragraf ganda di `.kinotura` memindahkan komentar | **BENAR** | ✅ komentar pindah ke paragraf yang memuat katanya, selain itu tanpa tempat; tautan beat dan setup yang ragu dilepas |
+| Z4 | Batas 60 kata per simpanan: mengetik cepat dan dikte dibuang, tempelan pendek dihitung | **BENAR** | ✅ dinilai per suntingan (`src/editor/typed.ts`); 85 kata tanpa jeda = 85, tempelan berapa pun = 0. Batas: papan klip Gboard yang dikirim seperti ketikan tetap terhitung bila ≤60 kata (UNVERIFIED) |
+| Z5 | Pasangan diff untuk dialog pendek | **BENAR** sebagian. Rumusnya sudah Dice, bukan `/min` (dugaan Gemini salah). Ambang huruf 0,55 usul Gemini ikut memasangkan "Not now"/"Not yet" yang GPT larang, jadi tidak dipakai | ✅ kata kecil berbobot rendah, bentuk kata dihitung mirip, pembicara dan ucapan yang sama menentukan untuk baris ≤4 kata, pasangan terbaik secara keseluruhan |
+| Z6 | Gabung komentar dari `.kinotura` | usul keduanya dipakai | ✅ `src/model/merge.ts`: penghitung per komentar (bukan jam), nisan untuk yang dihapus, balasan disatukan, konflik = dua-duanya disimpan. Pilihan baru "Ambil komentarnya saja". Memulihkan versi lama tidak membuang komentar baru |
+| Z7 | `getBoundingClientRect` + `zoom` di Safari sebelum 26.4 | **BENAR** (GPT; dibaca di webkit.org/blog/17862, 162325730). Usul Gemini membuang `zoom` sama sekali: tidak perlu | ✅ `viewRect()`/`ghostOf()` di `src/ui.ts`; bayangan kartu juga salah ukuran di Chromium bila tulisan diperbesar (bug lama) dan melenceng 8 px karena dimiringkan. Diuji dengan tiruan Safari lama; iPad asli UNVERIFIED |
+| Z8 | Impor pustaka: sebut naskah mana yang diganti; jam sama belum tentu isi sama | **BENAR** | ✅ nama yang diganti disebut; isi dibandingkan bila jamnya sama |
+| Z9 | 1.100 sorotan hanya di layar? | keduanya: jangan dulu | tidak diubah. Diukur: +6 ms per ketikan, hanya ±1,6 ms dari JavaScript, sisanya browser |
 | – | Contoh .fdx FD13 (ScriptNote, baris dua sisi, dan lain-lain) | tidak ada yang punya; masuk daftar isi file uji tugas N | 🔒 |
 | – | Gemini: identitas halaman `{dasar, akhiran}` sebelum 12A/12B | diterima sebagai rancangan tugas 9 dan A | catatan |
 
 Aturan baru: jangan memanggil `putScript` langsung; pakai `saves.put()` atau `changeRecord()`, dan baca lewat `readScript()`/`readScripts()`.
 Uji Z1: 288 tes, `loss2.cjs` 7/7 (versi live gagal 6), `loss` 5/5, e2e 43/43, t1, t2, t4 (iPad 11"), t5 (HP, laptop), `upg.cjs` dari versi live: lolos.
+Uji Z2–Z8: 323 tes (jangkar 2.000 suntingan acak, gabung komentar 600 riwayat acak, hitung kata 1.000 suntingan acak), `anchor.cjs` 14/14 di HP, iPad 11", iPad 13" tegak, laptop; `zoomdrag.cjs`, `typedpaste.cjs`, e2e 43, loss 5, loss2 7, t2–t5: lolos. Kecepatan mengetik sama dengan versi live (28,7–29,4 ms berpasangan). `src/layout`, `src/fdx`, `src/pdf` tidak berubah.
+Cara gagal: `history({newGroupDelay: 0})` tetap menggabungkan langkah dalam milidetik yang sama (pakai -1); menaruh jangkar lewat kesamaan objek komentar putus sesudah simpan (pakai tempatnya, bukan objeknya).

@@ -29,13 +29,6 @@ export function inOrder<T extends { para: string; at?: number }>(items: T[], ps:
     .sort((a, b) => (a.para < 0 ? 1e9 : a.para) - (b.para < 0 ? 1e9 : b.para) || (a.item.at ?? 0) - (b.item.at ?? 0));
 }
 
-/** Where the words a comment is about stand in the paragraph now; null = changed since, or about the whole paragraph. */
-export function quoteRange(text: string, quote: string | undefined): [number, number] | null {
-  if (!quote) return null;
-  const i = text.indexOf(quote);
-  return i < 0 ? null : [i, i + quote.length];
-}
-
 /** The colour of each speech (cue, parenthetical, dialogue), by paragraph index. Two speakers: the first with a colour. */
 export function speechColors(ps: { type: string; text: string }[], people: Record<string, Person> | undefined): Map<number, string> {
   const out = new Map<number, string>();

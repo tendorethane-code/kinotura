@@ -2,8 +2,9 @@
 // cannot hold (notes, Story Map, beats, comments, schedule, who got which PDF). JSON, so it can be read without the
 // app. Also holds a whole library ("Cadangkan semua").
 
+import { locate } from './model/anchor';
 import { BASE } from './model/elements';
-import { newId, type Paragraph, type Run, type Script } from './model/types';
+import { newId, paragraphText, type Paragraph, type Run, type Script } from './model/types';
 import type { StoredScript } from './storage/db';
 
 /** Raised when an older Kinotura could not read the file correctly. */
@@ -39,6 +40,7 @@ const FIELDS: Record<keyof Script, Kind> = {
   people: 'object',
   setups: 'array',
   comments: 'array',
+  gone: 'object',
   bookmarks: 'array',
   highlight: 'boolean',
   writing: 'object',
@@ -51,15 +53,38 @@ const MUST: Record<string, string[]> = { notes: ['title', 'text'], beats: ['titl
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const fits = (v: unknown, k: Kind) => (k === 'array' ? Array.isArray(v) : k === 'object' ? isObject(v) : typeof v === k);
 
-function readParagraph(v: unknown, seen: Set<string>): Paragraph | null {
+function readParagraph(v: unknown, seen: Map<string, Paragraph[]>): Paragraph | null {
   if (!isObject(v) || !Array.isArray(v.runs)) return null;
   const runs = v.runs.filter((r): r is Record<string, unknown> => isObject(r) && typeof r.text === 'string') as unknown as Run[];
   const known = typeof v.type === 'string' && Object.hasOwn(BASE, v.type);
-  let id = typeof v.id === 'string' && v.id ? v.id : newId();
-  if (seen.has(id)) id = newId();
-  seen.add(id);
-  return { ...(v as unknown as Paragraph), id, type: known ? (v.type as Paragraph['type']) : 'general', runs };
+  const was = typeof v.id === 'string' && v.id ? v.id : newId();
+  const twins = seen.get(was) ?? [];
+  const p = { ...(v as unknown as Paragraph), id: twins.length ? newId() : was, type: known ? (v.type as Paragraph['type']) : 'general', runs };
+  seen.set(was, [...twins, p]);
+  return p;
 }
+
+/**
+ * Two paragraphs had the same id: whatever pointed at it may mean either of them. A comment goes to the one that has
+ * its words; any other link is taken off. Having no place is better than quietly standing at the wrong one.
+ */
+function clearTwins(s: Script, seen: Map<string, Paragraph[]>): void {
+  const twins = new Map([...seen].filter(([, list]) => list.length > 1));
+  if (!twins.size) return;
+  const keep = (id: string | undefined) => (id !== undefined && twins.has(id) ? undefined : id);
+  s.comments = s.comments?.map((c) => {
+    const list = twins.get(c.para);
+    if (!list) return c;
+    const fit = c.quote ? list.filter((p) => typeof locate(paragraphText(p), c.span, c.quote) !== 'string') : [];
+    return { ...c, para: fit.length === 1 ? fit[0].id : '' };
+  });
+  s.bookmarks = s.bookmarks?.map((b) => ({ ...b, para: keep(b.para) ?? '' }));
+  s.beats = s.beats?.map((b) => (b.scenes ? { ...b, scenes: b.scenes.filter((id) => !twins.has(id)) } : b));
+  s.setups = s.setups?.map(({ setup, payoff, ...x }) => ({ ...x, ...(keep(setup) ? { setup } : {}), ...(keep(payoff) ? { payoff } : {}) }));
+}
+
+const isSpan = (x: unknown) => isObject(x) && typeof x.from === 'number' && ['text', 'before', 'after'].every((k) => typeof x[k] === 'string');
+const without = (o: Record<string, unknown>, key: string) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
 
 function readScript(v: unknown): Script {
   if (!isObject(v) || !Array.isArray(v.paragraphs)) throw new ProjectError('File ini rusak atau tidak lengkap: isi naskahnya tidak ditemukan.');
@@ -73,7 +98,10 @@ function readScript(v: unknown): Script {
     if (Array.isArray(parts)) out.structure = { parts: parts.filter((x) => isObject(x) && typeof x.id === 'string' && typeof x.title === 'string' && (x.level === 'act' || x.level === 'seq')) };
     else delete out.structure;
   }
-  if (out.comments) out.comments = (out.comments as Record<string, unknown>[]).map((c) => ({ ...c, at: typeof c.at === 'number' ? c.at : 0, ...(c.replies === undefined ? {} : { replies: (Array.isArray(c.replies) ? c.replies : []).filter((r) => isObject(r) && typeof r.id === 'string' && typeof r.text === 'string') }) }));
+  if (out.comments) out.comments = (out.comments as Record<string, unknown>[]).map((c) => ({ ...(isSpan(c.span) ? c : without(c, 'span')), at: typeof c.at === 'number' ? c.at : 0, ...(c.replies === undefined ? {} : { replies: (Array.isArray(c.replies) ? c.replies : []).filter((r) => isObject(r) && typeof r.id === 'string' && typeof r.text === 'string') }) }));
+  const count = (x: unknown) => typeof x === 'number' && Number.isInteger(x) && x >= 0;
+  for (const c of (out.comments ?? []) as Record<string, unknown>[]) for (const k of ['rev', 'textRev', 'doneRev']) if (!count(c[k])) delete c[k];
+  if (out.gone) out.gone = Object.fromEntries(Object.entries(out.gone as object).filter(([, n]) => count(n)));
   if (out.people) out.people = Object.fromEntries(Object.entries(out.people as object).filter(([, x]) => isObject(x)));
   // Lists inside those records too: a screen calls includes() or join() on them.
   for (const [rec, key] of [...((out.beats ?? []) as Record<string, unknown>[]).map((b) => [b, 'scenes'] as const), ...Object.values((out.people ?? {}) as Record<string, Record<string, unknown>>).map((x) => [x, 'traits'] as const)])
@@ -85,10 +113,12 @@ function readScript(v: unknown): Script {
     const g = w.goal;
     out.writing = { days, ...(isObject(g) && (g.unit === 'words' || g.unit === 'minutes') && num(g.amount) && g.amount ? { goal: { unit: g.unit, amount: g.amount } } : {}) };
   }
-  const seen = new Set<string>();
+  const seen = new Map<string, Paragraph[]>();
   out.paragraphs = v.paragraphs.map((p) => readParagraph(p, seen)).filter((p) => p !== null);
   out.title = typeof v.title === 'string' ? v.title : '';
-  return out as unknown as Script;
+  const script = out as unknown as Script;
+  clearTwins(script, seen);
+  return script;
 }
 
 export const looksLikeProject = (name: string, text: string): boolean => /\.kinotura(\.json|\.txt)?$/i.test(name) || /^\s*\{\s*"kinotura"\s*:/.test(text);
@@ -120,10 +150,14 @@ export function parseProject(text: string): StoredScript[] {
   return recs;
 }
 
+/** The same text for the same content, whatever the order of its fields. */
+const sorted = (v: unknown): string => JSON.stringify(v, (_k, x: unknown) => (isObject(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
+
 /** How a script from a file relates to the one with the same id on this device. */
-export function compareWithLocal(file: StoredScript, local: StoredScript | undefined): 'new' | 'same' | 'file-newer' | 'local-newer' {
+export function compareWithLocal(file: StoredScript, local: StoredScript | undefined): 'new' | 'same' | 'differs' | 'file-newer' | 'local-newer' {
   if (!local) return 'new';
-  if (file.updatedAt === local.updatedAt) return 'same';
+  // Equal times alone do not make them equal: look at what is in them.
+  if (file.updatedAt === local.updatedAt) return sorted(file.script) === sorted(local.script) ? 'same' : 'differs';
   return file.updatedAt > local.updatedAt ? 'file-newer' : 'local-newer';
 }
 

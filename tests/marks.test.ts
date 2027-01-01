@@ -7,7 +7,7 @@ import { docToParagraphs, scriptToDoc } from '../src/editor/schema';
 import { serializeFdx } from '../src/fdx/fdx';
 import { serializeFountain } from '../src/fountain/fountain';
 import { paginate } from '../src/layout/paginate';
-import { inOrder, orNone, plain, quoteRange, speechColors, toggleBookmark } from '../src/model/marks';
+import { inOrder, orNone, plain, speechColors, toggleBookmark } from '../src/model/marks';
 import { makeParagraph, type ElementType, type Paragraph } from '../src/model/types';
 import { layoutToPdf } from '../src/pdf/export';
 import { parseProject } from '../src/project';
@@ -35,12 +35,6 @@ describe('comments, bookmarks, character colours', () => {
   it('lists in script order, those without a paragraph last', () => {
     const c = [{ para: 'd3', at: 1 }, { para: 'gone', at: 0 }, { para: 'a', at: 9 }, { para: 'a', at: 2 }];
     expect(inOrder(c, ps).map((x) => [x.item.para, x.para, x.item.at])).toEqual([['a', 1, 2], ['a', 1, 9], ['d3', 9, 1], ['gone', -1, 0]]);
-  });
-
-  it('finds the quoted words, or nothing once they changed', () => {
-    expect(quoteRange('Halo semua.', 'semua')).toEqual([5, 10]);
-    expect(quoteRange('Halo.', 'semua')).toBeNull();
-    expect(quoteRange('Halo.', undefined)).toBeNull();
   });
 
   it('a bookmark goes on and off; an empty list is no list', () => {

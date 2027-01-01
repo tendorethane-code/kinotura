@@ -1,7 +1,7 @@
 // How the writing goes: words and minutes per day, and the goal for a day. Kept with the script, so it travels in the
 // .kinotura file; nothing of it reaches .fdx or the PDF.
 
-import { paragraphText, type Paragraph, type WritingLog } from './types';
+import type { WritingLog } from './types';
 
 /** Local calendar day, YYYY-MM-DD. */
 export const dayKey = (t: number): string => {
@@ -9,17 +9,11 @@ export const dayKey = (t: number): string => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-export const countWords = (ps: Paragraph[]): number => ps.reduce((n, p) => n + (paragraphText(p).match(/\S+/g)?.length ?? 0), 0);
-
-/** More new words than this between two saves (less than a second of typing) came from a paste or an import. */
-export const TYPED_AT_ONCE = 60;
-
 /**
- * Add what happened since the last save. `words` = written (cutting does not take away from the day's work, and a
- * pasted page is not counted as written); `minutes` = minutes in which something was typed.
+ * Add what happened since the last save. `words` = written (src/editor/typed.ts: cutting does not take away from the
+ * day's work, and a paste is not counted); `newMinute` = the first change to the text, of any kind, in this minute.
  */
-export function logWriting(log: WritingLog | undefined, at: number, change: number, newMinute: boolean): WritingLog | undefined {
-  const words = change > 0 && change <= TYPED_AT_ONCE ? change : 0;
+export function logWriting(log: WritingLog | undefined, at: number, words: number, newMinute: boolean): WritingLog | undefined {
   if (!words && !newMinute) return log;
   const k = dayKey(at);
   const days = { ...log?.days };

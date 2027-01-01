@@ -5,13 +5,12 @@ import type { WritingLog } from '../src/model/types';
 const at = (d: number, h = 12) => new Date(2027, 0, d, h).getTime();
 
 describe('writing log', () => {
-  it('counts typed words and minutes; cutting takes nothing away, a pasted page is not writing', () => {
+  it('adds words and minutes to the day', () => {
     let l: WritingLog | undefined;
     l = logWriting(l, at(1), 5, true);
-    l = logWriting(l, at(1), -200, false);
-    l = logWriting(l, at(1), 900, false);
-    l = logWriting(l, at(1), 7, true);
-    expect(l).toEqual({ days: { '2027-01-01': { w: 12, m: 2 } } });
+    l = logWriting(l, at(1), 0, false);
+    l = logWriting(l, at(1), 85, true); // a fast stretch without a pause
+    expect(l).toEqual({ days: { '2027-01-01': { w: 90, m: 2 } } });
     expect(logWriting(undefined, at(1), 0, false)).toBeUndefined();
   });
   it('a day ends at local midnight, and the goal is kept', () => {

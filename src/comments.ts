@@ -2,12 +2,14 @@
 // in the project (.kinotura), never in .fdx or the PDF.
 
 import { confirmDialog, promptDialog } from './ask';
-import { MARK_EVENT, setMarks } from './editor/marks';
+import { MARK_EVENT, movedMarks, setMarks } from './editor/marks';
 import { cursorParagraph } from './editor/view';
 import { icon } from './icons';
+import { locate, spanOf, type Span } from './model/anchor';
+import { buried, changed } from './model/merge';
 import { ROLES, inOrder, openComments, orNone, roleOf, toggleBookmark } from './model/marks';
 import type { Layout } from './layout/paginate';
-import { newId, paragraphText, type Bookmark, type Comment } from './model/types';
+import { newId, paragraphText, type Bookmark, type Comment, type Script } from './model/types';
 import type { AppHost } from './sheet';
 import { autosize, esc } from './ui';
 
@@ -28,7 +30,7 @@ function me(): Me {
 const when = (t: number) => (t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 const byline = (c: { author?: string; role?: string }) => [c.author, roleOf(c.role).label].filter(Boolean).join(' · ');
 
-export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, number>; openPanel(): void }) {
+export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, number>; openPanel(): void; adopt(p: Partial<Script>): void }) {
   const pane = document.querySelector<HTMLElement>('.pane[data-pane="marks"]')!;
   const box = pane.querySelector<HTMLElement>('.mk-body')!;
   const badge = document.querySelector<HTMLElement>('.rail [data-pane="marks"] .rail-n')!;
@@ -49,11 +51,40 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
     update();
   };
 
+  /** Place of each comment and bookmark as the editor last got it; it follows the words from there. */
+  const tracked = new Map<string, { para: string; span?: Span }>();
+
+  /** Write down where the words of each comment and bookmark went through the edits since the last time. */
+  function settle(): void {
+    const view = host.view();
+    if (!view || (!comments().length && !bookmarks().length)) return;
+    const at = movedMarks(view.state);
+    if (!at.size) return;
+    let changed = false;
+    const on = <T extends Comment | Bookmark>(x: T): T => {
+      const m = at.get(x.id);
+      const t = tracked.get(x.id);
+      const span = (x as Comment).span;
+      // Only what the editor is following: not one that came from elsewhere since (a merged file, a restored version).
+      if (!m || !t || t.para !== x.para || t.span !== span || (m.para === x.para && (!m.span || JSON.stringify(m.span) === JSON.stringify(span)))) return x;
+      changed = true;
+      tracked.set(x.id, { para: m.para, span: m.span ?? span });
+      return { ...x, ...m };
+    };
+    const c = comments().map(on);
+    const b = bookmarks().map(on);
+    if (changed) host.adopt({ comments: orNone(c), bookmarks: orNone(b) });
+  }
+
   /** The editor's margin and highlights. Cheap to call: nothing happens for a script without any. */
   function syncEditor(): void {
     const view = host.view();
     const s = host.script();
-    if (view && s) setMarks(view, { comments: comments(), bookmarks: bookmarks(), people: s.highlight && Object.values(s.people ?? {}).some((p) => p.color) ? s.people : undefined, current });
+    if (!view || !s) return;
+    const taken = setMarks(view, { comments: comments(), bookmarks: bookmarks(), people: s.highlight && Object.values(s.people ?? {}).some((p) => p.color) ? s.people : undefined, current });
+    if (!taken) return;
+    tracked.clear();
+    for (const x of [...comments(), ...bookmarks()]) tracked.set(x.id, { para: x.para, span: (x as Comment).span });
   }
 
   // ---------- the panel ----------
@@ -67,7 +98,8 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
   const commentCard = (c: Comment, para: number, ps: ReturnType<AppHost['paragraphs']>, pages: Map<number, number>): string => {
     const text = para < 0 ? '' : paragraphText(ps[para]);
     const about = c.quote || text;
-    const gone = para < 0 ? 'Teksnya sudah dihapus' : c.quote && !text.includes(c.quote) ? 'Teksnya sudah berubah' : '';
+    const found = para < 0 || !c.quote ? null : locate(text, c.span, c.quote);
+    const gone = !c.para ? 'Letaknya tidak bisa dipastikan' : para < 0 ? 'Teksnya sudah dihapus' : found === 'unsure' ? 'Kata-katanya ada di beberapa tempat' : found === 'gone' || (found && text.slice(...found) !== c.quote) ? 'Teksnya sudah berubah' : '';
     const place = para < 0 ? '' : [sceneOf(para, ps), pages.get(para) ? `hal. ${pages.get(para)}` : ''].filter(Boolean).join(' · ');
     return `<li class="cm${c.done ? ' done' : ''}${c.id === current ? ' now' : ''}" data-id="${esc(c.id)}" style="--c:${roleOf(c.role).color}">
       <button type="button" class="cm-main" data-do="jump">
@@ -125,6 +157,7 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
   }
 
   function update(): void {
+    settle();
     syncEditor();
     render();
   }
@@ -161,7 +194,7 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
         if (c) void write({ edit: c });
         return;
       case 'done':
-        return store(comments().map((x) => (x.id === id ? { ...x, done: !x.done || undefined } : x)));
+        return store(comments().map((x) => (x.id === id ? changed(x, { done: !x.done }) : x)));
       case 'label': {
         const name = await promptDialog({ title: 'Nama penanda', value: m?.label ?? '', placeholder: 'Misalnya: dialog belum pas', ok: 'Simpan' });
         if (name !== null) storeMarks(bookmarks().map((x) => (x.id === id ? { ...x, label: name.trim().slice(0, 80) || undefined } : x)));
@@ -169,20 +202,27 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
       }
       case 'remove':
         if (m) return storeMarks(bookmarks().filter((x) => x.id !== id));
-        if (c && (await confirmDialog({ title: 'Hapus komentar?', message: `${c.replies?.length ? 'Balasannya ikut dihapus. ' : ''}Naskah tidak berubah.`, ok: 'Hapus', danger: true }))) store(comments().filter((x) => x.id !== id));
+        if (c && (await confirmDialog({ title: 'Hapus komentar?', message: `${c.replies?.length ? 'Balasannya ikut dihapus. ' : ''}Naskah tidak berubah.`, ok: 'Hapus', danger: true }))) {
+          const now = comments().find((x) => x.id === id) ?? c;
+          host.patch({ comments: orNone(comments().filter((x) => x.id !== id)), gone: buried(host.script()?.gone, now) });
+          update();
+        }
     }
   });
 
   // ---------- writing one ----------
   /** The line at the cursor and the selected words in it (a selection over several lines counts for its first line). */
-  const target = (): { para: string; quote?: string; text: string } | null => {
+  const target = (): { para: string; quote?: string; span?: Span; text: string } | null => {
     const view = host.view();
     if (!view) return null;
     const { $from, from, to } = view.state.selection;
     const node = $from.node(1) ?? view.state.doc.firstChild;
     if (!node?.attrs.id) return null;
-    const quote = to > from ? view.state.doc.textBetween(from, Math.min(to, $from.end(1))).trim() : '';
-    return { para: node.attrs.id as string, ...(quote ? { quote } : {}), text: node.textContent };
+    const text = node.textContent;
+    const raw = to > from ? text.slice($from.parentOffset, Math.min(text.length, $from.parentOffset + to - from)) : '';
+    const quote = raw.trim();
+    const at = $from.parentOffset + raw.length - raw.trimStart().length;
+    return { para: node.attrs.id as string, ...(quote ? { quote, span: spanOf(text, at, at + quote.length) } : {}), text };
   };
 
   async function write(o: { reply?: Comment; edit?: Comment } = {}): Promise<void> {
@@ -241,10 +281,10 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
       if (!t) return text.focus();
       const by = { ...(name?.value.trim() ? { author: name.value.trim() } : {}), role: who.role };
       if (!o.edit) localStorage.setItem(ME_KEY, JSON.stringify({ name: name?.value.trim() ?? '', role: who.role }));
-      if (o.edit) store(comments().map((c) => (c.id === o.edit!.id ? { ...c, text: t } : c)));
-      else if (o.reply) store(comments().map((c) => (c.id === o.reply!.id ? { ...c, done: undefined, replies: [...(c.replies ?? []), { id: newId(), text: t, at: Date.now(), ...by }] } : c)));
+      if (o.edit) store(comments().map((c) => (c.id === o.edit!.id && c.text !== t ? changed(c, { text: t }) : c)));
+      else if (o.reply) store(comments().map((c) => (c.id === o.reply!.id ? changed(c, { reply: { id: newId(), text: t, at: Date.now(), ...by } }) : c)));
       else {
-        const c: Comment = { id: newId(), para: at!.para, ...(at!.quote ? { quote: at!.quote } : {}), text: t, at: Date.now(), ...by };
+        const c: Comment = { id: newId(), para: at!.para, ...(at!.quote ? { quote: at!.quote, span: at!.span } : {}), text: t, at: Date.now(), ...by };
         current = c.id;
         tab = 'comments';
         store([...comments(), c]);
@@ -312,6 +352,7 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
 
   return {
     render,
+    settle,
     /** After a new layout or another script: the marks in the editor and the list. */
     update,
     /** Another script was opened. */

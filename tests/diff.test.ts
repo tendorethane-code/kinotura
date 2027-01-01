@@ -2,7 +2,7 @@ import { EditorState } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 import { docToParagraphs, scriptToDoc } from '../src/editor/schema';
 import { insertOld, removeAdded, restoreText } from '../src/editor/restore';
-import { diffScripts, diffWords, matchLists, summarize } from '../src/model/diff';
+import { diffScripts, diffWords, likeness, matchLists, summarize } from '../src/model/diff';
 import { makeParagraph, paragraphText, type ElementType, type Paragraph } from '../src/model/types';
 
 const P = (t: ElementType, s: string): Paragraph => makeParagraph(t, s);
@@ -79,6 +79,55 @@ describe('comparing two versions', () => {
     expect(performance.now() - t).toBeLessThan(1500);
     const m = matchLists(['a', 'b', 'c'], ['c', 'a', 'b']);
     expect(m).toEqual([[0, 1], [1, 2]]);
+  });
+});
+
+describe('a line rewritten, or another line', () => {
+  const talk = (...l: [string, string][]) => l.flatMap(([who, t]) => [P('character', who), P('dialogue', t)]);
+  const mods = (a: Paragraph[], b: Paragraph[]) => check(a, b).filter((x) => x.k === 'mod').map((x) => `${paragraphText(a[x.a!])} > ${paragraphText(b[x.b!])}`);
+
+  it('likeness: small words say little, word forms count as one', () => {
+    expect(likeness('I know.', 'I lied.')).toBeLessThan(0.4);
+    expect(likeness('Not now', 'Not yet')).toBeLessThan(0.4);
+    expect(likeness('No', 'No way')).toBeLessThan(0.6);
+    expect(likeness('Wait.', 'Waiting...')).toBeGreaterThan(0.6);
+    expect(likeness('Tunggu!', 'Tunggulah!')).toBeGreaterThan(0.6);
+    expect(likeness('He opens the door.', 'She opens the gate.')).toBeGreaterThan(0.35);
+    expect(likeness('', 'x')).toBe(0);
+  });
+
+  it('a short line in the same speech was rewritten; the same words elsewhere are another line', () => {
+    expect(mods(talk(['RATIH', 'Not now.']), talk(['RATIH', 'Not yet.']))).toEqual(['Not now. > Not yet.']);
+    expect(mods(talk(['RATIH', 'Aku tahu.'], ['BUDI', 'Baik sekali.']), talk(['RATIH', 'Aku pergi.'], ['BUDI', 'Baik sekali.']))).toEqual(['Aku tahu. > Aku pergi.']);
+    // Ratih's line went out, Budi got one: nobody rewrote anything.
+    const a = [P('action', 'Hujan turun di luar jendela.'), ...talk(['RATIH', 'Not now.'])];
+    const b = [P('action', 'Hujan turun di luar jendela.'), ...talk(['BUDI', 'Not yet.'])];
+    expect(mods(a, b).filter((m) => /Not/.test(m))).toEqual([]);
+  });
+
+  it('two words do not become a long line because of "he"', () => {
+    expect(mods([P('action', 'He runs.')], [P('action', 'He walks across the room and locks the door.')])).toEqual([]);
+  });
+
+  it('of two candidates the better one, also when it comes second', () => {
+    const a = [P('action', 'Ratih membuka pintu kayu yang berat itu perlahan.')];
+    const b = [P('action', 'Budi membuka jendela kayu yang besar itu keras.'), P('action', 'Ratih membuka pintu kayu yang berat itu pelan.')];
+    expect(mods(a, b)).toEqual([`${paragraphText(a[0])} > ${paragraphText(b[1])}`]);
+  });
+
+  it('the same short line twice, one taken out: the other is untouched', () => {
+    const a = talk(['RATIH', 'Ya.'], ['BUDI', 'Ya.'], ['RATIH', 'Ya.']);
+    const b = talk(['RATIH', 'Ya.'], ['RATIH', 'Ya.']);
+    const c = check(a, b);
+    expect(c.filter((x) => x.k === 'same')).toHaveLength(4);
+    expect(c.filter((x) => x.k !== 'same').every((x) => x.k === 'del')).toBe(true);
+  });
+
+  it('a stretch of thousands written anew does not hang', () => {
+    const w = (n: number, s: string) => Array.from({ length: n }, (_, i) => P('action', `${s}${i} ${s}${i * 7} sama persis di sini ${s}${i * 3}`));
+    const t = performance.now();
+    check(w(1500, 'a'), w(1500, 'b'));
+    expect(performance.now() - t).toBeLessThan(1500);
   });
 });
 

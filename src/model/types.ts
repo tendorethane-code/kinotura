@@ -1,5 +1,6 @@
 // Semantic model of a script. The app owns this model; .fdx is an import/export contract.
 
+import type { Span } from './anchor';
 import type { ElementSpec } from './elements';
 
 export type ElementType =
@@ -227,14 +228,20 @@ export interface Comment {
   id: string;
   /** Paragraph.id it is about. */
   para: string;
-  /** The words it is about, as they were; highlighted while they are still there. */
+  /** The words it is about, as they were when it was written. */
   quote?: string;
+  /** Where those words stand now (src/model/anchor.ts); follows every edit. */
+  span?: Span;
   text: string;
   author?: string;
   /** Role of the author (src/model/marks.ts): gives the colour. */
   role?: string;
   at: number;
   done?: boolean;
+  /** Number of changes, and the one in which the words and the done mark last changed (src/model/merge.ts). */
+  rev?: number;
+  textRev?: number;
+  doneRev?: number;
   replies?: { id: string; text: string; author?: string; role?: string; at: number }[];
   /** From the imported .fdx: its ScriptNote XML, kept and written back unless the comment changed. */
   fdx?: string;
@@ -275,6 +282,8 @@ export interface Script {
   people?: Record<string, Person>;
   setups?: Setup[];
   comments?: Comment[];
+  /** Deleted comments by id (src/model/merge.ts), so an older copy of the script does not bring them back. */
+  gone?: Record<string, number>;
   bookmarks?: Bookmark[];
   writing?: WritingLog;
   /** Show the speeches of characters with a colour highlighted. */

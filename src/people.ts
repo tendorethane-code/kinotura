@@ -11,7 +11,8 @@ import { pickScenes } from './scenepick';
 import { makeSheet, type AppHost, type Screen } from './sheet';
 import { CARD_COLORS } from './cards';
 import { availableVoices, speechSupported } from './editor/tableread';
-import { autosize, esc, hex, pages, pct, swatches } from './ui';
+import { NOT_TYPED } from './editor/typed';
+import { autosize, esc, hex, pages, pct, swatches, viewRect } from './ui';
 
 type Tab = 'people' | 'tempo' | 'setups';
 const ROLES = [
@@ -86,7 +87,7 @@ export async function renameDialog(host: AppHost, preset = ''): Promise<string |
       const o = { mentions: q<HTMLInputElement>('[name="mentions"]').checked, headings: q<HTMLInputElement>('[name="headings"]').checked };
       const tr = renameCharacter(view.state, from, to.value, o);
       if (!tr) return;
-      view.dispatch(tr);
+      view.dispatch(tr.setMeta(NOT_TYPED, true));
       // The notes go along. The old entry stays: Undo brings the old name back, and then its notes are still there.
       const people = host.script()?.people;
       if (people?.[from] && !people[key]) host.patch({ people: { ...people, [key]: people[from] } });
@@ -416,7 +417,7 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
     const at = (e: PointerEvent) => {
       const plot = (e.target as HTMLElement).closest?.<HTMLElement>('[data-bars]');
       if (!plot || !map) return;
-      const r = plot.getBoundingClientRect();
+      const r = viewRect(plot);
       const x = Math.min(0.9999, Math.max(0, (e.clientX - r.left) / r.width)) * map.total;
       let k = 0;
       map.scenes.forEach((sc, i) => sc.start <= x && (k = i));

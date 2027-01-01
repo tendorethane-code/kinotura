@@ -7,6 +7,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | # | Tugas | Status |
 | --- | --- | --- |
 | 0 | Masalah dari pemakaian nyata pemilik (selalu duluan) | 🔒 belum ada laporan baru |
+| 0b | Temuan review GPT dan Gemini (pesan no. 13): simpanan, jangkar komentar, id ganda, hitungan kata, bandingkan versi, gabung komentar, seret kartu di Safari lama | ✅ (rincian `PROGRESS.md` poin 16) |
 | 1 | Alat menulis di tengah (THE END) | ✅ |
 | 2 | File proyek .kinotura + pengingat cadangan | ✅ |
 | 3 | Ganti nama tokoh | ✅ |
@@ -15,7 +16,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 6 | Structure lines (Acts, Sequences, Scenes + penggaris; bisa ikut dicetak ke PDF), header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ⬜ |
 | 7 | Komentar di naskah, warna per peran | ✅ (ScriptNote .fdx menunggu bukti format) |
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ✅ |
-| 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif | ⬜ |
+| 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ⬜ |
 | 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ⬜ |
 | 11 | Impor/ekspor lebih luas (.docx, .txt, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas, EN/ID | ⬜ |
@@ -32,7 +33,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | K | Halaman judul: draf/tanggal sebaris dengan kontak | ✅ PDF; .fdx tetap bertumpuk sampai terbukti di Final Draft |
 | L | PDF: aksara Arab, Thai, Devanagari | ⬜ |
 | M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ⬜ 🔒 |
-| N | File uji + panduan trial Final Draft 30 hari | ⬜ 🔒 |
+| N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ⬜ 🔒 |
 | O | APK Android dan .exe Windows | ⬜ 🔒 kunci tanda tangan di GitHub Secrets |
 | P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ⬜ 🔒 |
 | R | Track Changes: lihat, terima, tolak perubahan | ⬜ baru |

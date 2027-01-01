@@ -10,6 +10,7 @@ import { icon } from './icons';
 import { PendingWrites } from './pending';
 import { buildReport, formatEighths } from './reports';
 import { paragraphText, type Paragraph, type PrintSettings, type SceneCard } from './model/types';
+import { ghostOf, viewRect } from './ui';
 
 export const CARD_COLORS: { color: string; label: string }[] = [
   { color: '#d9534f', label: 'Merah' },
@@ -178,7 +179,7 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
     let best = drag!.from;
     let bestD = Infinity;
     cards.forEach((c, i) => {
-      const r = c.getBoundingClientRect();
+      const r = viewRect(c);
       const d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y);
       if (d < bestD) {
         bestD = d;
@@ -193,12 +194,8 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
     if (!h || !el) return;
     e.preventDefault();
     (h as HTMLElement).setPointerCapture(e.pointerId);
-    const r = el.getBoundingClientRect();
-    const ghost = el.cloneNode(true) as HTMLElement;
-    ghost.classList.add('card-ghost');
-    ghost.style.width = `${r.width}px`;
-    ghost.style.left = `${r.left}px`;
-    ghost.style.top = `${r.top}px`;
+    const r = viewRect(el);
+    const ghost = ghostOf(el, 'card-ghost');
     document.body.appendChild(ghost);
     el.classList.add('card-src');
     drag = { from: Number(el.dataset.index), ghost, src: el, to: Number(el.dataset.index), dx: e.clientX - r.left, dy: e.clientY - r.top };
@@ -215,7 +212,7 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
     }
     // Scroll when near the top/bottom edge.
     const box = root.querySelector<HTMLElement>('.cards-scroll')!;
-    const br = box.getBoundingClientRect();
+    const br = viewRect(box);
     const edge = 60;
     window.clearInterval(drag.scroll);
     const v = e.clientY < br.top + edge ? -12 : e.clientY > br.bottom - edge ? 12 : 0;

@@ -17,9 +17,11 @@ import { storyPlugin } from './story';
 import { marksPlugin } from './marks';
 import { speechColors } from '../model/marks';
 
+import { sawInput, typedWords } from './typed';
+
 export interface EditorCallbacks {
-  /** The document changed (typing, element change...). Read the paragraphs only when needed. */
-  onChange(): void;
+  /** The document changed; `words` = how many words this edit wrote (src/editor/typed.ts). */
+  onChange(words: number): void;
   /** The element type under the cursor changed (toolbar highlight). Not called when the editor is created. */
   onCursor(type: ElementType): void;
   /**
@@ -271,7 +273,7 @@ function autoDetectPlugin(): Plugin {
  */
 export function uniqueIdsPlugin(): Plugin {
   return new Plugin({
-    appendTransaction(trs, _old, state) {
+    appendTransaction(trs, old, state) {
       if (!trs.some((t) => t.docChanged)) return null;
       // Cheap pass first (runs on every keystroke): only ids, no copies.
       const seen = new Set<string>();
@@ -286,10 +288,19 @@ export function uniqueIdsPlugin(): Plugin {
       let maxGroup = 0;
       state.doc.forEach((n) => (maxGroup = Math.max(maxGroup, Number(n.attrs.dualGroup) || 0)));
       const regroup = new Map<number, number>();
+      // A copy pasted above the original must not take its id: comments, beats and links belong to the original.
+      const original = new Map<string, number>();
+      old.doc.forEach((node, pos) => {
+        let at = pos + 1;
+        for (const t of trs) at = t.mapping.map(at, 1);
+        const now = state.doc.resolve(Math.min(at, state.doc.content.size)).node(1);
+        if (node.attrs.id && !original.has(node.attrs.id as string) && now?.attrs.id === node.attrs.id) original.set(node.attrs.id as string, at);
+      });
       let tr: Transaction | null = null;
       state.doc.forEach((node, pos) => {
         let id = node.attrs.id as string;
-        if (id && !seen.has(id)) {
+        const own = original.get(id);
+        if (id && !seen.has(id) && (own === undefined || (own > pos && own < pos + node.nodeSize))) {
           seen.add(id);
           return;
         }
@@ -327,7 +338,7 @@ function pasteWholeParagraphs(view: EditorView, slice: Slice): boolean {
   const tr = view.state.tr.replaceWith(start, $from.after(), nodes);
   const end = start + nodes.reduce((n, node) => n + node.nodeSize, 0);
   tr.setSelection(TextSelection.near(tr.doc.resolve(end - 1), -1));
-  view.dispatch(tr.scrollIntoView());
+  view.dispatch(tr.scrollIntoView().setMeta('paste', true).setMeta('uiEvent', 'paste'));
   return true;
 }
 
@@ -772,10 +783,17 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
     scrollMargin: { top: 24, bottom: 110, left: 24, right: 24 },
     scrollThreshold: { top: 24, bottom: 110, left: 24, right: 24 },
     handlePaste: (v, _e, slice) => pasteWholeParagraphs(v, slice),
+    handleDOMEvents: {
+      beforeinput(_v, e) {
+        sawInput(e.inputType);
+        return false;
+      },
+    },
     dispatchTransaction(tr) {
+      const before = view.state.doc;
       const next = view.state.apply(tr);
       view.updateState(next);
-      if (tr.docChanged) cb.onChange();
+      if (tr.docChanged) cb.onChange(typedWords(tr, before, next.doc));
       if (prefs().typewriter && (tr.docChanged || tr.selectionSet)) requestAnimationFrame(() => centerCaret(view));
       const type = next.selection.$from.parent.attrs.type as ElementType;
       if (type !== lastType) {

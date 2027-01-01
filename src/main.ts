@@ -38,7 +38,9 @@ import { initCompare } from './compare';
 import { initLibrary } from './library';
 import { initNavigator } from './navigator';
 import { initWriting } from './writing';
-import { countWords, logWriting } from './model/writing';
+import { NOT_TYPED, TypedCount } from './editor/typed';
+import { mergeComments } from './model/merge';
+import { logWriting } from './model/writing';
 import { plain, speechColors } from './model/marks';
 import { initWorkspace, type RailAction } from './workspace';
 import { icon } from './icons';
@@ -342,7 +344,7 @@ const appHost: AppHost = {
 };
 const beats = initBeats({ ...appHost, openStory: () => story.open() });
 const people = initPeople(appHost);
-const marks = initComments({ ...appHost, pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks') });
+const marks = initComments({ ...appHost, pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks'), adopt: (p) => current && (current.script = { ...current.script, ...p }) });
 
 const compare = initCompare(appHost);
 const navigator2 = initNavigator({
@@ -441,24 +443,22 @@ function takeDirty(): StoredScript | undefined {
   window.clearTimeout(saveTimer);
   saveTimer = undefined;
   dirty = false;
+  marks.settle();
   current.script = currentScript();
   current.updatedAt = Date.now();
   noteWriting(current);
   return current;
 }
 
-/** The paragraphs as last counted, and whether the text (not a note or a card) changed since. */
-let counted: { paras: Paragraph[]; words?: number } | undefined;
+const typed = new TypedCount();
+/** Whether the text (not a note or a card) changed since the last save. */
 let textChanged = false;
 let lastMinute = 0;
 function noteWriting(rec: StoredScript): void {
-  if (!textChanged || !counted) return;
+  if (!textChanged) return;
   textChanged = false;
-  const before = counted.words ?? countWords(counted.paras);
-  const words = countWords(rec.script.paragraphs);
-  counted = { paras: rec.script.paragraphs, words };
   const minute = Math.floor(Date.now() / 60_000);
-  const log = logWriting(rec.script.writing, Date.now(), words - before, minute !== lastMinute);
+  const log = logWriting(rec.script.writing, Date.now(), typed.take(), minute !== lastMinute);
   lastMinute = minute;
   if (log === rec.script.writing) return;
   const was = rec.script.writing?.days ?? {};
@@ -796,7 +796,7 @@ function openInEditor(rec: StoredScript): void {
     if (leaving) void saves.put(leaving);
   }
   if (current !== rec) writing.reset();
-  counted = { paras: rec.script.paragraphs };
+  typed.reset();
   textChanged = false;
   current = rec;
   layout = undefined;
@@ -810,8 +810,9 @@ function openInEditor(rec: StoredScript): void {
   view?.destroy();
   paper.replaceChildren();
   view = createEditor(paper, { ...rec.script, format: rec.script.format ?? 'film' }, {
-    onChange() {
+    onChange(words) {
       textChanged = true;
+      typed.add(words);
       scheduleSave();
       markCenter();
     },
@@ -894,6 +895,8 @@ async function openProject(recs: StoredScript[]): Promise<void> {
   let added = 0;
   let replaced = 0;
   let kept = 0;
+  let carried = 0;
+  const names: string[] = [];
   let last: StoredScript | undefined;
   for (const rec of recs) {
     const local = await readScript(rec.id);
@@ -912,17 +915,29 @@ async function openProject(recs: StoredScript[]): Promise<void> {
       continue;
     }
     const older = how === 'local-newer';
+    const mine = mergeComments(local!.script, rec.script);
     const pick = many
-      ? older ? 'keep' : 'replace' // a whole library: the newest version of each wins, the other goes to its history
+      ? older || how === 'differs' ? 'keep' : 'replace' // a whole library: the newest version of each wins, the other goes to its history
       : await choiceDialog({
           title: older ? 'Versi di perangkat ini lebih baru' : 'Naskah ini sudah ada di perangkat ini',
           message: `“${rec.title || 'Tanpa judul'}” di file disimpan ${fmtTime(rec.updatedAt)}, yang di perangkat ini ${fmtTime(local!.updatedAt)}.`,
           choices: [
-            { id: 'replace', label: 'Pakai isi file', hint: 'Versi di perangkat ini masuk dulu ke Riwayat versi.', primary: !older },
-            { id: 'copy', label: 'Simpan sebagai naskah terpisah', hint: 'Keduanya ada di Naskah saya.', primary: older },
+            ...(mine.news ? [{ id: 'comments', label: `Ambil komentarnya saja (${mine.news} baru)`, hint: 'Isi naskah di perangkat ini tidak berubah.', primary: older }] : []),
+            { id: 'replace', label: 'Pakai isi file', hint: 'Versi di perangkat ini masuk dulu ke Riwayat versi. Komentarnya digabung.', primary: !older },
+            { id: 'copy', label: 'Simpan sebagai naskah terpisah', hint: 'Keduanya ada di Naskah saya.', primary: older && !mine.news },
           ],
         });
     if (!pick) return;
+    if (pick === 'comments') {
+      await changeRecord(rec.id, (x) => {
+        x.script = { ...x.script, comments: mine.comments, gone: mine.gone };
+        x.updatedAt = Date.now();
+      });
+      if (rec.id !== current?.id) openInEditor((await readScript(rec.id))!);
+      marks.update();
+      workspace.openPane('marks');
+      return say(`${mine.news} komentar dan balasan baru ditambahkan. Isi naskah tidak berubah.`, 5000);
+    }
     if (pick === 'keep') {
       await addSnapshot(rec.id, rec.script, rec.updatedAt);
       kept++;
@@ -934,21 +949,24 @@ async function openProject(recs: StoredScript[]): Promise<void> {
       added++;
     } else {
       await addSnapshot(local!.id, local!.script);
-      last = { ...rec, backup, shares: mergeShares(local!.shares, rec.shares) };
+      const both = mergeComments(rec.script, local!.script);
+      carried += both.news;
+      last = { ...rec, ...(both.news ? {} : { backup }), script: { ...rec.script, comments: both.comments, gone: both.gone }, shares: mergeShares(local!.shares, rec.shares) };
+      names.push(`“${rec.title || 'Tanpa judul'}”`);
       replaced++;
     }
     await saves.put(last);
   }
   if (!many) {
     if (last) openInEditor(last);
-    say(kept ? 'Naskah ini sama persis dengan yang ada di perangkat ini.' : `“${last?.title || 'Tanpa judul'}” dibuka.`);
+    say(kept ? 'Naskah ini sama persis dengan yang ada di perangkat ini.' : `“${last?.title || 'Tanpa judul'}” dibuka.${carried ? ` ${carried} komentar yang sudah ada di perangkat ini ikut digabung.` : ''}`);
     return;
   }
   // The open script may just have been replaced: show what is stored now.
   const open = current && (await readScript(current.id));
   if (open && open.updatedAt !== current!.updatedAt) openInEditor(open);
   await actionLibrary();
-  say([added && `${added} naskah ditambahkan`, replaced && `${replaced} diperbarui`, kept && `${kept} sudah yang terbaru`].filter(Boolean).join(', ') + '.', 6000);
+  say([added && `${added} naskah ditambahkan`, replaced && `${replaced} diperbarui (${names.slice(0, 3).join(', ')}${names.length > 3 ? ', dan lainnya' : ''}); versi sebelumnya ada di Riwayat versi`, kept && `${kept} sudah yang terbaru`].filter(Boolean).join(', ') + '.', replaced ? 9000 : 6000);
 }
 
 /** Who got which PDF, from both devices. */
@@ -1280,8 +1298,9 @@ async function renderHistory(): Promise<void> {
       if (!current || !(await confirmDialog({ title: 'Pulihkan versi ini?', message: 'Versi yang sedang terbuka disimpan dulu ke riwayat, jadi tidak ada yang hilang.', ok: 'Pulihkan' }))) return;
       await flushSave();
       await addSnapshot(current.id, currentScript());
-      // The writing log is a diary, not part of a version.
-      current.script = { ...s.script, title: current.title, writing: current.script.writing };
+      // The writing log is a diary, not part of a version, and comments written since are not thrown away with the text.
+      const { comments, gone } = mergeComments(s.script, current.script);
+      current.script = { ...s.script, title: current.title, writing: current.script.writing, comments, gone };
       current.updatedAt = Date.now();
       await saves.put(current);
       openInEditor(current);
@@ -1792,13 +1811,13 @@ function findStep(kind: string): void {
   else if (kind === 'one') tr = replaceCurrent(view.state, q, findR.value, findCase.checked);
   else if (kind === 'all') {
     const r = replaceAll(view.state, q, findR.value, findCase.checked);
-    if (r.count) view.dispatch(r.tr);
+    if (r.count) view.dispatch(r.tr.setMeta(NOT_TYPED, true));
     say(r.count ? `${r.count} hasil diganti.` : 'Tidak ada yang cocok.');
     updateFindCount();
     return;
   }
   if (tr) {
-    view.dispatch(tr);
+    view.dispatch(tr.setMeta(NOT_TYPED, true));
     const dom = view.domAtPos(view.state.selection.from).node as HTMLElement;
     (dom.nodeType === 1 ? dom : dom.parentElement)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   } else say('Tidak ditemukan.');

@@ -5,6 +5,7 @@ import { CARD_COLORS } from './cards';
 import { dragSort } from './dragsort';
 import { insertScene } from './editor/scenes';
 import { placeParts } from './editor/story';
+import { NOT_TYPED } from './editor/typed';
 import { icon } from './icons';
 import { addBeat, beatColumns, beatLength, beatsFromScenes, beatsInOrder, moveBeat, patchBeat, placeByScenes, removeBeat, sceneSlot, type BeatColumn } from './model/beats';
 import { buildStoryMap, startRange, type StoryMap } from './model/structure';
@@ -173,7 +174,7 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
       if (!view || !m) return;
       const heading = (b.title || 'SCENE BARU').toUpperCase();
       const { tr, id, para } = insertScene(view.state, sceneSlot(b, beats(), structure(), m), heading, { title: b.title || undefined, summary: b.text, color: b.color, edited: true });
-      view.dispatch(tr);
+      view.dispatch(tr.setMeta(NOT_TYPED, true));
       store(patchBeat(beats(), b.id, { scenes: [id] }));
       // The first scene of an act or sequence that had none: it starts here, if that keeps the parts in order.
       const now = measure();

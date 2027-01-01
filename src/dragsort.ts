@@ -1,6 +1,8 @@
 // Drag cards between and inside columns with a finger, pen or mouse: only from a handle, so the page still scrolls.
 // Shows a line where the card will land, and scrolls when the pointer nears an edge.
 
+import { ghostOf, viewRect } from './ui';
+
 export interface DragOptions {
   /** Selector of the handle inside an item. */
   handle: string;
@@ -22,7 +24,7 @@ export function dragSort(root: HTMLElement, o: DragOptions): void {
     let best: HTMLElement | null = null;
     let far = Infinity;
     for (const g of root.querySelectorAll<HTMLElement>(o.group)) {
-      const r = g.getBoundingClientRect();
+      const r = viewRect(g);
       const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
       if (d < far) {
         far = d;
@@ -32,7 +34,7 @@ export function dragSort(root: HTMLElement, o: DragOptions): void {
     if (!best) return;
     const items = [...best.querySelectorAll<HTMLElement>(o.item)].filter((el) => el !== drag!.src && el.closest(o.group) === best);
     const next = items.find((el) => {
-      const r = el.getBoundingClientRect();
+      const r = viewRect(el);
       return y < r.top + r.height / 2;
     });
     if (next) next.before(drag.line);
@@ -42,7 +44,7 @@ export function dragSort(root: HTMLElement, o: DragOptions): void {
 
   const tick = () => {
     if (!drag) return;
-    const r = o.scroller.getBoundingClientRect();
+    const r = viewRect(o.scroller);
     const edge = 56;
     const push = (at: number, lo: number, hi: number) => (at < lo + edge ? -(lo + edge - at) / 5 : at > hi - edge ? (at - hi + edge) / 5 : 0);
     const dy = push(drag.y, r.top, r.bottom);
@@ -75,13 +77,8 @@ export function dragSort(root: HTMLElement, o: DragOptions): void {
     if (!h || !src || e.button || drag) return;
     e.preventDefault();
     h.setPointerCapture(e.pointerId);
-    const r = src.getBoundingClientRect();
-    const ghost = src.cloneNode(true) as HTMLElement;
-    ghost.classList.add('drag-ghost');
-    ghost.style.width = `${r.width}px`;
-    ghost.style.height = `${r.height}px`;
-    ghost.style.left = `${r.left}px`;
-    ghost.style.top = `${r.top}px`;
+    const r = viewRect(src);
+    const ghost = ghostOf(src, 'drag-ghost');
     const line = document.createElement('div');
     line.className = 'drop-line';
     drag = { id: src.dataset.id!, src, ghost, line, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, raf: 0, moved: false };
@@ -92,14 +89,15 @@ export function dragSort(root: HTMLElement, o: DragOptions): void {
     drag.x = e.clientX;
     drag.y = e.clientY;
     if (!drag.moved) {
-      const r = drag.src.getBoundingClientRect();
+      const r = viewRect(drag.src);
       if (Math.hypot(e.clientX - r.left - drag.dx, e.clientY - r.top - drag.dy) < 5) return;
       drag.moved = true;
       drag.src.classList.add('dragging');
       document.body.classList.add('drag-on');
       document.body.appendChild(drag.ghost);
     }
-    drag.ghost.style.transform = `translate(${drag.x - drag.dx - parseFloat(drag.ghost.style.left)}px, ${drag.y - drag.dy - parseFloat(drag.ghost.style.top)}px)`;
+    // Its own property, not `transform`: that one would be turned along with the tilt of the ghost.
+    drag.ghost.style.translate = `${drag.x - drag.dx - parseFloat(drag.ghost.style.left)}px ${drag.y - drag.dy - parseFloat(drag.ghost.style.top)}px`;
     place();
   });
   root.addEventListener('pointerup', () => end(true));

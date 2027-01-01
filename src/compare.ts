@@ -3,6 +3,7 @@
 
 import type { EditorState, Transaction } from 'prosemirror-state';
 import { insertOld, removeAdded, restoreText } from './editor/restore';
+import { NOT_TYPED } from './editor/typed';
 import { icon } from './icons';
 import { diffScripts, summarize, type Change } from './model/diff';
 import { BASE } from './model/elements';
@@ -75,7 +76,7 @@ export function initCompare(host: AppHost): Screen & { show(old: Paragraph[], na
       const view = host.view();
       const tr = view && make(view.state);
       if (!tr) return host.say('Bagian ini sudah berubah lagi. Bandingkan ulang untuk melihat keadaan terbaru.');
-      view.dispatch(tr);
+      view.dispatch(tr.setMeta(NOT_TYPED, true));
       s.draw();
       host.say('Dikembalikan. Urungkan membatalkannya.');
     };

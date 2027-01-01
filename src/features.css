@@ -81,7 +81,7 @@
 /* A long board: beats out of sight cost nothing until scrolled to. */
 .beat { content-visibility: auto; contain-intrinsic-size: auto 130px; }
 .beat-board.small .beat { contain-intrinsic-size: auto 46px; }
-.drag-ghost { position: fixed; overflow: hidden; z-index: 60; pointer-events: none; margin: 0; box-shadow: 0 14px 34px rgb(0 0 0 / .28); rotate: 1.2deg; }
+.drag-ghost { position: fixed; overflow: hidden; border-radius: 12px; z-index: 60; pointer-events: none; margin: 0; box-shadow: 0 14px 34px rgb(0 0 0 / .28); rotate: 1.2deg; }
 .drop-line { height: 4px; border-radius: 2px; background: var(--accent); flex: none; }
 body.drag-on { user-select: none; -webkit-user-select: none; cursor: grabbing; }
 @media (max-width: 640px) {
