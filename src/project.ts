@@ -41,6 +41,7 @@ const FIELDS: Record<keyof Script, Kind> = {
   comments: 'array',
   bookmarks: 'array',
   highlight: 'boolean',
+  writing: 'object',
   fdxShell: 'string',
 };
 
@@ -77,6 +78,13 @@ function readScript(v: unknown): Script {
   // Lists inside those records too: a screen calls includes() or join() on them.
   for (const [rec, key] of [...((out.beats ?? []) as Record<string, unknown>[]).map((b) => [b, 'scenes'] as const), ...Object.values((out.people ?? {}) as Record<string, Record<string, unknown>>).map((x) => [x, 'traits'] as const)])
     if (rec[key] !== undefined && !(Array.isArray(rec[key]) && (rec[key] as unknown[]).every((x) => typeof x === 'string'))) delete rec[key];
+  if (out.writing) {
+    const w = out.writing as Record<string, unknown>;
+    const num = (x: unknown) => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+    const days = isObject(w.days) ? Object.fromEntries(Object.entries(w.days).filter(([k, d]) => /^\d{4}-\d\d-\d\d$/.test(k) && isObject(d) && num(d.w) && num(d.m))) : {};
+    const g = w.goal;
+    out.writing = { days, ...(isObject(g) && (g.unit === 'words' || g.unit === 'minutes') && num(g.amount) && g.amount ? { goal: { unit: g.unit, amount: g.amount } } : {}) };
+  }
   const seen = new Set<string>();
   out.paragraphs = v.paragraphs.map((p) => readParagraph(p, seen)).filter((p) => p !== null);
   out.title = typeof v.title === 'string' ? v.title : '';

@@ -34,6 +34,10 @@ import { initBeats } from './beats';
 import { initPeople, renameDialog } from './people';
 import type { AppHost } from './sheet';
 import { initComments } from './comments';
+import { initCompare } from './compare';
+import { initLibrary } from './library';
+import { initWriting } from './writing';
+import { countWords, logWriting } from './model/writing';
 import { plain, speechColors } from './model/marks';
 import { initWorkspace, type RailAction } from './workspace';
 import { icon } from './icons';
@@ -331,9 +335,12 @@ const beats = initBeats({ ...appHost, openStory: () => story.open() });
 const people = initPeople(appHost);
 const marks = initComments({ ...appHost, pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks') });
 
+const compare = initCompare(appHost);
+const writing = initWriting({ ...appHost, flush: () => void flushSave() });
+
 /** The screens that cover the page, by rail button. */
-function screens(): Partial<Record<RailAction, { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
-  return { cards, beats, story, people };
+function screens(): Partial<Record<RailAction | 'compare', { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
+  return { cards, beats, story, people, compare };
 }
 /** True when one was open. */
 function closeScreens(): boolean {
@@ -395,7 +402,28 @@ function takeDirty(): StoredScript | undefined {
   dirty = false;
   current.script = currentScript();
   current.updatedAt = Date.now();
+  noteWriting(current);
   return current;
+}
+
+/** The paragraphs as last counted, and whether the text (not a note or a card) changed since. */
+let counted: { paras: Paragraph[]; words?: number } | undefined;
+let textChanged = false;
+let lastMinute = 0;
+function noteWriting(rec: StoredScript): void {
+  if (!textChanged || !counted) return;
+  textChanged = false;
+  const before = counted.words ?? countWords(counted.paras);
+  const words = countWords(rec.script.paragraphs);
+  counted = { paras: rec.script.paragraphs, words };
+  const minute = Math.floor(Date.now() / 60_000);
+  const log = logWriting(rec.script.writing, Date.now(), words - before, minute !== lastMinute);
+  lastMinute = minute;
+  if (log === rec.script.writing) return;
+  const was = rec.script.writing?.days ?? {};
+  const sum = (d: Record<string, { w: number }>) => Object.values(d).reduce((n, x) => n + x.w, 0);
+  rec.script = { ...rec.script, writing: log };
+  if (rec === current) writing.wrote(sum(log!.days) - sum(was));
 }
 
 function writeRecord(rec: StoredScript): Promise<void> {
@@ -412,7 +440,7 @@ function writeRecord(rec: StoredScript): Promise<void> {
       if (rec === current) dirty = true;
       lastSaveFailed = true;
       setStatus('Gagal menyimpan', 'error');
-      say(`Naskah gagal disimpan di perangkat (${(e as Error).message}). Ekspor ke .fdx sekarang sebagai cadangan.`, 8000);
+      say(`Naskah gagal disimpan di perangkat (${(e as Error).message}). Ekspor sekarang sebagai cadangan.`, 8000);
     }
   })();
 }
@@ -719,6 +747,9 @@ function openInEditor(rec: StoredScript): void {
     const leaving = takeDirty();
     if (leaving) void writeRecord(leaving);
   }
+  if (current !== rec) writing.reset();
+  counted = { paras: rec.script.paragraphs };
+  textChanged = false;
   current = rec;
   layout = undefined;
   layoutDoc = undefined;
@@ -732,6 +763,7 @@ function openInEditor(rec: StoredScript): void {
   paper.replaceChildren();
   view = createEditor(paper, { ...rec.script, format: rec.script.format ?? 'film' }, {
     onChange() {
+      textChanged = true;
       scheduleSave();
       markCenter();
     },
@@ -764,8 +796,8 @@ function openInEditor(rec: StoredScript): void {
   if (!typingLocked) focusEditor(view);
 }
 
-async function createAndOpen(script: Script): Promise<void> {
-  const rec: StoredScript = { id: newId(), title: script.title, updatedAt: Date.now(), script };
+async function createAndOpen(script: Script, folder?: string): Promise<void> {
+  const rec: StoredScript = { id: newId(), title: script.title, updatedAt: Date.now(), script, ...(folder ? { folder } : {}) };
   await putScript(rec);
   openInEditor(rec);
 }
@@ -887,31 +919,22 @@ async function saveAsProject(name: string): Promise<boolean> {
   const res = await saveProject(serializeProject([{ ...rec, script: currentScript() }]), `${name}.kinotura`, projectHandles.get(rec.id));
   if (res.how === 'cancelled') return false;
   if (res.handle) projectHandles.set(rec.id, res.handle);
-  await stampBackup(rec.id, stamp);
+  await patchRecord(rec.id, { backup: stamp });
   renderBackup();
   say({ 'in-place': `Cadangan tersimpan ke ${res.handle?.name ?? 'file'}.`, shared: 'File proyek dibagikan.', downloaded: 'File proyek diunduh.' }[res.how], 4000);
   return true;
 }
 
-/**
- * Note on a script that a copy of it left the device. The record is read again first: while the save dialog was open
- * it may have been edited, and writing the older copy back would lose that.
- */
-async function stampBackup(id: string, backup: StoredScript['backup']): Promise<void> {
-  const rec = id === current?.id ? current : await getScript(id);
-  if (!rec) return;
-  rec.backup = backup;
-  await putScript(rec);
-}
-
 /** "Cadangkan semua": every script on this device in one file. */
 async function backupAll(): Promise<void> {
   await flushSave();
-  const all = await listScripts();
-  const day = new Date().toISOString().slice(0, 10);
-  const res = await saveProject(serializeProject(all), `Kinotura - semua naskah ${day}.kinotura`);
+  await saveBackup(await listScripts(), `Kinotura - semua naskah ${new Date().toISOString().slice(0, 10)}.kinotura`);
+}
+/** These scripts in one file, each noted as backed up in the state it was in (patchRecord reads a newer one again). */
+async function saveBackup(all: StoredScript[], file: string): Promise<void> {
+  const res = await saveProject(serializeProject(all), file);
   if (res.how === 'cancelled') return;
-  for (const r of all) await stampBackup(r.id, { at: Date.now(), updatedAt: r.updatedAt });
+  for (const r of all) await patchRecord(r.id, { backup: { at: Date.now(), updatedAt: r.updatedAt } });
   renderBackup();
   say(`${all.length} naskah dicadangkan dalam satu file. Simpan di tempat yang aman, misalnya Google Drive.`, 6000);
 }
@@ -1044,9 +1067,12 @@ function renderProjectCard(pages: number, scenes: number): void {
     `<div class="pc-top"><span class="pc-ic">${icon(FORMAT_ICON[format])}</span><span class="pc-t"><b></b><small>${PROFILES[format].label} · disimpan ${fmtTime(current.updatedAt ?? Date.now())}</small></span></div>` +
     `<div class="pc-stats"><span><b>${pages}</b>halaman</span><span><b>${scenes}</b>scene</span><span><b>${cues.size}</b>tokoh</span><span><b>±${minutes}</b>menit</span></div>` +
     `<button type="button" id="resume" class="resume" hidden><span class="resume-ic">${icon('play')}</span><span class="resume-t"><b>Lanjut nulis</b><small id="resume-where"></small><span id="resume-what"></span></span></button>` +
+    `<button type="button" id="writing" class="backup writing"><span class="bk-ic">${icon('timer')}</span><span class="bk-t"><b></b><small></small><span class="wr-bar" hidden><i></i></span></span></button>` +
     `<button type="button" id="backup" class="backup"><span class="bk-ic">${icon('shield')}</span><span class="bk-t"><b></b><small></small></span></button>`;
   $('#backup').onclick = () => openExport('kinotura');
+  $('#writing').onclick = () => writing.open();
   renderBackup();
+  writing.renderCard();
   ($('#proj-card .pc-t b') as HTMLElement).textContent = current.title || 'Tanpa judul';
 }
 
@@ -1072,38 +1098,94 @@ async function renameScript(id: string): Promise<void> {
   say(`Nama naskah diganti menjadi “${name}”.`);
 }
 
-async function renderLibrary(): Promise<void> {
-  const list = $('#script-list');
-  list.replaceChildren();
-  for (const rec of await listScripts()) {
-    const li = document.createElement('li');
-    li.className = rec.id === current?.id ? 'current' : '';
-    const fmt = PROFILES[rec.script.format ?? 'film'];
-    li.innerHTML = `<button class="open"><span class="lib-ic">${icon(FORMAT_ICON[rec.script.format ?? 'film'])}</span><span class="lib-t"><strong></strong><small>${fmt.label} · ${fmtTime(rec.updatedAt)}</small></span></button><button class="ib lib-ren" aria-label="Ganti nama" title="Ganti nama">${icon('pad')}</button><button class="ib danger" aria-label="Hapus" title="Hapus">${icon('trash')}</button>`;
-    (li.querySelector('strong') as HTMLElement).textContent = rec.title || 'Tanpa judul';
-    li.querySelector('.open')!.addEventListener('click', async () => {
-      const fresh = await getScript(rec.id);
-      if (fresh) openInEditor(fresh);
-      dlgLibrary.close();
-    });
-    li.querySelector('.lib-ren')!.addEventListener('click', () => void renameScript(rec.id));
-    li.querySelector('.danger')!.addEventListener('click', async () => {
-      if (!(await confirmDialog({ title: 'Hapus naskah?', message: `“${rec.title}” akan dihapus dari perangkat ini, termasuk riwayat versinya. Tindakan ini tidak bisa dibatalkan.`, ok: 'Hapus', danger: true }))) return;
-      await deleteScript(rec.id);
-      positions.forget(rec.id);
-      if (rec.id === current?.id) {
-        current = undefined; // deleted: nothing of it may be saved again when the next script opens
-        dirty = false;
-        window.clearTimeout(saveTimer);
-        const rest = await listScripts();
-        if (rest[0]) openInEditor(rest[0]);
-        else await createAndOpen(emptyScript());
-      }
-      await renderLibrary();
-    });
-    list.appendChild(li);
-  }
+/** Change fields of a stored script outside its text; the open one is changed where it is being edited. */
+async function patchRecord(id: string, patch: Partial<Pick<StoredScript, 'backup' | 'folder'>>): Promise<void> {
+  const rec = id === current?.id ? current : await getScript(id);
+  if (!rec) return;
+  Object.assign(rec, patch);
+  await putScript(rec);
+}
 
+let newFolder: string | undefined;
+const library = initLibrary($('#script-list'), {
+  list: listScripts,
+  currentId: () => current?.id,
+  async open(id) {
+    const fresh = id === current?.id ? undefined : await getScript(id);
+    if (fresh) openInEditor(fresh);
+    dlgLibrary.close();
+  },
+  rename: renameScript,
+  async remove(rec) {
+    if (!(await confirmDialog({ title: 'Hapus naskah?', message: `“${rec.title}” akan dihapus dari perangkat ini, termasuk riwayat versinya. Tindakan ini tidak bisa dibatalkan.`, ok: 'Hapus', danger: true }))) return;
+    await deleteScript(rec.id);
+    positions.forget(rec.id);
+    if (rec.id !== current?.id) return;
+    current = undefined; // deleted: nothing of it may be saved again when the next script opens
+    dirty = false;
+    window.clearTimeout(saveTimer);
+    const rest = await listScripts();
+    if (rest[0]) openInEditor(rest[0]);
+    else await createAndOpen(emptyScript());
+  },
+  async duplicate(id) {
+    await flushSave();
+    const rec = await getScript(id);
+    if (!rec) return;
+    const title = `${rec.title || 'Tanpa judul'} (salinan)`;
+    const { backup: _b, shares: _s, ...rest } = rec;
+    await putScript({ ...rest, id: newId(), title, updatedAt: Date.now(), script: { ...rec.script, title } });
+    say(`“${title}” dibuat.`);
+  },
+  async compare(id) {
+    const rec = await getScript(id);
+    if (!rec) return;
+    dlgLibrary.close();
+    showCompare(rec.script.paragraphs, rec.title || 'Tanpa judul');
+  },
+  setFolder: (id, folder) => patchRecord(id, { folder }),
+  async exportAll(recs, name) {
+    await flushSave();
+    const all = (await Promise.all(recs.map((r) => getScript(r.id)))).filter((r): r is StoredScript => !!r);
+    await saveBackup(all, `${safeFileName(name)}.kinotura`);
+  },
+  newIn(folder) {
+    actionNew();
+    newFolder = folder;
+  },
+  icon: (f) => FORMAT_ICON[f] ?? 'film',
+  time: fmtTime,
+  say: (m, ms) => say(m, ms),
+});
+const renderLibrary = () => library.render();
+
+/** Compare the script as it is now with an older or another one. */
+function showCompare(old: Paragraph[], name: string): void {
+  closeScreens();
+  workspace.toScript();
+  compare.show(old, name);
+}
+$('#btn-compare-file').addEventListener('click', async () => {
+  const f = await pickFile().catch(() => undefined);
+  if (!f) return;
+  try {
+    const text = await f.file.text();
+    const base = f.name.replace(/\.[a-z]+$/i, '');
+    const script = looksLikeProject(f.name, text) ? (await pickFromProject(parseProject(text)))?.script : text.includes('<FinalDraft') ? parseFdx(text, base).script : /\.(fountain|spmd|txt)$/i.test(f.name) ? parseFountain(text, base).script : null;
+    if (script === null) say('Pilih file .kinotura, .fdx, atau .fountain.');
+    if (!script) return;
+    dlgHistory.close();
+    showCompare(script.paragraphs, f.name);
+  } catch (e) {
+    say(e instanceof FdxError || e instanceof ProjectError ? e.message : `Gagal membuka file: ${(e as Error).message}`, 6000);
+  }
+});
+/** A file with several scripts: this one if it is in there, else ask. */
+async function pickFromProject(recs: StoredScript[]): Promise<StoredScript | undefined> {
+  const same = recs.find((r) => r.id === current?.id);
+  if (same || recs.length === 1) return same ?? recs[0];
+  const id = await choiceDialog({ title: 'Bandingkan dengan naskah yang mana?', choices: recs.map((r) => ({ id: r.id, label: r.title || 'Tanpa judul', hint: fmtTime(r.updatedAt) })) });
+  return recs.find((r) => r.id === id);
 }
 
 /** Riwayat versi: autosaved snapshots of this script, grouped by day, with what changed since the one before. */
@@ -1133,14 +1215,19 @@ async function renderHistory(): Promise<void> {
     const diff = older ? n - older.script.paragraphs.length : 0;
     const row = document.createElement('div');
     row.className = 'hist-row';
-    row.innerHTML = `<span class="hist-time"></span><span class="hist-meta"></span><button type="button" class="pill">Pulihkan</button>`;
+    row.innerHTML = `<span class="hist-time"></span><span class="hist-meta"></span><button type="button" class="pill" data-cmp>Bandingkan</button><button type="button" class="pill" data-back>Pulihkan</button>`;
+    row.querySelector('[data-cmp]')!.addEventListener('click', () => {
+      dlgHistory.close();
+      showCompare(s.script.paragraphs, `Versi ${fmtTime(s.at)}`);
+    });
     (row.querySelector('.hist-time') as HTMLElement).textContent = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     (row.querySelector('.hist-meta') as HTMLElement).textContent = `${n} paragraf${older ? ` · ${diff === 0 ? 'jumlah sama' : diff > 0 ? `+${diff}` : `${diff}`}` : ''}`;
-    row.querySelector('button')!.addEventListener('click', async () => {
+    row.querySelector('[data-back]')!.addEventListener('click', async () => {
       if (!current || !(await confirmDialog({ title: 'Pulihkan versi ini?', message: 'Versi yang sedang terbuka disimpan dulu ke riwayat, jadi tidak ada yang hilang.', ok: 'Pulihkan' }))) return;
       await flushSave();
       await addSnapshot(current.id, currentScript());
-      current.script = { ...s.script, title: current.title };
+      // The writing log is a diary, not part of a version.
+      current.script = { ...s.script, title: current.title, writing: current.script.writing };
       current.updatedAt = Date.now();
       await putScript(current);
       openInEditor(current);
@@ -1193,6 +1280,7 @@ function chosenFormat(container: HTMLElement): FormatId {
 }
 
 function actionNew(): void {
+  newFolder = undefined;
   renderFormats($('#new-formats'), 'new-format', 'film');
   $<HTMLInputElement>('#new-title').value = '';
   dlgLibrary.close();
@@ -1204,7 +1292,7 @@ $('#new-form').addEventListener('submit', async (e) => {
   const format = chosenFormat($('#new-formats'));
   const title = $<HTMLInputElement>('#new-title').value.trim() || 'Naskah baru';
   dlgNew.close();
-  await createAndOpen(emptyScript(title, format));
+  await createAndOpen(emptyScript(title, format), newFolder);
 });
 
 /** Scene numbers that came with an imported file are locked; say so in Pengaturan and offer to renumber. */
@@ -1823,6 +1911,7 @@ const ACTIONS: Record<string, () => unknown> = {
   read: actionRead,
   revision: actionRevision,
   rename: () => renameDialog(appHost),
+  writing: () => writing.open(),
   dual: () => {
     if (!view) return;
     const was = !!view.state.selection.$from.parent.attrs.dualGroup;
@@ -1995,7 +2084,7 @@ async function start(): Promise<void> {
   if (persisted !== true) {
     const note = $('#persist-note');
     note.hidden = false;
-    note.textContent = 'Browser belum menjamin naskah tersimpan permanen di perangkat ini. Sesekali ekspor ke .fdx lewat tombol Ekspor sebagai cadangan.';
+    note.textContent = 'Browser belum menjamin naskah tersimpan permanen di perangkat ini. Sesekali simpan cadangannya lewat tombol Cadangkan semua naskah di bawah.';
   }
   const all = await listScripts();
   const last = localStorage.getItem(LAST_KEY);

@@ -17,6 +17,7 @@
       <span class="brand"><img class="brand-mark" src="icon.svg" alt="" width="26" height="26" />Kinotura</span>
       <input id="title" class="title" aria-label="Judul naskah" spellcheck="false" />
       <span id="status" class="status" aria-live="polite"></span>
+      <button type="button" id="sprint" class="sprint" title="Sprint menulis" hidden><i data-ic="timer"></i><b></b><small></small></button>
       <button id="btn-view" class="icon-btn" aria-label="Tampilan halaman" title="Tampilan: halaman / alir" aria-pressed="false"><i data-ic="view"></i></button>
       <button id="btn-tb" class="icon-btn" aria-pressed="false" aria-label="Sembunyikan toolbar" title="Sembunyikan toolbar (Ctrl+\)"><i data-ic="tbhide"></i></button>
       <div class="export-wrap">
@@ -129,6 +130,14 @@
       <div class="cards-scroll"><div class="story-body"></div></div>
     </section>
 
+    <section id="compare" class="cards story" aria-label="Bandingkan versi" hidden>
+      <div class="cards-head">
+        <h2>Bandingkan versi</h2>
+        <button type="button" class="cards-close ib" aria-label="Tutup perbandingan"><i data-ic="close"></i></button>
+      </div>
+      <div class="cards-scroll"><div class="story-body"></div></div>
+    </section>
+
     <div id="findbar" class="floatbar findbar" hidden>
       <div class="fb-row">
         <span class="fb-ic"><i data-ic="find"></i></span>
@@ -182,10 +191,11 @@
           <button data-action="library"><i data-ic="library"></i><span><b>Naskah saya</b><small>Semua naskah dan riwayat simpanan</small></span></button>
           <button data-action="new"><i data-ic="plus"></i><span><b>Naskah baru</b><small>Film, series, sitkom, teater, radio</small></span></button>
           <button data-action="open"><i data-ic="open"></i><span><b>Buka file</b><small>Proyek Kinotura, Final Draft (.fdx), Fountain</small></span></button>
-          <button data-action="history"><i data-ic="history"></i><span><b>Riwayat versi</b><small>Pulihkan versi sebelumnya</small></span></button>
+          <button data-action="history"><i data-ic="history"></i><span><b>Riwayat versi</b><small>Bandingkan atau pulihkan versi sebelumnya</small></span></button>
         </div>
         <div class="menu-rows">
           <button data-action="settings"><i data-ic="settings"></i><span><b>Pengaturan</b><small>Tampilan, kertas, nomor halaman dan scene</small></span></button>
+          <button data-action="writing"><i data-ic="timer"></i><span><b>Target &amp; sprint</b><small>Target harian, statistik, menulis berwaktu</small></span></button>
           <button data-action="rename"><i data-ic="character"></i><span><b>Ganti nama tokoh</b><small>Sekaligus di seluruh naskah</small></span></button>
           <button data-action="keys"><i data-ic="keyboard"></i><span><b>Pintasan keyboard</b><small>Ctrl atau ⌘ + /</small></span></button>
           <button data-action="leak"><i data-ic="shield"></i><span><b>Cek PDF bocor</b><small>Cari tahu PDF itu dikirim ke siapa</small></span></button>
@@ -238,7 +248,11 @@
         </div>
         <p id="persist-note" class="note" hidden></p>
         <button id="btn-new" class="primary wide"><i data-ic="plus"></i> Naskah baru</button>
-        <ul id="script-list" class="list"></ul>
+        <div id="script-list" class="lib">
+          <div class="lib-tools"><input type="search" class="lib-q" placeholder="Cari" aria-label="Cari naskah" /><div class="seg" role="radiogroup" aria-label="Urutan"><button type="button" role="radio" data-sort="new">Terbaru</button><button type="button" role="radio" data-sort="name">Nama</button></div></div>
+          <div class="lib-list"></div>
+          <button type="button" class="doc-add" data-do="new-folder">+ Folder baru</button>
+        </div>
         <button type="button" id="btn-backup-all" class="wide"><i data-ic="shield"></i> Cadangkan semua naskah</button>
       </div>
     </dialog>
@@ -247,6 +261,7 @@
       <div class="sheet-body">
         <div class="sheet-head"><h2 id="hist-h" class="with-ic"><i data-ic="history"></i> Riwayat versi</h2><button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button></div>
         <p class="note">Selama kamu menulis, Kinotura menyimpan versi naskah ini secara otomatis setiap 5 menit, hingga 30 versi terakhir. Memulihkan versi lama tidak menghapus versi sekarang, karena versi sekarang disimpan dulu ke riwayat.</p>
+        <button type="button" id="btn-compare-file" class="wide"><i data-ic="compare"></i> Bandingkan dengan file lain…</button>
         <div id="snapshot-list" class="hist"></div>
       </div>
     </dialog>

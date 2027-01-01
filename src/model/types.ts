@@ -206,6 +206,12 @@ export interface Setup {
   payoff?: string;
 }
 
+/** Words written and minutes of writing per day (YYYY-MM-DD), and the goal for a day. */
+export interface WritingLog {
+  days: Record<string, { w: number; m: number }>;
+  goal?: { unit: 'words' | 'minutes'; amount: number };
+}
+
 /** A place the writer wants to find again. */
 export interface Bookmark {
   id: string;
@@ -268,6 +274,7 @@ export interface Script {
   setups?: Setup[];
   comments?: Comment[];
   bookmarks?: Bookmark[];
+  writing?: WritingLog;
   /** Show the speeches of characters with a colour highlighted. */
   highlight?: boolean;
   /**

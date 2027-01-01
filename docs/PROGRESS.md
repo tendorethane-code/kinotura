@@ -478,3 +478,10 @@ Sesudahnya ada giliran "Tool loaded." (otomatis, sama seperti pemulihan sebelumn
 - ScriptNote di .fdx: bentuknya belum terbukti, jadi tidak dipetakan. ScriptNote dari file Final Draft tetap dijaga utuh seperti sebelumnya.
 - Uji: 268 tes, `t4.cjs` di HP, iPad 11" mendatar, iPad 13" tegak, laptop.
 
+### Tugas 8: folder, bandingkan versi, target/statistik/sprint
+- Naskah saya (`src/library.ts`): folder = satu proyek (satu tingkat), cari, urut, menu ⋯ per naskah (ganti nama, pindah folder, salinan, bandingkan, hapus) dan per folder (naskah baru, ganti nama, cadangkan satu folder, hapus tanpa menghapus isinya). Folder kosong diingat di localStorage perangkat; nama folder naskah ikut `.kinotura`.
+- Bandingkan (`src/model/diff.ts`, `src/compare.ts`, `src/editor/restore.ts`): dengan versi riwayat, naskah lain, atau file .fdx/.kinotura/.fountain; per paragraf dan per kata, scene yang dipindah dikenali, tiap perubahan bisa dikembalikan (satu Urungkan). Dicocokkan lewat isi, bukan id. Dites 500 suntingan acak dan 6.000 paragraf.
+- Target & sprint (`src/model/writing.ts`, `src/writing.ts`): kata dan menit per hari per naskah (`Script.writing`). Teks tempelan >60 kata sekali simpan tidak dihitung; menghapus tidak mengurangi. Memulihkan versi lama tidak mengembalikan catatan ini.
+- Cacat yang ditemukan skrip lama: fokus keyboard hilang sesudah daftar naskah digambar ulang. Diperbaiki. `e2e.cjs` disesuaikan dengan menu ⋯ baru.
+- Kecepatan mengetik sama dengan versi lama (28,0–28,7 ms berpasangan). Uji: 278 tes, `t5.cjs` di HP, iPad 11" tegak, laptop.
+

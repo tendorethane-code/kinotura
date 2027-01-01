@@ -66,6 +66,9 @@ const P: Record<string, string> = {
   // Pen leaving a note in the margin.
   mark: '<path d="M4 5.5h8M4 10h5M4 14.5h4"/><path d="M18.2 6.2l2.6 2.6-7.6 7.6-3.4.8.8-3.4z"/><path d="M12 20.5h8"/>',
   voice: '<path d="M5 10v4M8.5 7.5v9M12 4.5v15M15.5 8v8M19 10.5v3"/>',
+  folder: '<path d="M3.5 7.5V18A1.5 1.5 0 0 0 5 19.5h14a1.5 1.5 0 0 0 1.5-1.5V9.5A1.5 1.5 0 0 0 19 8h-7l-2-2.5H5A1.5 1.5 0 0 0 3.5 7z"/>',
+  timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 9.5v4l2.5 1.8M9.5 3.5h5M12 3.5v3M18 6.5l1.3 1.3"/>',
+  compare: '<path d="M5 4.5h5.5v15H5zM13.5 4.5H19v15h-5.5z"/><path d="M7 8.5h1.5M7 12h1.5M15.5 12H17M15.5 15.5H17"/>',
   trash: '<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-12.5"/><path d="M10 11v6M14 11v6"/>',
   history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/><path d="M12 8v4.2l2.8 1.8"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',

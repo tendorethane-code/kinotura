@@ -25,6 +25,7 @@ const full: Required<Script> = {
   comments: [{ id: 'c1', para: 'a2', quote: 'Ya', text: 'kurang', role: 'producer', at: 5, replies: [{ id: 'r1', text: 'siap', at: 6 }] }],
   bookmarks: [{ id: 'm1', para: 'a1', label: 'cek' }],
   highlight: true,
+  writing: { days: { '2027-01-01': { w: 320, m: 25 } }, goal: { unit: 'words', amount: 500 } },
   fdxShell: '<FinalDraft/>',
 };
 const rec: StoredScript = { id: 'r1', title: 'Jembatan', updatedAt: 1000, script: full, shares: [{ to: 'Budi', at: '2027-01-01', watermark: 'X', code: 'ABCD1234' }], folder: 'Film' };
@@ -48,7 +49,7 @@ describe('.kinotura project file', () => {
   });
 
   it('survives damaged or hostile contents', () => {
-    const s = { ...full, format: 3, notes: 'x', structure: { parts: 'x' }, beats: [null, { id: 'b', scenes: 'x' }], people: { A: 1, B: { traits: { length: 1 } } }, print: [], paragraphs: [null, 5, { runs: 'x' }, { id: 'z', type: '__proto__', runs: [{ text: 'ok' }, null, { text: 4 }] }, { id: 'z', type: 'action', runs: [] }] };
+    const s = { ...full, format: 3, notes: 'x', structure: { parts: 'x' }, beats: [null, { id: 'b', scenes: 'x' }], people: { A: 1, B: { traits: { length: 1 } } }, print: [], writing: { days: { x: 1, '2027-01-01': { w: 'a' } }, goal: { unit: 'words' } }, paragraphs: [null, 5, { runs: 'x' }, { id: 'z', type: '__proto__', runs: [{ text: 'ok' }, null, { text: 4 }] }, { id: 'z', type: 'action', runs: [] }] };
     const [r] = parseProject(JSON.stringify({ kinotura: 1, scripts: [{ id: 'r', title: 'T', script: s }] }));
     expect(r.script.paragraphs).toHaveLength(2);
     expect(r.script.paragraphs[0]).toMatchObject({ type: 'general', runs: [{ text: 'ok' }] });
@@ -56,6 +57,7 @@ describe('.kinotura project file', () => {
     expect(r.script.notes).toBeUndefined();
     expect(r.script.structure).toBeUndefined();
     expect(r.script.print).toBeUndefined();
+    expect(r.script.writing).toEqual({ days: {} });
     expect(r.script.beats).toEqual([{ id: 'b', title: '' }]);
     expect(r.script.people).toEqual({ B: {} });
   });
