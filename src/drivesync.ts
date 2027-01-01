@@ -3,6 +3,7 @@
 import { confirmDialog } from './ask';
 import { clientId, DriveError, driveStore, loadGoogle, signedIn, signIn, signOut } from './drive';
 import { icon } from './icons';
+import { inAndroidApp, inWindowsApp } from './native';
 import { syncAll, type LocalStore } from './model/sync';
 import { esc } from './ui';
 
@@ -18,7 +19,8 @@ export interface DriveHost extends Omit<LocalStore, 'gone'> {
   say(m: string, ms?: number): void;
 }
 
-export const driveOffered = (): boolean => !!clientId();
+/** Google does not allow its sign-in inside other apps: there the site in the browser is the way. */
+export const driveOffered = (): boolean => !!clientId() && !inAndroidApp && !inWindowsApp;
 export const driveOn = (): boolean => driveOffered() && localStorage.getItem(ON) === '1';
 const readGone = (): string[] => {
   try {

@@ -1,0 +1,75 @@
+name: Uji aplikasi Android dan Windows
+
+# Only builds and tests. Publishing waits for version 1 and for the owner's signing key.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['android/**', 'windows/**', 'src/native.ts', 'tools/test-*.mjs', 'tools/android-assets.sh', '.github/workflows/aplikasi.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aplikasi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: npm ci && npm run build && tools/android-assets.sh
+      - run: gradle --no-daemon -q :app:assembleDebug :app:lintDebug
+        working-directory: android
+      - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save playwright@1.56
+      - name: Izin KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: true
+          script: node tools/test-android.mjs
+      - name: Layar hasil uji
+        if: always()
+        run: for f in hasil-uji/*.png; do echo "== $f"; convert "$f" -resize 360x -colors 64 png8:- | base64 -w0; echo; done || true
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: dotnet build windows/Kinotura.csproj -c Debug
+      - run: dotnet build windows/Kinotura.csproj -c Release
+      - run: $env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; npm i --no-save playwright@1.56
+      - name: Uji
+        shell: bash
+        run: |
+          npx vite preview --port 4180 --strictPort > preview.log 2>&1 &
+          sleep 4
+          node tools/test-windows.mjs
+      - name: Pemasang
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress | Out-Null; $env:Path += ';C:\Program Files (x86)\Inno Setup 6' }
+          iscc /Q windows\kinotura.iss
+          Get-Item windows\bin\Kinotura-Setup.exe | Select-Object Length
+          Start-Process windows\bin\Kinotura-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Kinotura\Kinotura.exe")) { throw 'tidak terpasang' }
+          (Get-ItemProperty 'HKCU:\Software\Classes\.kinotura').'(default)'

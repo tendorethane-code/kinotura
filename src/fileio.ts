@@ -2,6 +2,9 @@
 // - Chromium desktop (Windows): File System Access API, so "Simpan" writes back to the same file.
 // - iPad / Android: a file picker to import, and the share sheet or a download to export.
 
+import { choiceDialog } from './ask';
+import { inAndroidApp } from './native';
+
 /* Minimal types for the File System Access API (not in TypeScript's DOM lib yet). */
 interface FsWritable {
   write(data: Blob | string): Promise<void>;
@@ -93,6 +96,15 @@ function download(blob: Blob, name: string): void {
 }
 
 async function shareOrDownload(blob: Blob, name: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  if (inAndroidApp) {
+    // Android's share sheet has no "save": ask which of the two it should be.
+    const how = await choiceDialog({ title: name, choices: [{ id: 'save', label: 'Simpan di HP', hint: 'Pilih foldernya sendiri' }, { id: 'share', label: 'Bagikan', hint: 'WhatsApp, email, Google Drive, dan lainnya', primary: true }] });
+    if (!how) return 'cancelled';
+    if (how === 'save') {
+      const res = await saveToDisk(blob, name, {});
+      return res.how === 'cancelled' ? 'cancelled' : 'downloaded';
+    }
+  }
   const file = new File([blob], name, { type: blob.type });
   const touch = navigator.maxTouchPoints > 0;
   if (touch && navigator.canShare?.({ files: [file] })) {

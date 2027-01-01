@@ -1,3 +1,4 @@
+import { whenClosing, whenOpenedWith } from './native';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';
@@ -2653,4 +2654,5 @@ async function start(): Promise<void> {
 }
 
 initKeyboard();
-void start();
+whenClosing(() => flushSave());
+void start().then(() => whenOpenedWith((f) => void openFile(f as OpenedFile)));
