@@ -272,7 +272,7 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
         ['setups', 'Setup & payoff'],
       ] as const;
       body.innerHTML = `<div class="seg pp-tabs" role="tablist">${tabs.map(([v, t]) => `<button type="button" role="tab" data-tab="${v}" aria-checked="${v === tab}" aria-selected="${v === tab}">${t.replace('&', '&amp;')}</button>`).join('')}</div>${tab === 'tempo' ? tempo(map) : tab === 'setups' ? setupList(map) : p ? detail(p, map) : list(map)}`;
-      body.querySelectorAll('textarea').forEach((t) => autosize(t));
+      autosize(...body.querySelectorAll('textarea'));
     };
     const top = () => {
       s.draw();
@@ -349,7 +349,7 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
           const x = { id: newId(), title: '' };
           storeSetups([...setups(), x]);
           s.draw();
-          return body.querySelector<HTMLElement>(`[data-id="${x.id}"] .su-title`)?.focus();
+          return body.querySelector<HTMLElement>(`[data-id="${CSS.escape(x.id)}"] .su-title`)?.focus();
         }
         case 'su-del': {
           const id = b.closest('li')!.dataset.id!;

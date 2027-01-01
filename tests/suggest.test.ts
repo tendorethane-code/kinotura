@@ -3,12 +3,12 @@ import { suggest, vocabulary } from '../src/editor/suggest';
 import { makeParagraph, type ElementType } from '../src/model/types';
 
 const doc = ([
-  ['scene', 'INT. RUMAH MBAH — RUANG MAKAN — PAGI'],
+  ['scene', 'INT. RUMAH NENEK — RUANG MAKAN — PAGI'],
   ['character', 'SASMITA'],
   ['character', 'SASMITA (O.S.)'],
   ['character', 'SARI'],
-  ['character', 'MBAH REKSA'],
-  ['scene', 'EXT. RUMAH MBAH — TERAS — SORE'],
+  ['character', 'NENEK REKSA'],
+  ['scene', 'EXT. RUMAH NENEK — TERAS — SORE'],
   ['transition', 'POTONG KE:'],
 ] as [ElementType, string][]).map(([t, s]) => makeParagraph(t, s));
 const vocab = vocabulary(doc);
@@ -16,8 +16,8 @@ const labels = (type: ElementType, text: string) => suggest(type, text, vocab).m
 
 describe('vocabulary', () => {
   it('collects names by frequency, locations, times and the separator in use', () => {
-    expect(vocab.characters).toEqual(['SASMITA', 'MBAH REKSA', 'SARI']);
-    expect(vocab.locations).toEqual(['RUMAH MBAH — RUANG MAKAN', 'RUMAH MBAH — TERAS']);
+    expect(vocab.characters).toEqual(['SASMITA', 'NENEK REKSA', 'SARI']);
+    expect(vocab.locations).toEqual(['RUMAH NENEK — RUANG MAKAN', 'RUMAH NENEK — TERAS']);
     expect(vocab.times).toEqual(['PAGI', 'SORE']);
     expect(vocab.separator).toBe(' — ');
   });
@@ -33,7 +33,7 @@ describe('suggest', () => {
 
   it('completes scene heading prefix, location with the separator, then time', () => {
     expect(labels('scene', 'E')).toEqual(['EXT.', 'EKST.']);
-    expect(suggest('scene', 'INT. RU', vocab)[0]).toEqual({ label: 'RUMAH MBAH — RUANG MAKAN', from: 5, insert: 'RUMAH MBAH — RUANG MAKAN — ' });
+    expect(suggest('scene', 'INT. RU', vocab)[0]).toEqual({ label: 'RUMAH NENEK — RUANG MAKAN', from: 5, insert: 'RUMAH NENEK — RUANG MAKAN — ' });
     expect(labels('scene', 'INT. DAPUR — S')).toEqual(['SORE', 'SIANG', 'SUBUH', 'SENJA']);
     expect(suggest('scene', 'INT. DAPUR — MA', vocab)[0]).toMatchObject({ label: 'MALAM', insert: 'MALAM', from: 13 });
   });

@@ -46,7 +46,7 @@ describe('.kinotura project file', () => {
   });
 
   it('survives damaged or hostile contents', () => {
-    const s = { ...full, format: 3, notes: 'x', structure: { parts: 'x' }, beats: [null, { id: 'b' }], people: { A: 1, B: {} }, print: [], paragraphs: [null, 5, { runs: 'x' }, { id: 'z', type: '__proto__', runs: [{ text: 'ok' }, null, { text: 4 }] }, { id: 'z', type: 'action', runs: [] }] };
+    const s = { ...full, format: 3, notes: 'x', structure: { parts: 'x' }, beats: [null, { id: 'b', scenes: 'x' }], people: { A: 1, B: { traits: { length: 1 } } }, print: [], paragraphs: [null, 5, { runs: 'x' }, { id: 'z', type: '__proto__', runs: [{ text: 'ok' }, null, { text: 4 }] }, { id: 'z', type: 'action', runs: [] }] };
     const [r] = parseProject(JSON.stringify({ kinotura: 1, scripts: [{ id: 'r', title: 'T', script: s }] }));
     expect(r.script.paragraphs).toHaveLength(2);
     expect(r.script.paragraphs[0]).toMatchObject({ type: 'general', runs: [{ text: 'ok' }] });

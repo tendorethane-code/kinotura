@@ -6,16 +6,33 @@ import { dragSort } from './dragsort';
 import { insertScene } from './editor/scenes';
 import { placeParts } from './editor/story';
 import { icon } from './icons';
-import { addBeat, beatColumns, beatLength, beatsFromScenes, beatsInOrder, moveBeat, patchBeat, removeBeat, sceneSlot, type BeatColumn } from './model/beats';
+import { addBeat, beatColumns, beatLength, beatsFromScenes, beatsInOrder, moveBeat, patchBeat, placeByScenes, removeBeat, sceneSlot, type BeatColumn } from './model/beats';
 import { buildStoryMap, startRange, type StoryMap } from './model/structure';
 import type { Beat } from './model/types';
 import { pickScenes } from './scenepick';
 import { makeSheet, type AppHost, type Screen } from './sheet';
 import { autosize, esc, hex, pages, stepper, swatches } from './ui';
 
+/** How the board is shown, remembered on this device: columns or one list; whole beats or titles only. */
+interface BoardView {
+  mode: 'board' | 'list';
+  small: boolean;
+}
+const VIEW_KEY = 'kinotura:beat-view';
+function readView(): BoardView {
+  const first: BoardView = { mode: matchMedia('(max-width: 640px)').matches ? 'list' : 'board', small: false };
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}') as Partial<BoardView>;
+    return { mode: v.mode === 'board' || v.mode === 'list' ? v.mode : first.mode, small: v.small === true };
+  } catch {
+    return first;
+  }
+}
+
 export function initBeats(host: AppHost & { openStory(): void }): Screen {
   let menuFor = '';
   let focusNew = '';
+  let look = readView();
 
   const beats = (): Beat[] => host.script()?.beats ?? [];
   const structure = () => host.script()?.structure;
@@ -107,14 +124,21 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
       const cols = beatColumns(list, structure());
       // Nothing loose and acts exist: that column would only take room.
       const shown = cols.filter((c) => c.id || cols.length === 1 || c.groups[0].beats.length);
-      body.innerHTML = `<div class="beat-board" style="--n:${shown.length}">${shown.map((c) => column(c, m)).join('')}</div>
+      const sortable = placeByScenes(list, structure(), m).filter((b, k) => b !== list[k]).length;
+      const opt = (set: string, on: boolean, label: string) => `<button type="button" role="radio" data-look="${set}" aria-checked="${on}">${label}</button>`;
+      body.innerHTML = `<div class="beat-look">
+          <div class="seg" role="radiogroup" aria-label="Susunan">${opt('board', look.mode === 'board', 'Papan')}${opt('list', look.mode === 'list', 'Daftar')}</div>
+          <div class="seg" role="radiogroup" aria-label="Isi beat">${opt('full', !look.small, 'Lengkap')}${opt('small', look.small, 'Ringkas')}</div>
+        </div>
+        <div class="beat-board ${look.mode}${look.small ? ' small' : ''}" style="--n:${shown.length}">${shown.map((c) => column(c, m)).join('')}</div>
         <div class="st-foot">
+          ${sortable ? `<button type="button" class="pill" data-do="place">${icon('story')} Tempatkan ${sortable} beat ke Act scene-nya</button>` : ''}
           ${open && m.scenes.length ? `<button type="button" class="pill" data-do="import">${icon('plus')} ${open} scene belum punya beat, ambil dari naskah</button>` : ''}
           ${structure()?.parts.length ? '' : '<button type="button" class="pill" data-do="story">Bagi ke dalam Act lewat Story Map</button>'}
         </div>`;
-      body.querySelectorAll<HTMLTextAreaElement>('.beat-text').forEach(autosize);
+      autosize(...body.querySelectorAll<HTMLTextAreaElement>('.beat-text'));
       if (focusNew) {
-        const t = body.querySelector<HTMLInputElement>(`[data-id="${focusNew}"] .beat-title`);
+        const t = body.querySelector<HTMLInputElement>(`[data-id="${CSS.escape(focusNew)}"] .beat-title`);
         focusNew = '';
         t?.focus();
         t?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -172,6 +196,13 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
       const id = btn.closest<HTMLElement>('.beat')?.dataset.id ?? '';
       const list = beats();
       const b = list.find((x) => x.id === id);
+      if (btn.dataset.look) {
+        const v = btn.dataset.look;
+        look = v === 'board' || v === 'list' ? { ...look, mode: v } : { ...look, small: v === 'small' };
+        localStorage.setItem(VIEW_KEY, JSON.stringify(look));
+        s.draw();
+        return body.querySelector<HTMLElement>(`[data-look="${v}"]`)?.focus({ preventScroll: true });
+      }
       if (btn.dataset.add !== undefined) {
         const r = addBeat(list, btn.dataset.add);
         focusNew = r.beat.id;
@@ -191,6 +222,10 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
         case 'story':
           s.close();
           return host.openStory();
+        case 'place': {
+          const m = measure();
+          return m && change(placeByScenes(list, structure(), m));
+        }
         case 'import': {
           const m = measure();
           return m && change(beatsFromScenes(list, host.paragraphs(), m));
@@ -201,7 +236,7 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
         case 'menu':
           menuFor = menuFor === id ? '' : id;
           s.draw();
-          body.querySelector<HTMLElement>(`[data-id="${id}"] [data-do="menu"]`)?.focus({ preventScroll: true });
+          body.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"] [data-do="menu"]`)?.focus({ preventScroll: true });
           return;
         case 'jump': {
           const m = measure();

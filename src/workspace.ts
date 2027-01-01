@@ -10,12 +10,15 @@ import { TITLE_FIELD_LABELS, fieldsFromLines, titleLinesFromFields } from './mod
 import { newId, type NoteDoc, type Script, type TitleFields } from './model/types';
 import { PendingWrites } from './pending';
 
+/** Rail buttons that open a screen or dialog of their own (the others switch the side panel). */
+export type RailAction = 'cards' | 'beats' | 'story' | 'people' | 'report' | 'settings';
+
 export interface WorkspaceHost {
   script(): Script | undefined;
   title(): string;
   setNotes(notes: NoteDoc[]): void;
   setTitleFields(fields: TitleFields): void;
-  rail(action: 'cards' | 'story' | 'report' | 'settings'): void;
+  rail(action: RailAction): void;
   /** Close the scene cards (they cover the page) when another panel is chosen; true if they were open. */
   closeCards(): boolean;
   /** The script editor is shown again (focus it). */
@@ -86,7 +89,7 @@ export function initWorkspace(host: WorkspaceHost) {
   document.querySelectorAll<HTMLButtonElement>('.rail [data-rail]').forEach((b) =>
     b.addEventListener('click', () => {
       if (phone()) setPane(null);
-      host.rail(b.dataset.rail as 'cards' | 'story' | 'report' | 'settings');
+      host.rail(b.dataset.rail as RailAction);
     }),
   );
   panel.querySelectorAll('.pane-x').forEach((x) => x.addEventListener('click', () => setPane(null)));

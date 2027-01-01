@@ -30,7 +30,10 @@ import { applyTheme, applyToolbarPos, prefs, setPrefs, DESKTOP_QUERY } from './e
 import { initZoom, isPageView } from './editor/zoom';
 import { initCards } from './cards';
 import { initStory } from './story';
-import { initWorkspace } from './workspace';
+import { initBeats } from './beats';
+import { initPeople, renameDialog } from './people';
+import type { AppHost } from './sheet';
+import { initWorkspace, type RailAction } from './workspace';
 import { icon } from './icons';
 import { parseFountain, serializeFountain } from './fountain/fountain';
 import { pickFile, safeFileName, saveFdx, savePdf, saveProject, saveText, type FsFileHandle, type OpenedFile } from './fileio';
@@ -225,20 +228,14 @@ const workspace = initWorkspace({
     scheduleSave();
   },
   rail(action) {
-    // Cards and Story Map cover the page: one at a time, and their button closes them again.
-    const sheet = action === 'cards' ? cards : action === 'story' ? story : undefined;
+    // Cards, Story Map… cover the page: one at a time, and their button closes them again.
+    const sheet = screens()[action];
     const wasOpen = sheet?.isOpen();
-    cards.close();
-    story.close();
+    closeScreens();
     if (sheet) return wasOpen ? undefined : sheet.open();
     void ACTIONS[action]?.();
   },
-  closeCards: () => {
-    if (!cards.isOpen() && !story.isOpen()) return false;
-    cards.close();
-    story.close();
-    return true;
-  },
+  closeCards: closeScreens,
   backToScript() {
     if (!typingLocked && view) focusEditor(view);
   },
@@ -308,6 +305,37 @@ const story = initStory($('#story'), {
   say: (m) => say(m),
   showDialog: (d) => showDialog(d),
 });
+
+// ---------- beat board, characters ----------
+
+const appHost: AppHost = {
+  view: () => view,
+  paragraphs: () => paras(),
+  layout: () => (current && view ? freshLayout() : layout),
+  print: () => current?.script.print ?? {},
+  script: () => current?.script,
+  patch(p) {
+    if (!current) return;
+    current.script = { ...currentScript(), ...p };
+    scheduleSave();
+  },
+  jump: (i) => goToParagraph(i),
+  say: (m, ms) => say(m, ms),
+  showDialog: (d) => showDialog(d),
+};
+const beats = initBeats({ ...appHost, openStory: () => story.open() });
+const people = initPeople(appHost);
+
+/** The screens that cover the page, by rail button. */
+function screens(): Partial<Record<RailAction, { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
+  return { cards, beats, story, people };
+}
+/** True when one was open. */
+function closeScreens(): boolean {
+  const open = Object.values(screens()).filter((s) => s.isOpen());
+  open.forEach((s) => s.close());
+  return open.length > 0;
+}
 
 // ---------- feedback ----------
 
@@ -386,8 +414,7 @@ function writeRecord(rec: StoredScript): Promise<void> {
 
 function flushPending(): void {
   workspace.flush();
-  cards.flush();
-  story.flush();
+  Object.values(screens()).forEach((s) => s.flush());
 }
 
 /** Save now and say whether everything typed so far is really stored (gate for reloading into a new version). */
@@ -435,7 +462,10 @@ function renderToolbar(active?: ElementType): void {
 /** The Tengah button follows the line at the cursor. */
 function markCenter(): void {
   const a = view?.state.selection.$from.parent.attrs;
-  toolbar.querySelector('.tb-center')?.setAttribute('aria-pressed', String(!!a && isCentered(a.type, a.extraAttrs)));
+  const on = String(!!a && isCentered(a.type, a.extraAttrs));
+  const b = toolbar.querySelector('.tb-center');
+  // Runs on every keystroke: writing the same value again would still make the browser restyle.
+  if (b && b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
 }
 
 /** While the tools are shown, the switch names the element at the cursor, so the writer always knows it. */
@@ -706,8 +736,7 @@ function openInEditor(rec: StoredScript): void {
     onLayout(l) {
       layout = l;
       layoutDoc = view?.state.doc;
-      cards.refresh();
-      story.refresh();
+      Object.values(screens()).forEach((s) => s.refresh());
       renderScenes();
     },
   });
@@ -845,11 +874,21 @@ async function saveAsProject(name: string): Promise<boolean> {
   const res = await saveProject(serializeProject([{ ...rec, script: currentScript() }]), `${name}.kinotura`, projectHandles.get(rec.id));
   if (res.how === 'cancelled') return false;
   if (res.handle) projectHandles.set(rec.id, res.handle);
-  rec.backup = stamp;
-  await putScript(rec);
+  await stampBackup(rec.id, stamp);
   renderBackup();
   say({ 'in-place': `Cadangan tersimpan ke ${res.handle?.name ?? 'file'}.`, shared: 'File proyek dibagikan.', downloaded: 'File proyek diunduh.' }[res.how], 4000);
   return true;
+}
+
+/**
+ * Note on a script that a copy of it left the device. The record is read again first: while the save dialog was open
+ * it may have been edited, and writing the older copy back would lose that.
+ */
+async function stampBackup(id: string, backup: StoredScript['backup']): Promise<void> {
+  const rec = id === current?.id ? current : await getScript(id);
+  if (!rec) return;
+  rec.backup = backup;
+  await putScript(rec);
 }
 
 /** "Cadangkan semua": every script on this device in one file. */
@@ -859,11 +898,7 @@ async function backupAll(): Promise<void> {
   const day = new Date().toISOString().slice(0, 10);
   const res = await saveProject(serializeProject(all), `Kinotura - semua naskah ${day}.kinotura`);
   if (res.how === 'cancelled') return;
-  for (const r of all) {
-    r.backup = { at: Date.now(), updatedAt: r.updatedAt };
-    if (r.id === current?.id) current.backup = r.backup;
-    await putScript(r.id === current?.id ? current : r);
-  }
+  for (const r of all) await stampBackup(r.id, { at: Date.now(), updatedAt: r.updatedAt });
   renderBackup();
   say(`${all.length} naskah dicadangkan dalam satu file. Simpan di tempat yang aman, misalnya Google Drive.`, 6000);
 }
@@ -1768,8 +1803,7 @@ const ACTIONS: Record<string, () => unknown> = {
   report: actionReport,
   read: actionRead,
   revision: actionRevision,
-  cards: () => cards.open(),
-  story: () => story.open(),
+  rename: () => renameDialog(appHost),
   dual: () => {
     if (!view) return;
     const was = !!view.state.selection.$from.parent.attrs.dualGroup;

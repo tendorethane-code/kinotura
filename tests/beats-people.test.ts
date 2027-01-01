@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { docToParagraphs, scriptToDoc } from '../src/editor/schema';
 import { insertScene } from '../src/editor/scenes';
 import { paginate } from '../src/layout/paginate';
-import { addBeat, beatColumns, beatLength, beatsFromScenes, beatsInOrder, moveBeat, patchBeat, sceneSlot } from '../src/model/beats';
+import { addBeat, beatColumns, beatLength, beatsFromScenes, beatsInOrder, moveBeat, patchBeat, placeByScenes, sceneSlot } from '../src/model/beats';
 import { peopleOf, representation, setupProblem, tempoOf } from '../src/model/people';
 import { buildStoryMap } from '../src/model/structure';
 import { makeParagraph, type Beat, type ElementType, type Paragraph, type StoryStructure } from '../src/model/types';
@@ -61,6 +61,19 @@ describe('beats', () => {
     expect(out.slice(1)).toMatchObject([{ title: 'Kejar', text: 'Lari.', color: '#3a9d5d', part: 'A1', scenes: ['s2'] }, { title: 'EXT. PASAR - SIANG', text: 'Ramai. Ratih datang.', part: 'A2', scenes: ['s3'] }]);
     expect(beatsFromScenes(out, ps, map)).toEqual(out);
     expect(beatLength(out[0], map).length).toBe(map.scenes[0].length);
+  });
+
+  it('long action text is cut between words', () => {
+    const q = [P('scene', 'INT. A', 's1'), P('action', `${'kata panjang, '.repeat(20)}akhir`)];
+    const t = beatsFromScenes([], q, mapOf(q, undefined))[0].text!;
+    expect(t.length).toBeLessThanOrEqual(200);
+    expect(t).toMatch(/(kata|panjang)…$/);
+  });
+
+  it('beats without a place follow their first scene; placed ones and empty ones stay', () => {
+    const all = [b('q', undefined, ['s3', 's2']), b('r', 'gone', ['s3']), b('s', 'S1', ['s3']), b('t')];
+    expect(placeByScenes(all, structure, map).map((x) => x.part)).toEqual(['A1', 'A2', 'S1', undefined]);
+    expect(placeByScenes(all, { parts: [] }, mapOf(ps, { parts: [] }))).toEqual(all);
   });
 
   it('a new scene lands inside the act of its beat, after the earlier beat', () => {

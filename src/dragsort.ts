@@ -79,6 +79,7 @@ export function dragSort(root: HTMLElement, o: DragOptions): void {
     const ghost = src.cloneNode(true) as HTMLElement;
     ghost.classList.add('drag-ghost');
     ghost.style.width = `${r.width}px`;
+    ghost.style.height = `${r.height}px`;
     ghost.style.left = `${r.left}px`;
     ghost.style.top = `${r.top}px`;
     const line = document.createElement('div');

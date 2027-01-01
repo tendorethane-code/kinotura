@@ -198,9 +198,9 @@ describe('WriterDuet mode (inferred from the owner\'s two WriterDuet PDFs)', () 
   });
 
   it('moves a speech whole rather than splitting its first dialogue paragraph', () => {
-    const paras = [fill(50), P('character', 'MBAH'), P('dialogue', 'Jam di pojok itu nggak pernah bohong. Petunjuk yang baik harus jujur soal kapan dia dibuat.')];
+    const paras = [fill(50), P('character', 'NENEK'), P('dialogue', 'Jam di pojok itu nggak pernah bohong. Petunjuk yang baik harus jujur soal kapan dia dibuat.')];
     const { pages } = paginate(paras, { print: wd });
-    expect(real(pages[1].lines)[0].text).toBe('MBAH');
+    expect(real(pages[1].lines)[0].text).toBe('NENEK');
     expect(real(pages[0].lines).slice(-1)[0].kind).toBe('action');
   });
 });

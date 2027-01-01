@@ -72,6 +72,25 @@ export function beatLength(b: Beat, map: StoryMap): { scenes: MapScene[]; length
   return { scenes, length: scenes.reduce((n, s) => n + s.length, 0) };
 }
 
+/** At most `max` characters, cut between words. */
+function clip(t: string, max: number): string {
+  return t.length <= max ? t : `${t.slice(0, max).replace(/[\s,;:.]*\s\S*$/, '')}…`;
+}
+
+/**
+ * Beats without a place go to the act or sequence their first scene is in: a board made before the script was
+ * divided into acts sorts itself. Beats the writer placed stay where they are.
+ */
+export function placeByScenes(beats: Beat[], structure: StoryStructure | undefined, map: StoryMap): Beat[] {
+  const known = new Set(structure?.parts.map((p) => p.id));
+  return beats.map((b) => {
+    if (b.part && known.has(b.part)) return b;
+    const s = beatLength(b, map).scenes[0];
+    const part = s && (map.parts[s.seq] ?? map.parts[s.act])?.part.id;
+    return part ? { ...b, part } : b;
+  });
+}
+
 /** Beats made from scenes that no beat covers yet, so a written script gets a board at once. */
 export function beatsFromScenes(beats: Beat[], ps: Paragraph[], map: StoryMap): Beat[] {
   const covered = new Set(beats.flatMap((b) => b.scenes ?? []));
@@ -81,7 +100,7 @@ export function beatsFromScenes(beats: Beat[], ps: Paragraph[], map: StoryMap): 
       const card = ps[s.para].card;
       const part = map.parts[s.seq]?.part.id ?? map.parts[s.act]?.part.id;
       let text = card?.summary ?? '';
-      for (let i = s.para + 1; !text && i < ps.length && ps[i].type !== 'scene'; i++) if (ps[i].type === 'action') text = paragraphText(ps[i]).trim().slice(0, 200);
+      for (let i = s.para + 1; !text && i < ps.length && ps[i].type !== 'scene'; i++) if (ps[i].type === 'action') text = clip(paragraphText(ps[i]).trim(), 200);
       return { id: newId(), title: card?.title || s.heading || `Scene ${s.number}`, ...(text ? { text } : {}), ...(card?.color ? { color: card.color } : {}), ...(part ? { part } : {}), scenes: [s.id] };
     });
   return [...beats, ...made];

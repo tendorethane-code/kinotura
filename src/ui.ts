@@ -19,8 +19,13 @@ export function swatches(colors: string[], current: string | undefined, none = f
   return `<span class="st-colors">${colors.map((c) => `<button type="button" data-color="${c}" style="--c:${c}" aria-label="Warna ${c}" aria-pressed="${c === current}"></button>`).join('')}${none ? `<button type="button" data-color="" class="none" aria-label="Tanpa warna" aria-pressed="${!current}"></button>` : ''}</span>`;
 }
 
-/** A textarea as tall as its text (no inner scrolling on a phone). */
-export function autosize(t: HTMLTextAreaElement): void {
-  t.style.height = 'auto';
-  t.style.height = `${t.scrollHeight + 2}px`;
+/** The browser can size a textarea to its text by itself (features.css, `field-sizing`): nothing to measure then. */
+const SIZES_ITSELF = typeof CSS !== 'undefined' && CSS.supports('field-sizing', 'content');
+
+/** Textareas as tall as their text (no inner scrolling on a phone). All at once: one layout, not one for each. */
+export function autosize(...list: HTMLTextAreaElement[]): void {
+  if (SIZES_ITSELF) return;
+  for (const t of list) t.style.height = 'auto';
+  const heights = list.map((t) => t.scrollHeight + 2);
+  list.forEach((t, k) => (t.style.height = `${heights[k]}px`));
 }

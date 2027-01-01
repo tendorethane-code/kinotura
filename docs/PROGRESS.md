@@ -1,8 +1,7 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 13), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
-**Posisi: tugas 1–5 kodenya ada, belum pernah dicoba di browser, belum live.** Langkah berikutnya: poin 9 nomor 1 (sambungkan Beat Board dan Tokoh).
-Live = `0620c3a`. Pemilik sudah minta lanjut (pesan no. 11, 1 Jan 09.19 UTC); push live sesudah diuji berlaku lagi.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 14), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+**Posisi: lihat poin 14.** Pemilik sudah minta lanjut (pesan no. 11, 1 Jan 09.19 UTC); push live sesudah diuji berlaku lagi.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -459,3 +458,14 @@ Sesudahnya ada giliran "Tool loaded." (otomatis, sama seperti pemulihan sebelumn
 1. Poin 9 nomor 1–3 (sambungkan Beat Board dan Tokoh, uji tugas 1–5 satu per satu, live), dengan daftar periksa di poin 12 "Langkah berikutnya" nomor 3.
 2. Ganti nama peran di tiga file tes (`integrity`, `position`, `health`) dengan nama buatan.
 3. Urutan `docs/TUGAS.md`.
+
+## 14. Kerjaan sesudah pemulihan (1 Jan 2027, mulai 09.23 UTC)
+### Tugas 1–5: tersambung, diuji di browser, di-push live
+- Rel baru: Beats dan Tokoh. Menu ⋯: Ganti nama tokoh. `screens()`/`closeScreens()` di `main.ts` = satu daftar layar penuh; layar baru cukup didaftarkan di situ.
+- Beat Board: Papan/Daftar dan Lengkap/Ringkas (diingat per perangkat, HP mulai dari Daftar); "Tempatkan beat ke Act scene-nya" (`placeByScenes`).
+- Cacat yang ditemukan dan diperbaiki: kartu yang diseret tembus pandang; teks beat terpotong di tengah kata; label rel terpotong; beat yang scene-nya sudah punya Act tertahan di "Belum ditempatkan"; cap cadangan bisa menulis balik naskah lama (`stampBackup` membaca ulang dulu); `.kinotura` dengan `scenes`/`traits` rusak membuat layar error.
+- Kecepatan (120 halaman, HP, CPU 4×), live lama vs baru: ketikan identik (empat pasang dijalankan bersamaan, median 26,4–27,4 ms di keduanya); buka app ±460–500 ms di keduanya; Beat Board 240 beat ±520 → ±140 ms; Tokoh ±88 ms.
+- Uji: 259 tes; `t1` (tengah, ganti nama), `t2` (.kinotura: konflik, cadangan semua, seret file, file rusak, mengetik saat dialog simpan terbuka), `t3` (Beat Board dan Tokoh di HP dan iPad), `new.cjs` (6 ukuran × 2 tema), `upg.cjs` (naskah ditulis di versi live lalu app diperbarui: isi dan jumlah halaman sama), `icons2`, serta skrip lama storye2e, e2e, loss, icons, d15, hidden, gptp1: lolos. Layout 3 naskah × 2 mode identik dengan live.
+- Cara gagal: ketukan dalam 400 ms sesudah seret buatan CDP diabaikan browser (bukan bug); membandingkan JSON tanpa mengurutkan kunci; `upd.cjs` menunjuk folder lama → pakai `upg.cjs`.
+- Belum terbukti: perangkat asli; file WriterDuet pemilik (446/538); .fdx rata tengah di Final Draft asli.
+- Sisa tugas 4–5 (permintaan lama): navigator dengan filter/kolom/CSV dan sunting judul scene; suara per tokoh; jalur outline (bersama tugas 6).

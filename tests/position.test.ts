@@ -94,7 +94,7 @@ describe('Lanjut nulis: membaca posisi', () => {
     P('scene', 'INT. DAPUR - MALAM'),
     P('action', 'Air mendidih.'),
     P('scene', 'EXT. SUMUR - MALAM'),
-    P('character', 'MARA'),
+    P('character', 'TARA'),
     P('dialogue', 'Aku di sini.'),
   ];
 

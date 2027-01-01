@@ -367,7 +367,7 @@ export function initStory(root: HTMLElement, host: StoryHost): { open(): void; c
       const where = [id, input.name, btn.dataset.by];
       applyNumber(input);
       // Redrawn: keep the keyboard focus on the same button.
-      const again = where[0] ? body.querySelector(`[data-id="${where[0]}"]`) : body;
+      const again = where[0] ? body.querySelector(`[data-id="${CSS.escape(where[0])}"]`) : body;
       again?.querySelector(`input[name="${where[1]}"]`)?.parentElement?.querySelector<HTMLElement>(`[data-by="${where[2]}"]`)?.focus({ preventScroll: true });
       return;
     }
@@ -401,7 +401,7 @@ export function initStory(root: HTMLElement, host: StoryHost): { open(): void; c
       case 'menu':
         menuFor = menuFor === id ? '' : id;
         render();
-        body.querySelector<HTMLElement>(`[data-id="${id}"] [data-do="menu"]`)?.focus({ preventScroll: true });
+        body.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"] [data-do="menu"]`)?.focus({ preventScroll: true });
         return;
       case 'start':
         return chooseStart(id);

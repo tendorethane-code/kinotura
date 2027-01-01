@@ -12,8 +12,8 @@ describe('cek kesehatan naskah', () => {
     expect(similarNames('BUDI', 'BUDY')).toBe(true);
     expect(similarNames('BUDI', 'BUDDY')).toBe(true);
     expect(similarNames('ANA', 'ANI')).toBe(false);
-    expect(similarNames('MARA', 'OPA')).toBe(false);
-    expect(similarNames('MARGARETHA', 'MARGARITHA')).toBe(true);
+    expect(similarNames('TARA', 'OPA')).toBe(false);
+    expect(similarNames('GABRIELLA', 'GABRIELLE')).toBe(true);
     // numbered roles are separate characters
     expect(similarNames('PELAYAN', 'PELAYAN 2')).toBe(false);
     expect(similarNames('POLISI 1', 'POLISI 2')).toBe(false);

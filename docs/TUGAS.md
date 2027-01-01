@@ -7,11 +7,11 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | # | Tugas | Status |
 | --- | --- | --- |
 | 0 | Masalah dari pemakaian nyata pemilik (selalu duluan) | 🔒 belum ada laporan baru |
-| 1 | Alat menulis di tengah (THE END) | 🟡 |
-| 2 | File proyek .kinotura + pengingat cadangan | 🟡 |
-| 3 | Ganti nama tokoh | 🟡 belum disambungkan |
-| 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | 🟡 belum disambungkan |
-| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, jejak kemunculan per halaman, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | 🟡 belum disambungkan |
+| 1 | Alat menulis di tengah (THE END) | ✅ |
+| 2 | File proyek .kinotura + pengingat cadangan | ✅ |
+| 3 | Ganti nama tokoh | ✅ |
+| 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | ✅ papan, daftar, ringkas; 🟡 jalur outline (bersama 6) |
+| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, jejak kemunculan per halaman, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | ✅ Tokoh, tempo, setup/payoff; 🟡 navigator, suara per tokoh |
 | 6 | Structure lines (Acts, Sequences, Scenes + penggaris; bisa ikut dicetak ke PDF), header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ⬜ |
 | 7 | Komentar di naskah, warna per peran | ⬜ |
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ⬜ |

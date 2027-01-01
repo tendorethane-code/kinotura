@@ -71,6 +71,9 @@ function readScript(v: unknown): Script {
     else delete out.structure;
   }
   if (out.people) out.people = Object.fromEntries(Object.entries(out.people as object).filter(([, x]) => isObject(x)));
+  // Lists inside those records too: a screen calls includes() or join() on them.
+  for (const [rec, key] of [...((out.beats ?? []) as Record<string, unknown>[]).map((b) => [b, 'scenes'] as const), ...Object.values((out.people ?? {}) as Record<string, Record<string, unknown>>).map((x) => [x, 'traits'] as const)])
+    if (rec[key] !== undefined && !(Array.isArray(rec[key]) && (rec[key] as unknown[]).every((x) => typeof x === 'string'))) delete rec[key];
   const seen = new Set<string>();
   out.paragraphs = v.paragraphs.map((p) => readParagraph(p, seen)).filter((p) => p !== null);
   out.title = typeof v.title === 'string' ? v.title : '';
