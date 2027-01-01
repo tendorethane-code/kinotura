@@ -293,9 +293,9 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 **Posisi terakhir: semua pembacaan dan pencocokan yang diminta di pesan no. 8 selesai. Tidak ada kode app yang diubah dan tidak ada kerjaan baru yang dimulai. Menunggu pemilik compact, lalu bilang lanjut.**
 
 ### EVENT TERAKHIR TERCATAT (mengganti penanda lama, baris 1521)
-- Baris `.jsonl` 2778, id `05d1197f-1909-442d-a581-7db04f4df122`, 2027-01-01T09:10:50.102Z (assistant).
+- Baris `.jsonl` 2821, id `7eb7ae8b-1b30-4e05-8ded-ea51bda283c8`, 2027-01-01T09:11:33.417Z (assistant).
 - Pesan pemilik terakhir: no. 8, baris 1904, id `b7f6a8a8-0e4b-8ac2-b7ac-67b4606f846e`, 2027-01-01T09:00:46.327Z. Sesudah itu tidak ada pesan pemilik lain; semuanya sudah tercatat di poin 11.
-- Sesudah compact: baca `.jsonl` mulai baris 2779. Isinya seharusnya hanya commit dan pengecekan penyimpanan ini serta laporan penutup.
+- Sesudah compact: baca `.jsonl` mulai baris 2822. Isinya seharusnya hanya commit dan pengecekan penyimpanan ini serta laporan penutup.
 
 ### Langkah berikutnya (persis)
 1. `cd /home/user/kinotura && git checkout claude/amazing-lamport-fgjxl8 && git pull && npm ci && npx vitest run && npm run typecheck` (harus 257/257 dan bersih).
@@ -303,9 +303,9 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 3. Yang perlu diperiksa saat menyambungkan (belum terbukti): id tanpa `CSS.escape` di `[data-id="…"]`; `saveAsProject`/`backupAll` mungkin menyimpan isi lama bila mengetik saat dialog simpan terbuka; `src/scenepick.ts` memanggil `showModal()` langsung; `.ex-types` masih 3 kolom.
 
 ### Yang dibaca untuk pesan no. 8
-- Transkrip 5 Des: seluruh tulisan pemilik dan jawaban Claude. Transkrip 8 Des: seluruh tulisan pemilik; jawaban Claude baris 1–386 dari 1.450 dibaca utuh, sisanya disaring kata kunci (usul, belum, nanti, rencana, UNVERIFIED, dan sejenisnya). Tempelan GPT/Gemini di kedua transkrip disaring kata kunci, tidak dibaca utuh.
+- Transkrip 5 Des: seluruh tulisan pemilik dan jawaban Claude. Transkrip 8 Des: seluruh tulisan pemilik; seluruh jawaban Claude yang berbahasa Indonesia (blok bahasa Inggris untuk GPT/Gemini hanya disaring). Tempelan GPT/Gemini di kedua transkrip disaring kata kunci, tidak dibaca utuh.
 - Sesi "Script writing application" dan "Kinotura lanjutan": ditelusuri lewat `list_events` sampai event pertama. Pesan pemilik dan jawaban dialog diambil semua; hasil alat di dalamnya tidak dibaca. 71 pesan/jawaban dicocokkan otomatis dengan transkrip: satu tidak ada di transkrip, yaitu "adohh bingunggg hahahha" (pilihan nama app).
-- `ROADMAP.md`, `KEPUTUSAN.md` (kecuali baris 73–169: hasil uji dan riset), antrean ★ dan antrean lama di `SESI-LANJUTAN.md`, `CATATAN-KESEL.md`, `RISET-STRUKTUR-PRODUKSI.md`: dicocokkan dengan daftar tugas.
+- `ROADMAP.md`, `KEPUTUSAN.md` (kecuali beberapa baris akhir tabel riset 8 Des), antrean ★ dan antrean lama di `SESI-LANJUTAN.md`, `CATATAN-KESEL.md`, `RISET-STRUKTUR-PRODUKSI.md`: dicocokkan dengan daftar tugas.
 
 ### Jawaban dialog pemilik
 - Sesi ini (1 Jan): lihat poin 1 (push ke main; mulai dari Story Map; alat menulis di tengah).
@@ -332,6 +332,10 @@ Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu fi
 - Belum terbukti: semua di poin 8 masih berlaku (tugas 1–5 di browser, kecepatan di naskah 120 halaman, perangkat asli, Final Draft).
 - Butuh pemilik: masalah dari pemakaian nyata; unggah ulang file WriterDuet (446/446 dan 538/538); uji perangkat asli; akun Google untuk sync; trial Final Draft 30 hari; kunci tanda tangan APK; pilihan domain dan bentuk font; keputusan kolaborasi realtime (butuh server, ada biaya).
 
+### Privasi di repo publik (butuh keputusan pemilik)
+- Judul satu naskah pemilik dan nama peran pernah masuk beberapa commit lama; isi file sekarang sudah diganti, tetapi riwayat commit masih menyimpannya. Claude menawarkan penulisan ulang riwayat pada 11 Des, belum dijawab. Jangan dilakukan tanpa izin.
+- Satu nama peran di `KEPUTUSAN.md` diganti hari ini. Nama peran serupa masih dipakai sebagai contoh di tiga file tes (`integrity`, `position`, `health`): ganti dengan nama buatan saat kerjaan kode dimulai lagi.
+
 ### Live
 - Live: `main` = `0620c3a` (sampai Story Map). Belum live: tugas 1–5 (hanya di branch kerja).
 
@@ -347,8 +351,8 @@ Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu fi
 | 2 | File proyek .kinotura + pengingat cadangan | 🟡 |
 | 3 | Ganti nama tokoh | 🟡 belum disambungkan |
 | 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | 🟡 belum disambungkan |
-| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | 🟡 belum disambungkan |
-| 6 | Structure lines (Acts, Sequences, Scenes + penggaris), template struktur, header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ⬜ |
+| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, jejak kemunculan per halaman, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | 🟡 belum disambungkan |
+| 6 | Structure lines (Acts, Sequences, Scenes + penggaris; bisa ikut dicetak ke PDF), header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ⬜ |
 | 7 | Komentar di naskah, warna per peran | ⬜ |
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ⬜ |
 | 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif | ⬜ |
@@ -378,10 +382,11 @@ Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu fi
 | V | Riset fitur WriterDuet sampai tuntas (baru halaman harga + blog), lalu cocokkan lagi ke daftar ini | ⬜ baru |
 | W | Kolaborasi realtime | 🔒 baru: butuh server, berarti ada biaya; tidak dikerjakan sampai pemilik memutuskan |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
+| Y | Ide lanjutan struktur: kronologi cerita vs urutan naskah (hari, flashback), keadaan tokoh per scene, peta lokasi (INT/EXT, siang/malam, jumlah scene) | 🔒 baru: usul Claude 8 Des, pemilik belum memilih |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap | ⬜ |
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
 
-Nomor A–P dan R–X dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, K (struktur) →
+Nomor A–P dan R–Y dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, K (struktur) →
 9, R, S, T, A, B, D, E, L, 11 (format dan produksi naskah) → 10/H/I/J (jadwal) → U, M, N → O, P → 13 → Q. V dikerjakan sebelum fitur menulis ditutup; X berjalan selama
 pemilik memakai app.
 
@@ -392,13 +397,14 @@ pemilik memakai app.
 | "semua fitur terbaik di Final draft dan Writerduet, buat di punya kita. kalo lu perlu riset bahkan soal final draft dan writerduet, riset! gas!" | 8 Des | V, R–T |
 | "trs fitur fitur final draft tadi jga udah semua emg? semua fiturnya, yg bagus" apalagi, pro, premium" | 9 Des | R, S, T, W. Claude menjawab "Semua ⬜ di atas udah masuk rencana kerja", tetapi R, S, T tidak pernah tercatat di dokumen mana pun |
 | "trs masukin di rencana kerja jga soal organisir naskah, ada folder, isi, proyek dll biar enak organisir nya" | 9 Des | 8: dulu hanya tertulis "folder naskah", proyek belum |
+| "apalagi? hahaha" (jawaban saat memilih fitur struktur) | 8 Des | Y. Claude memberi enam ide; tiga sudah di daftar (template struktur sudah live di Story Map, tempo dan setup/payoff di 5), tiga lagi tidak pernah dicatat |
 | Fitur Final Draft yang ditempel pemilik dengan kata "bisa pls kita bikin yg sekeren ini, versi kita": "Outline directly in the Navigator, edit scene headings, monitor inclusivity stats, and so much more." | 8 Des | 5: outline di navigator belum tertulis |
 | "dgn begini format impor, ekspor dan jenis file di kinotura harus lebih luas bro" | 8 Des | 10 dan 11: CSV, .ics, OSF belum tertulis |
 | "trs ada pilih export yg bisa dipilih, nama file, jenis file nya, opsi untuk setiap jenis file yg dipilih" | 8 Des | 11: berlaku juga untuk jenis file baru |
 
 Dari dokumen (bukan kutipan pemilik) yang belum ada di daftar: penanda terakhir diekspor (ROADMAP E, wajib v1) → U; uji perangkat asli dan satu
-naskah utuh (ROADMAP C dan G, wajib v1) → X; profil tokoh (ROADMAP D) → 5; template struktur (SESI antrean B) → 6; header/footer
-dari .fdx (KEPUTUSAN, pertanyaan terbuka) → 6; saran uji GPT yang masih terbuka, kecepatan mengetik saat mode revisi menyala (SESI) → 13;
+naskah utuh (ROADMAP C dan G, wajib v1) → X; profil tokoh (ROADMAP D) → 5; header/footer
+dari .fdx (KEPUTUSAN, pertanyaan terbuka) → 6; saran uji GPT yang masih terbuka, kecepatan mengetik saat mode revisi menyala, dialog Ekspor dipakai dengan keyboard, toolbar tablet Android saat keyboard muncul (SESI dan transkrip 9 Des) → 13;
 ekspor harus kokoh dulu sebelum sync (SESI, saran GPT) → syarat M.
 Perlu dicek pemilik di perangkatnya: `text.txt` saat ekspor .fdx dari HP, bar ikon AutoFill di atas keyboard iPad, lama ekspor tingkat Maksimal di iPad.
 Tidak dimasukkan: novel/buku dan mode fokus (ditolak pemilik); makro, tesaurus, sisip gambar (pemilik belum menanggapi).

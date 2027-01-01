@@ -148,7 +148,7 @@ Hasil mode WriterDuet: PETUNJUK 446/446, nebelholm 538/538. Mode standar tetap k
 (kurung ikut dialognya, satu baris untuk (MORE), nama tokoh diulang).
 
 `(CONT'D)` otomatis: WriterDuet tidak mencetaknya di dua PDF itu, walau opsinya dicentang dan ada kasus
-jelas (OPA (V.O.) → aksi → OPA (V.O.)). Dugaan: WriterDuet menambahkannya saat mengetik (jadi teks),
+jelas (TOKOH (V.O.) → aksi → TOKOH (V.O.)). Dugaan: WriterDuet menambahkannya saat mengetik (jadi teks),
 bukan saat mencetak; naskah impor tidak kena. Belum dicek.
 
 ## Riset Final Draft & WriterDuet (8 Des 2026)
