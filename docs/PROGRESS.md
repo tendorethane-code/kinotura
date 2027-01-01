@@ -293,9 +293,10 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 **Posisi terakhir: semua pembacaan dan pencocokan yang diminta di pesan no. 8 selesai. Tidak ada kode app yang diubah dan tidak ada kerjaan baru yang dimulai. Menunggu pemilik compact, lalu bilang lanjut.**
 
 ### EVENT TERAKHIR TERCATAT (mengganti penanda lama, baris 1521)
-- Baris `.jsonl` 2821, id `7eb7ae8b-1b30-4e05-8ded-ea51bda283c8`, 2027-01-01T09:11:33.417Z (assistant).
-- Pesan pemilik terakhir: no. 8, baris 1904, id `b7f6a8a8-0e4b-8ac2-b7ac-67b4606f846e`, 2027-01-01T09:00:46.327Z. Sesudah itu tidak ada pesan pemilik lain; semuanya sudah tercatat di poin 11.
-- Sesudah compact: baca `.jsonl` mulai baris 2822. Isinya seharusnya hanya commit dan pengecekan penyimpanan ini serta laporan penutup.
+- Baris `.jsonl` 2864, id `6be05041-575c-46cf-b494-2b2068a67658`, 2027-01-01T09:15:06.145Z (assistant).
+- Pesan pemilik terakhir: no. 9, baris 2853, id `96013772-dd72-83bb-af01-c9ff998f1446`, 2027-01-01T09:14:46.114Z. Isi persis: "1 gw gak paham? maksudnya? / 2 w yg pake google drive itu gak bisa ya? gak ada gratisnya? y itu gmna? bingung gw". Ini pertanyaan atas laporan penutup (1 = riwayat commit publik, 2 = tugas W dan Y), dijawab di chat. Belum ada keputusan pemilik untuk ketiganya.
+- Pesan no. 8: baris 1904, 2027-01-01T09:00:46.327Z, isi lengkap di poin 11.
+- Sesudah compact: baca `.jsonl` mulai baris 2865. Isinya seharusnya hanya commit dan pengecekan penyimpanan ini serta laporan penutup.
 
 ### Langkah berikutnya (persis)
 1. `cd /home/user/kinotura && git checkout claude/amazing-lamport-fgjxl8 && git pull && npm ci && npx vitest run && npm run typecheck` (harus 257/257 dan bersih).
@@ -330,7 +331,7 @@ Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu fi
 
 ### Belum terbukti dan yang butuh pemilik
 - Belum terbukti: semua di poin 8 masih berlaku (tugas 1–5 di browser, kecepatan di naskah 120 halaman, perangkat asli, Final Draft).
-- Butuh pemilik: masalah dari pemakaian nyata; unggah ulang file WriterDuet (446/446 dan 538/538); uji perangkat asli; akun Google untuk sync; trial Final Draft 30 hari; kunci tanda tangan APK; pilihan domain dan bentuk font; keputusan kolaborasi realtime (butuh server, ada biaya).
+- Butuh pemilik: masalah dari pemakaian nyata; unggah ulang file WriterDuet (446/446 dan 538/538); uji perangkat asli; akun Google untuk sync; trial Final Draft 30 hari; kunci tanda tangan APK; pilihan domain dan bentuk font; keputusan kolaborasi realtime (butuh server; jatah gratis ada, batasnya belum dicek).
 
 ### Privasi di repo publik (butuh keputusan pemilik)
 - Judul satu naskah pemilik dan nama peran pernah masuk beberapa commit lama; isi file sekarang sudah diganti, tetapi riwayat commit masih menyimpannya. Claude menawarkan penulisan ulang riwayat pada 11 Des, belum dijawab. Jangan dilakukan tanpa izin.
@@ -380,7 +381,7 @@ Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu fi
 | T | PDF berwarna sesuai tema | ⬜ baru |
 | U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
 | V | Riset fitur WriterDuet sampai tuntas (baru halaman harga + blog), lalu cocokkan lagi ke daftar ini | ⬜ baru |
-| W | Kolaborasi realtime | 🔒 baru: butuh server, berarti ada biaya; tidak dikerjakan sampai pemilik memutuskan |
+| W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | 🔒 baru: butuh server. Ada layanan dengan jatah gratis, batasnya belum dicek (UNVERIFIED); tidak dikerjakan sampai pemilik memutuskan |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
 | Y | Ide lanjutan struktur: kronologi cerita vs urutan naskah (hari, flashback), keadaan tokoh per scene, peta lokasi (INT/EXT, siang/malam, jumlah scene) | 🔒 baru: usul Claude 8 Des, pemilik belum memilih |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap | ⬜ |

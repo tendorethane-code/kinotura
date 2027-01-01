@@ -40,7 +40,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | T | PDF berwarna sesuai tema | ⬜ baru |
 | U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
 | V | Riset fitur WriterDuet sampai tuntas (baru halaman harga + blog), lalu cocokkan lagi ke daftar ini | ⬜ baru |
-| W | Kolaborasi realtime | 🔒 baru: butuh server, berarti ada biaya; tidak dikerjakan sampai pemilik memutuskan |
+| W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | 🔒 baru: butuh server. Ada layanan dengan jatah gratis, batasnya belum dicek (UNVERIFIED); tidak dikerjakan sampai pemilik memutuskan |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
 | Y | Ide lanjutan struktur: kronologi cerita vs urutan naskah (hari, flashback), keadaan tokoh per scene, peta lokasi (INT/EXT, siang/malam, jumlah scene) | 🔒 baru: usul Claude 8 Des, pemilik belum memilih |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap | ⬜ |
