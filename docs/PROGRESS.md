@@ -165,3 +165,16 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 - Regresi layout pengganti (file WriterDuet tidak ada): hash keluaran `dump-layout` lama = baru untuk `big.fdx` dan `mid.fdx`, dengan dan tanpa `AUTO_CONTD=off WD=1`.
 - Cara gagal: `vite preview` kedua menolak jalan → pakai `--bypass-lock` (sudah di `serve.sh`). `loss.cjs` skenario 5 awalnya salah tes ("DUA" tidak benar-benar terketik) → tes diperbaiki dan dibuktikan gagal di versi lama. Tes kiri-margin halaman judul mengira 1,5 inci, aslinya 1 inci.
 - `urgent.cjs` (skrip lama) macet karena mencari `#proj-card .pc-ren` yang memang sudah dihapus: skrip usang, bukan bug.
+
+### Bagian 2: 07.03–07.24 (baris 438–891), menghasilkan `9643bab`, `98b3675`, `0620c3a`
+- Uji ikon (`icons.cjs`) menemukan kunci ketik, pegangan card, dan tombol ⋯ miring 1,5–2 px. Sesudah diperbaiki: 0 miring.
+- Dialog pilihan: pemilik memilih push ke main dan mulai dari Story Map. `9643bab` live 07.23, `loss.cjs` 5/5 di situs live.
+- Story Map: `src/model/structure.ts` (hitungan), `src/editor/story.ts` (tanda awal Act/Sequence), `src/story.ts` (layar), `tests/structure.test.ts` (termasuk 300 ronde acak pindah/hapus/undo).
+  - Alasan ubah rencana lama: kalau awal Act menempel pada satu scene, menggeser scene itu ikut menggeser batas Act. Sekarang tanda itu batas: scene berikutnya mengambil alih, satu langkah Urungkan.
+  - Tidak ada vonis "Lebih" selama bagian berikutnya belum punya scene awal (`holdsNext`).
+  - Layar tidak menggambar ulang selagi jari menekan (`pressing`/`redrawSoon`), supaya ketukan tidak hilang. Pola ini wajib ditiru layar baru.
+  - Waktu buka (120 halaman, CPU 4×): Story Map 60–72 ms, Cards 60–81 ms.
+- Dikira bug, ternyata artefak tes: tombol "Buka" tidak merespons <400 ms sesudah geseran cepat buatan CDP (dibaca sebagai fling). Dengan jeda di akhir geseran atau tunggu 400 ms, normal.
+- Auto mode tiga kali membalas "Repeat the identical Bash call once". Jebakan: panggilan pertama TIDAK jalan sama sekali, jadi panggilan paralel sesudahnya bisa memakai file yang belum ada.
+- Pertanyaan untuk GPT/Gemini yang sudah dikirim ke pemilik dan belum ada jawabannya: (1) urutan edit yang membuat batas Act hilang/salah tempat, (2) toleransi vonis maks(1 halaman, 10% target) terlalu longgar untuk Sequence pendek?, (3) cara mencocokkan Story Map saat .fdx diimpor ulang.
+- Yang diminta ke pemilik untuk dicoba di HP dan belum ada jawabannya: ketikan Catatan lalu tutup app, tombol Back di Cards, `text.txt` saat ekspor .fdx, masalah dari pemakaian nyata, unggah ulang file WriterDuet.
