@@ -522,10 +522,10 @@ Belum terbukti: semua di perangkat asli; suara per tokoh (Chromium di sini tanpa
 - Coba di HP: tulis komentar, seret beat dengan jari, ekspor Proyek Kinotura lalu buka di iPad. Unggah ulang dua file WriterDuet (.fdx dan PDF). Jawaban GPT/Gemini atas 7 pertanyaan di blok terakhir (jangkar komentar, batas tempelan 60 kata, ambang kemiripan 0,4, penggabungan komentar antar orang, `zoom` CSS di Safari iPad, dekorasi 1.100 potong, contoh .fdx asli berisi ScriptNote dan baris judul dua sisi).
 
 ## 16. Pemulihan sesudah compact ke-6 (1 Jan 2027, mulai 14.23 UTC)
-**Posisi: pemulihan selesai. Berikutnya: menilai dan memperbaiki temuan review GPT dan Gemini (data naskah dulu), lalu tugas 12.**
+**Posisi: pemulihan selesai; temuan review, tugas 12 (tanpa EN/ID), S, V, AB, AC, AD selesai dan live (`d55883c`). Berikutnya: 6 + jalur outline, lalu Y. Langkah persis di akhir poin ini.**
 
 ### EVENT TERAKHIR TERCATAT
-- Baris `.jsonl` 4193, id `614b347c-439f-4d48-83b3-4c6a4659435c`, 2027-01-01T14:24:54.078Z (assistant). Sesudah compact, baca mulai baris 4194.
+- Baris `.jsonl` 5183, id `688efaf6-c5eb-46be-a03e-ab3be7fa61bf`, 2027-01-01T15:21:38.962Z (assistant). Sesudah compact, baca mulai baris 5184.
 
 ### Pesan pemilik no. 13 (baris 4002, id `699f05bf-d47b-89e1-bcb1-742d9dbbd050`, 14.23.29 UTC)
 - Kalimat pemilik sama persis dengan pesan no. 11 (poin 13, dicocokkan dengan skrip, 2.700 huruf). Di bawahnya dua tempelan: jawaban **GPT** (membaca kode di `738ccd6`) dan **Gemini** (tidak membaca kode) atas 7 pertanyaan di blok terakhir, ditambah satu temuan baru GPT soal penyimpanan. Teks lengkapnya ada di transkrip private.
@@ -587,3 +587,6 @@ Cara gagal: `history({newGroupDelay: 0})` tetap menggabungkan langkah dalam mili
 Selesai dan live: 0b, 1–5, 7, 8, 12 (tanpa EN/ID), C, F, G, K, S, V, AB, AC, AD. Berikutnya urut: **6 + jalur outline, Y** → 9, R, T, AA, A, B, D, E, L, 11 → 10/H/I/J → U, M, N → O, P → 12b (EN/ID) → 13 → Q.
 Perintah: `cd /home/user/kinotura && git checkout claude/amazing-lamport-fgjxl8 && git pull && npm ci && npx vitest run && npm run typecheck` (344/344, bersih). Alat uji: making-something `sesi/2027-01-01-kinotura/alat/`.
 Menunggu pemilik: masalah dari pemakaian nyata; coba di HP/iPad (garis merah di nama tokoh, seret kartu dengan tulisan Terbesar); unggah ulang dua file WriterDuet; file Final Draft 13 (isi di TUGAS nomor N).
+
+### Live (d55883c)
+- `main` = live = `d55883c`, diuji di situs live: loss2 9/9, loss 5/5, t2, t7 (laptop), t8 (HP), anchor (iPad 11"): lolos. Tidak ada proses latar. Laporan + blok GPT/Gemini dikirim ke pemilik sesudah catatan ini.
