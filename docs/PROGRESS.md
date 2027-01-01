@@ -157,6 +157,69 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
    > habis compaction, pulihkan konteks lo sampai bisa lanjut persis dari titik terakhir. jgn andelin ringkasan.
    > pake get_session, list_events dari event pertama sampai terakhir, semua halaman. baca file .jsonl sesi ini di ~/.claude/projects.
    > baca bertahap. tiap selesai satu bagian, langsung catat ke PROGRESS.md: semua permintaan dan koreksi gw (kutip persis), keputusan dan alasannya, file yang diubah, error dan solusinya, cara yang sudah gagal, dan kerjaan yang belum selesai. catat jg event terakhir yang dibaca. cek TaskList dan TaskGet, git status, git diff, git diff --staged, git log. buka juga file baru yang belum di-track, dan cek proses background yang masih jalan. klo riwayat dan kondisi file beda, percaya kondisi file dan bilang ke gw. setelah semua ini lu lakuin, catat semuanya, temuan, kejadian dan apapun itu anything setelah pemulihan konteks biar memudahkan untuk lanjut lagi kalau sampai ada compaction berikutnya. catat dan simpan semuanya di repo dan PROGRESS.md
+8. (09.00, dengan satu gambar: daftar sesi Claude Code, judul sesi lain dicoret pemilik)
+   > Sebelum mencocokkan daftar, baca juga sampai habis dua transkrip lama di repo making-something: sesi/2026-12-05-kinotura/transkrip.md dan sesi/2026-12-08-kinotura/transkrip.md. 
+   >
+   > baca juga 2 sesi di claude code ini, `Script Writing Application` sama `Kinotura Lanjutan` , setelah semuanya udh dilakuin cari permintaan gw yang belum ada di daftar tugas, kutip persis, lalu tambahkan.
+   >
+   > trs update daftar tugas. Semua masuk v1, termasuk APK dan .exe (mengganti keputusan lama "setelah v1"). Font sendiri paling akhir.
+   >
+   > Lanjutkan yang sedang dikerjakan, jangan ulang dari awal. Tugas 1-13 tetap. Tambahkan ini sebelum tugas 13 (pengecekan akhir):
+   > A. Kunci halaman + halaman A/B
+   > B. PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya)
+   > C. Bookmark di naskah
+   > D. Cast list sitkom
+   > E. Format AV dua kolom (iklan)
+   > F. Highlight per tokoh untuk latihan baca
+   > G. Rapikan semua dialog + setelan default terbaik + ukuran huruf tampilan app
+   > H. Perincian tugas 10: cast ID, day break, 3 peringatan (jadwal berubah, naskah berubah, call sheet basi)
+   > I. Isi call sheet: jam panggil umum + per pemain + per departemen, lokasi + parkir + rumah sakit terdekat, cuaca + matahari terbit/terbenam (boleh isi manual), scene hari itu + panjang halaman + pemain, kontak kru, catatan khusus, jadwal besok. Bisa jadi PDF dan dibagikan dari HP
+   > J. Ekspor jadwal .sex/.mmsx, kalau formatnya bisa dibuktikan
+   > K. Halaman judul: draf/tanggal sebaris dengan kontak
+   > L. PDF: aksara Arab, Thai, Devanagari
+   > M. Sync Google Drive: siapkan kodenya, lalu pandu gw bikin akunnya
+   > N. File uji + panduan trial Final Draft 30 hari
+   > O. APK Android dan .exe Windows
+   > P. Halaman perkenalan + pilihan domain (jangan beli apa pun)
+   > Setelah tugas 13 selesai:
+   > Q. Font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih gw pilihan bentuk dulu
+   >
+   > Cocokkan dulu baris per baris dengan docs/ROADMAP.md, docs/SESI-LANJUTAN.md, dan docs/KEPUTUSAN.md. Yang belum masuk, tambahkan dan sebutkan ke gw. Simpan daftar final dan progresnya di docs setiap satu bagian selesai.
+   >
+   > Urutan: masalah yang gw temui saat nulis selalu duluan, lalu fitur menulis, struktur, produksi, baru APK/.exe.
+   >
+   > Cara kerja:
+   > - Tiap bagian diuji di HP, iPad 11" dan 13", laptop, terang dan gelap, baru push live.
+   > - Naskah lama nggak boleh hilang. Pembagian halamannya nggak boleh berubah, kecuali gw menyalakan fitur yang memang mengubahnya. Uji lagi dengan file WriterDuet gw.
+   > - Jangan bilang selesai tanpa bukti. Yang butuh gw atau belum bisa diuji, sebutkan jelas.
+   > - Terakhir, cek ulang seluruh Kinotura dengan cara uji yang berbeda, lalu kasih laporan + pesan GPT/Gemini yang lengkap dan detail.
+   >
+   > Tambahan cara kerja:
+   > - Kunci tanda tangan APK jangan pernah masuk repo (repo publik). Simpan di GitHub Secrets dan pandu gw menyimpan cadangannya.
+   > - Semua data fitur baru wajib ikut tersimpan di file .kinotura, dan dites bolak-balik.
+   > - Mengetik dan membuka app nggak boleh jadi lebih lambat. Ukur sebelum dan sesudah di naskah 120 halaman.
+   >
+   > setelah udah semuanya, sebelum lanjutin kerjaan full, tahan dulu, gw mau compact. Jangan mulai kerjaan baru. Selesaikan perintah yang sedang jalan, lalu simpan semuanya. Push cuma ke branch kerja, jangan ke main. Jangan ubah isi kode app.
+   >
+   > Aturan privasi: repo kinotura publik. Naskah gw (.fdx, PDF), kunci APK, token, dan data pribadi jangan pernah di-commit, catat lokasinya saja. Naskah contoh buatan buat tes boleh. Waktu mengutip pesan gw di PROGRESS.md, ganti data pribadi dan isi cerita gw dengan [disensor].
+   >
+   > 1. AMANKAN DULU: cek git status, git diff, git diff --staged, stash, dan file yang belum di-track di kedua repo. Periksa isi tiap file yang belum di-commit. Kode dan dokumen: commit apa adanya sebagai WIP, lalu push.
+   > 2. Catat intinya ke docs/PROGRESS.md: pesan gw yang belum tercatat (kutip persis), status tiap tugas, posisi terakhir, dan langkah berikutnya persis + perintahnya. Langsung commit + push.
+   > 3. Baru lengkapi sisanya di PROGRESS.md:
+   >    - jawaban gw di dialog pilihan
+   >    - keputusan + alasan
+   >    - file yang diubah dan tes yang wajib diulang
+   >    - hasil tes terakhir + di commit mana
+   >    - error + solusi, cara yang gagal
+   >    - yang belum kebukti dan yang butuh gw
+   >    - apa yang sudah live dan yang belum
+   >    - "EVENT TERAKHIR TERCATAT" (ID + jam + nomor baris .jsonl), ganti penanda yang lama
+   > 4. Cocokkan semua permintaan gw dengan daftar tugas. Yang belum masuk, tambahkan. Salin daftar tugas lengkap ke PROGRESS.md.
+   > 5. Tes yang masih jalan: tunggu kalau sebentar. Kalau lama, catat perintah + lokasi hasilnya. Catat juga proses background yang masih jalan.
+   > 6. Salin skrip, log, dan hasil penting dari folder sementara + rekaman teks sesi ke repo private (tanpa email dan data pribadi).
+   > 7. Commit, push, cocokkan dengan server di kedua repo, lalu baca ulang PROGRESS.md dari server buat mastiin nggak ada yang kurang.
+   >
+   > Baru bilang "aman" kalau semua sudah terbukti. Sebutkan juga apa yang nggak tersimpan. Habis itu berhenti, tunggu gw compact.
 
 ### Bagian 1: 06.47–07.03 (baris 1–437), menghasilkan `7a0c8e7`
 - Awal: 184/184 tes, `main` = `95ca2c3`, tidak ada kerjaan tertinggal di branch lama `ccr-*`.
