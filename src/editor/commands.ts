@@ -54,7 +54,7 @@ export const enterCommand: Command = (state, dispatch) => {
   let detected: ElementType | undefined;
   // "BUDI:" + Enter: a character cue written with a colon; the colon goes, dialogue follows.
   const colonCue = /^(\p{Lu}[\p{Lu}\d .'’()\-]{0,37}?)\s*:\s*$/u.exec(text);
-  if (prefs().autodetect && atEnd && (type === 'action' || type === 'character') && colonCue && !looksLikeSceneHeading(text)) {
+  if (prefs().autodetect && atEnd && (type === 'action' || type === 'character') && !isCentered(type, node.attrs.extraAttrs) && colonCue && !looksLikeSceneHeading(text)) {
     tr.insertText(colonCue[1], start + 1, start + 1 + node.content.size);
     tr.setNodeMarkup(start, undefined, { ...node.attrs, type: 'character' });
     const splitAt = tr.mapping.map(start + 1 + node.content.size);
@@ -63,7 +63,8 @@ export const enterCommand: Command = (state, dispatch) => {
     if (dispatch) dispatch(tr.scrollIntoView());
     return true;
   }
-  if (prefs().autodetect && (type === 'action' || type === 'general')) {
+  // A centred line (THE END, a title card) is what the writer made it, never a cue.
+  if (prefs().autodetect && (type === 'action' || type === 'general') && !isCentered(type, node.attrs.extraAttrs)) {
     if (active.profile.sceneAutoDetect && looksLikeSceneHeading(text)) detected = 'scene';
     else if (looksLikeTransition(text)) detected = 'transition';
     else if (atEnd && type === 'action' && looksLikeCharacterCue(text)) detected = 'character';
@@ -119,7 +120,7 @@ export function autoDetect(state: EditorState): Transaction | undefined {
       return tr.setSelection(TextSelection.create(tr.doc, start + 2));
     }
   }
-  if (node.attrs.type !== 'action' && node.attrs.type !== 'general') return undefined;
+  if ((node.attrs.type !== 'action' && node.attrs.type !== 'general') || isCentered(node.attrs.type, node.attrs.extraAttrs)) return undefined;
   let type: ElementType | undefined;
   if (active.profile.sceneAutoDetect && looksLikeSceneHeading(text)) type = 'scene';
   else if (looksLikeTransition(text)) type = 'transition';
@@ -235,6 +236,39 @@ export const toggleNewPage: Command = (state, dispatch) => {
   if (on) delete attrs.StartsNewPage;
   else attrs.StartsNewPage = 'Yes';
   if (dispatch) dispatch(state.tr.setNodeMarkup(start, undefined, { ...node.attrs, extraAttrs: Object.keys(attrs).length ? attrs : null }));
+  return true;
+};
+
+/** True when this paragraph is printed in the middle of the page (its own Alignment, or its element's). */
+export function isCentered(type: ElementType, extraAttrs: Record<string, string> | null | undefined): boolean {
+  const own = extraAttrs?.Alignment?.toLowerCase();
+  return own ? own === 'center' : active.specs[type]?.align === 'center';
+}
+
+/**
+ * Centre the paragraph(s) at the cursor (THE END, a title card), or put them back. Uses the .fdx Alignment attribute,
+ * so Final Draft and the PDF show the same. A cue or transition nobody speaks under ("THE END" + Enter used to become
+ * a Character) turns into Action first: those elements have their own narrow column, so their middle is not the page's.
+ */
+export const toggleCenter: Command = (state, dispatch) => {
+  const from = state.selection.$from.index(0);
+  const to = state.selection.$to.index(0);
+  const on = !isCentered(state.doc.child(from).attrs.type, state.doc.child(from).attrs.extraAttrs);
+  const tr = state.tr;
+  state.doc.forEach((node, pos, i) => {
+    if (i < from || i > to) return;
+    let type = node.attrs.type as ElementType;
+    const next = i + 1 < state.doc.childCount ? (state.doc.child(i + 1).attrs.type as ElementType) : undefined;
+    const spoken = type === 'character' && next !== undefined && SPEECH_PART.includes(next);
+    if (on && !spoken && (type === 'character' || type === 'transition')) type = 'action';
+    const attrs = { ...(node.attrs.extraAttrs ?? {}) } as Record<string, string>;
+    delete attrs.Alignment;
+    const byElement = active.specs[type]?.align === 'center';
+    if (on !== byElement) attrs.Alignment = on ? 'Center' : 'Left';
+    tr.setNodeMarkup(pos, undefined, { ...node.attrs, type, rawType: type === node.attrs.type ? node.attrs.rawType : null, extraAttrs: Object.keys(attrs).length ? attrs : null });
+  });
+  if (!tr.docChanged) return false;
+  if (dispatch) dispatch(tr.scrollIntoView());
   return true;
 };
 

@@ -8,7 +8,7 @@ import { paginate, type Layout, type Line } from '../layout/paginate';
 import { paperOf } from '../model/elements';
 import { newId, type ElementType, type Script } from '../model/types';
 import { active, elementCss, setActiveScript } from './active';
-import { autoDetect, enterCommand, setElement, tabCommand, toggleDual, toggleNewPage, upperCaseSelection } from './commands';
+import { autoDetect, enterCommand, setElement, tabCommand, toggleCenter, toggleDual, toggleNewPage, upperCaseSelection } from './commands';
 import { prefs } from './prefs';
 import { suggestPlugin } from './suggest-plugin';
 import { findAll } from './find';
@@ -733,6 +733,7 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
         'Mod-u': toggleMark(schema.marks.underline),
         'Shift-Mod-x': toggleMark(schema.marks.strike),
         'Mod-d': toggleDual,
+        'Mod-e': toggleCenter,
         ...elementKeys,
       }),
       keymap(baseKeymap),
@@ -829,9 +830,9 @@ export function jumpToParagraph(view: EditorView, index: number): void {
 }
 
 /** Toolbar buttons: style and history commands on the editor. */
-export function runEdit(view: EditorView, what: 'bold' | 'italic' | 'underline' | 'strike' | 'undo' | 'redo' | 'caps' | 'newpage'): void {
-  if (what === 'caps' || what === 'newpage') {
-    (what === 'caps' ? upperCaseSelection : toggleNewPage)(view.state, view.dispatch);
+export function runEdit(view: EditorView, what: 'bold' | 'italic' | 'underline' | 'strike' | 'undo' | 'redo' | 'caps' | 'newpage' | 'center'): void {
+  if (what === 'caps' || what === 'newpage' || what === 'center') {
+    (what === 'caps' ? upperCaseSelection : what === 'center' ? toggleCenter : toggleNewPage)(view.state, view.dispatch);
     focusEditor(view);
     return;
   }

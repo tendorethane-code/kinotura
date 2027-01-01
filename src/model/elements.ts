@@ -231,6 +231,9 @@ export function looksLikeTransition(text: string): boolean {
   return t.length > 0 && t === t.toUpperCase() && /[A-Z]/.test(t) && /(TO|KE):$/.test(t);
 }
 
+/** Lines that close a script, in capitals like a cue but never a character. */
+const CLOSING_LINE = /^(THE END|TAMAT|SELESAI|BERSAMBUNG|TO BE CONTINUED|END OF (SHOW|EPISODE|PILOT))$/;
+
 /**
  * True for an all-caps line that is probably a character cue ("BUDI", "SARI (V.O.)").
  * Used only when the writer presses Enter at the end of an action line.
@@ -240,7 +243,7 @@ export function looksLikeCharacterCue(text: string): boolean {
   if (t.length === 0 || t.length > 38) return false;
   if (!/[A-Z]/.test(t) || t !== t.toUpperCase()) return false;
   if (/[.!?:]$/.test(t)) return false;
-  if (looksLikeSceneHeading(t)) return false;
+  if (looksLikeSceneHeading(t) || CLOSING_LINE.test(t)) return false;
   return true;
 }
 

@@ -16,7 +16,7 @@ import './style.css';
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
 import { createEditor, cursorParagraph, focusEditor, runEdit, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
-import { clearSceneNumbers, fixedSceneNumbers } from './editor/commands';
+import { clearSceneNumbers, fixedSceneNumbers, isCentered } from './editor/commands';
 import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
 import { TableRead, castFor, speechSupported } from './editor/tableread';
@@ -423,10 +423,17 @@ function renderToolbar(active?: ElementType): void {
     dual.querySelector('span')!.textContent = inDual ? 'Pisahkan' : 'Berdampingan';
   }
   toolbar.querySelector('.tb-rev')?.setAttribute('aria-pressed', String(!!current?.script.revisionMode?.active));
+  markCenter();
   currentType = active ?? currentType;
   labelSwitch();
   const on = toolbar.querySelector<HTMLElement>('button[data-type].active');
   if (on && on.offsetParent && toolbar.scrollWidth > toolbar.clientWidth) on.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+
+/** The Tengah button follows the line at the cursor. */
+function markCenter(): void {
+  const a = view?.state.selection.$from.parent.attrs;
+  toolbar.querySelector('.tb-center')?.setAttribute('aria-pressed', String(!!a && isCentered(a.type, a.extraAttrs)));
 }
 
 /** While the tools are shown, the switch names the element at the cursor, so the writer always knows it. */
@@ -530,6 +537,7 @@ function buildToolbar(): void {
     btn('tb-tool tb-s', 'general', 'Coret', 'Coret (Ctrl+Shift+X)', () => view && runEdit(view, 'strike')),
     dual,
     btn('tb-tool', 'caps', 'Kapital', 'Huruf besar untuk teks yang dipilih', () => view && runEdit(view, 'caps')),
+    btn('tb-tool tb-center', 'center', 'Tengah', 'Tulis di tengah halaman, misalnya THE END (Ctrl+E)', () => view && runEdit(view, 'center')),
     btn('tb-tool tb-np', 'newpage', 'Hal. baru', 'Paragraf ini mulai di halaman baru', () => view && runEdit(view, 'newpage')),
     btn('tb-tool', 'find', 'Cari', 'Cari & ganti (Ctrl+F)', () => ACTIONS.find()),
     btn('tb-tool tb-rev', 'revision', 'Revisi', 'Mode revisi', () => ACTIONS.revision()),
@@ -682,6 +690,7 @@ function openInEditor(rec: StoredScript): void {
   view = createEditor(paper, { ...rec.script, format: rec.script.format ?? 'film' }, {
     onChange() {
       scheduleSave();
+      markCenter();
     },
     // The element at the cursor must reach the toolbar (it highlights the element in use).
     onCursor: (type: ElementType) => renderToolbar(type),
@@ -689,6 +698,7 @@ function openInEditor(rec: StoredScript): void {
     // highlight used to follow element-type changes only).
     onParagraph: () => {
       markCurrentScene();
+      markCenter();
       rememberPosition();
     },
     onLayout(l) {

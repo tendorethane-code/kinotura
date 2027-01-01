@@ -52,6 +52,7 @@ const P: Record<string, string> = {
   pdf: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M8.5 16.5v-4h1.6a1.2 1.2 0 0 1 0 2.4H8.5M13 12.5v4h1a2 2 0 0 0 0-4z"/>',
   fdx: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M9 12.5h6M9 15.5h6M9 18h3.5"/><path d="M8.6 9.5h2.4"/>',
   fountain: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M12 18.5c-1.8 0-3-1.2-3-2.8 0-1.8 3-4.7 3-4.7s3 2.9 3 4.7c0 1.6-1.2 2.8-3 2.8z"/>',
+  center: '<path d="M4 6h16M7.5 10.5h9M4 15h16M8.5 19.5h7"/>',
   newpage: '<path d="M6 3.5h12v6H6zM6 14.5h12v6H6z"/><path d="M3 12h2M8 12h2M14 12h2M19 12h2"/>',
   caps: '<path d="M3.5 18 7.5 6l4 12M5 14h5"/><path d="M13.5 18 17 9l3.5 9M14.6 15.2h4.8"/>',
   trash: '<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-12.5"/><path d="M10 11v6M14 11v6"/>',
