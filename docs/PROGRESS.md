@@ -202,7 +202,7 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 
 ### Cara dan cakupan pembacaan
 - `.jsonl`: semua pesan, semua perintah, dan semua hasil dari baris 1 sampai 1521 dibaca. 82 hasil yang panjangnya di atas 3.000 huruf hanya dibaca awal dan akhirnya; hampir semuanya isi file yang masih ada di repo, sisanya keluaran ukur/log yang intinya sudah tercatat.
-- `list_events`: 9 halaman sampai event pertama (06.47.43), jenis user/result/other/control_request. Event assistant, system, dan log lingkungan tidak diambil dari server karena isinya sudah ada di `.jsonl`.
+- `list_events`: 9 halaman sampai event pertama (06.47.43), jenis user/result/other/control_request. Event assistant dan system tidak diambil dari server karena dibaca dari `.jsonl`. Log lingkungan container (`env_manager_log`) tidak dibaca sama sekali.
 - Pencocokan: tiap event user dan result di server dicari id-nya di `.jsonl`. Tidak ada pesan pemilik yang hilang. Yang tidak ada di lokal hanya catatan teknis (permintaan kontrol dan ringkasan akhir giliran).
 - Isi file dibanding teks yang dulu ditulis: 13 file sama persis, 9 berbeda karena suntingan berikutnya di rekaman yang sama (`editor/rename.ts`, `model/beats.ts`, `model/people.ts`, `model/structure.ts`, `project.ts`, `story.ts`, dan tiga file tes). Tidak ada file yang hilang.
 
@@ -213,7 +213,7 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 
 ### Riwayat dan file yang berbeda (yang dipercaya: file)
 1. `SESI-LANJUTAN.md` ★ dan `ROADMAP.md` masih bilang live = `9643bab` dan Story Map belum live. Kenyataannya live `0620c3a`. Sudah dibetulkan.
-2. Keputusan 4 di `KEPUTUSAN.md` bilang file proyek = zip (`.fdx` + metadata). Yang dibangun satu file JSON. Alasannya: satu file teks tidak bisa pecah isinya dan semua data, termasuk data asing dari .fdx, ikut di dalamnya (ada tesnya). Belum ditinjau pemilik; catat sebagai keputusan 63.
+2. Keputusan 4 di `KEPUTUSAN.md` bilang file proyek = zip (`.fdx` + metadata). Yang dibangun satu file JSON. Alasan yang tercatat di kode hanya "bisa dibaca tanpa aplikasinya"; perbedaannya dengan keputusan 4 tidak disadari waktu itu. Tes membuktikan semua data, termasuk data asing dari .fdx, kembali utuh. Belum ditinjau pemilik; catat sebagai keputusan 63.
 3. Baris toolbar "Tengah" dan kartu cadangan sudah ada di kode tapi belum ada di situs live.
 
 ### Permintaan lama pemilik yang belum tercantum di daftar tugas (sekarang ditambahkan ke deskripsi tugas)
