@@ -1,7 +1,7 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 17), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
-**Posisi: lihat poin 17 (terbaru), 16, dan 14 (rincian).** Pemilik sudah minta lanjut (pesan no. 11, 1 Jan 09.19 UTC); push live sesudah diuji berlaku lagi.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 18), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+**Posisi: lihat poin 18 (terbaru), lalu 17 dan 16 (rincian).** Pemilik sudah minta lanjut (pesan no. 15, 1 Jan 16.29 UTC) **sampai semua tugas habis, tanpa berhenti tiap bagian kecil**; push live sesudah diuji berlaku.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -631,7 +631,7 @@ Pesan no. 13 (baris 4002) sudah dicatat di poin 16. Di antara keduanya tidak ada
 4. Mulai tugas 6: header/footer di tampilan halaman (termasuk yang dibawa .fdx), structure lines dan strip struktur di atas naskah (Acts, Sequences, Scenes + penggaris halaman), jalur outline. Data sudah ada di `src/model/structure.ts` dan `Script.beats`; jangan sentuh `src/layout`. Lalu tugas Y.
 5. Alat uji: `S=/tmp/claude-0/s/978373085408/scratchpad; $S/serve.sh dist-new 4174`, lalu `cd $S/pw && URL=http://localhost:4174/kinotura/ ONLY=hp|ip11|ip13p|lap node t7.cjs`. Bila `$S` kosong: salin dari making-something `sesi/2027-01-01-kinotura/alat/` (lihat poin 9).
 
-### EVENT TERAKHIR TERCATAT
+### Penanda event lama (diganti di poin 18)
 - Baris `.jsonl` 5252, id `90b0fa35-aef4-4fa0-9c05-7eaf9e762af0`, 2027-01-01T16:25:55.662Z (assistant). Sesudah compact, baca mulai baris 5253.
 
 ### Jawaban dialog pilihan
@@ -734,3 +734,31 @@ Pesan no. 13 (baris 4002) sudah dicatat di poin 16. Di antara keduanya tidak ada
 | Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ⬜ baru, disetujui pemilik 1 Jan 2027 |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap. Ikut dicek (dari review GPT/Gemini 1 Jan 2027): kolom isian di bawah 16 px saat tulisan aplikasi Kecil bisa memicu zoom otomatis di iPad; Split View/Stage Manager dan rotasi dengan panel terbuka; tinggi kolom (`field-sizing`) dan gambar tertunda (`content-visibility`) di Safari iPad; kelambatan p95/p99, bukan hanya median; HP mode gelap untuk fitur sesudah `738ccd6` | ⬜ |
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
+
+## 18. Pemulihan sesudah compact ke-7 (1 Jan 2027, mulai 16.30 UTC)
+**Posisi: pemulihan selesai. Langsung mengerjakan tugas 6, lalu terus menurut urutan `TUGAS.md` tanpa menunggu "gas".**
+
+### Pesan pemilik no. 15 (baris 5295, id `29c408c2-c61b-8f24-9e68-fce756c55106`, 16.29.58 UTC)
+Sama persis dengan pesan no. 11 (poin 13), dicocokkan dengan skrip, kecuali satu kalimat baru di paragraf "Lapor singkat":
+   > Tolong lanjut kerjain semuanya dulu, jangan dikit" berhenti, dikit" berhenti trs nggu gw ngomong gas lagi.
+
+Artinya: sesudah satu bagian selesai, diuji, dan live, langsung lanjut ke bagian berikutnya. Disimpan juga ke memori. Di antara pesan 14 dan 15 pemilik hanya menjalankan `/compact` (16.29.06). Tidak ada dialog pilihan baru, tidak ada jawaban GPT/Gemini, tidak ada file WriterDuet.
+
+### EVENT TERAKHIR TERCATAT
+- Baris `.jsonl` 5480, id `926a4153-fa17-41e6-b54b-84475d6fa469`, 2027-01-01T16:31:26.551Z (assistant). Sesudah compact, baca mulai baris sesudahnya.
+
+### Yang dibaca
+- Penuh: `PROGRESS`, `TUGAS`, `KEPUTUSAN`, `ROADMAP`, `SESI-LANJUTAN`, `RISET-WRITERDUET`, `RISET-STRUKTUR-PRODUKSI`, `CATATAN-KESEL`, dua `CLAUDE.md`, 25 tugas lewat TaskGet, memori repo ini dan dua memori making-something yang relevan.
+- `.jsonl` baris 5250 sampai sekarang: semua pesan dan perintah, hasil alat hanya awalnya. `list_events`: 100 event terbaru, penanda lama ada di dalamnya; satu-satunya yang tidak ada di rekaman lokal adalah ringkasan akhir giliran (teknis). Halaman lebih lama tidak diambil.
+- Sebagian: README (60 baris pertama), tiga memori making-something (hanya judulnya, soal proyek lain).
+
+### Kondisi (16.31 UTC)
+- Dua repo bersih dan sama dengan server (`b298e5b`, `03e3756`), tanpa stash, file tertinggal, atau proses latar.
+- 344/344 tes (34 file), typecheck bersih, build berhasil. `main` = live = `d55883c`, deploy sukses; JS dan CSS live sama dengan build lokal (sesudah hash nama berkas dibuang).
+
+### Yang berbeda antara catatan dan file (file yang dipercaya)
+1. `SESI-LANJUTAN.md` masih bilang live `738ccd6`. Dibetulkan.
+2. `README.md` berhenti di v0.9: tidak menyebut `.kinotura`, Beat Board, Tokoh, komentar, folder, dan lain-lain. Dimasukkan ke tugas 13.
+3. Pesan pemilik no. 1–15 sudah tercakup daftar tugas; tidak ada permintaan fitur baru.
+
+### Kerjaan sesudah pemulihan
