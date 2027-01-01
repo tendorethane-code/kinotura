@@ -40,4 +40,26 @@ describe('cek kesehatan naskah', () => {
   it('a clean script has no issues', () => {
     expect(checkScript([P('scene', 'INT. A - MALAM'), P('character', 'RANI'), P('parenthetical', '(pelan)'), P('dialogue', 'Halo.')])).toEqual([]);
   });
+  it('a scene of exactly 5 pages is fine, 5 1/8 is reported with its real length', () => {
+    const ps = [P('scene', 'INT. A - MALAM'), P('action', 'Hening.')];
+    expect(checkScript(ps, [{ para: 0, eighths: 40, number: '7' }])).toEqual([]);
+    expect(checkScript(ps, [{ para: 0, eighths: 41, number: '7' }]).map((i) => i.text)).toEqual(['Scene 7 sepanjang 5 1/8 halaman.']);
+  });
+  it('names: one letter apart anywhere, two only with the same start', () => {
+    expect(similarNames('SARAH', 'FARAH')).toBe(true); // one letter: worth a look
+    expect(similarNames('MARNI', 'MARTA')).toBe(true); // two letters, same first three
+    expect(similarNames('RINTO', 'SINTA')).toBe(false); // two letters, different start
+    expect(similarNames('RANI', 'RANIANA')).toBe(false); // three letters
+  });
+  it('dual dialogue (two speeches side by side) is not a problem', () => {
+    const ps = [P('scene', 'INT. A - MALAM'), P('character', 'RANI'), P('dialogue', 'Aku.'), P('character', 'BIMO'), P('dialogue', 'Kamu.')];
+    ps.slice(1).forEach((p) => (p.dualGroup = 1));
+    expect(checkScript(ps)).toEqual([]);
+  });
+  it('unusual imports: empty lines inside a speech are ignored, a cue with only an empty line is reported', () => {
+    expect(checkScript([P('character', 'RANI'), P('action', ''), P('dialogue', 'Halo.'), P('action', ' '), P('parenthetical', '(pelan)'), P('dialogue', 'Ya.')])).toEqual([]);
+    expect(checkScript([P('character', 'RANI'), P('dialogue', ''), P('action', 'Pergi.')]).map((i) => i.kind)).toEqual(['cue']);
+    expect(checkScript([P('dialogue', 'Tanpa nama.')]).map((i) => i.kind)).toEqual(['orphan']);
+    expect(checkScript([P('character', '(V.O.)'), P('dialogue', 'Suara.')])).toEqual([]);
+  });
 });

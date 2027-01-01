@@ -5,7 +5,9 @@
 import type { EditorView } from 'prosemirror-view';
 import type { Layout } from './layout/paginate';
 import { moveScene, setSceneCard } from './editor/scenes';
+import { BackLayer } from './back';
 import { icon } from './icons';
+import { PendingWrites } from './pending';
 import { buildReport, formatEighths } from './reports';
 import { paragraphText, type Paragraph, type PrintSettings, type SceneCard } from './model/types';
 
@@ -29,7 +31,7 @@ export interface CardsHost {
   say(msg: string): void;
 }
 
-export function initCards(root: HTMLElement, host: CardsHost): { open(): void; close(): void; refresh(): void; isOpen(): boolean } {
+export function initCards(root: HTMLElement, host: CardsHost): { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean } {
   const grid = root.querySelector<HTMLElement>('.cards-grid')!;
   const count = root.querySelector<HTMLElement>('.cards-count')!;
   let menuFor: string | null = null;
@@ -112,7 +114,7 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
   const cardOf = (t: EventTarget | null) => (t as HTMLElement | null)?.closest<HTMLElement>('.card');
 
   // ---- editing card fields (saved shortly after typing stops) ----
-  const timers = new Map<string, number>();
+  const pending = new PendingWrites();
   const save = (el: HTMLElement, patch: Partial<SceneCard>) => {
     const view = host.view();
     if (!view) return;
@@ -126,20 +128,17 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
     if (!el) return;
     const t = e.target as HTMLElement;
     const key = `${el.dataset.id}:${t.className}`;
-    window.clearTimeout(timers.get(key));
-    timers.set(
-      key,
-      window.setTimeout(() => {
-        if (t.classList.contains('card-sum')) save(el, { summary: (t as HTMLTextAreaElement).value });
-        if (t.classList.contains('card-title')) save(el, { title: (t as HTMLInputElement).value });
-      }, 400),
-    );
+    pending.schedule(key, () => {
+      if (t.classList.contains('card-sum')) save(el, { summary: (t as HTMLTextAreaElement).value });
+      if (t.classList.contains('card-title')) save(el, { title: (t as HTMLInputElement).value });
+    });
   });
 
   grid.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const el = cardOf(t);
     if (!el) return;
+    if (t.closest('button')) pending.flush(); // the cards are about to be redrawn: keep what was just typed
     if (t.closest('.card-head')) {
       host.jump(Number(el.dataset.para));
       close();
@@ -163,6 +162,7 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
   const move = (from: number, to: number) => {
     const view = host.view();
     if (!view) return;
+    pending.flush();
     const tr = moveScene(view.state, from, to);
     if (!tr) return;
     view.dispatch(tr);
@@ -235,14 +235,18 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
   grid.addEventListener('pointercancel', endDrag);
 
   const railBtn = () => document.querySelector('.rail [data-rail="cards"]');
+  const back = new BackLayer(() => close());
   const open = () => {
     menuFor = null;
+    back.opened();
     railBtn()?.setAttribute('aria-pressed', 'true');
     root.hidden = false;
     document.body.classList.add('cards-open');
     render();
   };
   function close() {
+    pending.flush();
+    back.closed();
     railBtn()?.setAttribute('aria-pressed', 'false');
     root.hidden = true;
     document.body.classList.remove('cards-open');
@@ -263,6 +267,7 @@ export function initCards(root: HTMLElement, host: CardsHost): { open(): void; c
       if (root.contains(document.activeElement) && (document.activeElement as HTMLElement).matches('input, textarea')) return;
       render();
     },
+    flush: () => pending.flush(),
     isOpen: () => !root.hidden,
   };
 }

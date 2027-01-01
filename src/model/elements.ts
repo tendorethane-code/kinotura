@@ -252,3 +252,11 @@ export function characterName(cue: string): string {
 // Kept for older call sites: the film specs.
 export const ELEMENTS = BASE;
 export const TOOLBAR_ORDER = FILM_TOOLBAR;
+
+/**
+ * The number shown for the n-th scene (1-based) everywhere: pages, PDF, Scenes panel, Cards, reports. With scene
+ * numbers on: the scene's own number (locked, from the file) or counted from "Mulai dari"; off: plain 1, 2, 3.
+ */
+export function sceneLabel(p: Pick<Paragraph, 'extraAttrs'>, n: number, print: Pick<PrintSettings, 'sceneNumbers' | 'sceneNumberStart'> = {}): string {
+  return print.sceneNumbers ? p.extraAttrs?.Number || String(n - 1 + (print.sceneNumberStart ?? 1)) : String(n);
+}

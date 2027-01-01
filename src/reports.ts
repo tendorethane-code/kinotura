@@ -1,5 +1,5 @@
 import type { Layout } from './layout/paginate';
-import { characterName, paperOf } from './model/elements';
+import { characterName, paperOf, sceneLabel } from './model/elements';
 import { paragraphText, type Paragraph, type PrintSettings } from './model/types';
 
 // Script reports (Final Draft "Reports", WriterDuet Pro statistics): scenes with their page and
@@ -92,7 +92,7 @@ export function buildReport(paragraphs: Paragraph[], layout: Layout, print: Prin
     const text = paragraphText(p);
     words += countWords(text);
     if (p.type === 'scene') {
-      current = { para: i, number: p.extraAttrs?.Number || String(scenes.length + 1), heading: text.toUpperCase(), page: firstPage.get(i) ?? 1, eighths: 0, characters: [] };
+      current = { para: i, number: sceneLabel(p, scenes.length + 1, print), heading: text.toUpperCase(), page: firstPage.get(i) ?? 1, eighths: 0, characters: [] };
       scenes.push(current);
       sceneLines.push(0);
       const { setting, location, time } = parseHeading(text);

@@ -33,7 +33,7 @@ import { icon } from './icons';
 import { parseFountain, serializeFountain } from './fountain/fountain';
 import { pickFdx, safeFileName, saveFdx, savePdf, saveText, type FsFileHandle } from './fileio';
 import { paginate, type Layout } from './layout/paginate';
-import { FORMAT_ORDER, PROFILES, specsFor } from './model/elements';
+import { FORMAT_ORDER, PROFILES, sceneLabel, specsFor } from './model/elements';
 import { hasTitlePage } from './model/titlepage';
 import { pdfParts, type PdfContent } from './pdf/compose';
 import { isMac, shortcutGroups } from './shortcuts';
@@ -118,6 +118,19 @@ function paras(): Paragraph[] {
   return paraCache;
 }
 let layout: Layout | undefined;
+/** The document `layout` was made from: page numbers of an older document are never shown as current. */
+let layoutDoc: unknown;
+/**
+ * The layout of the script as it is now. The editor's own layout when it is up to date; otherwise (opened right
+ * after typing, or before the first layout of a script) laid out here, once.
+ */
+function freshLayout(): Layout {
+  if (layout && view && layoutDoc === view.state.doc) return layout;
+  const s = currentScript();
+  layout = paginate(paras(), { specs: specsFor(s), print: s.print });
+  layoutDoc = view?.state.doc;
+  return layout;
+}
 let saveTimer: number | undefined;
 let lastSnapshotAt = 0;
 let dirty = false;
@@ -255,7 +268,7 @@ function welcome(): void {
     dlg.close();
     if (view) focusEditor(view);
   });
-  dlg.showModal();
+  showDialog(dlg);
 }
 
 // ---------- scene cards ----------
@@ -263,7 +276,7 @@ function welcome(): void {
 const cards = initCards($('#cards'), {
   view: () => view,
   paragraphs: () => paras(),
-  layout: () => layout,
+  layout: () => (current && view ? freshLayout() : layout),
   print: () => current?.script.print ?? {},
   jump: (i) => view && jumpToParagraph(view, i),
   say: (m) => say(m),
@@ -300,16 +313,33 @@ let saving: Promise<void> | undefined;
 let lastSaveFailed = false;
 async function flushSave(): Promise<void> {
   // A second call while a write is running waits for it (it used to return at once, before the data was stored).
+  // Words just typed in a note, the title page or a card are still waiting for their own timer: take them along.
+  flushPending();
   while (saving) await saving;
-  if (!current || !dirty) return;
+  const rec = takeDirty();
+  if (!rec) return;
+  setStatus('Menyimpan…', 'busy');
+  saving = writeRecord(rec);
+  try {
+    await saving;
+  } finally {
+    saving = undefined;
+  }
+}
+
+/** The open script with everything typed so far, if it has unsaved changes; it counts as handed over for saving. */
+function takeDirty(): StoredScript | undefined {
+  if (!current || !dirty) return undefined;
   window.clearTimeout(saveTimer);
   saveTimer = undefined;
   dirty = false;
   current.script = currentScript();
   current.updatedAt = Date.now();
-  setStatus('Menyimpan…', 'busy');
-  const rec = current;
-  saving = (async () => {
+  return current;
+}
+
+function writeRecord(rec: StoredScript): Promise<void> {
+  return (async () => {
     try {
       await putScript(rec);
       if (Date.now() - lastSnapshotAt >= SNAPSHOT_EVERY_MS) {
@@ -317,19 +347,19 @@ async function flushSave(): Promise<void> {
         await addSnapshot(rec.id, rec.script);
       }
       lastSaveFailed = false;
-      if (!dirty) setStatus('Tersimpan');
+      if (!dirty && rec === current) setStatus('Tersimpan');
     } catch (e) {
-      dirty = true;
+      if (rec === current) dirty = true;
       lastSaveFailed = true;
       setStatus('Gagal menyimpan', 'error');
       say(`Naskah gagal disimpan di perangkat (${(e as Error).message}). Ekspor ke .fdx sekarang sebagai cadangan.`, 8000);
     }
   })();
-  try {
-    await saving;
-  } finally {
-    saving = undefined;
-  }
+}
+
+function flushPending(): void {
+  workspace.flush();
+  cards.flush();
 }
 
 /** Save now and say whether everything typed so far is really stored (gate for reloading into a new version). */
@@ -559,7 +589,6 @@ let scenesKey = '';
 function renderScenes(): void {
   if (!layout) return;
   const pages = pageOfParagraph(layout);
-  const numbered = !!current?.script.print?.sceneNumbers;
   const items: { i: number; label: string; text: string; page: string }[] = [];
   let n = 0;
   paras().forEach((p, i) => {
@@ -567,7 +596,7 @@ function renderScenes(): void {
     n += 1;
     items.push({
       i,
-      label: numbered ? p.extraAttrs?.Number || String(n) : String(n),
+      label: sceneLabel(p, n, current?.script.print),
       text: paragraphText(p).toUpperCase() || '(scene tanpa judul)',
       page: String(pages.get(i) ?? ''),
     });
@@ -604,8 +633,18 @@ sceneList.addEventListener('click', (e) => {
 });
 
 function openInEditor(rec: StoredScript): void {
-  void flushSave();
+  // Hand over the script being left before `current` and `view` change. Waiting for a running save first (as
+  // flushSave does) would read the new script instead and lose the last words of the old one.
+  // Reopening the same script (version restored, settings changed) has saved already, and `rec` holds the new content:
+  // reading the old editor here would put the old text back.
+  if (current !== rec) {
+    flushPending();
+    const leaving = takeDirty();
+    if (leaving) void writeRecord(leaving);
+  }
   current = rec;
+  layout = undefined;
+  layoutDoc = undefined;
   paraCache = rec.script.paragraphs;
   paraDoc = undefined;
   scenesKey = '';
@@ -628,6 +667,7 @@ function openInEditor(rec: StoredScript): void {
     },
     onLayout(l) {
       layout = l;
+      layoutDoc = view?.state.doc;
       cards.refresh();
       renderScenes();
     },
@@ -694,6 +734,13 @@ async function actionSave(): Promise<void> {
   }
 }
 
+/** Open a dialog from its top: a dialog keeps the scroll position it was closed with otherwise. */
+function showDialog(d: HTMLDialogElement): void {
+  if (d.open) return;
+  d.showModal();
+  for (const el of [d, ...d.querySelectorAll<HTMLElement>('.sheet-body, .table-wrap')]) el.scrollTop = 0;
+}
+
 const dlgMenu = $<HTMLDialogElement>('#dlg-menu');
 const dlgLibrary = $<HTMLDialogElement>('#dlg-library');
 
@@ -739,7 +786,7 @@ function renderResume(): void {
   const resume = document.getElementById('resume');
   const card = document.getElementById('proj-card');
   if (!current || !view || !resume || !card || card.offsetParent === null) return;
-  const target = resolveResume(positions.read(current.id), paras(), layout ? pageOfParagraph(layout) : undefined, !!current.script.print?.sceneNumbers);
+  const target = resolveResume(positions.read(current.id), paras(), pageOfParagraph(freshLayout()), current.script.print);
   resume.hidden = !target;
   if (!target) return;
   const where = target.scene ? `Scene ${target.scene.number}${target.scene.page ? ` · hal. ${target.scene.page}` : ''}` : 'Sebelum scene pertama';
@@ -754,10 +801,10 @@ function renderDocsExtras(): void {
   const card = document.getElementById('proj-card');
   if (!current || !view || !card || card.offsetParent === null) return;
   const ps = paras();
-  const report = layout ? buildReport(ps, layout, currentScript().print) : undefined;
+  const report = buildReport(ps, freshLayout(), currentScript().print);
   renderResume();
   // Cek kesehatan naskah
-  const issues = checkScript(ps, report?.scenes ?? []);
+  const issues = checkScript(ps, report.scenes);
   const box = $('#health');
   const head = `<div class="health-head"><span class="health-ic ${issues.length ? 'warn' : 'ok'}">${icon(issues.length ? 'find' : 'check')}</span><span><b>Cek kesehatan naskah</b><small>${issues.length ? `${issues.length} hal perlu dicek` : 'Tidak ada masalah yang terdeteksi'}</small></span></div>`;
   box.innerHTML = head + (issues.length ? `<ul>${issues.slice(0, 8).map((_, k) => `<li><button type="button" data-k="${k}"></button></li>`).join('')}</ul>${issues.length > 8 ? `<p class="health-more">dan ${issues.length - 8} lainnya</p>` : ''}` : '');
@@ -825,6 +872,9 @@ async function renderLibrary(): Promise<void> {
       await deleteScript(rec.id);
       positions.forget(rec.id);
       if (rec.id === current?.id) {
+        current = undefined; // deleted: nothing of it may be saved again when the next script opens
+        dirty = false;
+        window.clearTimeout(saveTimer);
         const rest = await listScripts();
         if (rest[0]) openInEditor(rest[0]);
         else await createAndOpen(emptyScript());
@@ -886,13 +936,13 @@ async function actionHistory(): Promise<void> {
   await flushSave();
   await renderHistory();
   dlgMenu.close();
-  dlgHistory.showModal();
+  showDialog(dlgHistory);
 }
 
 async function actionLibrary(): Promise<void> {
   await flushSave();
   await renderLibrary();
-  dlgLibrary.showModal();
+  showDialog(dlgLibrary);
 }
 
 
@@ -926,7 +976,7 @@ function actionNew(): void {
   renderFormats($('#new-formats'), 'new-format', 'film');
   $<HTMLInputElement>('#new-title').value = '';
   dlgLibrary.close();
-  dlgNew.showModal();
+  showDialog(dlgNew);
 }
 
 $('#new-form').addEventListener('submit', async (e) => {
@@ -975,7 +1025,7 @@ function actionSettings(): void {
   document.querySelectorAll<HTMLInputElement>('input[name="pref-theme"]').forEach((r) => (r.checked = r.value === pr.theme));
   $<HTMLSelectElement>('#pref-tbpos').value = pr.toolbarPos ?? 'auto';
   syncSegments();
-  dlgSettings.showModal();
+  showDialog(dlgSettings);
 }
 
 $('#settings-form').addEventListener('submit', async (e) => {
@@ -1096,7 +1146,7 @@ function openExport(type: ExportType): void {
   syncExportForm();
   syncSegments();
   showOpacity();
-  dlgExport.showModal();
+  showDialog(dlgExport);
 }
 document.querySelectorAll<HTMLInputElement>('input[name="ex-type"]').forEach((r) => r.addEventListener('change', syncExportForm));
 
@@ -1170,7 +1220,7 @@ async function quickPdf(): Promise<void> {
   // Owner: even the quick PDF asks for the security level first (one tap, remembered).
   $<HTMLSelectElement>('#quick-sec').value = secPref();
   syncSegments();
-  $<HTMLDialogElement>('#dlg-quick').showModal();
+  showDialog($('#dlg-quick'));
 }
 $('#quick-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1393,11 +1443,29 @@ const dlgReport = $<HTMLDialogElement>('#dlg-report');
 let report: Report | undefined;
 let reportTab = 'scenes';
 
-function table(head: string[], rows: (string | number)[][], mono: number[] = []): string {
-  const esc = (v: string | number) => String(v).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
-  return `<table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows
-    .map((r) => `<tr>${r.map((c, i) => `<td data-label="${esc(head[i] ?? '')}"${mono.includes(i) ? ' class="mono"' : ''}>${esc(c)}</td>`).join('')}</tr>`)
-    .join('')}</tbody></table>`;
+/** Rows drawn at once, then per batch: 240 scenes in one go froze a phone for 0.15 s (CDP trace: style + layout). */
+const ROWS_FIRST = 30;
+const ROWS_BATCH = 60;
+let tableGen = 0;
+function renderTable(box: HTMLElement, head: string[], rows: (string | number)[][], mono: number[] = []): void {
+  const esc = (v: string | number) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const html = (part: (string | number)[][]) =>
+    part.map((r) => `<tr>${r.map((c, i) => `<td data-label="${esc(head[i] ?? '')}"${mono.includes(i) ? ' class="mono"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('');
+  const gen = ++tableGen;
+  box.innerHTML = `<table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${html(rows.slice(0, ROWS_FIRST))}</tbody></table>`;
+  const body = box.querySelector('tbody')!;
+  let next = ROWS_FIRST;
+  const more = () => {
+    if (gen !== tableGen || next >= rows.length) return; // another tab or a newer report took over
+    body.insertAdjacentHTML('beforeend', html(rows.slice(next, next + ROWS_BATCH)));
+    next += ROWS_BATCH;
+    afterPaint(more);
+  };
+  afterPaint(more);
+}
+/** After the next frame is on screen, so each batch is a separate short piece of work. */
+function afterPaint(fn: () => void): void {
+  requestAnimationFrame(() => setTimeout(fn, 0));
 }
 
 function renderReport(): void {
@@ -1414,22 +1482,19 @@ function renderReport(): void {
     .map(([k, v]) => `<div><strong>${v}</strong>${k}</div>`)
     .join('');
   const box = $('#report-table');
-  if (reportTab === 'scenes') box.innerHTML = table(['#', 'Scene', 'Hal.', 'Panjang', 'Characters'], r.scenes.map((x) => [x.number, x.heading, x.page, formatEighths(x.eighths), x.characters.join(', ')]), [1]);
-  else if (reportTab === 'characters') box.innerHTML = table(['Character', 'Dialogue', 'Kata', 'Scenes', 'Muncul pertama'], r.characters.map((c) => [c.name, c.speeches, c.words, c.scenes, `hal. ${c.firstPage}`]), [0]);
-  else box.innerHTML = table(['Lokasi', 'INT/EXT', 'Waktu', 'Scenes'], r.locations.map((l) => [l.location, l.setting, l.times.join(', '), l.scenes]), [0]);
+  if (reportTab === 'scenes') renderTable(box, ['#', 'Scene', 'Hal.', 'Panjang', 'Characters'], r.scenes.map((x) => [x.number, x.heading, x.page, formatEighths(x.eighths), x.characters.join(', ')]), [1]);
+  else if (reportTab === 'characters') renderTable(box, ['Character', 'Dialogue', 'Kata', 'Scenes', 'Muncul pertama'], r.characters.map((c) => [c.name, c.speeches, c.words, c.scenes, `hal. ${c.firstPage}`]), [0]);
+  else renderTable(box, ['Lokasi', 'INT/EXT', 'Waktu', 'Scenes'], r.locations.map((l) => [l.location, l.setting, l.times.join(', '), l.scenes]), [0]);
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === reportTab));
 }
 
 async function actionReport(): Promise<void> {
   if (!current) return;
   await flushSave();
-  const s = currentScript();
-  // The editor already holds an up-to-date layout of this script: reuse it instead of paginating 100+ pages
-  // again on every open (that made the report slow to appear on phones).
-  const l = layout ?? paginate(paras(), { specs: specsFor(s), print: s.print });
-  report = buildReport(paras(), l, s.print);
+  // Page numbers and lengths of the script as it is now, also right after typing.
+  report = buildReport(paras(), freshLayout(), currentScript().print);
   renderReport();
-  dlgReport.showModal();
+  showDialog(dlgReport);
 }
 
 document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) =>
@@ -1497,7 +1562,7 @@ function actionRevision(): void {
   document.querySelectorAll<HTMLInputElement>('input[name="rev-set"]').forEach((r) => (r.checked = Number(r.value) === rm.set));
   const n = paras().filter((p) => p.revision).length;
   $('#rev-count').textContent = n ? `${n} paragraf bertanda revisi.` : 'Belum ada paragraf bertanda revisi.';
-  dlgRevision.showModal();
+  showDialog(dlgRevision);
 }
 
 $('#revision-form').addEventListener('submit', async (e) => {
@@ -1611,7 +1676,7 @@ document.querySelectorAll('dialog').forEach((d) =>
     if (e.target === d) d.close();
   }),
 );
-$('#btn-menu').addEventListener('click', () => dlgMenu.showModal());
+$('#btn-menu').addEventListener('click', () => showDialog(dlgMenu));
 $('#btn-scenes').addEventListener('click', () => {
   workspace.toggleDrawer();
   setTimeout(renderDocsExtras, 0);
@@ -1629,7 +1694,7 @@ document.querySelectorAll<HTMLButtonElement>('.keys-os [data-os]').forEach((b) =
 );
 function openShortcuts(): void {
   renderShortcuts();
-  dlgKeys.showModal();
+  showDialog(dlgKeys);
 }
 function renderShortcuts(): void {
   document.querySelectorAll<HTMLButtonElement>('.keys-os [data-os]').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.os === 'mac') === keysMac)));

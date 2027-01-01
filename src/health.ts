@@ -3,6 +3,7 @@
 // dialogue with no character, an empty scene heading. Each issue points to a paragraph to jump to.
 
 import { paragraphText, type Paragraph } from './model/types';
+import { formatEighths } from './reports';
 
 export interface HealthIssue {
   kind: 'names' | 'long' | 'cue' | 'orphan' | 'heading';
@@ -66,14 +67,20 @@ export function checkScript(ps: Paragraph[], scenes: { para: number; eighths: nu
       out.push({ kind: 'names', text: `${rare[0]} (${(rare[1] as { count: number }).count}×) mirip ${common[0]} (${(common[1] as { count: number }).count}×). Salah ketik?`, para: (rare[1] as { first: number }).first });
     }
   for (const s of scenes)
-    if (s.eighths > 40) out.push({ kind: 'long', text: `Scene ${s.number} sepanjang ${Math.round(s.eighths / 8)} halaman.`, para: s.para });
+    if (s.eighths > 40) out.push({ kind: 'long', text: `Scene ${s.number} sepanjang ${formatEighths(s.eighths)} halaman.`, para: s.para });
+  // Empty lines between a cue and its dialogue (seen in imported files) do not separate them.
+  const near = (i: number, step: 1 | -1) => {
+    let j = i + step;
+    while (ps[j] && !paragraphText(ps[j]).trim()) j += step;
+    return ps[j]?.type ?? '';
+  };
   ps.forEach((p, i) => {
     const text = paragraphText(p).trim();
     if (p.type === 'scene' && !text) out.push({ kind: 'heading', text: 'Scene heading kosong.', para: i });
-    if (p.type === 'character' && text && !SPEECH.has(ps[i + 1]?.type ?? '')) out.push({ kind: 'cue', text: `${cueName(text)} tanpa dialog.`, para: i });
+    if (p.type === 'character' && text && !SPEECH.has(near(i, 1))) out.push({ kind: 'cue', text: `${cueName(text)} tanpa dialog.`, para: i });
     if ((p.type === 'dialogue' || p.type === 'parenthetical') && text) {
-      const prev = ps[i - 1]?.type;
-      if (prev !== 'character' && !SPEECH.has(prev ?? '')) out.push({ kind: 'orphan', text: `Dialog tanpa nama tokoh: “${text.slice(0, 40)}${text.length > 40 ? '…' : ''}”`, para: i });
+      const prev = near(i, -1);
+      if (prev !== 'character' && !SPEECH.has(prev)) out.push({ kind: 'orphan', text: `Dialog tanpa nama tokoh: “${text.slice(0, 40)}${text.length > 40 ? '…' : ''}”`, para: i });
     }
   });
   return out;

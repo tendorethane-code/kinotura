@@ -685,10 +685,11 @@ body.doc-open .desk, body.doc-open .zoombar, body.doc-open .toolbar { display: n
 .tp-form input, .tp-form textarea { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; }
 .tp-preview {
   font-family: var(--mono); font-size: clamp(6px, 1.1vw, 11px); line-height: 1em; white-space: pre;
-  width: 51em; padding: 6em 6em 6em 9em; background: var(--paper); color: var(--ink); justify-self: center;
+  width: 51em; padding: 6em; background: var(--paper); color: var(--ink); justify-self: center;
   box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 8px 30px rgb(0 0 0 / .08); border-radius: 3px; overflow: hidden;
 }
-.tp-preview div { width: 36em; overflow: hidden; }
+/* Same box as the PDF's title page (drawTitlePages): 1in margins, 65 characters, so the title is centred on the sheet. */
+.tp-preview div { width: 39em; overflow: hidden; }
 @media (max-width: 760px) { .tp-wrap { grid-template-columns: 1fr; } .tp-preview { font-size: 6.4px; } }
 
 /* writing tools in the element bar */
@@ -804,7 +805,14 @@ body.panel-open:not(.panel-docked) .panel { position: static; box-shadow: none; 
 .doc-list button[aria-current='true'] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 
 /* ---------- phone: drawer ---------- */
+@keyframes drawer-in { from { transform: translateX(-28px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rail, .panel { animation: none !important; } }
 @media (max-width: 640px) {
+  /* Closed means gone. The panel used to fall back into the page and shrink from 300px to 0, which laid the whole
+     script out again several times on every close (measured: 190 ms longest frame on 120 pages, CPU 4x slower). */
+  .panel { transition: none; }
+  body:not(.drawer-open) .panel, body:not(.panel-open) .panel { display: none; }
+  body.drawer-open .rail, body.drawer-open.panel-open .panel { animation: drawer-in .18s cubic-bezier(.2,.7,.2,1); }
   body.drawer-open .rail { display: flex; width: 76px; }
   body.drawer-open.panel-open .panel { position: fixed; top: calc(52px + env(safe-area-inset-top)); bottom: 0; left: 76px; width: min(300px, calc(100vw - 84px)); z-index: 19; box-shadow: 10px 0 30px rgb(0 0 0 / .3); }
   body.drawer-open.panel-open .panel > .pane { width: 100%; }

@@ -58,10 +58,10 @@ export function hasTitlePage(tp?: TitlePage): boolean {
   return tp.lines.some((l) => l.text.trim());
 }
 
-/** Lines to print for a title page: the edited fields, else the imported lines. */
-export function titleLines(tp?: TitlePage): TitleLine[] {
+/** Lines to print for a title page: the edited fields, else the imported lines. `lines` = lines on this paper size. */
+export function titleLines(tp?: TitlePage, lines = LINES_PER_PAGE): TitleLine[] {
   if (!tp) return [];
-  if (tp.edited || !tp.lines) return tp.fields ? titleLinesFromFields(tp.fields) : [];
+  if (tp.edited || !tp.lines) return tp.fields ? titleLinesFromFields(tp.fields, lines) : [];
   return tp.lines;
 }
 

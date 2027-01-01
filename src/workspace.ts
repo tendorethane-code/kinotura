@@ -3,10 +3,12 @@ import { confirmDialog, promptDialog } from './ask';
 // panel, and documents other than the script (title page, private pad, any note). WriterDuet's
 // project panel was the reference; here it is one panel at a time and works as a drawer on a phone.
 
+import { BackLayer } from './back';
 import { icon } from './icons';
 import { paperOf } from './model/elements';
 import { TITLE_FIELD_LABELS, fieldsFromLines, titleLinesFromFields } from './model/titlepage';
 import { newId, type NoteDoc, type Script, type TitleFields } from './model/types';
+import { PendingWrites } from './pending';
 
 export interface WorkspaceHost {
   script(): Script | undefined;
@@ -41,6 +43,13 @@ export function initWorkspace(host: WorkspaceHost) {
   if (pane !== null && pane !== 'docs' && pane !== 'scenes') pane = null;
   /** 'script' | 'title' | a note id */
   let openDoc = 'script';
+  /** Typing in a note or the title page, stored a moment later; flushed before anything leaves this script. */
+  const pending = new PendingWrites();
+  // Android's Back button closes these before it leaves the app.
+  const drawerBack = new BackLayer(() => {
+    if (phone()) setPane(null);
+  });
+  const docBack = new BackLayer(() => show('script'));
 
   const notes = (): NoteDoc[] => {
     const n = host.script()?.notes ?? [];
@@ -57,6 +66,7 @@ export function initWorkspace(host: WorkspaceHost) {
     const show = pane !== null && (docked() || document.body.classList.contains('drawer-open'));
     document.body.classList.toggle('panel-open', !!pane && show);
     document.body.classList.toggle('panel-docked', !!pane && docked());
+    drawerBack.set(phone() && document.body.classList.contains('drawer-open'));
     panel.querySelectorAll<HTMLElement>('.pane').forEach((p) => (p.hidden = p.dataset.pane !== pane));
     document.querySelectorAll<HTMLButtonElement>('.rail [data-pane]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pane === pane)));
   };
@@ -156,25 +166,30 @@ export function initWorkspace(host: WorkspaceHost) {
     show(doc.id);
   });
 
+  const hideDoc = () => {
+    docview.hidden = true;
+    document.body.classList.remove('doc-open');
+    docBack.closed();
+  };
   const show = (id: string) => {
+    pending.flush(); // the document being left keeps its last words
     host.closeCards();
     openDoc = id;
     renderDocs();
     if (phone()) setPane(null);
     if (id === 'script') {
-      docview.hidden = true;
-      document.body.classList.remove('doc-open');
+      hideDoc();
       host.backToScript();
       return;
     }
     document.body.classList.add('doc-open');
     docview.hidden = false;
+    docBack.opened();
     if (id === 'title') renderTitlePage();
     else renderNote(id);
   };
 
   // ---------- a note ----------
-  let noteTimer: number | undefined;
   const renderNote = (id: string) => {
     const doc = notes().find((n) => n.id === id);
     if (!doc) return show('script');
@@ -189,8 +204,7 @@ export function initWorkspace(host: WorkspaceHost) {
         ? 'Catatan pribadi proyek ini: ide, riset, potongan dialog, daftar yang harus diperbaiki… Tidak ikut dicetak dan tidak masuk .fdx.'
         : 'Tulis di sini…';
     ta.addEventListener('input', () => {
-      window.clearTimeout(noteTimer);
-      noteTimer = window.setTimeout(() => save(id, { text: ta.value }), 400);
+      pending.schedule(`note:${id}`, () => save(id, { text: ta.value }));
     });
     docBody.replaceChildren(ta);
   };
@@ -205,6 +219,7 @@ export function initWorkspace(host: WorkspaceHost) {
     const doc = notes().find((n) => n.id === openDoc);
     if (!doc || doc.kind === 'private') return;
     if (!(await confirmDialog({ title: 'Hapus dokumen?', message: `“${doc.title}” akan dihapus dari proyek ini.`, ok: 'Hapus', danger: true }))) return;
+    pending.cancel(`note:${doc.id}`);
     host.setNotes(notes().filter((n) => n.id !== doc.id));
     host.say('Dokumen dihapus.');
     show('script');
@@ -212,7 +227,6 @@ export function initWorkspace(host: WorkspaceHost) {
   $('#doc-back').addEventListener('click', () => show('script'));
 
   // ---------- the title page, with a preview of the PDF cover ----------
-  let titleTimer: number | undefined;
   const renderTitlePage = () => {
     const s = host.script();
     docTitle.value = 'Halaman judul';
@@ -283,8 +297,7 @@ export function initWorkspace(host: WorkspaceHost) {
         input.addEventListener('input', () => {
           const f = read();
           draw(f);
-          window.clearTimeout(titleTimer);
-          titleTimer = window.setTimeout(() => host.setTitleFields(f), 400);
+          pending.schedule('title', () => host.setTitleFields(f));
         });
         label.append(sel, input);
         form.appendChild(label);
@@ -299,8 +312,7 @@ export function initWorkspace(host: WorkspaceHost) {
       input.addEventListener('input', () => {
         const f = read();
         draw(f);
-        window.clearTimeout(titleTimer);
-        titleTimer = window.setTimeout(() => host.setTitleFields(f), 400);
+        pending.schedule('title', () => host.setTitleFields(f));
       });
       label.appendChild(input);
       form.appendChild(label);
@@ -317,20 +329,21 @@ export function initWorkspace(host: WorkspaceHost) {
   renderDocs();
   return {
     toggleDrawer,
+    /** Store what was just typed in a note or the title page, now. */
+    flush: () => pending.flush(),
     /** A script was opened: back to it, refresh the document list. */
     reset() {
       openDoc = 'script';
-      docview.hidden = true;
-      document.body.classList.remove('doc-open');
+      hideDoc();
       renderDocs();
     },
     renderDocs,
     /** Back to the script from the title page or a note (without focusing the editor). */
     toScript() {
       if (openDoc === 'script') return;
+      pending.flush();
       openDoc = 'script';
-      docview.hidden = true;
-      document.body.classList.remove('doc-open');
+      hideDoc();
       renderDocs();
     },
     /** After jumping to a scene: on a phone the drawer covers the page, so it closes. */

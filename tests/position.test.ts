@@ -136,7 +136,7 @@ describe('Lanjut nulis: membaca posisi', () => {
     const ps = script();
     ps[3].extraAttrs = { Number: '12A' };
     expect(resolveResume({ pid: ps[5].id, index: 5 }, ps)!.scene?.number).toBe('2');
-    expect(resolveResume({ pid: ps[5].id, index: 5 }, ps, new Map(), true)!.scene?.number).toBe('12A');
+    expect(resolveResume({ pid: ps[5].id, index: 5 }, ps, new Map(), { sceneNumbers: true })!.scene?.number).toBe('12A');
   });
 });
 

@@ -1,4 +1,5 @@
-import type { Paragraph } from './model/types';
+import { sceneLabel } from './model/elements';
+import type { Paragraph, PrintSettings } from './model/types';
 
 /**
  * "Lanjut nulis": where the writer was, per script. Pure logic, kept apart from the UI so the timing
@@ -98,13 +99,13 @@ export interface ResumeTarget {
 
 /**
  * Where "Lanjut nulis" should go. Undefined when there is nothing worth offering (no save, or the very
- * start of the script). `numbered`: show the scene's own number (as in the Scenes panel), else 1, 2, 3.
+ * start of the script). `print` decides the scene number shown, as in the Scenes panel.
  */
 export function resolveResume(
   saved: SavedPosition | undefined,
   ps: readonly Paragraph[],
   pages: ReadonlyMap<number, number> = new Map(),
-  numbered = false,
+  print: Pick<PrintSettings, 'sceneNumbers' | 'sceneNumberStart'> = {},
 ): ResumeTarget | undefined {
   if (!saved || !ps.length) return undefined;
   let index = saved.pid ? ps.findIndex((p) => p.id === saved.pid) : -1;
@@ -117,7 +118,7 @@ export function resolveResume(
     const p = ps[i];
     if (p.type !== 'scene') continue;
     n += 1;
-    scene = { number: numbered ? p.extraAttrs?.Number || String(n) : String(n), heading: textOf(p).toUpperCase() || '(scene tanpa judul)', page: pages.get(i) };
+    scene = { number: sceneLabel(p, n, print), heading: textOf(p).toUpperCase() || '(scene tanpa judul)', page: pages.get(i) };
   }
   return { index, approximate, scene, text: textOf(ps[index]).slice(0, 60) };
 }

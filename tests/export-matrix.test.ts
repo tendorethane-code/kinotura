@@ -1,7 +1,7 @@
 // GPT review of 04eaaaf: forced page breaks on speech parts, KAPITAL with revision mode, and every
 // combination of the PDF content checkboxes.
 
-import { history, undo } from 'prosemirror-history';
+import { history, redo, undo } from 'prosemirror-history';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { PDFDocument } from 'pdf-lib';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -171,6 +171,39 @@ describe('scene numbers carried by an imported file', () => {
     expect(docToParagraphs(s.doc)[0].extraAttrs).toEqual({ Foo: 'x' });
     expect(numbers(docToParagraphs(s.doc))).toEqual(['10', '11']);
   });
+
+  it('undo brings the numbers and other attributes back, redo renumbers, and .fdx never carries an old number', async () => {
+    const { clearSceneNumbers } = await import('../src/editor/commands');
+    const { serializeFdx, parseFdx } = await import('../src/fdx/fdx');
+    const xml0 = serializeFdx({ title: 't', paragraphs: [P('scene', 'INT. A - MALAM', { Number: '41', Foo: 'x' }), P('action', 'Satu.'), P('scene', 'EXT. B - PAGI', { Number: '42A' })] });
+    let s = EditorState.create({ doc: scriptToDoc(parseFdx(xml0).script), plugins: [history()] });
+    const apply = (tr: typeof s.tr) => (s = s.apply(tr));
+    const xml = () => serializeFdx({ title: 't', paragraphs: docToParagraphs(s.doc) });
+    const attrs = () => docToParagraphs(s.doc).filter((p) => p.type === 'scene').map((p) => p.extraAttrs ?? {});
+    const before = attrs();
+    expect(before.map((a) => a.Number)).toEqual(['41', '42A']);
+    clearSceneNumbers(s, apply);
+    expect(xml()).not.toMatch(/Number="4/);
+    expect(xml()).toContain('Foo="x"');
+    undo(s, apply);
+    expect(attrs()).toEqual(before);
+    expect(xml()).toContain('Number="42A"');
+    redo(s, apply);
+    expect(attrs().some((a) => a.Number)).toBe(false);
+    expect(xml()).not.toMatch(/Number="4/);
+  });
+
+  it('pages, reports and "Lanjut nulis" show the same scene number', async () => {
+    const { buildReport } = await import('../src/reports');
+    const { resolveResume } = await import('../src/position');
+    const ps = [P('scene', 'INT. A - MALAM'), P('action', 'Satu.'), P('scene', 'EXT. B - PAGI', { Number: '12A' }), P('scene', 'INT. C - PAGI'), P('action', 'Dua.')];
+    for (const [print, want] of [[{ sceneNumbers: true, sceneNumberStart: 10 }, ['10', '12A', '12']], [{ sceneNumbers: true }, ['1', '12A', '3']], [{}, ['1', '2', '3']]] as const) {
+      const layout = paginate(ps, { print });
+      expect(buildReport(ps, layout, print).scenes.map((x) => x.number)).toEqual(want);
+      expect(resolveResume({ pid: ps[4].id, index: 4 }, ps, new Map(), print)!.scene!.number).toBe(want[2]);
+      if ('sceneNumbers' in print) expect(layout.pages.flatMap((pg) => pg.lines.filter((l) => l?.sceneNumber).map((l) => l!.sceneNumber))).toEqual(want);
+    }
+  });
 });
 
 describe('title page bottom blocks', () => {
@@ -180,6 +213,41 @@ describe('title page bottom blocks', () => {
     const filled = lines.filter((l) => l.text.trim());
     expect(filled.at(-1)).toEqual({ text: 'nama@contoh.id', align: 'left' });
     expect(filled.filter((l) => l.align === 'right').map((l) => l.text)).toEqual(['Draf 1', '13 Januari']);
+  });
+
+  it('in the PDF: draft ends at the right margin, contact starts at the left margin, title is centred', async () => {
+    const { titleLinesFromFields } = await import('../src/model/titlepage');
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const lines = titleLinesFromFields({ title: 'JUDUL', draftDate: 'Draf 1', contact: 'Rumah Contoh' });
+    const bytes = await layoutToPdf({ pages: [], breaks: [] }, { title: 'JUDUL', titlePage: lines });
+    const page = await (await getDocument({ data: bytes, verbosity: 0 }).promise).getPage(1);
+    const [, , w] = page.view;
+    const content = await page.getTextContent();
+    // One printed line = the text runs sharing a baseline.
+    const rows = new Map<number, { text: string; left: number; right: number; y: number }>();
+    for (const t of content.items as { str: string; transform: number[]; width: number }[]) {
+      if (!t.str.trim()) continue;
+      const [x, y] = [t.transform[4], Math.round(t.transform[5])];
+      const r = rows.get(y) ?? { text: '', left: Infinity, right: -Infinity, y };
+      rows.set(y, { text: `${r.text} ${t.str}`.trim(), left: Math.min(r.left, x), right: Math.max(r.right, x + t.width), y });
+    }
+    expect([...rows.values()].map((r) => r.text).sort()).toEqual(['Draf 1', 'JUDUL', 'Rumah Contoh']);
+    const at = (t: string) => [...rows.values()].find((r) => r.text === t)!;
+    const title = at('JUDUL'), draft = at('Draf 1'), contact = at('Rumah Contoh');
+    expect(contact.left).toBeCloseTo(72, 0);
+    expect(draft.right).toBeCloseTo(w - 72, 0);
+    expect((title.left + title.right) / 2).toBeCloseTo(w / 2, 0); // centred on the sheet
+    expect(title.y).toBeGreaterThan(draft.y);
+    expect(draft.y).toBeGreaterThan(contact.y);
+  });
+
+  it('the contact block sits on the last line of the sheet, on Letter and on A4', () => {
+    for (const pageSize of ['letter', 'a4'] as const) {
+      const s: Script = { title: 't', paragraphs: [P('action', 'x')], print: { pageSize }, titlePage: { fields: { title: 'J', contact: 'K' }, edited: true } };
+      const lines = pdfParts(s, { title: true, script: false, notes: false })!.titlePage!;
+      expect(lines.length).toBe(pageSize === 'a4' ? 58 : 54);
+      expect(lines.at(-1)!.text).toBe('K');
+    }
   });
 });
 

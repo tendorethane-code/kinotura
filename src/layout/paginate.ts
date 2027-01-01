@@ -1,4 +1,4 @@
-import { BASE, characterName, charsBetween, paperOf, paragraphSpec, type ElementSpec, type Specs } from '../model/elements';
+import { BASE, characterName, charsBetween, paperOf, paragraphSpec, sceneLabel, type ElementSpec, type Specs } from '../model/elements';
 import type { ElementType, Paragraph, PrintSettings } from '../model/types';
 
 // Pagination on an integer character grid: a line holds the characters that fit between an
@@ -357,7 +357,7 @@ function buildUnits(paragraphs: Paragraph[], specs: Specs, print: PrintSettings)
     const piece = pieces[i];
     if (piece.type === 'scene') {
       sceneCount += 1;
-      if (print.sceneNumbers) piece.sceneNumber = paragraphs[i].extraAttrs?.Number || String(sceneCount - 1 + (print.sceneNumberStart ?? 1));
+      if (print.sceneNumbers) piece.sceneNumber = sceneLabel(paragraphs[i], sceneCount, print);
     }
     if (piece.type === 'scene' || piece.type === 'act') lastSpeaker = '';
 
