@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { parseFdx } from '../src/fdx/fdx';
+import { ProjectError, backupState, compareWithLocal, looksLikeProject, parseProject, serializeProject } from '../src/project';
+import type { Script } from '../src/model/types';
+import type { StoredScript } from '../src/storage/db';
+
+/** One of everything Script can hold. `Required` makes a field added later fail here until it is covered. */
+const full: Required<Script> = {
+  title: 'Jembatan',
+  format: 'film',
+  paragraphs: [
+    { id: 'a1', type: 'scene', runs: [{ text: 'INT. RUMAH - MALAM' }], card: { title: 'Pulang', color: '#d9534f', edited: true }, story: { act: 'p1' }, extraAttrs: { Number: '12A' }, extraXml: ['<SceneProperties Length="1/8"/>'] },
+    { id: 'a2', type: 'dialogue', runs: [{ text: 'Ya ', bold: true }, { text: '囍', extra: { Font: 'X' } }], revision: 2, dualGroup: 1 },
+  ],
+  titlePage: { fields: { title: 'JEMBATAN', author: 'A' }, edited: true },
+  elementOverrides: { action: { left: 1.6 } },
+  print: { pageSize: 'a4', header: 'x' },
+  revisionMode: { active: true, set: 2 },
+  contentTail: ['<x/>'],
+  notes: [{ id: 'private', title: 'Catatan pribadi', text: 'rahasia', kind: 'private' }],
+  structure: { parts: [{ id: 'p1', level: 'act', title: 'Act 1', target: 25, color: '#2f8fb5' }] },
+  beats: [{ id: 'b1', title: 'Pulang', text: 'Dia pulang', part: 'p1', scenes: ['a1'], pages: 3 }],
+  people: { RATIH: { role: 'main', traits: ['keras'], want: 'pulang' } },
+  setups: [{ id: 's1', title: 'Kunci', setup: 'a1' }],
+  comments: [{ id: 'c1', para: 'a2', quote: 'Ya', text: 'kurang', at: 5 }],
+  fdxShell: '<FinalDraft/>',
+};
+const rec: StoredScript = { id: 'r1', title: 'Jembatan', updatedAt: 1000, script: full, shares: [{ to: 'Budi', at: '2027-01-01', watermark: 'X', code: 'ABCD1234' }], folder: 'Film' };
+
+describe('.kinotura project file', () => {
+  it('gives back every field exactly, private notes and share history included', () => {
+    expect(parseProject(serializeProject([{ ...rec, backup: { at: 1, updatedAt: 1 } }]))).toEqual([rec]);
+  });
+
+  it('is recognised by name or by content, and .fdx is not', () => {
+    const text = serializeProject([rec]);
+    expect(looksLikeProject('x.kinotura', text)).toBe(true);
+    expect(looksLikeProject('x.kinotura.json', text)).toBe(true);
+    expect(looksLikeProject('unduhan', text)).toBe(true);
+    expect(looksLikeProject('x.fdx', '<?xml version="1.0"?><FinalDraft/>')).toBe(false);
+  });
+
+  it('refuses a cut-off file, another JSON and a newer version, with a message', () => {
+    const text = serializeProject([rec]);
+    for (const bad of [text.slice(0, -40), '{}', '[]', '{"kinotura":1,"scripts":[]}', '{"kinotura":1,"scripts":[{}]}', text.replace('"kinotura":1', '"kinotura":99')]) expect(() => parseProject(bad)).toThrow(ProjectError);
+  });
+
+  it('survives damaged or hostile contents', () => {
+    const s = { ...full, format: 3, notes: 'x', structure: { parts: 'x' }, beats: [null, { id: 'b' }], people: { A: 1, B: {} }, print: [], paragraphs: [null, 5, { runs: 'x' }, { id: 'z', type: '__proto__', runs: [{ text: 'ok' }, null, { text: 4 }] }, { id: 'z', type: 'action', runs: [] }] };
+    const [r] = parseProject(JSON.stringify({ kinotura: 1, scripts: [{ id: 'r', title: 'T', script: s }] }));
+    expect(r.script.paragraphs).toHaveLength(2);
+    expect(r.script.paragraphs[0]).toMatchObject({ type: 'general', runs: [{ text: 'ok' }] });
+    expect(r.script.paragraphs[1].id).not.toBe('z');
+    expect(r.script.notes).toBeUndefined();
+    expect(r.script.structure).toBeUndefined();
+    expect(r.script.print).toBeUndefined();
+    expect(r.script.beats).toEqual([{ id: 'b', title: '' }]);
+    expect(r.script.people).toEqual({ B: {} });
+  });
+
+  it('keeps an imported .fdx whole on its way through the project file', () => {
+    const fdx = parseFdx('<?xml version="1.0"?><FinalDraft DocumentType="Script" Version="5"><Content><Paragraph Type="Action" Foo="1"><Text Font="Z">Halo</Text><Unknown a="1"/></Paragraph></Content><Extra/></FinalDraft>', 'x').script;
+    expect(parseProject(serializeProject([{ id: 'x', title: fdx.title, updatedAt: 1, script: fdx }]))[0].script).toEqual(JSON.parse(JSON.stringify(fdx)));
+  });
+
+  it('compares with the copy on this device', () => {
+    expect(compareWithLocal(rec, undefined)).toBe('new');
+    expect(compareWithLocal(rec, rec)).toBe('same');
+    expect(compareWithLocal(rec, { ...rec, updatedAt: 999 })).toBe('file-newer');
+    expect(compareWithLocal(rec, { ...rec, updatedAt: 1001 })).toBe('local-newer');
+  });
+
+  it('reminds only when work would really be lost', () => {
+    const day = 24 * 3600 * 1000;
+    expect(backupState({ updatedAt: 1 }, 2, day)).toBe('never');
+    expect(backupState({ updatedAt: 1 }, 5, day)).toBe('due');
+    expect(backupState({ updatedAt: 5, backup: { at: 5, updatedAt: 5 } }, 90, 400 * day)).toBe('fresh');
+    expect(backupState({ updatedAt: 6, backup: { at: 5, updatedAt: 5 } }, 90, 2 * day)).toBe('changed');
+    expect(backupState({ updatedAt: 6, backup: { at: 5, updatedAt: 5 } }, 90, 8 * day)).toBe('due');
+  });
+});

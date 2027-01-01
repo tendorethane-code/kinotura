@@ -167,6 +167,58 @@ export interface SceneCard {
   edited?: boolean;
 }
 
+/** A beat of the Beat Board: an idea or event of the story, before or beside the scenes that carry it. */
+export interface Beat {
+  id: string;
+  title: string;
+  text?: string;
+  /** #rrggbb */
+  color?: string;
+  /** Act or sequence of the Story Map it belongs to (StoryPart.id); absent = not placed yet. */
+  part?: string;
+  /** Scene headings (Paragraph.id) that carry it. */
+  scenes?: string[];
+  /** Pages the writer expects it to take. */
+  pages?: number;
+}
+
+/** What the writer knows about a character, by name (capitals, as in the cue). Kinotura-only. */
+export interface Person {
+  role?: 'main' | 'support' | 'minor';
+  age?: string;
+  gender?: 'f' | 'm' | 'x';
+  /** Short words: pemarah, tuli, perantau… */
+  traits?: string[];
+  want?: string;
+  need?: string;
+  notes?: string;
+  color?: string;
+}
+
+/** Something planted in one scene that pays off in another. Scenes by heading Paragraph.id. */
+export interface Setup {
+  id: string;
+  title: string;
+  setup?: string;
+  payoff?: string;
+}
+
+/** A comment on a paragraph (or on words in it). The text itself is never changed by it. */
+export interface Comment {
+  id: string;
+  /** Paragraph.id it is about. */
+  para: string;
+  /** The words it is about, as they were; highlighted while they are still there. */
+  quote?: string;
+  text: string;
+  author?: string;
+  color?: string;
+  at: number;
+  done?: boolean;
+  /** From the imported .fdx: its ScriptNote XML, kept and written back unless the comment changed. */
+  fdx?: string;
+}
+
 export interface DualWrapper {
   outerAttrs?: Record<string, string>;
   dualAttrs?: Record<string, string>;
@@ -196,6 +248,12 @@ export interface Script {
   notes?: NoteDoc[];
   /** Story Map plan (Kinotura-only, like notes). */
   structure?: StoryStructure;
+  /** Beat Board, in story order. */
+  beats?: Beat[];
+  /** Character notes by name. */
+  people?: Record<string, Person>;
+  setups?: Setup[];
+  comments?: Comment[];
   /**
    * The imported FDX document with an empty <Content>. Everything outside Content (title page,
    * element settings, header/footer...) is kept from here when saving back.

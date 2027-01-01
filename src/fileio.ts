@@ -19,7 +19,16 @@ interface FsWindow {
 
 const fsWin = window as unknown as FsWindow;
 const FDX_TYPES = [{ description: 'Naskah Final Draft', accept: { 'text/xml': ['.fdx'] } }];
-const OPEN_TYPES = [{ description: 'Naskah (.fdx, .fountain)', accept: { 'text/xml': ['.fdx'], 'text/plain': ['.fountain', '.spmd', '.txt'] } }];
+const OPEN_TYPES = [
+  {
+    description: 'Naskah',
+    accept: {
+      'application/octet-stream': ['.kinotura'],
+      'text/xml': ['.fdx'],
+      'text/plain': ['.fountain', '.spmd', '.txt'],
+    },
+  },
+];
 // Android's document picker filters by MIME type and does not know .fdx: offer every file there.
 const isAndroid = /Android/i.test(navigator.userAgent);
 const pickerTypes = isAndroid ? {} : { types: FDX_TYPES };
@@ -28,7 +37,7 @@ export const canWriteInPlace = typeof fsWin.showSaveFilePicker === 'function';
 
 export interface OpenedFile {
   name: string;
-  text: string;
+  file: File;
   handle?: FsFileHandle;
 }
 
@@ -36,12 +45,12 @@ function isAbort(e: unknown): boolean {
   return e instanceof DOMException && e.name === 'AbortError';
 }
 
-export async function pickFdx(): Promise<OpenedFile | undefined> {
+export async function pickFile(): Promise<OpenedFile | undefined> {
   if (fsWin.showOpenFilePicker) {
     try {
       const [handle] = await fsWin.showOpenFilePicker({ ...(isAndroid ? {} : { types: OPEN_TYPES }), multiple: false });
       const file = await handle.getFile();
-      return { name: file.name, text: await file.text(), handle };
+      return { name: file.name, file, handle };
     } catch (e) {
       if (isAbort(e)) return undefined;
       throw e;
@@ -53,10 +62,10 @@ export async function pickFdx(): Promise<OpenedFile | undefined> {
     input.type = 'file';
     input.style.display = 'none';
     document.body.appendChild(input);
-    input.addEventListener('change', async () => {
+    input.addEventListener('change', () => {
       const file = input.files?.[0];
       input.remove();
-      resolve(file ? { name: file.name, text: await file.text() } : undefined);
+      resolve(file ? { name: file.name, file } : undefined);
     });
     input.addEventListener('cancel', () => {
       input.remove();
@@ -97,10 +106,19 @@ export type SaveResult = { how: 'in-place' | 'shared' | 'downloaded' | 'cancelle
 
 /** Save an .fdx. With a handle (or a save picker on desktop) the file on disk is overwritten. */
 export async function saveFdx(text: string, name: string, handle?: FsFileHandle): Promise<SaveResult> {
-  const blob = new Blob([text], { type: 'text/xml' });
+  return saveToDisk(new Blob([text], { type: 'text/xml' }), name, pickerTypes, handle);
+}
+
+/** Save a .kinotura project. Octet-stream: with a JSON type, iOS and Android rename the file to .json. */
+export async function saveProject(text: string, name: string, handle?: FsFileHandle): Promise<SaveResult> {
+  const types = isAndroid ? {} : { types: [{ description: 'Proyek Kinotura', accept: { 'application/octet-stream': ['.kinotura'] } }] };
+  return saveToDisk(new Blob([text], { type: 'application/octet-stream' }), name, types, handle);
+}
+
+async function saveToDisk(blob: Blob, name: string, types: object, handle?: FsFileHandle): Promise<SaveResult> {
   try {
     if (!handle && fsWin.showSaveFilePicker) {
-      handle = await fsWin.showSaveFilePicker({ suggestedName: name, ...pickerTypes });
+      handle = await fsWin.showSaveFilePicker({ suggestedName: name, ...types });
     }
     if (handle) {
       const w = await handle.createWritable();

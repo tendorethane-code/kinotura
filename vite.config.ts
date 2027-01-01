@@ -27,6 +27,10 @@ export default defineConfig({
         theme_color: '#16161c',
         background_color: '#16161c',
         display: 'standalone',
+        // Installed on Windows, Mac or ChromeOS: "Buka dengan Kinotura" for script files.
+        file_handlers: [
+          { action: './', accept: { 'application/x-kinotura': ['.kinotura'], 'application/x-finaldraft': ['.fdx'], 'text/x-fountain': ['.fountain'] } },
+        ],
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

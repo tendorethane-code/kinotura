@@ -51,6 +51,8 @@ const P: Record<string, string> = {
   bolt: '<path d="M13.5 3 5.5 13.5h6L10.5 21l8-10.5h-6z"/>',
   pdf: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M8.5 16.5v-4h1.6a1.2 1.2 0 0 1 0 2.4H8.5M13 12.5v4h1a2 2 0 0 0 0-4z"/>',
   fdx: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M9 12.5h6M9 15.5h6M9 18h3.5"/><path d="M8.6 9.5h2.4"/>',
+  // A folder box with the K2 clapper's slanted bar: everything of one script.
+  project: '<path d="M4 9.5h16v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 9.5 5.6 5A1.4 1.4 0 0 1 7 4h10a1.4 1.4 0 0 1 1.4 1L20 9.5"/><path d="M9.5 13h5"/><path d="M12 4v5.5"/>',
   fountain: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M12 18.5c-1.8 0-3-1.2-3-2.8 0-1.8 3-4.7 3-4.7s3 2.9 3 4.7c0 1.6-1.2 2.8-3 2.8z"/>',
   center: '<path d="M4 6h16M7.5 10.5h9M4 15h16M8.5 19.5h7"/>',
   newpage: '<path d="M6 3.5h12v6H6zM6 14.5h12v6H6z"/><path d="M3 12h2M8 12h2M14 12h2M19 12h2"/>',

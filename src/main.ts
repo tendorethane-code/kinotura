@@ -12,6 +12,7 @@ import cpItalic from '@fontsource/courier-prime/files/courier-prime-latin-400-it
 import cpBoldItalic from '@fontsource/courier-prime/files/courier-prime-latin-700-italic.woff?url';
 import interBold from '@fontsource/inter/files/inter-latin-700-normal.woff?url';
 import './style.css';
+import './features.css';
 
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
@@ -32,13 +33,14 @@ import { initStory } from './story';
 import { initWorkspace } from './workspace';
 import { icon } from './icons';
 import { parseFountain, serializeFountain } from './fountain/fountain';
-import { pickFdx, safeFileName, saveFdx, savePdf, saveText, type FsFileHandle } from './fileio';
+import { pickFile, safeFileName, saveFdx, savePdf, saveProject, saveText, type FsFileHandle, type OpenedFile } from './fileio';
+import { ProjectError, backupState, compareWithLocal, looksLikeProject, parseProject, serializeProject } from './project';
 import { paginate, type Layout } from './layout/paginate';
 import { FORMAT_ORDER, PROFILES, sceneLabel, specsFor } from './model/elements';
 import { hasTitlePage } from './model/titlepage';
 import { pdfParts, type PdfContent } from './pdf/compose';
 import { isMac, shortcutGroups } from './shortcuts';
-import { confirmDialog, infoDialog, promptDialog } from './ask';
+import { choiceDialog, confirmDialog, infoDialog, promptDialog } from './ask';
 import { newTraceCode, type SecurityLevel } from './pdf/tracecode';
 import { checkScript } from './health';
 import { PositionMemory, resolveResume, sceneAt } from './position';
@@ -738,23 +740,153 @@ titleInput.addEventListener('input', () => {
 // ---------- actions ----------
 
 async function actionOpen(): Promise<void> {
+  const f = await pickFile().catch((e: Error) => void say(`Gagal membuka file: ${e.message}`, 6000));
+  if (f) await openFile(f);
+}
+
+/** Open a file the writer picked, dropped on the window, or opened with Kinotura from the system. */
+async function openFile(f: OpenedFile): Promise<void> {
   try {
-    const f = await pickFdx();
-    if (!f) return;
+    await flushSave();
+    const text = await f.file.text();
+    if (looksLikeProject(f.name, text)) return await openProject(parseProject(text));
     const base = f.name.replace(/\.(fdx|fountain|spmd|txt)$/i, '');
-    const isFdx = /\.fdx$/i.test(f.name) || f.text.trimStart().startsWith('<?xml') || f.text.includes('<FinalDraft');
+    const isFdx = /\.fdx$/i.test(f.name) || text.trimStart().startsWith('<?xml') || text.includes('<FinalDraft');
     const isFountain = /\.(fountain|spmd|txt)$/i.test(f.name);
     if (!isFdx && !isFountain) {
-      say('Kinotura dapat membuka file .fdx (Final Draft) dan .fountain.');
+      say('Kinotura dapat membuka file .kinotura, .fdx (Final Draft), dan .fountain.');
       return;
     }
-    const { script, warnings } = isFdx ? parseFdx(f.text, base) : parseFountain(f.text, base);
+    const { script, warnings } = isFdx ? parseFdx(text, base) : parseFountain(text, base);
     await createAndOpen(script);
     if (f.handle && isFdx) handles.set(current!.id, f.handle);
     say(warnings.length ? `Naskah dibuka dengan catatan: ${warnings[0]}` : `“${script.title}” dibuka.`);
   } catch (e) {
-    say(e instanceof FdxError ? e.message : `Gagal membuka file: ${(e as Error).message}`, 6000);
+    say(e instanceof FdxError || e instanceof ProjectError ? e.message : `Gagal membuka file: ${(e as Error).message}`, 6000);
   }
+}
+
+/** Put what a .kinotura file holds on this device. A script that is already here is never overwritten silently. */
+async function openProject(recs: StoredScript[]): Promise<void> {
+  const many = recs.length > 1;
+  let added = 0;
+  let replaced = 0;
+  let kept = 0;
+  let last: StoredScript | undefined;
+  for (const rec of recs) {
+    const local = await getScript(rec.id);
+    const how = compareWithLocal(rec, local);
+    // The same script, and it came from a file: that copy is a backup of this very state.
+    const backup = { at: Date.now(), updatedAt: rec.updatedAt };
+    if (how === 'same') {
+      kept++;
+      last = local;
+      continue;
+    }
+    if (how === 'new') {
+      last = { ...rec, backup };
+      await putScript(last);
+      added++;
+      continue;
+    }
+    const older = how === 'local-newer';
+    const pick = many
+      ? older ? 'keep' : 'replace' // a whole library: the newest version of each wins, the other goes to its history
+      : await choiceDialog({
+          title: older ? 'Versi di perangkat ini lebih baru' : 'Naskah ini sudah ada di perangkat ini',
+          message: `“${rec.title || 'Tanpa judul'}” di file disimpan ${fmtTime(rec.updatedAt)}, yang di perangkat ini ${fmtTime(local!.updatedAt)}.`,
+          choices: [
+            { id: 'replace', label: 'Pakai isi file', hint: 'Versi di perangkat ini masuk dulu ke Riwayat versi.', primary: !older },
+            { id: 'copy', label: 'Simpan sebagai naskah terpisah', hint: 'Keduanya ada di Naskah saya.', primary: older },
+          ],
+        });
+    if (!pick) return;
+    if (pick === 'keep') {
+      await addSnapshot(rec.id, rec.script, rec.updatedAt);
+      kept++;
+      continue;
+    }
+    if (pick === 'copy') {
+      last = { ...rec, id: newId(), title: `${rec.title || 'Tanpa judul'} (dari file)` };
+      last.script = { ...last.script, title: last.title };
+      added++;
+    } else {
+      await addSnapshot(local!.id, local!.script);
+      last = { ...rec, backup, shares: mergeShares(local!.shares, rec.shares) };
+      replaced++;
+    }
+    await putScript(last);
+  }
+  if (!many) {
+    if (last) openInEditor(last);
+    say(kept ? 'Naskah ini sama persis dengan yang ada di perangkat ini.' : `“${last?.title || 'Tanpa judul'}” dibuka.`);
+    return;
+  }
+  // The open script may just have been replaced: show what is stored now.
+  const open = current && (await getScript(current.id));
+  if (open && open.updatedAt !== current!.updatedAt) openInEditor(open);
+  await actionLibrary();
+  say([added && `${added} naskah ditambahkan`, replaced && `${replaced} diperbarui`, kept && `${kept} sudah yang terbaru`].filter(Boolean).join(', ') + '.', 6000);
+}
+
+/** Who got which PDF, from both devices. */
+function mergeShares(a: StoredScript['shares'] = [], b: StoredScript['shares'] = []): StoredScript['shares'] {
+  const seen = new Set<string>();
+  return [...a, ...b].filter((s) => !seen.has(`${s.at}${s.code ?? ''}`) && seen.add(`${s.at}${s.code ?? ''}`)).sort((x, y) => x.at.localeCompare(y.at));
+}
+
+const projectHandles = new Map<string, FsFileHandle>();
+/** Save the open script as a .kinotura file (everything of it). */
+async function saveAsProject(name: string): Promise<boolean> {
+  if (!current) return false;
+  await flushSave();
+  const rec = current;
+  const stamp = { at: Date.now(), updatedAt: rec.updatedAt };
+  const res = await saveProject(serializeProject([{ ...rec, script: currentScript() }]), `${name}.kinotura`, projectHandles.get(rec.id));
+  if (res.how === 'cancelled') return false;
+  if (res.handle) projectHandles.set(rec.id, res.handle);
+  rec.backup = stamp;
+  await putScript(rec);
+  renderBackup();
+  say({ 'in-place': `Cadangan tersimpan ke ${res.handle?.name ?? 'file'}.`, shared: 'File proyek dibagikan.', downloaded: 'File proyek diunduh.' }[res.how], 4000);
+  return true;
+}
+
+/** "Cadangkan semua": every script on this device in one file. */
+async function backupAll(): Promise<void> {
+  await flushSave();
+  const all = await listScripts();
+  const day = new Date().toISOString().slice(0, 10);
+  const res = await saveProject(serializeProject(all), `Kinotura - semua naskah ${day}.kinotura`);
+  if (res.how === 'cancelled') return;
+  for (const r of all) {
+    r.backup = { at: Date.now(), updatedAt: r.updatedAt };
+    if (r.id === current?.id) current.backup = r.backup;
+    await putScript(r.id === current?.id ? current : r);
+  }
+  renderBackup();
+  say(`${all.length} naskah dicadangkan dalam satu file. Simpan di tempat yang aman, misalnya Google Drive.`, 6000);
+}
+$('#btn-backup-all').addEventListener('click', () => void backupAll());
+
+/** Backup line on the project card: when everything of this script last left the device. */
+function renderBackup(): void {
+  const el = document.getElementById('backup');
+  if (!el || !current) return;
+  const state = backupState(current, layout?.pages.length ?? 0);
+  const when = current.backup ? fmtTime(current.backup.at) : '';
+  el.dataset.state = state;
+  el.querySelector('b')!.textContent = state === 'fresh' ? 'Cadangan terbaru' : current.backup ? `Cadangan terakhir ${when}` : 'Belum pernah dicadangkan';
+  el.querySelector('small')!.textContent = state === 'fresh' ? `Disimpan ${when}` : 'Ketuk untuk menyimpan file proyek';
+}
+
+/** At most once in three days, and only when a backup is really overdue. */
+const NUDGE_KEY = 'kinotura:backup-nudge';
+function nudgeBackup(): void {
+  if (!current || backupState(current, layout?.pages.length ?? 0) !== 'due') return;
+  if (Date.now() - Number(localStorage.getItem(NUDGE_KEY) ?? 0) < 3 * 24 * 60 * 60 * 1000) return;
+  localStorage.setItem(NUDGE_KEY, String(Date.now()));
+  say(current.backup ? 'Sudah lebih dari seminggu sejak cadangan terakhir. Simpan file proyek lewat tombol Ekspor.' : 'Naskah ini baru ada di perangkat ini. Simpan cadangannya lewat tombol Ekspor, pilih Proyek Kinotura.', 7000);
 }
 
 async function actionSave(): Promise<void> {
@@ -863,7 +995,10 @@ function renderProjectCard(pages: number, scenes: number): void {
   $('#proj-card').innerHTML =
     `<div class="pc-top"><span class="pc-ic">${icon(FORMAT_ICON[format])}</span><span class="pc-t"><b></b><small>${PROFILES[format].label} · disimpan ${fmtTime(current.updatedAt ?? Date.now())}</small></span></div>` +
     `<div class="pc-stats"><span><b>${pages}</b>halaman</span><span><b>${scenes}</b>scene</span><span><b>${cues.size}</b>tokoh</span><span><b>±${minutes}</b>menit</span></div>` +
-    `<button type="button" id="resume" class="resume" hidden><span class="resume-ic">${icon('play')}</span><span class="resume-t"><b>Lanjut nulis</b><small id="resume-where"></small><span id="resume-what"></span></span></button>`;
+    `<button type="button" id="resume" class="resume" hidden><span class="resume-ic">${icon('play')}</span><span class="resume-t"><b>Lanjut nulis</b><small id="resume-where"></small><span id="resume-what"></span></span></button>` +
+    `<button type="button" id="backup" class="backup"><span class="bk-ic">${icon('shield')}</span><span class="bk-t"><b></b><small></small></span></button>`;
+  $('#backup').onclick = () => openExport('kinotura');
+  renderBackup();
   ($('#proj-card .pc-t b') as HTMLElement).textContent = current.title || 'Tanpa judul';
 }
 
@@ -1115,8 +1250,8 @@ $('#settings-form').addEventListener('submit', async (e) => {
 const dlgExport = $<HTMLDialogElement>('#dlg-export');
 const exportPop = $('#export-pop');
 const exportBtn = $<HTMLButtonElement>('#btn-export');
-type ExportType = 'pdf' | 'fdx' | 'fountain';
-const EXT: Record<ExportType, string> = { pdf: '.pdf', fdx: '.fdx', fountain: '.fountain' };
+type ExportType = 'pdf' | 'fdx' | 'fountain' | 'kinotura';
+const EXT: Record<ExportType, string> = { pdf: '.pdf', fdx: '.fdx', fountain: '.fountain', kinotura: '.kinotura' };
 const exType = () => (document.querySelector<HTMLInputElement>('input[name="ex-type"]:checked')?.value ?? 'pdf') as ExportType;
 
 function setExportPop(open: boolean): void {
@@ -1159,7 +1294,7 @@ function syncExportForm(): void {
   const t = exType();
   $('#ex-ext').textContent = EXT[t];
   document.querySelectorAll<HTMLElement>('.ex-opts').forEach((sec) => (sec.hidden = sec.dataset.for !== t));
-  $('#ex-go span').textContent = { pdf: 'Ekspor PDF', fdx: 'Simpan .fdx', fountain: 'Ekspor Fountain' }[t];
+  $('#ex-go span').textContent = { pdf: 'Ekspor PDF', fdx: 'Simpan .fdx', fountain: 'Ekspor Fountain', kinotura: 'Simpan proyek' }[t];
   $('#ex-inplace').hidden = !(t === 'fdx' && current && handles.has(current.id));
   $('#wm-fields').hidden = !wmOn.checked;
 }
@@ -1360,6 +1495,10 @@ $('#export-form').addEventListener('submit', async (e) => {
       if (res.how === 'cancelled') return;
       dlgExport.close();
       if (msg) say(msg);
+      return;
+    }
+    if (t === 'kinotura') {
+      if (await saveAsProject(name)) dlgExport.close();
       return;
     }
     if (t === 'fountain') {
@@ -1766,6 +1905,15 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+// A script file dropped on the window opens like one that was picked.
+window.addEventListener('dragover', (e) => e.dataTransfer?.types.includes('Files') && e.preventDefault());
+window.addEventListener('drop', (e) => {
+  const file = e.dataTransfer?.files[0];
+  if (!file) return;
+  e.preventDefault();
+  void openFile({ name: file.name, file });
+});
+
 // Keep the element toolbar above the on-screen keyboard (iOS does not resize the layout viewport).
 const vv = window.visualViewport;
 if (vv) {
@@ -1802,6 +1950,12 @@ async function start(): Promise<void> {
   if (rec) openInEditor(rec);
   else await createAndOpen(sampleScript());
   welcome();
+  window.setTimeout(nudgeBackup, 4000);
+  // Files opened with Kinotura from the system (installed app on Windows, Mac, ChromeOS).
+  (window as unknown as { launchQueue?: { setConsumer(f: (p: { files: FsFileHandle[] }) => void): void } }).launchQueue?.setConsumer((p) => {
+    const h = p.files[0];
+    if (h) void h.getFile().then((file) => openFile({ name: file.name, file, handle: h }));
+  });
 }
 
 void start();

@@ -152,7 +152,7 @@
         <div class="menu-rows">
           <button data-action="library"><i data-ic="library"></i><span><b>Naskah saya</b><small>Semua naskah dan riwayat simpanan</small></span></button>
           <button data-action="new"><i data-ic="plus"></i><span><b>Naskah baru</b><small>Film, series, sitkom, teater, radio</small></span></button>
-          <button data-action="open"><i data-ic="open"></i><span><b>Buka file</b><small>Final Draft (.fdx) atau Fountain</small></span></button>
+          <button data-action="open"><i data-ic="open"></i><span><b>Buka file</b><small>Proyek Kinotura, Final Draft (.fdx), Fountain</small></span></button>
           <button data-action="history"><i data-ic="history"></i><span><b>Riwayat versi</b><small>Pulihkan versi sebelumnya</small></span></button>
         </div>
         <div class="menu-rows">
@@ -209,6 +209,7 @@
         <p id="persist-note" class="note" hidden></p>
         <button id="btn-new" class="primary wide"><i data-ic="plus"></i> Naskah baru</button>
         <ul id="script-list" class="list"></ul>
+        <button type="button" id="btn-backup-all" class="wide"><i data-ic="shield"></i> Cadangkan semua naskah</button>
       </div>
     </dialog>
 
@@ -229,6 +230,7 @@
         <div class="ex-types" role="radiogroup" aria-label="Jenis file">
           <label class="ex-type"><input type="radio" name="ex-type" value="pdf" checked /><i data-ic="pdf"></i><b>PDF</b><small>Untuk dibaca dan dikirim</small></label>
           <label class="ex-type"><input type="radio" name="ex-type" value="fdx" /><i data-ic="fdx"></i><b>Final Draft</b><small>.fdx · juga untuk WriterDuet</small></label>
+          <label class="ex-type"><input type="radio" name="ex-type" value="kinotura" /><i data-ic="project"></i><b>Proyek Kinotura</b><small>.kinotura · cadangan lengkap</small></label>
           <label class="ex-type"><input type="radio" name="ex-type" value="fountain" /><i data-ic="fountain"></i><b>Fountain</b><small>.fountain · teks polos</small></label>
         </div>
         <label class="ex-name">Nama file
@@ -278,6 +280,11 @@
         <section class="ex-opts" data-for="fdx" hidden>
           <p class="note">Format Final Draft, bisa dibuka juga di WriterDuet dan aplikasi naskah lain. Berisi naskah, halaman judul, Cards, tanda revisi, dan setelan halaman. Catatan pribadi dan dokumen tambahan tidak ikut karena hanya tersimpan di Kinotura.</p>
           <p class="note" id="ex-inplace" hidden>Naskah ini dibuka dari file di perangkat ini, jadi file aslinya akan diperbarui (ditimpa).</p>
+        </section>
+
+        <section class="ex-opts" data-for="kinotura" hidden>
+          <p class="note">Satu file berisi semuanya: naskah, halaman judul, catatan pribadi, Cards, Story Map, dan riwayat PDF yang dikirim. Pakai ini untuk cadangan, atau untuk melanjutkan di perangkat lain: buka filenya di sana lewat Buka file.</p>
+          <p class="note">Catatan pribadi dan nama penerima PDF ikut terbawa. Untuk mengirim naskah ke orang lain, pakai PDF atau Final Draft.</p>
         </section>
 
         <section class="ex-opts" data-for="fountain" hidden>

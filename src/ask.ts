@@ -60,6 +60,49 @@ function open(o: AskOptions, input?: { value: string; placeholder?: string }): P
   });
 }
 
+/** A question with more than two answers, one big button each. Null when closed without choosing. */
+export function choiceDialog<T extends string>(o: { title: string; message?: string; choices: { id: T; label: string; hint?: string; primary?: boolean; danger?: boolean }[] }): Promise<T | null> {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.className = 'sheet ask-sheet';
+    d.innerHTML = '<div class="sheet-body"><h2></h2><p class="ask-msg"></p><div class="ask-choices"></div><div class="ask-actions"><button type="button" class="ghost ask-cancel">Batal</button></div></div>';
+    d.querySelector('h2')!.textContent = o.title;
+    const msg = d.querySelector<HTMLElement>('.ask-msg')!;
+    msg.textContent = o.message ?? '';
+    msg.hidden = !o.message;
+    let result: T | null = null;
+    for (const c of o.choices) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `ask-choice${c.primary ? ' main' : ''}${c.danger ? ' danger' : ''}`;
+      b.dataset.choice = c.id;
+      b.innerHTML = '<b></b><small></small>';
+      b.querySelector('b')!.textContent = c.label;
+      const small = b.querySelector('small')!;
+      small.textContent = c.hint ?? '';
+      small.hidden = !c.hint;
+      b.addEventListener('click', () => {
+        result = c.id;
+        d.close();
+      });
+      d.querySelector('.ask-choices')!.appendChild(b);
+    }
+    d.querySelector('.ask-cancel')!.addEventListener('click', () => d.close());
+    d.addEventListener('click', (e) => {
+      if (e.target === d) d.close();
+    });
+    const opener = document.activeElement as HTMLElement | null;
+    d.addEventListener('close', () => {
+      d.remove();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      resolve(result);
+    });
+    document.body.appendChild(d);
+    d.showModal();
+    (d.querySelector<HTMLElement>('.ask-choice.main') ?? d.querySelector<HTMLElement>('.ask-choice'))?.focus();
+  });
+}
+
 export async function confirmDialog(o: AskOptions): Promise<boolean> {
   return (await open(o)) !== null;
 }

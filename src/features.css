@@ -1,0 +1,21 @@
+/* Screens added in 2027 (project file, beats, characters, comments, production). Tokens come from style.css. */
+
+/* ---------- a question with several answers ---------- */
+.ask-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.ask-choice { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-family: var(--ui); }
+.ask-choice b { font-size: 15px; font-weight: 650; }
+.ask-choice small { font-size: 12.5px; color: var(--muted); }
+.ask-choice.main { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--paper)); }
+.ask-choice.danger b { color: var(--danger); }
+.ask-choices + .ask-actions { grid-template-columns: 1fr; }
+
+/* ---------- backup line on the project card ---------- */
+.backup { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid transparent; border-radius: 11px; background: color-mix(in srgb, var(--paper) 70%, transparent); color: var(--ink); text-align: left; }
+.bk-ic { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); }
+.bk-ic svg { width: 18px; height: 18px; }
+.bk-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.bk-t b { font-size: 13px; font-weight: 600; }
+.bk-t small { font-size: 12px; color: var(--muted); }
+.backup[data-state='fresh'] .bk-ic { color: #3a9d5d; }
+.backup[data-state='due'] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.backup[data-state='due'] .bk-ic { color: var(--accent); }

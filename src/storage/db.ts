@@ -21,6 +21,10 @@ export interface StoredScript {
   updatedAt: number;
   script: Script;
   shares?: ShareRecord[];
+  /** Last time everything of this script left the device as a .kinotura file, and which state that was. */
+  backup?: { at: number; updatedAt: number };
+  /** Folder in Naskah saya; absent = no folder. */
+  folder?: string;
 }
 
 interface Snapshot {
