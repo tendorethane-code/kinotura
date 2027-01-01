@@ -178,3 +178,17 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 - Auto mode tiga kali membalas "Repeat the identical Bash call once". Jebakan: panggilan pertama TIDAK jalan sama sekali, jadi panggilan paralel sesudahnya bisa memakai file yang belum ada.
 - Pertanyaan untuk GPT/Gemini yang sudah dikirim ke pemilik dan belum ada jawabannya: (1) urutan edit yang membuat batas Act hilang/salah tempat, (2) toleransi vonis maks(1 halaman, 10% target) terlalu longgar untuk Sequence pendek?, (3) cara mencocokkan Story Map saat .fdx diimpor ulang.
 - Yang diminta ke pemilik untuk dicoba di HP dan belum ada jawabannya: ketikan Catatan lalu tutup app, tombol Back di Cards, `text.txt` saat ekspor .fdx, masalah dari pemakaian nyata, unggah ulang file WriterDuet.
+
+### Bagian 3: 08.26–08.34 (baris 898–1290), menghasilkan `f8cb259`, `0074af2`, dan kode tugas 3–5
+- `0620c3a` di-push ke main 08.26 dan deploy sukses 08.27; situs live berisi tombol Story Map (dicek lewat curl).
+- Memori "blok GPT/Gemini harus lengkap dan detail" tersimpan (dicek ulang 08.41).
+- Alat tengah: `isCentered`/`toggleCenter`. Cue atau transisi tanpa dialog ("THE END" yang telanjur jadi Character) diubah ke Action dulu sebelum ditengahkan; baris tengah tidak pernah ikut deteksi otomatis; `CLOSING_LINE` = THE END, TAMAT, SELESAI, BERSAMBUNG, TO BE CONTINUED, END OF SHOW/EPISODE/PILOT. Ditekan dua kali = persis seperti semula.
+- .kinotura: JSON, satu atau banyak naskah. Disimpan sebagai `application/octet-stream`, karena dengan tipe JSON iOS/Android mengganti nama file (UNVERIFIED di perangkat). Pengingat cadangan: naskah ≥5 halaman, paling sering sekali per 3 hari, jatuh tempo sesudah 7 hari.
+- Skill dataviz sudah dimuat untuk grafik layar Tokoh (satu warna untuk besaran, label langsung). Palet kategori belum divalidasi dengan skripnya.
+- Tes yang sempat gagal sudah ada di poin 4 (field kosong di .kinotura, 5 vs 6 kata).
+
+**Yang perlu dicek saat menyambungkan layar (temuan dari membaca ulang kode, BELUM dibuktikan):**
+1. `src/beats.ts` dan layar lain menyusun `[data-id="${id}"]` tanpa escape. Id dari file .kinotura yang rusak bisa membuat `querySelector` error → pakai `CSS.escape`.
+2. `saveAsProject` dan `backupAll` memanggil `putScript` dengan isi sebelum ketikan terbaru bila pemilik mengetik saat dialog simpan terbuka. Autosave berikutnya menutupnya, tapi buktikan dengan tes seperti `loss.cjs`.
+3. `src/scenepick.ts` memakai `showModal()` langsung, bukan `showDialog()`.
+4. `body.cards-open` dipakai bersama semua layar penuh: pastikan membuka satu layar menutup yang lain (`workspace.rail`, `closeCards`).
