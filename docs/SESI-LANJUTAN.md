@@ -394,7 +394,7 @@ format). Dugaan kuat: <details> bawaan Chrome (isi tertutup tidak digambar) → 
 (section + button.set-head + div.set-body). Semua <select> di Pengaturan jadi tombol segmen (.seg) + keterangan pilihan.
 "Naskah terbaru" dihapus. Riwayat versi pindah ke dialog sendiri (#dlg-history, ikon riwayat; dari menu ⋯ dan panel
 Dokumen), dikelompokkan per hari + selisih paragraf. Naskah saya: judul panjang tidak meluber. Lembar pintasan: pilihan
-Windows/Mac + gaya menu. Ikon daftar format rata tengah. Kelancaran (diukur 2026-12-09, perf.cjs, Pixel 7, CPU 4× lebih lambat, Nebelholm×8 = 131 hal./3072 paragraf):
+Windows/Mac + gaya menu. Ikon daftar format rata tengah. Kelancaran (diukur 2026-12-09, perf.cjs, Pixel 7, CPU 4× lebih lambat, naskah B×8 = 131 hal./3072 paragraf):
 ketukan→frame median 67 ms, p90 85 ms; versi lama 04eaaaf di mesin sama median 63 / p90 79 → pass desain TIDAK
 memperlambat (beda dgn angka sesi lama ±50 ms: kondisi mesin). :has() dan kartu proyek bukan penyebab (diuji).
 Tetap terasa di HP lambat → BERIKUTNYA: profil per ketukan (dugaan: revisionPlugin/uniqueIds/dekorasi halaman O(n)
@@ -456,7 +456,7 @@ dual dialogue; ambang 5 hal. pakai grid yang sama.
 Status 03:25: ✅ "Lanjut nulis" (tombol di kartu proyek; posisi kursor per naskah disimpan di localStorage
 `kinotura:pos:<id>`, ketuk → loncat ke paragraf + tutup laci) dan ✅ "Cek kesehatan naskah" (`src/health.ts`, 4 tes: nama tokoh
 mirip/salah ketik, scene > 5 hal., tokoh tanpa dialog, dialog tanpa tokoh, scene heading kosong; ketuk → loncat), dihitung
-hanya saat panel Dokumen terlihat. Naskah pemilik (nebelholm WD, petunjuk): 0 masalah. ✅ penjaga IME di promptDialog,
+hanya saat panel Dokumen terlihat. Naskah pemilik (naskah B dan A): 0 masalah. ✅ penjaga IME di promptDialog,
 ✅ tes FDX halaman judul (Alignment Right/Left + baca balik), komentar basi diperbaiki, placeholder Kontak "Nama / Nomor
 telepon / Email". 156 tes. BELUM: trace CDP buka-pertama, tes dialog bertumpuk/serentak/opener terlepas, pass bahasa UI.
 **PESAN PEMILIK ~03:25 WIB:** dialog kosong & fitur baru sudah dicek: "keren"; tanya isi blok kontak kiri bawah (boleh
@@ -572,7 +572,7 @@ Status setelah dikerjakan (commit berikutnya, 150 tes, regresi 446/538 utuh):
 1. 🟡 Pass desain, batch 1 SELESAI: logo K2 di `public/` (icon.svg, 192/512, maskable 512, apple-touch 180; sumber
    generator di scratchpad, bentuk = entri K2 di `docs/desain/logo-k-clapper.html`), merek di bar atas + sambutan,
    huruf Inter (latin 400–700, @fontsource/inter), token aksen (`--accent*`, `--accent-grad`, `--cream`), cincin fokus
-   amber. Batch 2 SELESAI: lembar pintasan keyboard (`src/shortcuts.ts`, dari data keymap yang sama; menu ⋯ "Pintasan keyboard" + Ctrl/⌘ + /). Default DIPUTUSKAN pemilik (2026-12-08): kertas Letter (A4 ~7% lebih sedikit halaman: Nebelholm×8 131 vs 122), nomor scene mati sampai produksi, gaya baris standar Final Draft, plus CONT'D otomatis, (MORE), ulang cue, saran, deteksi, tema ikut perangkat, toolbar auto: semuanya SUDAH default di kode, tidak ada yang diubah. Batch 3 SELESAI: istilah "adegan" → "scene" di UI (Pengaturan, Cards, Laporan, panel), centang/radio warna amber, panah lipat Pengaturan digambar CSS, pengingat cadangan jadi kotak amber tenang (bukan merah). SISA: rapikan semua layar satu per satu (pengaturan, laporan, cards, naskah saya, dialog), setelan default
+   amber. Batch 2 SELESAI: lembar pintasan keyboard (`src/shortcuts.ts`, dari data keymap yang sama; menu ⋯ "Pintasan keyboard" + Ctrl/⌘ + /). Default DIPUTUSKAN pemilik (2026-12-08): kertas Letter (A4 ~7% lebih sedikit halaman: naskah B×8 131 vs 122), nomor scene mati sampai produksi, gaya baris standar Final Draft, plus CONT'D otomatis, (MORE), ulang cue, saran, deteksi, tema ikut perangkat, toolbar auto: semuanya SUDAH default di kode, tidak ada yang diubah. Batch 3 SELESAI: istilah "adegan" → "scene" di UI (Pengaturan, Cards, Laporan, panel), centang/radio warna amber, panah lipat Pengaturan digambar CSS, pengingat cadangan jadi kotak amber tenang (bukan merah). SISA: rapikan semua layar satu per satu (pengaturan, laporan, cards, naskah saya, dialog), setelan default
    terbaik, lembar pintasan keyboard, tes "PDF sama di semua tema UI", cek 390/820/desktop/gelap. Dulu:
    Pass desain (logo K2 Clapper Atas, Amber Malam, Inter, token semantik UI terpisah dari kertas/PDF, semua layar,
    default, lembar pintasan).
@@ -656,20 +656,20 @@ Hal yang ada di percakapan tapi belum tercatat di atas:
 
 File pemilik **tidak ada di repo** (aturan privasi) dan hilang bersama container lama. Bila perlu uji
 regresi, minta pemilik mengunggah ulang lalu taruh di `private/` (di-ignore git):
-- `petunjuk.fdx` (ekspor WriterDuet "PETUNJUK TERAKHIR") + `petunjuk-writerduet.pdf` (PDF WriterDuet,
-  2 halaman judul) dan `petunjuk.fountain`.
-- `nebelholm-writerduet.fdx` (pemilik menyebutnya Tes1.fdx) + `nebelholm-writerduet.pdf` (PDF WriterDuet,
+- `naskah-a.fdx` (ekspor WriterDuet "naskah A") + `naskah-a-writerduet.pdf` (PDF WriterDuet,
+  2 halaman judul) dan `naskah-a.fountain`.
+- `naskah-b-writerduet.fdx` (pemilik menyebutnya Tes1.fdx) + `naskah-b-writerduet.pdf` (PDF WriterDuet,
   2 halaman judul).
-- PDF/FDX nebelholm buatan Claude di percakapan lain: **bukan referensi profesional**, jangan dipakai.
-  Pemilik mengunggah `Nebelholm_Draf_1.fdx` (versi itu, 384 paragraf, 17 halaman) di sesi 2026-12-08: dipakai
+- PDF/FDX naskah B buatan Claude di percakapan lain: **bukan referensi profesional**, jangan dipakai.
+  Pemilik mengunggah `naskah-b-draf-1.fdx` (versi itu, 384 paragraf, 17 halaman) di sesi 2026-12-08: dipakai
   hanya untuk uji tampilan/kinerja (digandakan 4x/8x = 66/131 halaman), bukan kalibrasi.
 
 Regresi:
 ```bash
-AUTO_CONTD=off WD=1 npx tsx tools/dump-layout.ts private/petunjuk.fdx > private/x.json && \
-  python3 tools/compare_pdf.py private/petunjuk-writerduet.pdf private/x.json --skip 2   # harus 446/446
-AUTO_CONTD=off WD=1 npx tsx tools/dump-layout.ts private/nebelholm-writerduet.fdx > private/x.json && \
-  python3 tools/compare_pdf.py private/nebelholm-writerduet.pdf private/x.json --skip 2   # harus 538/538
+AUTO_CONTD=off WD=1 npx tsx tools/dump-layout.ts private/naskah-a.fdx > private/x.json && \
+  python3 tools/compare_pdf.py private/naskah-a-writerduet.pdf private/x.json --skip 2   # harus 446/446
+AUTO_CONTD=off WD=1 npx tsx tools/dump-layout.ts private/naskah-b-writerduet.fdx > private/x.json && \
+  python3 tools/compare_pdf.py private/naskah-b-writerduet.pdf private/x.json --skip 2   # harus 538/538
 ```
 
 Aturan WriterDuet yang disimpulkan (dari 3 potongan dialog): kurung boleh di dasar halaman; tanpa cadangan

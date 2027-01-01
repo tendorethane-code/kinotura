@@ -1,8 +1,8 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin 12, yang terbaru), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 13), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
 **Posisi: tugas 1–5 kodenya ada, belum pernah dicoba di browser, belum live.** Langkah berikutnya: poin 9 nomor 1 (sambungkan Beat Board dan Tokoh).
-Live = `0620c3a`. Pemilik minta berhenti untuk compact; **jangan mulai sebelum pemilik bilang lanjut.**
+Live = `0620c3a`. Pemilik sudah minta lanjut (pesan no. 11, 1 Jan 09.19 UTC); push live sesudah diuji berlaku lagi.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -292,7 +292,7 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 ## 12. Persiapan compact ke-5 (1 Jan 2027, mulai 09.00 UTC)
 **Posisi terakhir: semua pembacaan dan pencocokan yang diminta di pesan no. 8 selesai. Tidak ada kode app yang diubah dan tidak ada kerjaan baru yang dimulai. Menunggu pemilik compact, lalu bilang lanjut.**
 
-### EVENT TERAKHIR TERCATAT (mengganti penanda lama, baris 1521)
+### Event terakhir sebelum compact ke-5 (penanda lama, diganti di poin 13)
 - Baris `.jsonl` 2883, id `2fe79f8b-7269-4ecc-9174-8e113757a4f7`, 2027-01-01T09:18:04.086Z (assistant).
 - Pesan pemilik terakhir: no. 10, baris 2873, id `da020b21-2478-8f82-a764-b64d88326e52`, 2027-01-01T09:17:39.535Z. Isi persis: "setuju semua saran lu, simpen dulu, gw mau compact". Artinya: riwayat commit dibiarkan, W ditunda, kronologi diambil, peta lokasi masuk tugas 10, keadaan tokoh ditunda (keputusan 71–73).
 - Pesan no. 9, baris 2853, id `96013772-dd72-83bb-af01-c9ff998f1446`, 2027-01-01T09:14:46.114Z. Isi persis: "1 gw gak paham? maksudnya? / 2 w yg pake google drive itu gak bisa ya? gak ada gratisnya? y itu gmna? bingung gw". Ini pertanyaan atas laporan penutup (1 = riwayat commit publik, 2 = tugas W dan Y), dijawab di chat. Keputusannya di pesan no. 10.
@@ -335,7 +335,7 @@ Keputusan 63–73 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu fi
 - Butuh pemilik: masalah dari pemakaian nyata; unggah ulang file WriterDuet (446/446 dan 538/538); uji perangkat asli; akun Google untuk sync; trial Final Draft 30 hari; kunci tanda tangan APK; pilihan domain dan bentuk font.
 
 ### Privasi di repo publik (sudah diputuskan: riwayat dibiarkan)
-- Judul satu naskah pemilik dan nama peran pernah masuk beberapa commit lama; isi file sekarang sudah diganti, tetapi riwayat commit masih menyimpannya. Pemilik setuju riwayat dibiarkan (keputusan 73); jangan ditulis ulang.
+- Judul satu naskah pemilik dan nama peran pernah masuk beberapa commit lama; isi file sekarang sudah diganti (KOREKSI di poin 13: waktu itu belum semua; baru benar sejak commit poin 13), tetapi riwayat commit masih menyimpannya. Pemilik setuju riwayat dibiarkan (keputusan 73); jangan ditulis ulang.
 - Satu nama peran di `KEPUTUSAN.md` diganti hari ini. Nama peran serupa masih dipakai sebagai contoh di tiga file tes (`integrity`, `position`, `health`): ganti dengan nama buatan saat kerjaan kode dimulai lagi.
 
 ### Live
@@ -412,3 +412,50 @@ Perlu dicek pemilik di perangkatnya: `text.txt` saat ekspor .fdx dari HP, bar ik
 Ditunda (pemilik setuju, 1 Jan 2027): W, dan "keadaan tokoh per scene" (harus diisi satu per satu).
 Tidak dimasukkan: novel/buku dan mode fokus (ditolak pemilik); makro, tesaurus, sisip gambar (pemilik belum menanggapi).
 Di luar Kinotura: perbaikan pembersih HAR di repo `bookmarklet-decrypt` (laporannya sudah dibuat 5 Des; perbaikan kodenya menunggu keputusan pemilik).
+
+## 13. Pemulihan sesudah compact ke-5 (1 Jan 2027, mulai 09.19 UTC)
+**Posisi: pemulihan selesai. Berikutnya langsung mengerjakan langkah di bawah.**
+
+### EVENT TERAKHIR TERCATAT
+- Baris `.jsonl` 3149, id `2e109ffe-a970-4149-99e1-7463d2f8400b`, 2027-01-01T09:21:14.327Z (assistant). Sesudah compact berikutnya, baca mulai baris 3150.
+
+### Pesan pemilik no. 11 (baris 2933, id `ebda8670-cd4f-8c4c-9d18-8be1992285d9`, 09.19.32 UTC)
+   > Habis compaction. Pulihkan konteks sampai bisa lanjut persis dari titik terakhir. Jangan andelin ringkasan. Selama pemulihan, jangan ubah isi kode app dan push cuma ke branch kerja. Setelah pemulihan selesai, aturan push live yang biasa berlaku lagi.
+   >
+   > Aturan privasi: repo kinotura publik. Naskah gw (.fdx, PDF), kunci APK, token, dan data pribadi jangan pernah di-commit, catat lokasinya saja. Naskah contoh buatan buat tes boleh. Waktu mengutip pesan gw di PROGRESS.md, ganti data pribadi dan isi cerita gw dengan [disensor].
+   >
+   > 1. Cek git status, git diff, git diff --staged, stash, file yang belum di-track, dan proses background di kedua repo. Periksa dulu isi tiap file yang belum di-commit. Kode dan dokumen: commit apa adanya sebagai WIP, lalu push. Proses yang masih jalan jangan dimatikan, catat saja.
+   > 2. Baca sampai habis docs/PROGRESS.md, docs/SESI-LANJUTAN.md, CLAUDE.md, docs/KEPUTUSAN.md, docs/ROADMAP.md, dan memori. Cari "EVENT TERAKHIR TERCATAT" atau "event terakhir yang dibaca" di PROGRESS.md, pakai yang paling baru.
+   > 3. Pakai get_session, lalu baca file .jsonl sesi ini di ~/.claude/projects dari event itu sampai yang terbaru. Cocokkan dengan list_events, semua halaman, mundur sampai ketemu event itu. Kalau catatannya nggak ada atau meragukan, mulai dari event pertama. Kalau .jsonl hilang, pakai list_events + rekaman di repo making-something, folder sesi/.
+   > 4. Baca bertahap. Tiap selesai satu bagian, langsung catat ke PROGRESS.md, commit, push: semua permintaan dan koreksi gw (kutip persis), jawaban gw di dialog pilihan, keputusan + alasan, file yang diubah, error + solusi, cara yang gagal, kerjaan yang belum selesai, dan "EVENT TERAKHIR TERCATAT" (ID + jam + nomor baris).
+   > 5. Cek TaskList, TaskGet semua tugas, dan git log. Kalau daftar tugas kosong, bangun ulang dari PROGRESS.md. Cocokkan branch kerja, main, dan situs live.
+   > 6. Jalankan tes, typecheck, dan build. Jangan percaya angka lama.
+   > 7. Kalau riwayat dan kondisi file beda, percaya file dan bilang ke gw. Betulin dokumen yang basi.
+   > 8. Cocokkan semua permintaan gw dengan daftar tugas. Yang belum masuk, tambahkan dan sebutkan.
+   > 9. Catat semua temuan, posisi terakhir, dan langkah berikutnya + perintahnya di PROGRESS.md. Simpan rekaman teks terbaru ke repo private (tanpa email dan data pribadi). Commit, push, cocokin sama server, lalu baca ulang dari server.
+   >
+   > Lapor singkat: apa yang dibaca penuh, apa yang cuma sebagian, apa yang beda, dan posisi sekarang. Habis itu langsung lanjut dari titik terakhir, kecuali pesan terakhir gw (di luar prompt ini) minta berhenti. Permintaan "tahan, gw mau compact" nggak dihitung.
+   >
+   > Selama kerja, perbarui PROGRESS.md tiap satu bagian selesai, jangan nunggu mau compaction.
+
+Sesudahnya ada giliran "Tool loaded." (otomatis, sama seperti pemulihan sebelumnya). Tidak ada dialog pilihan baru.
+
+### Yang dibaca
+- Penuh: `PROGRESS`, `TUGAS`, `KEPUTUSAN`, `ROADMAP`, `SESI-LANJUTAN`, `RISET-STRUKTUR-PRODUKSI`, `CATATAN-KESEL`, `CLAUDE.md`, memori repo ini (satu), 22 tugas di TaskList.
+- `.jsonl` baris 2870 sampai sekarang: semua pesan dan perintah; hasil alat hanya awalnya. `list_events`: 100 event terbaru, 100 di antaranya ada di `.jsonl`; dua penanda lama ditemukan di halaman itu, jadi halaman lebih lama tidak diambil.
+- Sebagian: README hanya awalnya.
+
+### Kondisi (09.20 UTC)
+- Dua repo bersih, sama dengan server, tanpa stash, tanpa file tertinggal, tanpa proses latar.
+- 257/257 tes (24 file), typecheck bersih, build berhasil, pada `74c1edf`. `main` = live = `0620c3a`, deploy terakhir sukses 08.26.
+- Pesan no. 1–11 sudah tercakup daftar tugas; tidak ada permintaan baru yang belum masuk.
+
+### Yang berbeda antara catatan dan file (file yang dipercaya)
+1. Poin 12 bilang judul naskah pemilik sudah diganti di isi file. Salah: masih ada di `CLAUDE.md`, `KEPUTUSAN.md`, `SESI-LANJUTAN.md`, `docs/desain/board.html`, dan gambar `docs/desain/preview.png`. Kini diganti "naskah A/B" dan gambar ditutup. Peta nama asli: making-something `sesi/2027-01-01-kinotura/PETA-BERKAS.md` (private).
+2. Poin 12 menyebut commit making-something `d020758`; yang terakhir sebelum compact `cc859b5`.
+3. `CLAUDE.md` masih bilang APK/.exe sesudah v1 dan mulai dari `SESI-LANJUTAN`. Dibetulkan (keputusan 65).
+
+### Langkah berikutnya
+1. Poin 9 nomor 1–3 (sambungkan Beat Board dan Tokoh, uji tugas 1–5 satu per satu, live), dengan daftar periksa di poin 12 "Langkah berikutnya" nomor 3.
+2. Ganti nama peran di tiga file tes (`integrity`, `position`, `health`) dengan nama buatan.
+3. Urutan `docs/TUGAS.md`.

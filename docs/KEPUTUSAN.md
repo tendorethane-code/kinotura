@@ -95,7 +95,7 @@ Simpan PDF referensi dan naskah pribadi pemilik di `private/` (di-ignore git). *
 
 ## Hasil uji vs WriterDuet (5 Des 2026)
 
-Naskah pemilik (PETUNJUK TERAKHIR, .fdx + PDF dari WriterDuet; file di `private/`, tidak di-commit),
+Naskah pemilik (naskah A, .fdx + PDF dari WriterDuet; file di `private/`, tidak di-commit),
 dibandingkan dengan `tools/dump-layout.ts` + `tools/compare_pdf.py`:
 
 | Varian | Halaman sama | Baris identik (halaman, baris, posisi) |
@@ -127,18 +127,18 @@ halaman) dicek: perilaku sudah benar atau sudah dites.
 
 ## Catatan bukti (Desember 2026)
 
-- PDF `nebelholm` 18 halaman ternyata **buatan Claude di percakapan lain**, bukan alat profesional. Isinya
+- PDF `naskah B` 18 halaman ternyata **buatan Claude di percakapan lain**, bukan alat profesional. Isinya
   1 halaman judul + 17 halaman naskah; Kinotura v0.3 juga 17 halaman. Tidak dipakai untuk kalibrasi.
   (Klaim "16 vs 18 karena spasi" di v0.2 dibandingkan dengan PDF ini, jadi bukan bukti.)
-- Referensi profesional yang ada: PETUNJUK TERAKHIR (WriterDuet) → 446/446 baris dengan mode WriterDuet.
-- Perlu: PDF WriterDuet untuk `Tes1.fdx` (nebelholm versi WriterDuet) sebagai referensi kedua yang lebih
+- Referensi profesional yang ada: naskah A (WriterDuet) → 446/446 baris dengan mode WriterDuet.
+- Perlu: PDF WriterDuet untuk `Tes1.fdx` (naskah B versi WriterDuet) sebagai referensi kedua yang lebih
   banyak dialog, dan PDF Final Draft asli.
 - HAR WriterDuet pemilik berisi kode JavaScript WriterDuet dan token login (refresh token) di isi respons.
   Kode WriterDuet tidak dipakai/ditiru; perilakunya dipelajari dari PDF dan setting yang terlihat.
 
 ## Referensi WriterDuet kedua (v0.4)
 
-`Tes1.fdx` (nebelholm, ekspor WriterDuet) + PDF-nya dari WriterDuet. Setelah alat banding mengabaikan nomor
+`Tes1.fdx` (naskah B, ekspor WriterDuet) + PDF-nya dari WriterDuet. Setelah alat banding mengabaikan nomor
 adegan di margin: halaman 1–13 identik; sisanya beda di potongan dialog. Aturan WriterDuet yang
 disimpulkan dari tiga potongan dialog di dua naskah (bukan dokumentasi WriterDuet):
 
@@ -147,7 +147,7 @@ disimpulkan dari tiga potongan dialog di dua naskah (bukan dokumentasi WriterDue
 3. Paragraf dialog pertama setelah nama tokoh tidak dipotong di tengah; ucapan dipindah utuh.
 4. `TopOfNext="No"` (opsi "Tambahkan karakter di halaman berikutnya" mati) = nama tokoh tidak diulang.
 
-Hasil mode WriterDuet: PETUNJUK 446/446, nebelholm 538/538. Mode standar tetap konvensi Final Draft
+Hasil mode WriterDuet: naskah A 446/446, naskah B 538/538. Mode standar tetap konvensi Final Draft
 (kurung ikut dialognya, satu baris untuk (MORE), nama tokoh diulang).
 
 `(CONT'D)` otomatis: WriterDuet tidak mencetaknya di dua PDF itu, walau opsinya dicentang dan ada kasus
