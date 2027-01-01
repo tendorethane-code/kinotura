@@ -1,4 +1,4 @@
-# Daftar tugas Kinotura v1 (1 Jan 2027, sumber: pesan pemilik no. 8 di `PROGRESS.md`)
+# Daftar tugas Kinotura v1 (1 Jan 2027, sumber: pesan pemilik no. 8 di `PROGRESS.md` + baca ulang dua sesi lama)
 
 Semua masuk **v1**, termasuk APK dan .exe (mengganti keputusan lama "setelah v1"). Font sendiri paling akhir.
 Urutan: masalah yang pemilik temui saat menulis selalu duluan, lalu fitur menulis, struktur, produksi, baru APK/.exe.
@@ -10,15 +10,15 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 1 | Alat menulis di tengah (THE END) | 🟡 |
 | 2 | File proyek .kinotura + pengingat cadangan | 🟡 |
 | 3 | Ganti nama tokoh | 🟡 belum disambungkan |
-| 4 | Beat Board, tampilannya bisa diatur | 🟡 belum disambungkan |
-| 5 | Tokoh, tempo, setup/payoff, inklusivitas, sunting judul scene di navigator | 🟡 belum disambungkan |
-| 6 | Structure lines (Acts, Sequences, Scenes + penggaris), header/footer di editor | ⬜ |
+| 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | 🟡 belum disambungkan |
+| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene di navigator; Navigator: filter, pilih kolom, CSV | 🟡 belum disambungkan |
+| 6 | Structure lines (Acts, Sequences, Scenes + penggaris), template struktur, header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ⬜ |
 | 7 | Komentar di naskah, warna per peran | ⬜ |
-| 8 | Folder naskah, bandingkan versi, target/statistik/sprint | ⬜ |
-| 9 | Produksi naskah: 12A, omit, (CONTINUED), warna halaman revisi, dialog alternatif | ⬜ |
-| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J) | ⬜ |
-| 11 | Impor/ekspor lebih luas (.docx, .txt, PDF, Highland, Fade In) | ⬜ |
-| 12 | Cek konsistensi, kamus nama, tips, aksesibilitas, EN/ID | ⬜ |
+| 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ⬜ |
+| 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif | ⬜ |
+| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); ekspor CSV, PDF dan kalender .ics | ⬜ |
+| 11 | Impor/ekspor lebih luas (.docx, .txt, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
+| 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas, EN/ID | ⬜ |
 | A | Kunci halaman + halaman A/B | ⬜ |
 | B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ⬜ |
 | C | Bookmark di naskah | ⬜ |
@@ -35,11 +35,37 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | N | File uji + panduan trial Final Draft 30 hari | ⬜ 🔒 |
 | O | APK Android dan .exe Windows | ⬜ 🔒 kunci tanda tangan di GitHub Secrets |
 | P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ⬜ 🔒 |
+| R | Track Changes: lihat, terima, tolak perubahan | ⬜ baru |
+| S | Cek kesalahan format naskah (Format Assistant) | ⬜ baru |
+| T | PDF berwarna sesuai tema | ⬜ baru |
+| U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
+| V | Riset fitur WriterDuet sampai tuntas (baru halaman harga + blog), lalu cocokkan lagi ke daftar ini | ⬜ baru |
+| W | Kolaborasi realtime | 🔒 baru: butuh server, berarti ada biaya; tidak dikerjakan sampai pemilik memutuskan |
+| X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap | ⬜ |
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
 
-Nomor A–P dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, K (struktur) →
-9, A, B, D, E, L, 11 (format dan produksi naskah) → 10/H/I/J (jadwal) → M, N → O, P → 13 → Q.
+Nomor A–P dan R–X dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, K (struktur) →
+9, R, S, T, A, B, D, E, L, 11 (format dan produksi naskah) → 10/H/I/J (jadwal) → U, M, N → O, P → 13 → Q. V dikerjakan sebelum fitur menulis ditutup; X berjalan selama
+pemilik memakai app.
+
+## Permintaan lama yang belum ada di daftar (kutipan persis, ditemukan 1 Jan 2027)
+| Kutipan pemilik | Kapan | Masuk ke |
+| --- | --- | --- |
+| "sama fitur fitur pro dan premium writerduet dan final draft juga buat di kinotura ya, aplikasi terbaik😎" | 5 Des | R, S, T, W; 5 (Navigator) |
+| "semua fitur terbaik di Final draft dan Writerduet, buat di punya kita. kalo lu perlu riset bahkan soal final draft dan writerduet, riset! gas!" | 8 Des | V, R–T |
+| "trs fitur fitur final draft tadi jga udah semua emg? semua fiturnya, yg bagus" apalagi, pro, premium" | 9 Des | R, S, T, W. Claude menjawab "Semua ⬜ di atas udah masuk rencana kerja", tetapi R, S, T tidak pernah tercatat di dokumen mana pun |
+| "trs masukin di rencana kerja jga soal organisir naskah, ada folder, isi, proyek dll biar enak organisir nya" | 9 Des | 8: dulu hanya tertulis "folder naskah", proyek belum |
+| "dgn begini format impor, ekspor dan jenis file di kinotura harus lebih luas bro" | 8 Des | 10 dan 11: CSV, .ics, OSF belum tertulis |
+| "trs ada pilih export yg bisa dipilih, nama file, jenis file nya, opsi untuk setiap jenis file yg dipilih" | 8 Des | 11: berlaku juga untuk jenis file baru |
+
+Dari dokumen (bukan kutipan pemilik) yang belum ada di daftar: penanda terakhir diekspor (ROADMAP E, wajib v1) → U; uji perangkat asli dan satu
+naskah utuh (ROADMAP C dan G, wajib v1) → X; profil tokoh (ROADMAP D) → 5; template struktur (SESI antrean B) → 6; header/footer
+dari .fdx (KEPUTUSAN, pertanyaan terbuka) → 6; saran uji GPT yang masih terbuka, kecepatan mengetik saat mode revisi menyala (SESI) → 13;
+ekspor harus kokoh dulu sebelum sync (SESI, saran GPT) → syarat M.
+Perlu dicek pemilik di perangkatnya: `text.txt` saat ekspor .fdx dari HP, bar ikon AutoFill di atas keyboard iPad, lama ekspor tingkat Maksimal di iPad.
+Tidak dimasukkan: novel/buku dan mode fokus (ditolak pemilik); makro, tesaurus, sisip gambar (pemilik belum menanggapi).
+Di luar Kinotura: perbaikan pembersih HAR di repo `bookmarklet-decrypt` (laporannya sudah dibuat 5 Des; perbaikan kodenya menunggu keputusan pemilik).
 
 ## Cara kerja (wajib, dari pemilik)
 - Tiap bagian diuji di HP, iPad 11" dan 13", laptop, terang dan gelap, baru push live.
