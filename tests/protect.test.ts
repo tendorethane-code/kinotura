@@ -124,3 +124,29 @@ describe('Maksimal: page image packing', () => {
     expect([...out]).toEqual([0x0f, 0x8f, 0xf0, 0x0f]);
   });
 });
+
+// Random numbers go into every PDF: once is no proof (a password bug showed up in 6% of the files only).
+describe('many random codes', () => {
+  it('every trace code comes back from its bits, also with one dot misread it is never taken for another', () => {
+    for (let i = 0; i < 3000; i++) {
+      const code = newTraceCode();
+      const bits = traceBits(code);
+      expect(codeFromBits(bits)).toBe(code);
+      const wrong = [...bits];
+      wrong[i % bits.length] ^= 1;
+      const got = codeFromBits(wrong);
+      expect(got === undefined || got === code).toBe(true);
+    }
+  });
+  (poppler ? it : it.skip)('no scrambled PDF gives its text away, whatever the dice say', { timeout: 60_000 }, async () => {
+    const script = layout();
+    for (let i = 0; i < 40; i++) {
+      const code = newTraceCode();
+      const bytes = await layoutToPdf(script, { scriptFonts, trace: code, security: 'protected' });
+      const t = text(bytes);
+      expect(/kopi|Mira|MIRA|DAPUR|selesai/.test(t), t).toBe(false);
+      expect(getTraceInfo(await PDFDocument.load(bytes))).toBe(code);
+      expect(readTraceDots(render(bytes).lum)).toBe(code);
+    }
+  });
+});

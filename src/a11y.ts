@@ -11,7 +11,7 @@ export function initKeyboard(): void {
     const at = (e.target as HTMLElement).closest?.<HTMLElement>(ITEMS);
     const group = at?.closest<HTMLElement>(GROUPS);
     if (!at || !group) return;
-    const items = [...group.querySelectorAll<HTMLButtonElement>(ITEMS)].filter((b) => !b.disabled && b.checkVisibility());
+    const items = [...group.querySelectorAll<HTMLButtonElement>(ITEMS)].filter((b) => !b.disabled && (b.checkVisibility ? b.checkVisibility() : b.offsetParent !== null));
     const next = items[(items.indexOf(at as HTMLButtonElement) + step + items.length) % items.length];
     if (!next || next === at) return;
     e.preventDefault();

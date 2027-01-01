@@ -1,110 +1,72 @@
 # Kinotura
 
-Aplikasi nulis naskah gratis: film, series, sitkom, teater, radio/podcast.
-Naskah dibuka dan disimpan sebagai `.fdx`, jadi tetap bisa dibuka di Final Draft.
+Aplikasi gratis untuk menulis naskah film, series, sitkom, teater, radio, dan iklan. Jalan di browser (iPad, HP, laptop), bisa dipasang seperti
+aplikasi, dan tetap bekerja tanpa internet. Membuka dan menyimpan `.fdx`.
 
-Status: **v0.9**. Dites di HP Android, iPad, dan laptop Windows (ukuran layar disimulasikan di Chromium;
-perangkat asli diuji pemilik).
+- Aplikasi: https://tendorethane-code.github.io/kinotura/
+- Perkenalan: https://tendorethane-code.github.io/kinotura/tentang/
 
-## Yang udah bisa (v0.9)
+Status: menuju **v1** (daftar pekerjaan: `docs/TUGAS.md`).
 
-**Format naskah** (dipilih waktu bikin naskah baru, bisa diganti di Pengaturan):
-Film · Series/TV (babak, akhir babak) · Sitkom multi-kamera (dialog spasi ganda, aksi kapital, adegan di
-halaman baru) · Teater/panggung (babak, adegan, tokoh di tengah, petunjuk laku) · Radio/podcast (SFX, musik).
-Konvensi format selain film itu default umum yang bisa beda antar produksi.
+## Isinya
 
-**Nulis**
-- Ngetik ala Final Draft: Enter pindah ke elemen berikutnya, Tab ganti elemen, Ctrl+1…9 pilih elemen,
-  toolbar elemen di HP/iPad (isinya sesuai format).
-- **Saran otomatis**: nama tokoh dari naskah (paling sering dulu) + (V.O.), (O.S.)...; judul adegan:
-  INT./EXT./EKST., lokasi yang pernah dipakai, waktu (PAGI, SIANG, SORE, MALAM...); transisi (POTONG KE:,
-  CUT TO:, LAYAR GELAP....). Panah + Enter/Tab, atau tap di HP.
-- Deteksi otomatis: `INT.`/`EXT.`/`EKST.` → Adegan, `POTONG KE:`/`CUT TO:` → Transisi, baris kapital +
-  Enter → Tokoh, `BUDI:` + Enter → Tokoh lalu Dialog, `(` di baris dialog → Kurung.
-- Preferensi per perangkat: saran dan deteksi bisa dimatikan, **mode mesin tik** (baris yang diketik
-  selalu di tengah layar), tema terang/gelap/ikut perangkat.
-- Teks rata tengah, mulai halaman baru, bold/miring/garis bawah dari file ikut tampil.
-- **Tampilan halaman** (seperti PDF, mirip Page View Final Draft): tinggi halaman asli, margin, nomor
-  halaman, `(MORE)` dan `NAMA (CONT'D)` di batas halaman. **Tampilan alir** untuk HP (teks mengalir
-  selebar layar). Tombol di bar atas; pilihan diingat per perangkat.
-- **Zoom**: cubit dua jari di HP/iPad, Ctrl+scroll/cubit trackpad di laptop, tombol − % + (ketuk % =
-  pas lebar).
-- **Kartu adegan**: satu kartu per adegan (judul adegan, judul kartu, ringkasan, halaman, panjang 1/8,
-  tokoh, warna). Urutkan adegan dengan seret ⠿ (sentuh atau mouse) atau Naik/Turun; Ctrl+Z membatalkan.
-- **Dialog berdampingan** (Ctrl+D atau menu): dua ucapan berurutan dicetak dua kolom; di editor tampil
-  berdampingan, ketuk untuk mengedit.
+**Menulis.** Enter dan Tab mengikuti kebiasaan Final Draft; saran nama tokoh, lokasi, waktu, dan transisi; elemen dikenali dari ketikan (`INT.`, `NAMA:`,
+`(`, `CUT TO:`); tampilan halaman seperti PDF atau tampilan alir di HP; dialog berdampingan; teks tengah (THE END); mode mesin tik; cari dan ganti;
+baca naskah dengan suara, satu suara per tokoh; target harian dan sprint; pintasan keyboard Windows dan Mac; bahasa Indonesia dan Inggris.
 
-**Fitur Pro** (di Final Draft/WriterDuet berbayar)
-- **Cari & ganti** (Ctrl+F), semua hasil disorot.
-- **Laporan naskah**: adegan (halaman, panjang 1/8 halaman, tokoh), tokoh (jumlah dialog, kata, adegan,
-  muncul pertama), lokasi (INT/EXT, waktu), perkiraan durasi; unduh CSV.
-- **Baca naskah dengan suara**: tiap tokoh suaranya beda, narator untuk aksi, baris yang dibaca disorot
-  (pakai suara bawaan perangkat; kualitas dan suara bahasa Indonesia tergantung perangkat).
-- **Mode revisi**: set warna (Biru, Merah muda, Kuning, ...), paragraf yang diubah (teks, elemen, gaya)
-  ditandai, baris tempat paragraf dihapus juga (seperti Final Draft), undo membawa tanda bersama teksnya;
-  PDF memberi `*` di margin kanan dan nama revisi di header; tersimpan di .fdx sebagai RevisionID (per
-  potongan teks dijaga) dan `<Revisions>` (set aktif dibaca dari file).
-- Watermark per penerima dan mode mesin tik (Pro di WriterDuet).
+**Format.** Film, series, sitkom multi-kamera (dengan cast list), teater, radio/podcast, iklan dua kolom (video/audio).
 
-**Halaman**
-- Pagination di kisi karakter dengan setting elemen dari file `.fdx` (margin, jarak, rata, halaman baru).
-- Judul adegan nggak sendirian di bawah halaman; dialog dipotong di akhir kalimat (singkatan seperti
-  "Dr.", "Pak.", "Jl." nggak dihitung akhir kalimat); `(MORE)`/`(CONT'D)` sesuai setting file;
-  `(CONT'D)` otomatis kalau tokoh lanjut bicara setelah aksi (bisa dimatikan).
-- Gaya halaman: Standar Final Draft (10 huruf/inci) atau **Seperti WriterDuet** (lebar baris + aturan
-  potong halaman WriterDuet): identik baris per baris dengan dua PDF WriterDuet pemilik (446/446 dan
-  538/538 baris).
-- Nomor adegan opsional: kiri, kanan, atau dua-duanya; mulai dari nomor berapa pun.
-- Kertas US Letter atau **A4**; nomor halaman di halaman 1 (opsional); header/footer dengan {TITLE},
-  {DATE}, {PAGE}; dialog/aksi boleh atau nggak boleh berlanjut ke halaman berikutnya.
+**Menyusun cerita.** Cards, Beat Board dengan jalur cerita, Story Map (target dan panjang nyata tiap Act dan Sequence), garis struktur di atas naskah,
+kronologi cerita, tabel scene, profil dan jejak tokoh, grafik tempo, setup dan payoff.
 
-**File**
-- Buka/simpan `.fdx` (data Final Draft yang nggak dipahami tetap tersimpan; halaman judul, setting elemen,
-  setting MORE/CONT'D dibaca). Naskah baru ditulis lengkap dengan setting elemen sesuai formatnya.
-- Buka/ekspor **Fountain** (`.fountain`), termasuk kunci halaman judul bahasa Indonesia (Judul, Kredit,
-  Penulis, Kontak...).
-- **PDF**: halaman judul, bold/miring/garis bawah, nomor halaman, nomor adegan, dan **watermark per
-  penerima** dengan gaya pola penuh satu halaman, satu besar di tengah, atau keduanya + catatan siapa
-  pernah dikirimi.
-- Halaman judul bisa diisi lewat Pengaturan naskah.
-- Autosave lokal, riwayat tiap 5 menit, jalan offline (PWA).
+**Merapikan.** Cek kesehatan naskah (nama dan lokasi yang mirip, format yang keliru, scene terlalu panjang), pendekkan naskah, ganti nama tokoh di
+seluruh naskah, beberapa versi untuk satu baris, laci potongan, komentar per peran, penanda, lacak perubahan, bandingkan dua versi.
 
-## Belum ada (jujur)
+**Produksi.** Nomor scene terkunci (12A, A12A), scene OMITTED, halaman terkunci (10A, 10AA), `(CONTINUED)`, set revisi berwarna, breakdown, jadwal syuting,
+Day Out of Days, dan call sheet dengan matahari terbit/terbenam.
 
-Kunci halaman/nomor adegan (12A), (CONTINUED) antar halaman untuk adegan, kata sandi/kunci cetak PDF,
-papan beat, header/footer di tampilan halaman editor, warna halaman revisi di PDF, catatan/komentar, bandingkan draf, breakdown produksi,
-naskah AV dua kolom (iklan), sync antar perangkat, kolaborasi, APK/.exe. Urutan rencana di `docs/KEPUTUSAN.md`.
+**File.** Buka: `.fdx`, Fountain, PDF, Word, RTF, teks, halaman web, Celtx, Fade In/Open Screenplay Format, Highland, `.kinotura`. Simpan: `.fdx`, PDF, Word, RTF,
+Fountain, teks, halaman web, `.kinotura` (semua data dalam satu file), CSV, `.ics`. Bagian `.fdx` yang tidak dikenal Kinotura ditulis balik apa adanya.
 
-## Penting soal data
+**PDF.** Watermark per penerima, tiga tingkat keamanan, kata sandi (AES-256), jejak tersembunyi untuk mencari tahu salinan siapa yang bocor, cetak scene atau
+halaman tertentu, kertas berwarna, aksara di luar Latin.
 
-Naskah disimpan **di perangkat itu sendiri** (IndexedDB browser), bukan di server mana pun, dan nggak
-otomatis pindah antar perangkat. Untuk pindah perangkat atau bikin cadangan: **Simpan .fdx**. Kalau browser
-belum menjamin penyimpanan permanen, app ngasih peringatan di menu Naskah.
+## Yang belum terbukti
 
-## Cara jalanin (developer)
+- Pembagian halaman identik dengan dua PDF WriterDuet (446/446 dan 538/538 baris, mode "Seperti WriterDuet"). Kecocokan dengan **Final Draft belum dibandingkan**
+  dengan PDF Final Draft asli.
+- File asli dari Celtx, Fade In, dan Highland belum pernah dicoba; pembacanya dibuat dari keterangan formatnya.
+- Diuji di Chromium, WebKit (mesin Safari, versi Linux), emulator Android, dan Windows. iPad dan HP asli diuji pemilik.
+- Pembungkus Android dan Windows ada di repo ini, tetapi belum diterbitkan.
+
+## Data
+
+Naskah hanya ada **di perangkat itu sendiri** (IndexedDB) dan di file yang kamu simpan atau bagikan. Tidak ada server. Kalau data browser dihapus, naskahnya ikut
+hilang, jadi simpan cadangan: Naskah saya, lalu Cadangkan semua naskah. Pindah perangkat: ekspor sebagai Proyek Kinotura, lalu buka di sana.
+
+## Untuk pengembang
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:5173/kinotura/
-npm test           # tes otomatis (vitest)
+npm test           # vitest; butuh pdftotext/pdftoppm (poppler), pandoc, dan python3 dengan pypdf
+npm run typecheck
 npm run build      # hasil di dist/
 ```
 
-Push ke `main` → GitHub Actions ngetes, build, dan deploy ke GitHub Pages
-(`https://tendorethane-code.github.io/kinotura/`). Pages gratis butuh repo publik.
-
-## Struktur
+Push ke `main` menjalankan tes, lalu memasang situsnya di GitHub Pages. Workflow "Uji aplikasi Android dan Windows" membangun dan menguji pembungkusnya.
 
 | Folder | Isi |
 | --- | --- |
-| `src/model/` | Model naskah milik Kinotura + spesifikasi elemen (margin, jarak, urutan Enter/Tab) |
-| `src/fdx/` | Baca/tulis `.fdx`, menjaga data yang nggak dikenal |
-| `src/fountain/` | Baca/tulis Fountain |
-| `src/layout/` | Pagination berbasis kisi karakter |
-| `src/pdf/` | Export PDF + watermark |
-| `src/editor/` | Editor (ProseMirror): skema, perintah Enter/Tab, deteksi otomatis, penanda halaman |
-| `src/storage/` | Penyimpanan lokal + riwayat |
-| `tools/` | Render PDF dan bandingkan layout dengan PDF referensi baris per baris |
-| `docs/` | Keputusan desain, rencana uji vs Final Draft, catatan keluhan pemilik |
+| `src/model/` | Model naskah dan semua hitungan tanpa layar: elemen, struktur, kronologi, produksi, komentar, perbandingan |
+| `src/layout/` | Pembagian halaman di kisi karakter (tidak pernah dari tampilan browser) |
+| `src/editor/` | Editor (ProseMirror): perintah, penanda halaman, kunci, lacak perubahan |
+| `src/fdx/`, `src/fountain/`, `src/convert/` | Baca dan tulis file |
+| `src/pdf/` | PDF: tata letak, watermark, sandi, jejak, call sheet |
+| `src/storage/`, `src/saves.ts`, `src/lastwords.ts` | Penyimpanan lokal, antrean simpan, kata terakhir sebelum halaman ditutup |
+| `src/*.ts` | Layar-layarnya |
+| `src/i18n/`, `tools/i18n.mjs` | Bahasa Inggris, dipasang saat build |
+| `android/`, `windows/`, `src/native.ts` | Pembungkus aplikasi |
+| `tools/`, `tests/` | Alat banding layout dan tes |
 
-Keputusan dan alasan lengkap: [`docs/KEPUTUSAN.md`](docs/KEPUTUSAN.md).
+Keputusan dan alasannya: `docs/KEPUTUSAN.md`. Font naskah: Courier Prime (OFL); huruf aplikasi: Inter (OFL).

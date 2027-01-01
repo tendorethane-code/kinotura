@@ -1116,7 +1116,7 @@ dialog.menu-sheet { width: min(440px, calc(100vw - 16px)); }
 .set-body { display: flex; flex-direction: column; gap: 10px; }
 /* Segmented choice (replaces the native picker in Settings and Export). */
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.seg button { flex: 1; min-width: 0; border: 0; background: none; border-radius: 9px; padding: 9px 6px; font: 500 14px/1.2 var(--ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg button { flex: 1 1 auto; min-width: 0; border: 0; background: none; border-radius: 9px; padding: 9px 6px; font: 500 14px/1.2 var(--ui); color: var(--ink); text-wrap: balance; }
 .seg button:is([aria-checked='true'], [aria-selected='true']) { background: var(--paper); font-weight: 650; box-shadow: 0 1px 3px rgb(0 0 0 / .14); color: var(--ink); }
 .seg-hint { margin: -2px 2px 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
 :root[data-theme='dark'] .seg button:is([aria-checked='true'], [aria-selected='true']) { background: #3a3a48; color: #fff; box-shadow: inset 0 0 0 1.5px var(--accent-edge), 0 1px 3px rgb(0 0 0 / .4); }
@@ -1316,11 +1316,11 @@ body.tb-stacked.tb-tools-tall { --toolbar-h: 114px; }
 .ex-history[open] summary::after { transform: rotate(-135deg); }
 .ex-history ul { margin-top: 8px; }
 /* Title and the Export button stay in view while the options scroll (laptop 768 px: the title used to scroll away). */
-#dlg-export .sheet-head { position: sticky; top: 0; z-index: 3; background: var(--paper); margin: -18px -18px 0; padding: 14px 18px 10px; box-shadow: 0 1px 0 var(--line); }
+:is(#dlg-export, #dlg-settings) .sheet-head { position: sticky; top: 0; z-index: 3; background: var(--paper); margin: -18px -18px 0; padding: 14px 18px 10px; box-shadow: 0 1px 0 var(--line); }
 #dlg-export .ex-foot { position: sticky; bottom: 0; z-index: 3; background: var(--paper); margin: 0 -18px -18px; padding: 12px 18px 18px; box-shadow: 0 -1px 0 var(--line); }
 /* Wider screens: .sheet-body (padding 18px) is the scroller, and sticky offsets start inside that padding. */
 @media (min-width: 641px) {
-  #dlg-export .sheet-head { top: -18px; }
+  :is(#dlg-export, #dlg-settings) .sheet-head { top: -18px; }
   #dlg-export .ex-foot { bottom: -18px; }
 }
 
@@ -1494,3 +1494,4 @@ body.doc-open.tb-top .layout, body.cards-open.tb-top .layout { top: calc(52px + 
   body.cards-open .rail [data-pane][aria-pressed='true'] .ic { color: inherit; }
   body.cards-open .rail [data-pane][aria-pressed='true']::before { content: none; }
 }
+@media (max-width: 640px) { .row2:has(#set-scenestart) { grid-template-columns: 1fr; } }

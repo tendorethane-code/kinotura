@@ -137,6 +137,10 @@ const files = (dir) => readdirSync(join(ROOT, dir), { withFileTypes: true }).fla
 /** Files whose words are the script's or a file format's, never the screen's. */
 export const SKIP = /^src\/(convert\/(docx|rtf|lines|xml|blocks|text|osf)|fdx\/|fountain\/|icons|i18n|editor\/(suggest|schema|typed|restore|scenes|story)\.|layout\/|sample|model\/(numbering|sun|anchor|types|elements-x)|pdf\/(shape|encrypt|compose|protect|tracecode))/;
 
+/** Still, when such a file cannot be read or has something to tell, that sentence is for the person. */
+const spoken = (f) => !/^src\/(sample|icons|i18n)/.test(f);
+const SAID = /\p{Ll}{3,} .*\.$|^XML rusak|^Tanpa judul$/u;
+
 /** Names for the machine: selectors, keys, events, colours, file types. A single small word that people do read has to be
  * named in the dictionary by hand ("siang"). */
 const MACHINE = /^(?:[#.[:][^]*|--?[\w-]+|[a-z][\w-]*(?:[:./#,=|][\w\-./#:,=|*{}]*)*|[\w-]+\/[\w.+*-]+[^]*|[A-Z][A-Za-z]*(?:Error|Event|Element)|(?:https?|data|blob|kinotura|content):[^]*|[\w*>:.#\[\]="'~^$-]+(?:[ ,>+]+[\w*>:.#\[\]="'()~^$|-]+)*\{[^]*|\([a-z-]+: ?[\w-]+\))$/;
@@ -147,8 +151,9 @@ export function allTexts() {
   const out = new Map();
   const d = dictionary();
   for (const f of files('src')) {
-    if (SKIP.test(f)) continue;
-    visit(readFileSync(join(ROOT, f), 'utf8'), f, (k) => (machine(k, d) || out.set(k, [...(out.get(k) ?? []), f]), false));
+    const skipped = SKIP.test(f);
+    if (skipped && !spoken(f)) continue;
+    visit(readFileSync(join(ROOT, f), 'utf8'), f, (k) => (machine(k, d) || (skipped && !SAID.test(k)) || out.set(k, [...(out.get(k) ?? []), f]), false));
   }
   for (const k of pageTexts(readFileSync(join(ROOT, 'index.html'), 'utf8'))) out.set(k, [...(out.get(k) ?? []), 'index.html']);
   return out;
@@ -177,8 +182,10 @@ export function i18nPlugin() {
     enforce: 'pre',
     transform(code, id) {
       const f = relative(ROOT, id.split('?')[0]).replace(/\\/g, '/');
-      if (!f.startsWith('src/') || !f.endsWith('.ts') || SKIP.test(f) || process.env.VITEST) return null;
-      const next = visit(code, f, has);
+      if (!f.startsWith('src/') || !f.endsWith('.ts') || process.env.VITEST) return null;
+      const skipped = SKIP.test(f);
+      if (skipped && !spoken(f)) return null;
+      const next = visit(code, f, skipped ? (k) => SAID.test(k) && has(k) : has);
       return next === code ? null : { code: next, map: null };
     },
     generateBundle() {

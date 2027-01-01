@@ -3,7 +3,7 @@ import { bandOf, hasBand, type BandKind, type BandTexts } from '../model/bands';
 import { BASE, elementFromFdx, profileOf, specsFor, type ElementSpec } from '../model/elements';
 import { REVISION_SETS } from '../model/revisions';
 import { titleLinesFromFields } from '../model/titlepage';
-import { newId, type DualWrapper, type ElementType, type Paragraph, type PrintSettings, type Run, type SceneCard, type Script, type TitleLine } from '../model/types';
+import { newId, type Comment, type DualWrapper, type ElementType, type Paragraph, type PrintSettings, type Run, type SceneCard, type Script, type TitleLine } from '../model/types';
 
 // FDX is Final Draft's XML format. There is no public official schema: this reader handles the
 // structure seen in real files (FinalDraft > Content > Paragraph[Type] > Text) and keeps whatever
@@ -212,6 +212,19 @@ function attrsOf(el: Element, skip: string[] = []): Record<string, string> | und
   return Object.keys(out).length ? out : undefined;
 }
 
+/** Notes that Final Draft keeps inside a paragraph, to be read here as comments. Their XML stays where it is. */
+function readNotes(el: Element, para: string, out: Comment[]): void {
+  for (const n of childElements(el)) {
+    if (n.nodeName !== 'ScriptNote') continue;
+    const lines = childElements(n).filter((c) => c.nodeName === 'Paragraph').map((c) => childElements(c).filter((t) => t.nodeName === 'Text').map((t) => t.textContent ?? '').join(''));
+    const text = lines.join('\n').trim();
+    if (!text) continue;
+    const author = (n.getAttribute('WriterName') || n.getAttribute('Author') || '').trim();
+    const when = Date.parse(n.getAttribute('DateTime') || '');
+    out.push({ id: newId(), para, text, role: 'other', at: Number.isNaN(when) ? Date.now() : when, ...(author ? { author } : {}) });
+  }
+}
+
 export interface ParseResult {
   script: Script;
   warnings: string[];
@@ -223,6 +236,7 @@ export function parseFdx(xml: string, title = 'Tanpa judul'): ParseResult {
   const serializer = new XMLSerializer();
   const paragraphs: Paragraph[] = [];
   const warnings: string[] = [];
+  const notes: Comment[] = [];
   let group = 0;
   let pending: string[] = [];
   const add = (p: Paragraph) => {
@@ -259,13 +273,16 @@ export function parseFdx(xml: string, title = 'Tanpa judul'): ParseResult {
       for (const inner of childElements(dual)) {
         if (inner.nodeName !== 'Paragraph') continue;
         const p = parseParagraph(inner, serializer, group);
+        readNotes(inner, p.id, notes);
         if (first && Object.keys(wrapper).length) p.dualWrapper = wrapper;
         first = false;
         add(p);
       }
       continue;
     }
-    add(parseParagraph(child, serializer));
+    const p = parseParagraph(child, serializer);
+    readNotes(child, p.id, notes);
+    add(p);
   }
   if (pending.length) warnings.push(`${pending.length} elemen yang belum dikenal Kinotura disimpan apa adanya.`);
 
@@ -283,6 +300,10 @@ export function parseFdx(xml: string, title = 'Tanpa judul'): ParseResult {
   if (Object.keys(print).length) script.print = print;
   if (titleLines.some((l) => l.text.trim())) script.titlePage = { lines: titleLines };
   if (revisionMode) script.revisionMode = revisionMode;
+  if (notes.length) {
+    script.comments = notes;
+    warnings.push(`${notes.length} komentar bawaan file ini ada di panel Komentar.`);
+  }
   return { script, warnings };
 }
 

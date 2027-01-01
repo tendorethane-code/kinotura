@@ -81,6 +81,7 @@ import { SaveQueue } from './saves';
 import { renderTips, resetTips } from './tips';
 import { PositionMemory, resolveResume, sceneAt } from './position';
 import { newId, paragraphText, type ElementType, type FormatId, type Paragraph, type Script } from './model/types';
+import { astray } from './model/anchor';
 import { SAMPLE_TITLE, emptyScript, sampleScript } from './sample';
 import {
   SNAPSHOT_EVERY_MS,
@@ -1127,7 +1128,7 @@ async function openProject(recs: StoredScript[]): Promise<void> {
       if (rec.id !== current?.id) openInEditor((await readScript(rec.id))!);
       marks.update();
       workspace.openPane('marks');
-      return say(`${mine.news} komentar dan balasan baru ditambahkan. Isi naskah tidak berubah.`, 5000);
+      return say(`${mine.news} komentar dan balasan baru ditambahkan. Isi naskah tidak berubah.${strays(current?.script)}`, 7000);
     }
     if (pick === 'keep') {
       // Changes that are only in the file: a version with a name, so it is not thrown away when it gets old.
@@ -1152,7 +1153,7 @@ async function openProject(recs: StoredScript[]): Promise<void> {
   }
   if (!many) {
     if (last) openInEditor(last);
-    say(kept ? 'Naskah ini sama persis dengan yang ada di perangkat ini.' : `“${last?.title || 'Tanpa judul'}” dibuka.${carried ? ` ${carried} komentar yang sudah ada di perangkat ini ikut digabung.` : ''}`);
+    say(kept ? 'Naskah ini sama persis dengan yang ada di perangkat ini.' : `“${last?.title || 'Tanpa judul'}” dibuka.${carried ? ` ${carried} komentar yang sudah ada di perangkat ini ikut digabung.${strays(last?.script)}` : ''}`, carried ? 7000 : undefined);
     return;
   }
   // The open script may just have been replaced: show what is stored now.
@@ -1160,6 +1161,14 @@ async function openProject(recs: StoredScript[]): Promise<void> {
   if (open && open.updatedAt !== current!.updatedAt) openInEditor(open);
   await actionLibrary();
   say([added && `${added} naskah ditambahkan`, replaced && `${replaced} diperbarui (${names.slice(0, 3).join(', ')}${names.length > 3 ? ', dan lainnya' : ''}); versi sebelumnya ada di Riwayat versi`, kept && `${kept} sudah yang terbaru`].filter(Boolean).join(', ') + '.', replaced ? 9000 : 6000);
+}
+
+/** After comments were put together: how many have to be looked at, because their words are not where they were. */
+function strays(s: Script | undefined): string {
+  if (!s?.comments?.length) return '';
+  const at = new Map(s.paragraphs.map((p) => [p.id, paragraphText(p)]));
+  const n = astray(s.comments, (id) => at.get(id));
+  return n ? ` ${n} komentar perlu dilihat letaknya, karena tulisannya sudah berubah.` : '';
 }
 
 /** Who got which PDF, from both devices. */

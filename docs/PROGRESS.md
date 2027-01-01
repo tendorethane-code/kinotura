@@ -1010,3 +1010,13 @@ Gambarnya menunjuk pemadatan otomatis pukul 17.12 UTC, di tengah uji PDF bersand
 - Cara gagal: uji acak versi pertama membuka port versi lama dulu (penyimpanan beda situs) sehingga tampak "database hilang"; menutup sambungan IndexedDB tidak perlu dan berisiko.
 - Dirapikan: judul panel Scenes tidak terpotong lagi; saat layar penuh terbuka hanya tombolnya sendiri yang menyala di rel.
 - **O**: CI `55d6836`: Android lolos semua 14 cek (termasuk kembali sesudah dimatikan paksa dan diputar). Windows gagal di awal karena ujinya tidak menunggu halaman muncul; ujinya dibetulkan.
+#### Tugas 13, bagian 2: cek ulang dengan cara lain
+- **Monyet** (`monyet.cjs`: menekan tombol dan mengisi kolom mana pun secara acak dengan benih, lalu muat ulang dan bandingkan layar, simpanan, dan hasil buka ulang): 13 benih, ±2.500 langkah, 6 ukuran, terang dan gelap: tidak ada galat, luberan, atau kata yang beda. Ini juga cek ulang kerjaan yang terpotong compact (Story Map, tugas 1–5, B, L).
+- **Kata demi kata** (`katapdf.cjs`): isi PDF = isi naskah, urut, di naskah 7, 30, dan 120 halaman (21.550 kata), juga dengan nomor dan halaman terkunci, (CONTINUED), dan scene sisipan 2A / halaman 1A.
+- **Angka acak**: 3.000 kode jejak, 40 PDF teracak dengan titik jejaknya dibaca dari gambar (jadi uji tetap di `protect.test`).
+- **Ukuran jendela iPad** (`belah.cjs`): 15 ukuran (Slide Over, Split View, Stage Manager, rotasi) × 10 layar: 180 keadaan tanpa luberan. **Kolom di bawah 16 px** (28 buah): zoom otomatis dilarang hanya di iPad/iPhone lewat `maximum-scale=1`; mencubit tetap bisa (UNVERIFIED di perangkat).
+- **Keyboard saja**: dialog Ekspor bisa dipakai dari buka sampai ekspor (`kb.cjs`). **Mode revisi menyala**: mengetik 28 → 33 ms, p99 115 ms (HP, CPU 4×). HP gelap: t7–t16 lolos.
+- Dirapikan: judul dan tombol tutup Pengaturan tidak ikut tergulir (`kepala.cjs` memeriksa 13 dialog); label tab/pilihan tidak ada yang terpotong di 4 perangkat, 2 bahasa, tulisan Besar (`seg.cjs`); belasan pesan galat pembaca file kini ikut bahasa Inggris.
+- **Sisa tugas 7**: sesudah menggabung komentar, disebutkan berapa yang letaknya perlu dilihat (`astray()`). **ScriptNote**: dibaca dari dalam paragraf .fdx jadi komentar; XML-nya ditulis balik apa adanya. Buktinya file contoh Final Draft lama di paket `afterwriting` (Version 1) dan satu pustaka lain; bentuk Final Draft 13 tetap belum terbukti, jadi komentar Kinotura belum ditulis ke .fdx.
+- README ditulis ulang. CI `0d69d80`: Android dan Windows lolos semua.
+- Belum bisa dicek di sini: PDF bersandi di Acrobat dan Pratinjau Apple, iPad/HP asli, file asli aplikasi lain.

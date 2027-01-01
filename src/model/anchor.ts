@@ -38,6 +38,18 @@ const telling = (words: string) => words.length >= 8 || (words.match(/\S+/g)?.le
 /** `gone`: those words are not here any more. `unsure`: they are, but which ones is anyone's guess. */
 export type Found = [number, number] | 'gone' | 'unsure';
 
+/** How many open comments are about words that changed, are gone, or could be in several places. */
+export function astray(comments: readonly { para: string; quote?: string; span?: Span; done?: boolean }[], textOf: (para: string) => string | undefined): number {
+  return comments.filter((c) => {
+    if (c.done) return false;
+    const text = textOf(c.para);
+    if (text === undefined) return true;
+    if (!c.quote) return false;
+    const at = locate(text, c.span, c.quote);
+    return typeof at === 'string' || text.slice(...at) !== c.quote;
+  }).length;
+}
+
 export function locate(text: string, span: Span | undefined, quote: string | undefined): Found {
   const words = span?.text || quote;
   if (!words) return 'gone';

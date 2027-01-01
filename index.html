@@ -11,6 +11,8 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <title>Kinotura</title>
     <script>
+      // iPad and iPhone zoom the page when a field with text under 16px is tapped. Not here; pinching still works.
+      if ('GestureEvent' in window && navigator.maxTouchPoints > 1) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
       // The language is known before anything is drawn (tools/i18n.mjs). Indonesian needs no dictionary.
       window.__loc = 'id-ID';
       window.__t = (k, ...a) => k.replace(/\{(\d+)\}/g, (_, n) => a[n]);
