@@ -524,7 +524,7 @@ Belum terbukti: semua di perangkat asli; suara per tokoh (Chromium di sini tanpa
 ## 16. Pemulihan sesudah compact ke-6 (1 Jan 2027, mulai 14.23 UTC)
 **Posisi: pemulihan selesai; temuan review, tugas 12 (tanpa EN/ID), S, V, AB, AC, AD selesai dan live (`d55883c`). Berikutnya: 6 + jalur outline, lalu Y. Langkah persis di akhir poin ini.**
 
-### EVENT TERAKHIR TERCATAT
+### Penanda event lama (diganti di poin 17)
 - Baris `.jsonl` 5183, id `688efaf6-c5eb-46be-a03e-ab3be7fa61bf`, 2027-01-01T15:21:38.962Z (assistant). Sesudah compact, baca mulai baris 5184.
 
 ### Pesan pemilik no. 13 (baris 4002, id `699f05bf-d47b-89e1-bcb1-742d9dbbd050`, 14.23.29 UTC)
@@ -630,3 +630,107 @@ Pesan no. 13 (baris 4002) sudah dicatat di poin 16. Di antara keduanya tidak ada
 3. Cek jawaban pemilik atas tiga hal yang diminta dicoba dan pertanyaan fitur WriterDuet (bagian "Menunggu pemilik"); masalah waktu menulis selalu didahulukan.
 4. Mulai tugas 6: header/footer di tampilan halaman (termasuk yang dibawa .fdx), structure lines dan strip struktur di atas naskah (Acts, Sequences, Scenes + penggaris halaman), jalur outline. Data sudah ada di `src/model/structure.ts` dan `Script.beats`; jangan sentuh `src/layout`. Lalu tugas Y.
 5. Alat uji: `S=/tmp/claude-0/s/978373085408/scratchpad; $S/serve.sh dist-new 4174`, lalu `cd $S/pw && URL=http://localhost:4174/kinotura/ ONLY=hp|ip11|ip13p|lap node t7.cjs`. Bila `$S` kosong: salin dari making-something `sesi/2027-01-01-kinotura/alat/` (lihat poin 9).
+
+### EVENT TERAKHIR TERCATAT
+- Baris `.jsonl` 5252, id `90b0fa35-aef4-4fa0-9c05-7eaf9e762af0`, 2027-01-01T16:25:55.662Z (assistant). Sesudah compact, baca mulai baris 5253.
+
+### Jawaban dialog pilihan
+- Tidak ada dialog baru sejak poin 1. Tidak ada keputusan baru dari pemilik; yang di bawah ini default Claude.
+
+### Keputusan + alasan (78–84 di `KEPUTUSAN.md`, belum ditinjau pemilik)
+- 78 komentar yang letaknya ragu bilang ragu · 79 naskah di dua tab melanjutkan dari simpanan terbaru, bentrok masuk Riwayat · 80 dari `.kinotura` bisa diambil komentarnya saja, teks tidak pernah digabung · 81 kata dihitung per suntingan · 82 perbaikan di Cek kesehatan hanya bila ditekan · 83 EN/ID tepat sebelum 13 · 84 versi bernama dan isi laci tidak terhapus sendiri.
+- Tidak diambil dari review: mengganti CSS `zoom` dengan token (Gemini; masalahnya bisa diselesaikan di `viewRect`), ambang huruf 0,55 untuk diff (bertentangan dengan contoh GPT), sorotan hanya di layar (+6 ms sebagian besar kerja browser), batas minimal 20 huruf untuk "dipindah" (tetap 12).
+
+### File yang diubah sejak `738ccd6` dan tes yang wajib diulang bila disentuh lagi
+| Bagian | File | Tes |
+| --- | --- | --- |
+| Simpanan | `src/saves.ts`, `src/storage/db.ts`, `src/main.ts` | `saves.test`, `loss.cjs`, `loss2.cjs` (terutama `ONLY=tanpaPesan`), `upg.cjs`, t2 |
+| Jangkar dan gabung komentar, laci | `src/model/anchor.ts`, `src/model/merge.ts`, `src/editor/marks.ts`, `src/editor/scraps.ts`, `src/comments.ts`, `src/project.ts` | `anchor.test`, `merge.test`, `marks.test`, `project.test`, `scraps.test`, `anchor.cjs`, t4, t8 |
+| Id paragraf, hitung kata, nama di ejaan | `src/editor/view.ts`, `typed.ts`, `names.ts`, `schema.ts` | `typed.test`, `names.test`, `commands.test`, `integrity.test`, `typedpaste.cjs`, `spell2.cjs`, `key3.cjs` (berpasangan) |
+| Bandingkan versi | `src/model/diff.ts` | `diff.test`, t5 |
+| Cek kesehatan, pendekkan, riwayat baris | `src/health.ts`, `src/editor/fixes.ts`, `src/checkup.ts`, `src/model/shorten.ts`, `src/linehistory.ts` | `health.test`, `scraps.test`, t7, t8 |
+| Seret kartu, tampilan, aksesibilitas, tips | `src/ui.ts`, `dragsort.ts`, `cards.ts`, `a11y.ts`, `tips.ts`, CSS | `zoomdrag.cjs`, t3, `dlg.cjs` semua ukuran, `tb.cjs`, `axe.cjs`, `icons.cjs`, `hidden.cjs`, `d15.cjs` |
+| TIDAK berubah | `src/layout`, `src/fdx`, `src/pdf` | dump-layout 3 naskah × 2 mode: identik |
+
+### Hasil tes terakhir
+- 16.24 UTC, commit `9b9bdcf` (kode app = `d55883c`): 344/344 tes (34 file), typecheck 0 galat, build berhasil.
+- Lokal pada kode yang sama: e2e 43/43, t1, t2, t5 (laptop), t8 (iPad 11"), `upg` dari versi live sebelumnya, loss 5/5, loss2: lolos. Sebelum perbaikan dua tab terakhir (hanya `db.ts` dan tiga baris `main.ts` berubah sesudahnya): t3, t4, t7, anchor, tb, dlg.
+- Situs live `d55883c`: loss2 9/9, loss 5/5, t2, t7 (laptop), t8 (HP), anchor (iPad 11"): lolos.
+
+### Error + solusi, cara yang gagal (tambahan poin 16)
+- `SaveQueue`: penulisan yang gagal seketika membuat antrean macet; tes awalnya lolos tanpa menangkapnya → `over`, dan tes diperketat.
+- Penanda nama di semua penyebutan: ketikan +11 ms → hanya di sekitar layar. Memindahkannya ke `requestIdleCallback` tidak menolong saat membuka → dititipkan ke transaksi layout.
+- Menyembunyikan kertas saat toolbar mengukur diri: tidak lebih cepat, dibatalkan.
+- Salah hitung di tes, bukan di app: kata yang menempel ke kata lain (79 vs 80), jumlah masalah contoh (5, bukan 7).
+- Tes dua tab "12 kali bersamaan" tidak membuktikan apa-apa (versi lama juga lolos) → `tanpaPesan`.
+- `serve.sh` menulis pid `npx`, bukan server aslinya, jadi `kill` lewat file pid tidak mematikan semuanya: cek dengan `ps`, matikan hanya yang dinyalakan sendiri.
+
+### Belum terbukti
+- iPad/HP/laptop asli; garis merah ejaan di nama tokoh; Safari sebelum 26.4 (hanya ditiru); pembaca layar; papan klip keyboard HP; Final Draft; regresi WriterDuet 446/446 dan 538/538 (file tidak ada di sini).
+- Fitur baru (t7, t8, anchor) diuji di tiap perangkat hanya dalam satu tema: HP terang; iPad 11" terang, t8 gelap; iPad 13" dan laptop gelap di t7 dan anchor, terang di t8. **HP mode gelap belum dipotret untuk fitur ini**, jadi aturan "terang dan gelap di semua perangkat" belum terpenuhi penuh. Warnanya dicek axe-core di laptop gelap.
+- iPad 11" tegak dan iPad 13" mendatar hanya lewat `d15`, `tb`, dan `t5`, sebelum laci dan versi bernama dibuat.
+
+### Menunggu pemilik
+- Ada masalah waktu menulis? · Ketik nama tokoh di Action di iPad: masih kena garis merah? · Tulisan aplikasi Terbesar, lalu seret satu kartu di Cards.
+- Mau yang mana dari WriterDuet: mind map, layar terbagi dua, elemen buatan sendiri, margin per elemen, uji Bechdel?
+- Jawaban GPT/Gemini atas 7 pertanyaan di blok terakhir (antrean simpan, gabung komentar tiga perangkat, `locate()`, cek kesehatan, strip struktur di HP, model kronologi, baca empat file).
+- Unggah ulang dua file WriterDuet (.fdx + PDF). File Final Draft 13 (isi di TUGAS nomor N). Akun Google untuk sync, kunci tanda tangan APK, domain, bentuk font.
+
+### Live dan belum
+- Live: `main` = `d55883c`, semua kode. Branch kerja hanya lebih maju dokumen. Tidak ada kode yang belum live.
+
+### Pencocokan permintaan
+- Pesan 1–14 dicocokkan dengan `TUGAS.md`. Pesan 13 dan 14 hanya meminta pemulihan dan penyimpanan. Dari tempelan review, yang belum tercatat kini masuk: kolom <16 px di iPad, Split View/Stage Manager, `field-sizing`/`content-visibility` di Safari, p95/p99 (tugas 13), dan jumlah komentar yang perlu dilihat lagi sesudah digabung (tugas 7).
+
+### Proses latar dan salinan
+- Tidak ada server, browser, atau tes yang jalan (dicek 16.24 UTC).
+- making-something `sesi/2027-01-01-kinotura/`: skrip uji, log, potret layar pilihan, rekaman teks, transkrip (tanpa email). Tidak disalin: `.jsonl` mentah, hasil build, ±490 potret layar lain, teks 105 artikel WriterDuet (bisa diunduh lagi; daftarnya disalin), folder `pdf-*` sisa tes.
+
+### Daftar tugas lengkap (salinan `docs/TUGAS.md`)
+| # | Tugas | Status |
+| --- | --- | --- |
+| 0 | Masalah dari pemakaian nyata pemilik (selalu duluan) | 🔒 belum ada laporan baru |
+| 0b | Temuan review GPT dan Gemini (pesan no. 13): simpanan, jangkar komentar, id ganda, hitungan kata, bandingkan versi, gabung komentar, seret kartu di Safari lama | ✅ (rincian `PROGRESS.md` poin 16) |
+| 1 | Alat menulis di tengah (THE END) | ✅ |
+| 2 | File proyek .kinotura + pengingat cadangan | ✅ |
+| 3 | Ganti nama tokoh | ✅ |
+| 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | ✅ papan, daftar, ringkas; 🟡 jalur outline (bersama 6) |
+| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, jejak kemunculan per halaman, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | ✅ Tokoh, tempo, setup/payoff; ✅ suara per tokoh, tabel scene |
+| 6 | Structure lines (Acts, Sequences, Scenes + penggaris; bisa ikut dicetak ke PDF), header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ⬜ |
+| 7 | Komentar di naskah, warna per peran | ✅ (ScriptNote .fdx menunggu bukti format; kecil, belum: sesudah menggabung file, sebutkan berapa komentar yang letaknya perlu dilihat lagi) |
+| 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ✅ |
+| 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ⬜ |
+| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ⬜ |
+| 11 | Impor/ekspor lebih luas (.docx, .txt, .rtf, .html, Celtx, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
+| 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
+| 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | ⬜ |
+| A | Kunci halaman + halaman A/B | ⬜ |
+| B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ⬜ |
+| C | Bookmark di naskah | ✅ |
+| D | Cast list sitkom | ⬜ |
+| E | Format AV dua kolom (iklan) | ⬜ |
+| F | Highlight per tokoh untuk latihan baca | ✅ |
+| G | Rapikan semua dialog + setelan default terbaik + ukuran huruf tampilan app | ✅ |
+| H | Rincian tugas 10: cast ID, day break, 3 peringatan (jadwal berubah, naskah berubah, call sheet basi) | ⬜ |
+| I | Isi call sheet: jam panggil umum + per pemain + per departemen; lokasi + parkir + rumah sakit terdekat; cuaca + matahari terbit/terbenam (boleh manual); scene hari itu + panjang halaman + pemain; kontak kru; catatan khusus; jadwal besok. Jadi PDF dan dibagikan dari HP | ⬜ |
+| J | Ekspor jadwal .sex/.mmsx, kalau formatnya bisa dibuktikan | ⬜ |
+| K | Halaman judul: draf/tanggal sebaris dengan kontak | ✅ PDF; .fdx tetap bertumpuk sampai terbukti di Final Draft |
+| L | PDF: aksara Arab, Thai, Devanagari | ⬜ |
+| M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ⬜ 🔒 |
+| N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ⬜ 🔒 |
+| O | APK Android dan .exe Windows | ⬜ 🔒 kunci tanda tangan di GitHub Secrets |
+| P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ⬜ 🔒 |
+| R | Track Changes: lihat, terima, tolak perubahan | ⬜ baru |
+| S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
+| T | PDF berwarna sesuai tema | ⬜ baru |
+| U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
+| V | Riset fitur WriterDuet sampai tuntas, lalu cocokkan lagi ke daftar ini | ✅ `RISET-WRITERDUET.md` (105 artikel resmi). Menunggu jawaban pemilik: mind map, layar terbagi dua, elemen buatan sendiri, margin per elemen, uji Bechdel |
+| AA | Sides: ekspor scene atau halaman pilihan, atau semua scene satu tokoh; komentar ikut di PDF bila dicentang | ⬜ dari V |
+| AB | Laci potongan: simpan teks yang dibuang, ambil lagi kapan saja | ✅ |
+| AC | Pendekkan naskah: cari kata menggantung yang menambah satu baris atau halaman | ✅ |
+| AD | Versi bernama di Riwayat; riwayat satu baris | ✅ |
+| W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
+| X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
+| Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ⬜ baru, disetujui pemilik 1 Jan 2027 |
+| 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap. Ikut dicek (dari review GPT/Gemini 1 Jan 2027): kolom isian di bawah 16 px saat tulisan aplikasi Kecil bisa memicu zoom otomatis di iPad; Split View/Stage Manager dan rotasi dengan panel terbuka; tinggi kolom (`field-sizing`) dan gambar tertunda (`content-visibility`) di Safari iPad; kelambatan p95/p99, bukan hanya median; HP mode gelap untuk fitur sesudah `738ccd6` | ⬜ |
+| Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
