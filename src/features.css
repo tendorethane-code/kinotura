@@ -560,3 +560,63 @@ body.view-flow .st-l span { display: none; }
 .tl-t em { font-style: normal; font-size: 12.5px; color: color-mix(in srgb, var(--danger) 72%, var(--ink)); }
 .tl-s .st-menu { margin: 0 12px 12px; }
 .tl-s .plot-line, .beat .plot-line { flex-wrap: wrap; }
+
+/* ---------- Produksi (src/production.ts) ---------- */
+.pd-intro { margin: 0; }
+.pd-card { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.pd-card h3 { margin: 0; font-size: 15.5px; font-weight: 650; }
+.pd-card .note { margin: 0; }
+.pd-card label.check { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
+.pd-card label.check > span { flex: 1; order: -1; display: flex; flex-direction: column; gap: 2px; }
+.pd-card label.check small { color: var(--muted); font-size: 12.5px; }
+.pd-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; padding-top: 10px; border-top: 1px solid var(--line); }
+.pd-line > span { min-width: 0; overflow-wrap: anywhere; }
+.pd-line .pill { flex: none; }
+.pd-state { margin: 0; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.pd-omitted { list-style: none; margin: 0; padding: 0; }
+.pd-omitted li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font: 400 13px/1.35 var(--mono); }
+.pd-omitted li > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pd-omitted .num { font: 650 12.5px var(--ui); color: var(--accent-text); min-width: 28px; }
+.pd-sets { display: flex; flex-wrap: wrap; gap: 6px; }
+.pd-sets button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 12px 4px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: 500 13px var(--ui); }
+.pd-sets i { width: 22px; height: 22px; border-radius: 50%; background: var(--p); border: 2px solid var(--c); }
+.pd-sets [aria-checked='true'] { border-color: var(--accent-edge); background: color-mix(in srgb, var(--accent) 18%, var(--paper)); font-weight: 650; }
+.pd-text { max-height: 52vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.omit-open { margin-left: 1em; padding: 0 0.7em; border: 1px solid var(--line); border-radius: 1em; background: var(--paper); color: var(--muted); font: 500 0.72em/1.5 var(--ui); text-transform: none; vertical-align: 0.1em; }
+.omit-open:hover { color: var(--ink); border-color: var(--accent); }
+.ex-range-card { padding-block: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- other versions of a line, tracked changes ---------- */
+.script .alt-chip { position: absolute; left: calc(100% + 0.5em); top: 0; display: inline-flex; align-items: center; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 1em; background: color-mix(in srgb, var(--accent) 12%, var(--paper)); text-indent: 0; user-select: none; -webkit-user-select: none; white-space: nowrap; }
+.script .alt-chip button { border: 0; background: none; padding: 0 0.45em; color: var(--accent-text); font: 650 0.72em/1.45 var(--ui); text-transform: none; }
+.script .alt-chip button:first-child, .script .alt-chip button:last-child { padding: 0 0.6em; font-size: 0.9em; line-height: 1.15; }
+/* Lines as wide as the page: in the blank line above them, at the right. */
+.script .alt-chip:is(.alt-action, .alt-scene, .alt-shot, .alt-general, .alt-transition, .alt-act, .alt-endact) { left: auto; right: 0; top: -1.25em; }
+@media (max-width: 640px) { body.view-flow .script .alt-chip { left: auto; right: 0; top: -1.3em; } body.view-flow .script .alt-chip button { font-size: 12px; padding: 1px 8px; } }
+.alt-list { display: flex; flex-direction: column; gap: 8px; }
+.alt-list .df-h { align-items: center; }
+.alt-list .df-h .ib { flex: none; }
+.script .tr-add { text-decoration: underline; text-decoration-color: #2f9a5d; text-decoration-thickness: 0.12em; text-underline-offset: 0.16em; background: color-mix(in srgb, #2f9a5d 12%, transparent); }
+.script .tr-del { color: color-mix(in srgb, var(--danger) 72%, var(--ink)); text-decoration: line-through; opacity: .8; }
+.script .tr-gone { margin: 0.3em 0; padding-left: 0.6em; border-left: 0.16em solid color-mix(in srgb, var(--danger) 55%, transparent); color: color-mix(in srgb, var(--danger) 72%, var(--ink)); text-decoration: line-through; opacity: .8; font-size: 0.86em; line-height: 1.25; }
+.cm.tr ins { text-decoration: none; background: color-mix(in srgb, #2f9a5d 22%, transparent); border-radius: 3px; }
+.cm.tr del { color: color-mix(in srgb, var(--danger) 72%, var(--ink)); background: color-mix(in srgb, var(--danger) 12%, transparent); border-radius: 3px; }
+.tr-all { margin: 0; }
+.seg.four { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* ---------- two columns (format "av"): a row is its pictures on the left and its sound beside them ---------- */
+body:not(.view-flow) .script p.el-video { float: left; clear: left; }
+/* A float never stands higher than the one before it: the sound begins level with its picture, however long the last row was. */
+body:not(.view-flow) .script p.el-audio { float: right; clear: right; margin-left: 0 !important; }
+/* The blank line above a row is padding: margins of floated and plain blocks do not line up after `clear`. */
+body:not(.view-flow) .script p:is(.el-video, .el-audio) { margin-top: 0 !important; padding-top: 1em; }
+body:not(.view-flow) .script p:is(.el-video, .el-audio):first-child, body:not(.view-flow) .script > p.el-video:first-child + p.el-audio, body.view-page .pagebreak + p:is(.el-video, .el-audio), body.view-page .pagebreak + p.el-video + p.el-audio { padding-top: 0; }
+.script p.el-audio + p.el-video, .script p:is(.el-video, .el-audio) + p.el:not(.el-video, .el-audio) { clear: both; }
+.script p.el-audio + .pagebreak, .script p.el-video + .pagebreak { clear: both; }
+body[data-format='av'] .script::after { content: ''; display: block; clear: both; }
+body:not(.view-flow) .script p.el-video::after { content: ''; position: absolute; left: calc(100% + 0.85em); top: 0; bottom: 0; border-right: 1px solid var(--line); }
+@media (max-width: 640px) {
+  body.view-flow .script p:is(.el-video, .el-audio) { margin-left: 0 !important; margin-right: 0 !important; padding-left: 12px; border-left: 3px solid var(--line); }
+  body.view-flow .script p.el-video { border-left-color: #2f8fb5; }
+  body.view-flow .script p.el-audio { border-left-color: var(--accent); margin-top: 0.5em !important; }
+}

@@ -4,7 +4,7 @@ import { keymap } from 'prosemirror-keymap';
 import { EditorState, Plugin, PluginKey, TextSelection, type Transaction } from 'prosemirror-state';
 import type { Node as PMNode, Slice } from 'prosemirror-model';
 import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
-import { paginate, type Layout, type Line } from '../layout/paginate';
+import { pageName, paginate, type Layout, type Line } from '../layout/paginate';
 import { bandDate, bandOn, hasBand, type BandTexts } from '../model/bands';
 import { paperOf } from '../model/elements';
 import { newId, type ElementType, type Script } from '../model/types';
@@ -15,6 +15,9 @@ import { suggestPlugin } from './suggest-plugin';
 import { findAll } from './find';
 import { docToParagraphs, schema, scriptToDoc } from './schema';
 import { storyPlugin } from './story';
+import { altsPlugin } from './alts';
+import { locksPlugin } from './locks';
+import { trackPlugin } from './track';
 import { marksPlugin } from './marks';
 import { speechColors } from '../model/marks';
 
@@ -31,6 +34,8 @@ export interface EditorCallbacks {
    * the Scenes highlight. Not called when the editor is created: the initial selection is not a user movement.
    */
   onParagraph?(): void;
+  /** "Lihat" on an omitted scene. */
+  onOmitted?(id: string): void;
   /** A new pagination is available. */
   onLayout(layout: Layout): void;
 }
@@ -40,11 +45,15 @@ const pagesKey = new PluginKey<DecorationSet>('pages');
 /** What a page break shows in page view: the rest of the page, (MORE) and the repeated cue. */
 interface BreakInfo {
   page: number;
+  /** Its number as printed. */
+  name: string;
   /** Empty lines left at the bottom of the page before this break. */
   fill: number;
   /** Lines the layout adds at the bottom of the page before / the top of this page: (MORE), NAME (CONT'D). */
   bottom: Line[];
-  top: Line[];
+  top: (Line | null)[];
+  /** (CONTINUED) on the last line. */
+  last?: Line;
   /** Footer of the page before and header of this one. */
   footer?: BandTexts | null;
   header?: BandTexts | null;
@@ -73,10 +82,12 @@ export function relayout(): void {
 }
 const relayoutHooks = new Set<() => void>();
 
-function addedLine(l: Line, cls: string): HTMLElement {
+function addedLine(l: Line | null, cls: string): HTMLElement {
   const d = document.createElement('div');
   d.className = cls;
-  d.textContent = l.text;
+  if (!l) return d;
+  if (l.sceneNumber) d.appendChild(sceneNumberWidget(l.sceneNumber, active.print.sceneNumberSides ?? 'both'));
+  d.append(l.text);
   d.style.marginLeft = `${(l.left * 6).toFixed(2)}em`;
   return d;
 }
@@ -96,11 +107,12 @@ export function bandLine(b: BandTexts, cls: string): HTMLElement {
 }
 
 /** Header of the first page and footer of the last one: outside the editor, on the paper itself. */
-function paperBands(paper: HTMLElement | null, pages: number): void {
+function paperBands(paper: HTMLElement | null, layout: Layout): void {
   if (!paper) return;
   const pr = active.print;
+  paper.dataset.first = `${pageName(layout, 0)}.`;
   const info = { title: active.title, date: bandDate() };
-  for (const [cls, b] of [['band-first', bandOn(pr, 'header', 0, info)], ['band-last', bandOn(pr, 'footer', pages - 1, info)]] as const) {
+  for (const [cls, b] of [['band-first', bandOn(pr, 'header', 0, { ...info, page: pageName(layout, 0) })], ['band-last', bandOn(pr, 'footer', layout.pages.length - 1, { ...info, page: pageName(layout, layout.pages.length - 1) })]] as const) {
     const old = paper.querySelector(`:scope > .${cls}`);
     const el = b ? bandLine(b, cls) : null;
     if (el) el.setAttribute('aria-hidden', 'true');
@@ -116,17 +128,18 @@ function pageBreakWidget(info: BreakInfo, inline: boolean): HTMLElement {
   el.className = inline ? 'pagebreak pagebreak-inline' : 'pagebreak';
   el.contentEditable = 'false';
   el.setAttribute('role', 'separator');
-  el.setAttribute('aria-label', `Halaman ${info.page}`);
-  el.dataset.page = String(info.page);
+  el.setAttribute('aria-label', `Halaman ${info.name}`);
+  el.dataset.page = info.name;
   if (inline && info.left !== undefined) el.style.setProperty('--pb-left', `${(info.left * 6).toFixed(2)}em`);
   info.bottom.forEach((l) => el.appendChild(addedLine(l, 'pb-line pb-bottom')));
   const fill = document.createElement('span');
   fill.className = 'pb-fill';
   fill.style.height = `${info.fill}em`;
   el.appendChild(fill);
+  if (info.last) el.appendChild(addedLine(info.last, 'pb-line pb-bottom'));
   const gap = document.createElement('span');
   gap.className = 'pb-gap';
-  gap.dataset.page = `${info.page}.`;
+  gap.dataset.page = `${info.name}.`;
   if (info.footer) gap.appendChild(bandLine(info.footer, 'band-foot'));
   if (info.header) {
     const line = bandLine(info.header, 'band-head');
@@ -185,16 +198,22 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
           // Only the lines the editor does not show: (MORE) and the repeated cue (a double-spaced
           // element's blank synthetic lines are already there as line height).
           for (let k = prev.length - 1; k >= 0 && prev[k]?.synthetic; k--) if (prev[k]!.kind === 'more') bottom.unshift(prev[k]!);
-          const top: Line[] = [];
-          for (const l of here) {
-            if (!l?.synthetic) break;
-            if (l.text) top.push(l);
+          const top: (Line | null)[] = [];
+          const last = prev[prev.length - 1]?.kind === 'continued' ? prev[prev.length - 1]! : undefined;
+          // With (CONTINUED) the page is full: the blank lines above it are the rest of the page.
+          let blank = 0;
+          if (last) for (let k = prev.length - 2; k >= 0 && !prev[k]; k--) blank += 1;
+          if (last) for (let k = prev.length - 2 - blank; k >= 0 && prev[k]?.synthetic; k--) if (prev[k]!.kind === 'more') bottom.unshift(prev[k]!);
+          for (const [k, l] of here.entries()) {
+            if (!l && here[k - 1]?.kind === 'continued') top.push(null);
+            else if (!l?.synthetic) break;
+            else if (l.text) top.push(l);
           }
-          const info: BreakInfo = { page: b.page, fill: Math.max(0, capacity - prev.length), bottom, top };
-          let sig = `${b.page}-${info.fill}-${bottom.map((l) => l.text).join('|')}-${top.map((l) => l.text).join('|')}`;
+          const info: BreakInfo = { page: b.page, name: pageName(layout, b.page - 1), fill: last ? blank : Math.max(0, capacity - prev.length), bottom, top, ...(last ? { last } : {}) };
+          let sig = `${info.name}-${info.fill}-${last ? 'c' : ''}-${bottom.map((l) => l.text).join('|')}-${top.map((l) => `${l?.text ?? ''}${l?.sceneNumber ?? ''}`).join('|')}`;
           if (bands) {
-            info.footer = bandOn(active.print, 'footer', b.page - 2, words);
-            info.header = bandOn(active.print, 'header', b.page - 1, words);
+            info.footer = bandOn(active.print, 'footer', b.page - 2, { ...words, page: pageName(layout, b.page - 2) });
+            info.header = bandOn(active.print, 'header', b.page - 1, { ...words, page: info.name });
             sig += `-${JSON.stringify([info.footer, info.header])}`;
           }
           if (b.offset <= 0) return Decoration.widget(start, () => pageBreakWidget(info, false), { side: -1, key: `pb${sig}-${start}` });
@@ -207,7 +226,7 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
           const sides = pr.sceneNumberSides ?? 'both';
           for (const pg of layout.pages) {
             for (const l of pg.lines) {
-              if (!l?.sceneNumber || starts[l.para] === undefined) continue;
+              if (!l?.sceneNumber || l.kind === 'continued' || starts[l.para] === undefined) continue;
               const n = l.sceneNumber;
               decos.push(Decoration.widget(starts[l.para] + 1, () => sceneNumberWidget(n, sides), { side: -1, key: `sn-${n}-${sides}`, ignoreSelection: true }));
             }
@@ -216,7 +235,7 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
         view.dispatch(view.state.tr.setMeta(pagesKey, DecorationSet.create(doc, decos)).setMeta(LAID_OUT, true).setMeta('addToHistory', false));
         const sheet = view.dom.closest<HTMLElement>('.paper');
         sheet?.classList.toggle('number-first', pr.numberFirstPage === true);
-        paperBands(sheet, layout.pages.length);
+        paperBands(sheet, layout);
         cb.onLayout(layout);
       };
       let worker = layoutWorker();
@@ -364,6 +383,9 @@ export function uniqueIdsPlugin(): Plugin {
         }
         id = newId();
         attrs.id = id;
+        // The other versions of a line, and the text of an omitted scene, stay with the original.
+        attrs.alts = null;
+        attrs.omitted = null;
         seen.add(id);
         tr ??= state.tr;
         tr.setNodeMarkup(pos, undefined, attrs).setMeta('addToHistory', false);
@@ -398,7 +420,7 @@ function pasteWholeParagraphs(view: EditorView, slice: Slice): boolean {
 function sameParagraph(a: PMNode, b: PMNode): boolean {
   if (!a.content.eq(b.content)) return false;
   for (const k of Object.keys(a.attrs)) {
-    if (k === 'revision' || k === 'card' || k === 'story') continue; // a card note or a Story Map mark is not a script revision
+    if (k === 'revision' || k === 'card' || k === 'story' || k === 'pages' || k === 'alts') continue; // a card note or a Story Map mark or a page lock is not a script revision
     if (JSON.stringify(a.attrs[k]) !== JSON.stringify(b.attrs[k])) return false;
   }
   return true;
@@ -812,6 +834,9 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
       keymap(baseKeymap),
       uniqueIdsPlugin(),
       storyPlugin(),
+      altsPlugin(),
+      trackPlugin(),
+      locksPlugin({ openOmitted: cb.onOmitted }),
       revisionPlugin(),
       dualPlugin(),
       cursorParaPlugin(),

@@ -3,11 +3,17 @@
 
 import { confirmDialog, promptDialog } from './ask';
 import { MARK_EVENT, movedMarks, setMarks } from './editor/marks';
+import { insertOld, removeAdded, restoreText } from './editor/restore';
 import { putBack, takeOut } from './editor/scraps';
+import { showTracked } from './editor/track';
+import { NOT_TYPED } from './editor/typed';
+import type { Transaction } from 'prosemirror-state';
 import { cursorParagraph } from './editor/view';
 import { icon } from './icons';
 import { locate, spanOf, type Span } from './model/anchor';
+import { BASE } from './model/elements';
 import { buried, changed } from './model/merge';
+import { acceptChange, startTracking, trackedChanges, type TrackedChange } from './model/track';
 import { ROLES, inOrder, openComments, orNone, roleOf, toggleBookmark } from './model/marks';
 import type { Layout } from './layout/paginate';
 import { newId, paragraphText, type Bookmark, type Comment, type Scrap, type Script } from './model/types';
@@ -19,7 +25,7 @@ interface Me {
   name: string;
   role: string;
 }
-function me(): Me {
+export function me(): Me {
   try {
     const m = JSON.parse(localStorage.getItem(ME_KEY) ?? '{}') as Partial<Me>;
     return { name: typeof m.name === 'string' ? m.name : '', role: roleOf(m.role).id };
@@ -31,13 +37,13 @@ function me(): Me {
 const when = (t: number) => (t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 const byline = (c: { author?: string; role?: string }) => [c.author, roleOf(c.role).label].filter(Boolean).join(' · ');
 
-export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, number>; openPanel(): void; adopt(p: Partial<Script>): void; lineHistory(): void }) {
+export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, string>; openPanel(): void; adopt(p: Partial<Script>): void; lineHistory(): void; alternates(): void }) {
   const pane = document.querySelector<HTMLElement>('.pane[data-pane="marks"]')!;
   const box = pane.querySelector<HTMLElement>('.mk-body')!;
   const badge = document.querySelector<HTMLElement>('.rail [data-pane="marks"] .rail-n')!;
   const fab = document.querySelector<HTMLButtonElement>('#fab-mark')!;
   const pop = document.querySelector<HTMLElement>('#mark-pop')!;
-  let tab: 'comments' | 'bookmarks' | 'scraps' = 'comments';
+  let tab: 'comments' | 'bookmarks' | 'scraps' | 'track' = 'comments';
   let showDone = false;
   let current = '';
 
@@ -97,7 +103,7 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
     return out;
   };
 
-  const commentCard = (c: Comment, para: number, ps: ReturnType<AppHost['paragraphs']>, pages: Map<number, number>): string => {
+  const commentCard = (c: Comment, para: number, ps: ReturnType<AppHost['paragraphs']>, pages: Map<number, string>): string => {
     const text = para < 0 ? '' : paragraphText(ps[para]);
     const about = c.quote || text;
     const found = para < 0 || !c.quote ? null : locate(text, c.span, c.quote);
@@ -128,16 +134,28 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
     if (!s || pane.hidden || !pane.offsetParent) return;
     const ps = host.paragraphs();
     const l = host.layout();
-    const pages = l ? host.pageOf(l) : new Map<number, number>();
+    const pages = l ? host.pageOf(l) : new Map<number, string>();
     const marks = bookmarks();
     const done = comments().length - n;
-    const tabs = `<div class="seg" role="tablist"><button type="button" role="tab" data-tab2="comments" aria-selected="${tab === 'comments'}">Komentar${n ? ` ${n}` : ''}</button><button type="button" role="tab" data-tab2="bookmarks" aria-selected="${tab === 'bookmarks'}">Penanda${marks.length ? ` ${marks.length}` : ''}</button><button type="button" role="tab" data-tab2="scraps" aria-selected="${tab === 'scraps'}">Laci${scraps().length ? ` ${scraps().length}` : ''}</button></div>`;
+    const track = s.track;
+    if (!track && tab === 'track') tab = 'comments';
+    const edits = track ? trackedChanges(track, ps) : [];
+    const tabs = `<div class="seg${track ? ' four' : ''}" role="tablist"><button type="button" role="tab" data-tab2="comments" aria-selected="${tab === 'comments'}">Komentar${n ? ` ${n}` : ''}</button><button type="button" role="tab" data-tab2="bookmarks" aria-selected="${tab === 'bookmarks'}">Penanda${marks.length ? ` ${marks.length}` : ''}</button><button type="button" role="tab" data-tab2="scraps" aria-selected="${tab === 'scraps'}">Laci${scraps().length ? ` ${scraps().length}` : ''}</button>${track ? `<button type="button" role="tab" data-tab2="track" aria-selected="${tab === 'track'}">Perubahan${edits.length ? ` ${edits.length}` : ''}</button>` : ''}</div>`;
     let html: string;
     if (tab === 'comments') {
       const list = inOrder(comments().filter((c) => showDone || !c.done), ps);
       html = `<button type="button" class="doc-add mk-new" data-do="new">${icon('comment')} Komentar di baris kursor</button>
         ${list.length ? `<ul class="cm-list">${list.map((x) => commentCard(x.item, x.para, ps, pages)).join('')}</ul>` : `<p class="note mk-none">${done ? 'Semua komentar sudah selesai.' : 'Belum ada komentar. Pilih teks di naskah, lalu tekan tombol pena di samping Urungkan.'}</p>`}
         ${done ? `<button type="button" class="linkish" data-do="show-done">${showDone ? 'Sembunyikan' : 'Tampilkan'} ${done} yang sudah selesai</button>` : ''}`;
+    } else if (tab === 'track') {
+      const word = (w: { k: string; text: string }) => (w.k === 'same' ? esc(w.text) : `<${w.k === 'add' ? 'ins' : 'del'}>${esc(w.text)}</${w.k === 'add' ? 'ins' : 'del'}>`);
+      html = `<p class="note mk-none">Dicatat sejak ${esc(when(track!.at))}${track!.by ? ` oleh ${esc(track!.by)}` : ''}. Yang baru digarisbawahi, yang dibuang dicoret. PDF dan .fdx selalu memakai teks terbaru.</p>
+        ${edits.length ? `<div class="cm-acts tr-all"><button type="button" class="pill" data-do="take-all">Terima semua</button><button type="button" class="pill" data-do="refuse-all">Tolak semua</button></div>` : '<p class="note mk-none">Belum ada perubahan.</p>'}
+        <ul class="cm-list">${edits
+          .slice(0, 200)
+          .map((c) => `<li class="cm tr" data-id="${esc(c.id)}"><button type="button" class="cm-main" data-do="change"><span class="cm-by"><b>${{ mod: 'Diubah', add: 'Ditambah', del: 'Dihapus' }[c.k]}${c.type ? `, ${BASE[c.type[0]].label} jadi ${BASE[c.type[1]].label}` : ''}</b><small>${esc([c.by, c.at ? when(c.at) : ''].filter(Boolean).join(' · '))}</small></span><span class="cm-text">${c.words.map(word).join('')}</span><small class="cm-place">${esc(c.para < ps.length ? [sceneOf(c.para, ps), pages.get(c.para) ? `hal. ${pages.get(c.para)}` : ''].filter(Boolean).join(' · ') : 'Di akhir naskah')}</small></button><div class="cm-acts"><button type="button" class="pill" data-do="take">Terima</button><button type="button" class="pill" data-do="refuse">Tolak</button></div></li>`)
+          .join('')}</ul>${edits.length > 200 ? `<p class="note mk-none">dan ${edits.length - 200} perubahan lagi.</p>` : ''}
+        <button type="button" class="linkish" data-do="track-stop">Berhenti melacak</button>`;
     } else if (tab === 'scraps') {
       html = `<button type="button" class="doc-add mk-new" data-do="scrap">${icon('drawer')} Pindahkan teks terpilih ke laci</button>
         ${
@@ -171,6 +189,8 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
   function update(): void {
     settle();
     syncEditor();
+    const view = host.view();
+    if (view) showTracked(view, tracked_());
     render();
   }
 
@@ -187,6 +207,29 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
     switch (b.dataset.do) {
       case 'new':
         return void write();
+      case 'change': {
+        const x = tracked_().find((y) => y.id === id);
+        if (x) host.jump(Math.min(x.para, host.paragraphs().length - 1));
+        return;
+      }
+      case 'take':
+      case 'take-all': {
+        const t = host.script()?.track;
+        if (!t) return;
+        host.patch({ track: b.dataset.do === 'take' ? acceptChange(t, host.paragraphs(), id) : startTracking(host.paragraphs(), me().name, Date.now()) });
+        return update();
+      }
+      case 'refuse':
+        return refuse(tracked_().filter((x) => x.id === id));
+      case 'refuse-all':
+        if (await confirmDialog({ title: 'Tolak semua perubahan?', message: 'Naskah kembali seperti saat pelacakan dimulai. Urungkan bisa membatalkannya.', ok: 'Tolak semua', danger: true })) refuse(tracked_());
+        return;
+      case 'track-stop':
+        if (!tracked_().length || (await confirmDialog({ title: 'Berhenti melacak?', message: 'Semua perubahan diterima dan tandanya hilang. Teks naskah tidak berubah.', ok: 'Berhenti' }))) {
+          host.patch({ track: undefined });
+          update();
+        }
+        return;
       case 'mark':
         return mark();
       case 'scrap':
@@ -239,6 +282,44 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
         }
     }
   });
+
+  // ---------- tracked changes ----------
+  const tracked_ = () => {
+    const t = host.script()?.track;
+    return t ? trackedChanges(t, host.paragraphs()) : [];
+  };
+  /** Put these back as they were, in one undo step. Removed lines first: the others are found by id. */
+  function refuse(list: TrackedChange[]): void {
+    const view = host.view();
+    const base = host.script()?.track?.base;
+    if (!view || !base || !list.length) return;
+    let state = view.state;
+    const tr = state.tr;
+    const run = (make: (s: typeof state) => Transaction | null | undefined) => {
+      const step = make(state);
+      if (!step) return;
+      step.steps.forEach((x) => tr.step(x));
+      state = state.apply(step);
+    };
+    // In the old order, each behind the nearest line above it that is (again) in the script.
+    const back = new Set(list.filter((x) => x.k === 'del').map((x) => x.id));
+    base.forEach((p, i) => {
+      if (!back.has(p.id)) return;
+      run((s) => {
+        const have = new Set<string>();
+        s.doc.forEach((n) => void have.add(n.attrs.id as string));
+        let k = i - 1;
+        while (k >= 0 && !have.has(base[k].id)) k--;
+        return insertOld(s, p, k < 0 ? null : base[k].id)?.tr;
+      });
+    });
+    for (const x of list) if (x.k === 'mod') run((s) => restoreText(s, x.id, base.find((p) => p.id === x.id)!));
+    for (const x of list) if (x.k === 'add') run((s) => removeAdded(s, x.id));
+    if (!tr.docChanged) return;
+    view.dispatch(tr.setMeta(NOT_TYPED, true));
+    update();
+    host.say(list.length > 1 ? `${list.length} perubahan ditolak.` : 'Perubahan ditolak. Teks lamanya kembali.');
+  }
 
   // ---------- writing one ----------
   /** The line at the cursor and the selected words in it (a selection over several lines counts for its first line). */
@@ -369,6 +450,7 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
     else if (what === 'mark') mark();
     else if (what === 'scrap') toDrawer();
     else if (what === 'history') host.lineHistory();
+    else if (what === 'alts') host.alternates();
     else host.openPanel();
   });
   document.addEventListener('pointerdown', (e) => {
@@ -396,6 +478,16 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
   return {
     render,
     settle,
+    /** Start tracking, or show what was tracked. */
+    track() {
+      if (!host.script()?.track) {
+        host.patch({ track: startTracking(host.paragraphs(), me().name, Date.now()) });
+        host.say('Mulai sekarang setiap perubahan dicatat. Daftarnya ada di panel Komentar, tab Perubahan.', 5000);
+      }
+      tab = 'track';
+      host.openPanel();
+      update();
+    },
     /** After a new layout or another script: the marks in the editor and the list. */
     update,
     /** Another script was opened. */

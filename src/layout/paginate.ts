@@ -1,4 +1,6 @@
 import { BASE, characterName, charsBetween, paperOf, paragraphSpec, sceneLabel, type ElementSpec, type Specs } from '../model/elements';
+import { locate } from '../model/anchor';
+import { overflowLabel } from '../model/numbering';
 import type { ElementType, Paragraph, PrintSettings } from '../model/types';
 
 // Pagination on an integer character grid: a line holds the characters that fit between an
@@ -15,7 +17,7 @@ import type { ElementType, Paragraph, PrintSettings } from '../model/types';
 // - blank lines before an element are dropped at the top of a page;
 // - an element (or paragraph) marked "starts new page" begins a new page.
 
-export type LineKind = ElementType | 'more';
+export type LineKind = ElementType | 'more' | 'continued';
 
 export interface Span {
   text: string;
@@ -47,7 +49,12 @@ export interface Line {
 export interface Page {
   /** null is a blank line. */
   lines: (Line | null)[];
+  /** Its number where that is not simply its place (locked pages: 10A; a script that starts at page 21). */
+  label?: string;
 }
+
+/** The number of page `i` (0-based) as printed. */
+export const pageName = (layout: Layout, i: number): string => layout.pages[i]?.label ?? String(i + 1);
 
 export interface PageBreak {
   /** 1-based number of the page that starts here. */
@@ -237,6 +244,9 @@ interface Piece {
   styles: StyleRange[];
   sceneNumber?: string;
   revision?: number;
+  /** Only this part of the text (a paragraph that a locked page starts in the middle of). */
+  a?: number;
+  b?: number;
 }
 
 function makePiece(p: Paragraph, para: number, specs: Specs): Piece {
@@ -284,7 +294,7 @@ function lineLeft(spec: ElementSpec, text: string, first: boolean): number {
 }
 
 /** Lines of a piece (or of the part of its text starting at `base`). */
-function toLines(piece: Piece, text = piece.text, base = 0): Line[] {
+function toLines(piece: Piece, text = piece.text.slice(piece.a ?? 0, piece.b), base = piece.a ?? 0): Line[] {
   const { spec } = piece;
   const isStart = base === 0;
   const width = charsBetween(spec.left, spec.right) + slack;
@@ -311,13 +321,13 @@ function toLines(piece: Piece, text = piece.text, base = 0): Line[] {
 /** Where a paragraph may be split between pages: sentence starts, or every line start when the file
  * turns off "Break Dialogue and Action at Sentences". */
 function breakStarts(piece: Piece): number[] {
-  if (atSentences) return sentenceStarts(piece.text);
-  return toLines(piece).slice(1).map((l) => l.offset).filter((o) => o > 0);
+  if (atSentences) return sentenceStarts(piece.text).filter((o) => o > (piece.a ?? 0) && o < (piece.b ?? Infinity));
+  return toLines(piece).slice(1).map((l) => l.offset).filter((o) => o > (piece.a ?? 0));
 }
 
 /** The two halves of a paragraph split at a sentence start. */
 function splitAt(piece: Piece, at: number): [Line[], Line[]] {
-  return [toLines(piece, piece.text.slice(0, at).trimEnd()), toLines(piece, piece.text.slice(at), at)];
+  return [toLines(piece, piece.text.slice(piece.a ?? 0, at).trimEnd()), toLines(piece, piece.text.slice(at, piece.b), at)];
 }
 
 type Unit =
@@ -331,6 +341,8 @@ type Unit =
       /** The two speeches as written, for when side by side cannot fit on one page. */
       stacked: [{ character: Piece; parts: Piece[] }, { character: Piece; parts: Piece[] }];
     }
+  /** Two columns: what is seen, and what is heard with it. */
+  | { kind: 'av'; left: Piece[]; right: Piece[] }
   | { kind: 'other'; piece: Piece };
 
 /**
@@ -394,6 +406,14 @@ function buildUnits(paragraphs: Paragraph[], specs: Specs, print: PrintSettings)
         continue;
       }
       units.push({ kind: 'speech', character: piece, parts });
+    } else if (piece.type === 'video' || piece.type === 'audio') {
+      const left: Piece[] = [];
+      const right: Piece[] = [];
+      if (piece.type === 'video') left.push(piece);
+      else right.push(piece);
+      while (!right.length && pieces[i + 1]?.type === 'video') left.push(pieces[++i]);
+      while (pieces[i + 1]?.type === 'audio') right.push(pieces[++i]);
+      units.push({ kind: 'av', left, right });
     } else if (piece.type === 'scene' || piece.type === 'shot') {
       units.push({ kind: 'heading', piece });
     } else {
@@ -404,7 +424,7 @@ function buildUnits(paragraphs: Paragraph[], specs: Specs, print: PrintSettings)
 }
 
 function firstPiece(u: Unit): Piece {
-  return u.kind === 'speech' || u.kind === 'dual' ? u.character : u.piece;
+  return u.kind === 'speech' || u.kind === 'dual' ? u.character : u.kind === 'av' ? (u.left[0] ?? u.right[0]) : u.piece;
 }
 
 /** Fewest lines of a unit that must follow a scene heading on the same page. */
@@ -412,6 +432,7 @@ function minLines(u: Unit): number {
   if (u.kind === 'heading') return toLines(u.piece).length;
   if (u.kind === 'other') return Math.min(2, toLines(u.piece).length);
   if (u.kind === 'dual') return dualRows(u).length;
+  if (u.kind === 'av') return Math.min(3, avRows(u).length);
   let n = toLines(u.character).length;
   for (const part of u.parts) {
     const len = toLines(part).length;
@@ -421,15 +442,66 @@ function minLines(u: Unit): number {
   return n;
 }
 
+/** Lines a scene that goes on takes at each side of the break: the words and a blank line. */
+const CONT_LINES = 2;
+
 class Pager {
   pages: Page[] = [{ lines: [] }];
-  constructor(readonly lines: number) {}
+  /** CONTINUED: lines on top of each page, put in at the end. */
+  heads: Line[][] = [[]];
+  /** The scene being placed; a page that begins inside it continues it. */
+  scene: { para: number; number?: string; page: number } | undefined;
+  /** What is placed now ends its scene and fits: the lines kept for (CONTINUED) may be used. */
+  loose = false;
+  constructor(
+    readonly paper: number,
+    readonly cont = false,
+    readonly count = false,
+  ) {}
 
+  /** Lines for a speech or action on a page of its own. */
+  get lines(): number {
+    return this.cont ? this.paper - 2 * CONT_LINES : this.paper;
+  }
   get cur(): Page {
     return this.pages[this.pages.length - 1];
   }
+  /** Lines left down to the margin, whatever is kept free. */
+  get space(): number {
+    return this.paper - (this.heads[this.heads.length - 1].length ? CONT_LINES : 0) - this.cur.lines.length;
+  }
   get remaining(): number {
-    return this.lines - this.cur.lines.length;
+    return this.space - (this.cont && !this.loose ? CONT_LINES : 0);
+  }
+  addPage(label?: string): void {
+    this.pages.push({ lines: [], ...(label ? { label } : {}) });
+    const s = this.cont ? this.scene : undefined;
+    if (s) s.page += 1;
+    this.heads.push(
+      s
+        ? [{ text: `CONTINUED:${this.count && s.page > 2 ? ` (${s.page - 1})` : ''}`, left: 1.5, kind: 'continued', para: s.para, offset: -1, synthetic: true, sceneNumber: s.number }]
+        : [],
+    );
+  }
+  /** A locked page starts here. Nothing written since the one before: the two are one sheet now, 10-11. */
+  lockPage(label: string): void {
+    if (!this.empty) return this.addPage(label);
+    const was = this.cur.label;
+    this.cur.label = was ? joined(was, label) : label;
+  }
+  /** Put the CONTINUED lines in: under the last line of a page, and above the first of the next. */
+  finish(): Page[] {
+    if (!this.cont) return this.pages;
+    return this.pages.map((p, i) => {
+      const lines = [...(this.heads[i].length ? [this.heads[i][0], null] : []), ...p.lines];
+      const next = this.heads[i + 1]?.[0];
+      if (next) {
+        const at = Math.max(lines.length + 1, this.paper - 1);
+        while (lines.length < at) lines.push(null);
+        lines.push({ text: '(CONTINUED)', left: 6.4, kind: 'continued', para: next.para, offset: -1, synthetic: true });
+      }
+      return { ...p, lines };
+    });
   }
   get empty(): boolean {
     return this.cur.lines.length === 0;
@@ -438,14 +510,14 @@ class Pager {
     return this.empty ? 0 : spec.spaceBefore;
   }
   newPage(): void {
-    if (!this.empty) this.pages.push({ lines: [] });
+    if (!this.empty) this.addPage();
   }
   blank(n: number): void {
     for (let i = 0; i < n && !this.empty && this.remaining > 0; i++) this.cur.lines.push(null);
   }
   push(lines: Line[]): void {
     for (const l of lines) {
-      if (this.remaining <= 0) this.pages.push({ lines: [] });
+      if (this.remaining <= 0) this.addPage();
       // A spacer line (double spacing) is never the first line of a page.
       if (this.empty && l.synthetic && !l.text) continue;
       this.cur.lines.push(l);
@@ -467,6 +539,35 @@ function dualRows(u: Extract<Unit, { kind: 'dual' }>): Line[] {
   return rows;
 }
 
+/** Rows of two columns: the lines of each side from the top, a blank line between two paragraphs of one side. */
+function avRows(u: Extract<Unit, { kind: 'av' }>): Line[] {
+  const col = (ps: Piece[]) => ps.flatMap((p, i) => [...(i ? [null] : []), ...toLines(p)]);
+  const a = col(u.left);
+  const b = col(u.right);
+  const first = firstPiece(u);
+  const rows: Line[] = [];
+  for (let r = 0; r < Math.max(a.length, b.length); r++) {
+    const row: Line = a[r] ? { ...a[r]! } : { text: '', left: first.spec.left, kind: 'video', para: (b[r] ?? { para: first.para }).para, offset: -1, synthetic: true };
+    if (b[r]) row.right = b[r]!;
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** A row stays whole when a page can hold it; a longer one runs on. */
+function placeAv(pager: Pager, u: Extract<Unit, { kind: 'av' }>): void {
+  const spec = firstPiece(u).spec;
+  if (spec.startsNewPage) pager.newPage();
+  const rows = avRows(u);
+  const s = pager.spaceBefore(spec);
+  if (!pager.empty && s + rows.length > pager.remaining && rows.length <= pager.lines) pager.newPage();
+  pager.blank(pager.spaceBefore(spec));
+  for (const r of rows) {
+    if (pager.remaining <= 0) pager.newPage();
+    pager.cur.lines.push(r);
+  }
+}
+
 /**
  * Dual dialogue moves to the next page whole (as tall as its longer column). One taller than a whole
  * page cannot stay side by side without being cut: it is printed as two ordinary speeches instead
@@ -486,6 +587,7 @@ function placeDual(pager: Pager, u: Extract<Unit, { kind: 'dual' }>, print: Prin
 }
 
 function placeHeading(pager: Pager, piece: Piece, next: Unit | undefined): void {
+  if (piece.type === 'scene') pager.scene = undefined;
   if (piece.spec.startsNewPage) pager.newPage();
   const lines = toLines(piece);
   const s = pager.spaceBefore(piece.spec);
@@ -493,9 +595,11 @@ function placeHeading(pager: Pager, piece: Piece, next: Unit | undefined): void 
   if (!pager.empty && s + lines.length + after > pager.remaining) pager.newPage();
   pager.blank(pager.spaceBefore(piece.spec));
   pager.push(lines);
+  if (piece.type === 'scene') pager.scene = { para: piece.para, number: piece.sceneNumber, page: 1 };
 }
 
 function placeOther(pager: Pager, piece: Piece, print: PrintSettings): void {
+  if (piece.type === 'act' || piece.type === 'endact') pager.scene = undefined;
   if (piece.spec.startsNewPage) pager.newPage();
   const lines = toLines(piece);
   const s = pager.spaceBefore(piece.spec);
@@ -593,9 +697,10 @@ function speechStartsNewPage(character: Piece, parts: Piece[]): boolean {
   return character.spec.startsNewPage || parts.some((p) => p.spec.startsNewPage);
 }
 
-function placeSpeech(pager: Pager, character: Piece, parts: Piece[], print: PrintSettings, r: SpeechRules): void {
-  if (speechStartsNewPage(character, parts)) pager.newPage();
-  const charLines = toLines(character);
+function placeSpeech(pager: Pager, character: Piece, parts: Piece[], print: PrintSettings, r: SpeechRules, goesOn = false): void {
+  if (!goesOn && speechStartsNewPage(character, parts)) pager.newPage();
+  // `goesOn`: the rest of a speech that a locked page starts inside of.
+  const charLines = !goesOn ? toLines(character) : r.repeatCue ? contdLines(character, r.contd) : [];
   const partLines = parts.map((p) => toLines(p));
   const s = pager.spaceBefore(character.spec);
   const body = partLines.reduce((n, l) => n + l.length, 0);
@@ -660,32 +765,140 @@ function placeSpeech(pager: Pager, character: Piece, parts: Piece[], print: Prin
   continueSpeech(pager, character, all.slice(room), r);
 }
 
+/** One sheet for pages 10 and 11: 10-11. */
+const joined = (a: string, b: string): string => `${a.split('-')[0]}-${b.split('-').pop()}`;
+
+/** Where locked pages start: per paragraph the offset in its text and the page's label. */
+type Starts = Map<number, { at: number; label: string }[]>;
+function lockedStarts(paragraphs: Paragraph[]): Starts | undefined {
+  const out: Starts = new Map();
+  paragraphs.forEach((p, i) => {
+    if (!Array.isArray(p.pages) || !p.pages.length) return;
+    const text = p.runs.map((r) => r.text).join('');
+    const list = p.pages
+      .filter((m) => typeof m?.label === 'string' && m.label)
+      .map((m) => {
+        const hit = m.at ? locate(text, m.at, undefined) : undefined;
+        return { at: Array.isArray(hit) ? hit[0] : 0, label: m.label };
+      });
+    // Two pages that start at the same character: the text between them is gone, and they are one sheet.
+    const merged: typeof list = [];
+    for (const m of list.sort((a, b) => a.at - b.at)) {
+      const last = merged[merged.length - 1];
+      if (last?.at === m.at) last.label = joined(last.label, m.label);
+      else merged.push(m);
+    }
+    if (merged.length) out.set(i, merged);
+  });
+  return out.size ? out : undefined;
+}
+
+const parasOf = (u: Unit): Piece[] => (u.kind === 'speech' ? [u.character, ...u.parts] : u.kind === 'dual' ? [u.character, ...u.parts, u.right.character, ...u.right.parts] : u.kind === 'av' ? [...u.left, ...u.right] : [u.piece]);
+
+function placeUnit(pager: Pager, u: Unit, next: Unit | undefined, print: PrintSettings, rules: SpeechRules): void {
+  if (u.kind === 'heading') placeHeading(pager, u.piece, next);
+  else if (u.kind === 'speech') placeSpeech(pager, u.character, u.parts, print, rules);
+  else if (u.kind === 'dual') placeDual(pager, u, print, rules);
+  else if (u.kind === 'av') placeAv(pager, u);
+  else placeOther(pager, u.piece, print);
+}
+
+/** Place a unit in which one or more locked pages start. */
+function placeLocked(pager: Pager, u: Unit, next: Unit | undefined, print: PrintSettings, rules: SpeechRules, starts: Starts): void {
+  const pieces = parasOf(u);
+  const marks = pieces.flatMap((p, k) => (starts.get(p.para) ?? []).map((m) => ({ k, ...m })));
+  // At its beginning, or somewhere a heading, a cue or a dual dialogue cannot be cut: the whole of it goes to that page.
+  const whole = (m: { k: number; at: number }) => u.kind === 'heading' || u.kind === 'dual' || u.kind === 'av' || m.k === 0 ? u.kind !== 'other' || !m.at : m.k === 1 && !m.at;
+  for (const m of marks.filter(whole)) {
+    if (u.kind === 'heading' && u.piece.type === 'scene') pager.scene = undefined;
+    pager.lockPage(m.label);
+  }
+  const cuts = marks.filter((m) => !whole(m));
+  if (!cuts.length) return placeUnit(pager, u, next, print, rules);
+  if (u.kind === 'other') {
+    let a = 0;
+    for (const c of [...cuts, undefined]) {
+      placeOther(pager, { ...u.piece, a, ...(c ? { b: c.at } : {}) }, print);
+      if (c) pager.lockPage(c.label);
+      a = c?.at ?? 0;
+    }
+    return;
+  }
+  if (u.kind !== 'speech') return;
+  let from = { k: 1, at: 0 };
+  let goesOn = false;
+  for (const c of [...cuts, undefined]) {
+    const parts: Piece[] = [];
+    for (let k = from.k; k < pieces.length && (!c || k <= c.k); k++) {
+      const a = k === from.k ? from.at : 0;
+      const b = c && k === c.k ? c.at : undefined;
+      if (b === 0) break;
+      parts.push(a || b !== undefined ? { ...pieces[k], ...(a ? { a } : {}), ...(b !== undefined ? { b } : {}) } : pieces[k]);
+    }
+    placeSpeech(pager, u.character, parts, print, rules, goesOn);
+    if (!c) return;
+    if (rules.more && pager.remaining > 0) pager.push([moreLine(u.character, rules.more)]);
+    pager.lockPage(c.label);
+    from = { k: c.k, at: c.at };
+    goesOn = true;
+  }
+}
+
+/** Lines a unit takes when it is not split. */
+function heightOf(pager: Pager, u: Unit): number {
+  const space = pager.spaceBefore(firstPiece(u).spec);
+  return space + (u.kind === 'dual' ? dualRows(u).length : u.kind === 'av' ? avRows(u).length : parasOf(u).reduce((n, p) => n + toLines(p).length, 0));
+}
+
+const endsScene = (next: Unit | undefined): boolean => !next || (next.kind === 'heading' && next.piece.type === 'scene') || (next.kind === 'other' && (next.piece.type === 'act' || next.piece.type === 'endact'));
+
 export function paginate(paragraphs: Paragraph[], opts: LayoutOptions = {}): Layout {
   const specs = opts.specs ?? BASE;
   const print = opts.print ?? {};
   slack = opts.charSlack ?? (print.grid === 'writerduet' ? 1 : 0);
   atSentences = print.breakAtSentences !== false;
   const units = buildUnits(paragraphs, specs, print);
-  const pager = new Pager(paperOf(print).lines);
+  const pager = new Pager(paperOf(print).lines, print.sceneContinued === true, print.sceneContinuedCount === true);
   const rules: SpeechRules = {
     more: print.more ?? MORE,
     contd: print.contd ?? CONTD,
     repeatCue: print.repeatCue !== false,
     wd: print.grid === 'writerduet',
   };
+  const starts = lockedStarts(paragraphs);
+  if (starts) {
+    // Whatever now stands before the first locked page is on it.
+    const first = Math.min(...starts.keys());
+    const [m, ...rest] = starts.get(first)!;
+    pager.pages[0].label = m.label;
+    if (rest.length) starts.set(first, rest);
+    else starts.delete(first);
+  }
   units.forEach((u, k) => {
-    if (u.kind === 'heading') placeHeading(pager, u.piece, units[k + 1]);
-    else if (u.kind === 'speech') placeSpeech(pager, u.character, u.parts, print, rules);
-    else if (u.kind === 'dual') placeDual(pager, u, print, rules);
-    else placeOther(pager, u.piece, print);
+    if (pager.cont) pager.loose = endsScene(units[k + 1]) && heightOf(pager, u) <= pager.space;
+    if (starts && parasOf(u).some((p) => starts.has(p.para))) placeLocked(pager, u, units[k + 1], print, rules, starts);
+    else placeUnit(pager, u, units[k + 1], print, rules);
   });
 
+  if (starts) {
+    const taken = new Set(pager.pages.flatMap((p) => (p.label ? [p.label] : [])));
+    let last = '';
+    let over = 0;
+    for (const p of pager.pages) {
+      if (p.label) {
+        last = p.label;
+        over = 0;
+      } else p.label = overflowLabel(last, over++, taken);
+    }
+  } else if (print.pageStart && print.pageStart > 1) pager.pages.forEach((p, i) => (p.label = String(i + print.pageStart!)));
+
+  const pages = pager.finish();
   const breaks: PageBreak[] = [];
-  pager.pages.forEach((page, i) => {
+  pages.forEach((page, i) => {
     if (i === 0) return;
     // A row whose left column is empty can still carry the right column's text (dual dialogue).
     const first = page.lines.find((l): l is Line => l !== null && (!l.synthetic || !!l.right?.text));
     if (first) breaks.push({ page: i + 1, para: first.para, offset: first.offset });
   });
-  return { pages: pager.pages, breaks };
+  return { pages, breaks };
 }

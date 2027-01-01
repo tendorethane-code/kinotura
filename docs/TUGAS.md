@@ -16,16 +16,16 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 6 | Structure lines (Acts, Sequences, Scenes + penggaris; bisa ikut dicetak ke PDF), header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ✅ (bentuk header .fdx menunggu file Final Draft asli) |
 | 7 | Komentar di naskah, warna per peran | ✅ (ScriptNote .fdx menunggu bukti format; kecil, belum: sesudah menggabung file, sebutkan berapa komentar yang letaknya perlu dilihat lagi) |
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ✅ |
-| 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ⬜ |
+| 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ✅ |
 | 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ⬜ |
 | 11 | Impor/ekspor lebih luas (.docx, .txt, .rtf, .html, Celtx, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
 | 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | ⬜ |
-| A | Kunci halaman + halaman A/B | ⬜ |
+| A | Kunci halaman + halaman A/B | ✅ |
 | B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ⬜ |
 | C | Bookmark di naskah | ✅ |
-| D | Cast list sitkom | ⬜ |
-| E | Format AV dua kolom (iklan) | ⬜ |
+| D | Cast list sitkom | ✅ |
+| E | Format AV dua kolom (iklan) | ✅ |
 | F | Highlight per tokoh untuk latihan baca | ✅ |
 | G | Rapikan semua dialog + setelan default terbaik + ukuran huruf tampilan app | ✅ |
 | H | Rincian tugas 10: cast ID, day break, 3 peringatan (jadwal berubah, naskah berubah, call sheet basi) | ⬜ |
@@ -37,12 +37,12 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ⬜ 🔒 |
 | O | APK Android dan .exe Windows | ⬜ 🔒 kunci tanda tangan di GitHub Secrets |
 | P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ⬜ 🔒 |
-| R | Track Changes: lihat, terima, tolak perubahan | ⬜ baru |
+| R | Track Changes: lihat, terima, tolak perubahan | ✅ |
 | S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
-| T | PDF berwarna sesuai tema | ⬜ baru |
+| T | PDF berwarna sesuai tema | ✅ |
 | U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
 | V | Riset fitur WriterDuet sampai tuntas, lalu cocokkan lagi ke daftar ini | ✅ `RISET-WRITERDUET.md` (105 artikel resmi). Menunggu jawaban pemilik: mind map, layar terbagi dua, elemen buatan sendiri, margin per elemen, uji Bechdel |
-| AA | Sides: ekspor scene atau halaman pilihan, atau semua scene satu tokoh; komentar ikut di PDF bila dicentang | ⬜ dari V |
+| AA | Sides: ekspor scene atau halaman pilihan, atau semua scene satu tokoh; komentar ikut di PDF bila dicentang | ✅ |
 | AB | Laci potongan: simpan teks yang dibuang, ambil lagi kapan saja | ✅ |
 | AC | Pendekkan naskah: cari kata menggantung yang menambah satu baris atau halaman | ✅ |
 | AD | Versi bernama di Riwayat; riwayat satu baris | ✅ |

@@ -43,6 +43,11 @@ export const enterCommand: Command = (state, dispatch) => {
   let type = node.attrs.type as ElementType;
   const text = node.textContent;
 
+  // Two columns: an empty line changes sides, so several audio lines can stand beside one picture.
+  if (text.length === 0 && (type === 'video' || type === 'audio')) {
+    if (dispatch) dispatch(applyType(state.tr, start, type === 'video' ? 'audio' : 'video'));
+    return true;
+  }
   if (text.length === 0 && type !== 'action' && type !== 'scene') {
     if (dispatch) dispatch(applyType(state.tr, start, 'action'));
     return true;

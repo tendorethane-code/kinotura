@@ -10,7 +10,8 @@ const full: Required<Script> = {
   format: 'film',
   paragraphs: [
     { id: 'a1', type: 'scene', runs: [{ text: 'INT. RUMAH - MALAM' }], card: { title: 'Pulang', color: '#d9534f', edited: true }, story: { act: 'p1' }, extraAttrs: { Number: '12A' }, extraXml: ['<SceneProperties Length="1/8"/>'] },
-    { id: 'a2', type: 'dialogue', runs: [{ text: 'Ya ', bold: true }, { text: '囍', extra: { Font: 'X' } }], revision: 2, dualGroup: 1 },
+    { id: 'a2', type: 'dialogue', runs: [{ text: 'Ya ', bold: true }, { text: '囍', extra: { Font: 'X' } }], revision: 2, dualGroup: 1, pages: [{ label: '2A' }, { label: '3', at: { from: 1, text: 'a', before: 'Y', after: ' ' } }], alts: { at: 1, list: [[{ text: 'Tidak' }], []] } },
+    { id: 'a3', type: 'scene', runs: [{ text: 'OMITTED' }], omitted: [{ id: 'a3', type: 'scene', runs: [{ text: 'EXT. SUMUR' }] }, { id: 'a4', type: 'action', runs: [{ text: 'Air.' }] }] },
   ],
   titlePage: { fields: { title: 'JEMBATAN', author: 'A' }, edited: true },
   elementOverrides: { action: { left: 1.6 } },
@@ -20,6 +21,7 @@ const full: Required<Script> = {
   notes: [{ id: 'private', title: 'Catatan pribadi', text: 'rahasia', kind: 'private' }],
   structure: { parts: [{ id: 'p1', level: 'act', title: 'Act 1', target: 25, color: '#2f8fb5' }] },
   beats: [{ id: 'b1', title: 'Pulang', text: 'Dia pulang', part: 'p1', scenes: ['a1'], pages: 3, plot: 'pl' }],
+  track: { at: 5, by: 'Ratih', base: [{ id: 'a1', type: 'scene', runs: [{ text: 'INT. LAMA' }] }], log: { a1: { by: 'Bimo', at: 9, of: 'x' } } },
   timeline: { eras: [{ id: 'now', name: 'Sekarang' }, { id: 'e2', name: '2030' }], scenes: { a1: { day: 3, era: 'e2' } } },
   plots: [{ id: 'pl', name: 'Cerita utama', color: '#2f8fb5' }],
   people: { RATIH: { color: '#3f6fd8', voice: 'X', role: 'main', traits: ['keras'], want: 'pulang' } },

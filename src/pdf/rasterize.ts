@@ -1,6 +1,6 @@
 // Browser only (pdf.js, loaded on demand): "Maksimal" turns every page into an image, and "Cek PDF bocor" reads the
 // hidden trace back from a PDF (file info first, then the faint dots on a rendered page).
-import { PDFDocument, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState } from 'pdf-lib';
+import { PDFDocument, PDFHexString, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState } from 'pdf-lib';
 import { getTraceInfo, readTraceDots, setTraceInfo } from './protect';
 
 type PdfJs = typeof import('pdfjs-dist');
@@ -53,12 +53,13 @@ export async function rasterizePdf(bytes: Uint8Array, opts: { dpi?: number; onPr
     const rgba = ctx.getImageData(0, 0, W, H).data;
     canvas.width = canvas.height = 0;
     const packed = grey4(rgba, W, H);
+    const ramp = rampFor(rgba, W);
     const image = out.context.flateStream(packed, {
       Type: 'XObject',
       Subtype: 'Image',
       Width: W,
       Height: H,
-      ColorSpace: 'DeviceGray',
+      ColorSpace: ramp ? out.context.obj(['Indexed', 'DeviceRGB', 15, PDFHexString.of(ramp)]) : 'DeviceGray',
       BitsPerComponent: 4,
     });
     const ref = out.context.register(image);
@@ -70,6 +71,27 @@ export async function rasterizePdf(bytes: Uint8Array, opts: { dpi?: number; onPr
   }
   await task.destroy();
   return out.save();
+}
+
+/**
+ * Coloured paper: the sixteen levels of `grey4` run from the page's dark to its light colour instead of black to white.
+ * The paper's colour is read near the corner. Undefined for white paper (plain grey, as always).
+ */
+export function rampFor(rgba: Uint8ClampedArray | Uint8Array, W: number): string | undefined {
+  const at = (W * 6 + 6) * 4;
+  const paper = [rgba[at], rgba[at + 1], rgba[at + 2]];
+  if (paper.every((v) => v > 250)) return undefined;
+  const lum = (c: number[]) => (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000;
+  const light = lum(paper) > 127;
+  const other = light ? [0, 0, 0] : [233, 230, 223];
+  const [lo, hi] = light ? [other, paper] : [paper, other];
+  const [a, b] = [lum(lo), lum(hi)];
+  let out = '';
+  for (let g = 0; g < 16; g++) {
+    const t = Math.min(1, Math.max(0, (g * 17 - a) / (b - a)));
+    for (let k = 0; k < 3; k++) out += Math.round(lo[k] + (hi[k] - lo[k]) * t).toString(16).padStart(2, '0');
+  }
+  return out;
 }
 
 /** RGBA → 16-level grey, two pixels per byte, rows padded to whole bytes (PDF image layout). */

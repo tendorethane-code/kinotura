@@ -26,11 +26,11 @@ const script = [
 describe('reports', () => {
   const r = buildReport(script, paginate(script));
   it('lists scenes with page and length, characters with speeches and words, locations', () => {
-    expect(r.scenes.map((s) => [s.number, s.page, s.characters])).toEqual([['1', 1, ['SASMITA', 'NENEK REKSA']], ['2', 1, ['SASMITA']]]);
+    expect(r.scenes.map((s) => [s.number, s.page, s.characters])).toEqual([['1', '1', ['SASMITA', 'NENEK REKSA']], ['2', '1', ['SASMITA']]]);
     expect(r.scenes.every((s) => s.eighths >= 1)).toBe(true);
     expect(r.characters).toEqual([
-      { name: 'SASMITA', speeches: 2, words: 5, scenes: 2, firstPage: 1 },
-      { name: 'NENEK REKSA', speeches: 1, words: 4, scenes: 1, firstPage: 1 },
+      { name: 'SASMITA', speeches: 2, words: 5, scenes: 2, firstPage: '1' },
+      { name: 'NENEK REKSA', speeches: 1, words: 4, scenes: 1, firstPage: '1' },
     ]);
     expect(r.locations.map((l) => [l.location, l.setting, l.times])).toEqual([['RUMAH NENEK — RUANG MAKAN', 'INT.', ['PAGI']], ['RUMAH NENEK — TERAS', 'EXT.', ['SORE']]]);
     expect(r.minutes).toBe(1);

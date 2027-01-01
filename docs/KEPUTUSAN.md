@@ -92,6 +92,9 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 84 | Versi yang diberi nama dan isi laci potongan tidak pernah terhapus sendiri | Default Claude 1 Jan 2027 |
 | 85 | Garis struktur di atas naskah **bawaan mati**; dinyalakan per perangkat | Default Claude 1 Jan 2027: pemilik butuh tinggi layar di laptop; Final Draft juga menyembunyikannya |
 | 86 | Beat bisa dikelompokkan per **jalur cerita** (A/B story); jalur = baris di garis struktur | Default Claude 1 Jan 2027, pengganti jalur bebas Outline Editor |
+| 87 | Scene yang disisipkan: 12A, 12B; sebelum 12A yang sudah terkunci: A12A. Halaman: 10A, 10AA, 10-11 | Panduan Final Draft 13 §1.13 untuk halaman; bentuk A12A konvensi umum (UNVERIFIED di Final Draft) |
+| 88 | Lacak perubahan membandingkan dengan salinan awal, tidak menandai teksnya | Default Claude 1 Jan 2027: .fdx tetap bersih, mengetik tidak melambat |
+| 89 | (CONTINUED) dari file impor tidak dinyalakan otomatis | Default Claude 1 Jan 2027 |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

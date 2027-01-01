@@ -64,6 +64,10 @@ export const BASE: Specs = {
   // UNVERIFIED: Final Draft has no standard type name for these; written as custom types.
   sfx: spec({ fdxType: 'SFX', label: 'SFX', uppercase: true, underline: true, next: 'action', tab: 'music' }),
   music: spec({ fdxType: 'Music', label: 'Music', uppercase: true, underline: true, next: 'action', tab: 'sfx' }),
+  cast: spec({ fdxType: 'Cast List', label: 'Cast List', uppercase: true, spaceBefore: 0, next: 'action', tab: 'action' }),
+  // Two columns (commercials, corporate video): what is seen beside what is heard. UNVERIFIED type names in .fdx.
+  video: spec({ fdxType: 'Video', label: 'Video', left: 1.0, right: 4.1, next: 'audio', tab: 'audio' }),
+  audio: spec({ fdxType: 'Audio', label: 'Audio', left: 4.4, right: 7.5, next: 'video', tab: 'video' }),
 };
 
 export interface FormatProfile {
@@ -105,7 +109,7 @@ export const PROFILES: Record<FormatId, FormatProfile> = {
       dialogue: { right: 6.0, spacing: 2 },
       shot: { underline: true },
     },
-    toolbar: ['act', 'scene', 'action', 'character', 'parenthetical', 'dialogue', 'transition', 'endact'],
+    toolbar: ['act', 'scene', 'action', 'character', 'parenthetical', 'dialogue', 'transition', 'endact', 'cast'],
     sceneAutoDetect: true,
   },
   teater: {
@@ -132,9 +136,17 @@ export const PROFILES: Record<FormatId, FormatProfile> = {
     toolbar: ['scene', 'action', 'sfx', 'music', 'character', 'parenthetical', 'dialogue', 'transition'],
     sceneAutoDetect: true,
   },
+  av: {
+    id: 'av',
+    label: 'Iklan / video dua kolom',
+    description: 'Kolom kiri yang terlihat, kolom kanan yang terdengar. Untuk iklan, video perusahaan, dan konten pendek.',
+    overrides: { scene: { next: 'video', tab: 'video' }, general: { next: 'video', tab: 'video' } },
+    toolbar: ['video', 'audio', 'scene', 'general'],
+    sceneAutoDetect: false,
+  },
 };
 
-export const FORMAT_ORDER: FormatId[] = ['film', 'series', 'sitkom', 'teater', 'radio'];
+export const FORMAT_ORDER: FormatId[] = ['film', 'series', 'sitkom', 'teater', 'radio', 'av'];
 
 export function profileOf(script: Pick<Script, 'format'>): FormatProfile {
   return PROFILES[script.format ?? 'film'] ?? PROFILES.film;

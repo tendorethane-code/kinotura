@@ -50,8 +50,8 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Pagination tidak menghambat ketikan (Web Worker)
 - ✅ Header/footer tampil di tampilan halaman editor **(v1)**
 - ⬜ **Keamanan PDF**: kata sandi buka, cegah cetak/salin (pemilik minta) **(v1)**
-- ⬜ (CONTINUED) adegan di batas halaman (naskah produksi)
-- ⬜ Warna halaman revisi di PDF (biru, merah muda…)
+- ✅ (CONTINUED) adegan di batas halaman (naskah produksi)
+- ✅ Warna halaman revisi di PDF (biru, merah muda…)
 - ⬜ Lebar kolom dual dialogue dikalibrasi (butuh PDF Final Draft)
 
 ## C. Tampilan & kenyamanan
@@ -89,18 +89,18 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Catatan/komentar di naskah (ScriptNote) **(v1)**
 - ✅ Story Map: Act dan Sequence, target vs panjang nyata (1 Jan 2027, live)
 - ✅ Papan beat / outline (Beat Board)
-- ⬜ Kunci halaman + halaman A/B (Lock Pages)
-- ⬜ Kunci nomor adegan + 12A + Omit Scene
+- ✅ Kunci halaman + halaman A/B (Lock Pages)
+- ✅ Kunci nomor adegan + 12A + Omit Scene
 - ✅ Bandingkan dua draf (Script Compare)
-- ⬜ Dialog alternatif (Add Alt)
+- ✅ Dialog alternatif (Add Alt)
 - ⬜ Breakdown produksi / tagging (properti, kostum, lokasi)
 - ✅ Profil tokoh (dari naskah + catatan)
 - ✅ Target halaman/kata, statistik menulis, sprint timer
 - ✅ Navigator / penanda (bookmark)
-- ⬜ Cast list sitkom
-- ⬜ Format AV dua kolom (iklan)
+- ✅ Cast list sitkom
+- ✅ Format AV dua kolom (iklan)
 - ✅ Highlight per tokoh (latihan baca)
-- ⬜ Track Changes, cek kesalahan format (Format Assistant), PDF berwarna sesuai tema (Navigator dengan filter/kolom/CSV ✅)
+- ✅ Track Changes, cek kesalahan format (Format Assistant), PDF berwarna sesuai tema (Navigator dengan filter/kolom/CSV ✅)
 - ✅ Structure lines (strip, margin, PDF); template struktur, statistik tokoh, tempo, setup/payoff, inklusivitas ✅
 - ⬜ Stripboard, DOOD, call sheet
 

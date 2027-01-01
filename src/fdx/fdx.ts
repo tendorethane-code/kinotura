@@ -277,7 +277,7 @@ export function parseFdx(xml: string, title = 'Tanpa judul'): ParseResult {
 
   while (content.firstChild) content.removeChild(content.firstChild);
   const fdxShell = serializer.serializeToString(doc);
-  const script: Script = { title, format: 'film', paragraphs, fdxShell };
+  const script: Script = { title, format: paragraphs.some((p) => p.type === 'video' || p.type === 'audio') ? 'av' : 'film', paragraphs, fdxShell };
   if (pending.length) script.contentTail = pending;
   if (Object.keys(elementOverrides).length) script.elementOverrides = elementOverrides;
   if (Object.keys(print).length) script.print = print;

@@ -39,6 +39,7 @@
         <button type="button" data-rail="beats" title="Beat Board"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Beats</span></button>
         <button type="button" data-rail="story"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Story Map</span></button>
         <button type="button" data-rail="people"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Tokoh</span></button>
+        <button type="button" data-rail="production"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Produksi</span></button>
         <button type="button" data-rail="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Laporan</span></button>
         <button type="button" data-rail="settings" class="rail-bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg><span>Atur</span></button>
       </nav>
@@ -88,6 +89,7 @@
       <div id="mark-pop" class="mark-pop" role="menu" hidden>
         <button type="button" role="menuitem" data-mk="comment"><i data-ic="comment"></i><span><b>Tulis komentar</b><small>Di teks terpilih atau baris ini</small></span></button>
         <button type="button" role="menuitem" data-mk="mark"><i data-ic="bookmark"></i><span><b>Pasang penanda</b><small>Supaya mudah ditemukan lagi</small></span></button>
+        <button type="button" role="menuitem" data-mk="alts"><i data-ic="alts"></i><span><b>Versi lain baris ini</b><small>Simpan dua cara mengatakannya, pilih nanti</small></span></button>
         <button type="button" role="menuitem" data-mk="scrap"><i data-ic="drawer"></i><span><b>Simpan ke laci</b><small>Keluar dari naskah, tidak terbuang</small></span></button>
         <button type="button" role="menuitem" data-mk="history"><i data-ic="history"></i><span><b>Riwayat baris ini</b><small>Lihat dan pakai lagi versi lamanya</small></span></button>
         <button type="button" role="menuitem" data-mk="list"><i data-ic="scenes"></i><span><b>Lihat semuanya</b><small>Komentar, penanda, dan laci</small></span></button>
@@ -139,6 +141,14 @@
       <div class="cards-head">
         <h2>Tokoh &amp; tempo</h2>
         <button type="button" class="cards-close ib" aria-label="Tutup Tokoh"><i data-ic="close"></i></button>
+      </div>
+      <div class="cards-scroll"><div class="story-body"></div></div>
+    </section>
+
+    <section id="production" class="cards story" aria-label="Produksi" hidden>
+      <div class="cards-head">
+        <h2>Produksi</h2>
+        <button type="button" class="cards-close ib" aria-label="Tutup Produksi"><i data-ic="close"></i></button>
       </div>
       <div class="cards-scroll"><div class="story-body"></div></div>
     </section>
@@ -218,7 +228,7 @@
         </div>
         <div class="menu-rows">
           <button data-action="library"><i data-ic="library"></i><span><b>Naskah saya</b><small>Semua naskah dan riwayat simpanan</small></span></button>
-          <button data-action="new"><i data-ic="plus"></i><span><b>Naskah baru</b><small>Film, series, sitkom, teater, radio</small></span></button>
+          <button data-action="new"><i data-ic="plus"></i><span><b>Naskah baru</b><small>Film, series, sitkom, teater, radio, iklan</small></span></button>
           <button data-action="open"><i data-ic="open"></i><span><b>Buka file</b><small>Proyek Kinotura, Final Draft (.fdx), Fountain</small></span></button>
           <button data-action="history"><i data-ic="history"></i><span><b>Riwayat versi</b><small>Bandingkan atau pulihkan versi sebelumnya</small></span></button>
         </div>
@@ -228,6 +238,7 @@
           <button data-action="timeline"><i data-ic="timeline"></i><span><b>Kronologi</b><small>Hari cerita, kilas balik, dan yang tidak nyambung</small></span></button>
           <button data-action="lanes" aria-pressed="false"><i data-ic="lanes"></i><span><b>Garis struktur</b><small>Act, Sequence, beat, dan scene di atas naskah</small></span></button>
           <button data-action="writing"><i data-ic="timer"></i><span><b>Target &amp; sprint</b><small>Target harian, statistik, menulis berwaktu</small></span></button>
+          <button data-action="track"><i data-ic="track"></i><span><b>Lacak perubahan</b><small>Terima atau tolak satu per satu</small></span></button>
           <button data-action="rename"><i data-ic="character"></i><span><b>Ganti nama tokoh</b><small>Sekaligus di seluruh naskah</small></span></button>
           <button data-action="tips"><i data-ic="bulb"></i><span><b>Tips</b><small>Hal-hal kecil yang mempercepat kerja</small></span></button>
           <button data-action="keys"><i data-ic="keyboard"></i><span><b>Pintasan keyboard</b><small>Ctrl atau ⌘ + /</small></span></button>
@@ -325,14 +336,47 @@
         </label>
 
         <section class="ex-opts" data-for="pdf">
+          <h3 class="ex-h">Bagian naskah</h3>
+          <div class="ex-card ex-range-card">
+            <label>Yang dicetak
+              <select id="ex-part">
+                <option value="all" data-short="Semua">Seluruh naskah</option>
+                <option value="pages" data-short="Hal." data-hint="Nomor halamannya tetap seperti di naskah utuh.">Halaman tertentu</option>
+                <option value="scenes" data-short="Scene" data-hint="Hanya scene yang dipilih yang tercetak, di tempat dan halaman aslinya. Bagian lain dibiarkan kosong.">Scene tertentu</option>
+                <option value="who" data-short="Tokoh" data-hint="Semua scene tempat tokoh ini bicara atau disebut. Untuk dibagikan ke pemainnya.">Scene satu tokoh</option>
+                <option value="revised" data-short="Revisi" data-hint="Hanya halaman yang berubah di set revisi yang sedang dipakai.">Halaman revisi</option>
+              </select>
+            </label>
+            <label id="ex-pages-row" hidden>Halaman <input id="ex-pages" placeholder="Contoh: 3-5, 8" maxlength="120" autocomplete="off" /></label>
+            <button type="button" id="ex-pick" class="wide" hidden></button>
+          </div>
           <h3 class="ex-h">Isi PDF</h3>
           <div class="ex-card">
             <label class="check"><input type="checkbox" id="ex-title" checked /> <span>Halaman judul <small id="ex-title-note">Sampul di bagian depan.</small></span></label>
             <label class="check"><input type="checkbox" id="ex-script" checked /> <span>Naskah <small>Seluruh isi naskah.</small></span></label>
             <label class="check"><input type="checkbox" id="ex-notes" /> <span>Catatan &amp; dokumen <small>Dicetak terpisah di bagian belakang.</small></span></label>
+            <label class="check"><input type="checkbox" id="ex-comments" /> <span>Komentar <small id="ex-comments-note"></small></span></label>
             <label class="check" id="ex-hl-row"><input type="checkbox" id="ex-hl" /> <span>Sorot dialog tokoh <small id="ex-hl-note"></small></span></label>
             <label class="check"><input type="checkbox" id="ex-struct" /> <span>Garis struktur <small id="ex-struct-note"></small></span></label>
             <label class="check"><input type="checkbox" id="pdf-numbers" /> <span>Nomor scene <small>Angka di kiri dan kanan setiap scene heading, untuk naskah produksi. Biasanya dimatikan untuk naskah yang dikirim ke produser atau lomba. Hanya berlaku untuk PDF ini.</small></span></label>
+          </div>
+          <h3 class="ex-h">Warna</h3>
+          <div class="ex-card ex-sec">
+            <label>Kertas
+              <select id="ex-paper">
+                <option value="white" data-short="Putih" data-hint="Untuk dicetak dan dikirim. Standar industri.">Putih</option>
+                <option value="cream" data-short="Krem" data-hint="Lebih teduh untuk dibaca lama di layar.">Krem</option>
+                <option value="sepia" data-short="Sepia" data-hint="Hangat, seperti kertas lama.">Sepia</option>
+                <option value="dark" data-short="Gelap" data-hint="Untuk dibaca di layar saat gelap. Jangan dicetak: boros tinta.">Gelap</option>
+              </select>
+            </label>
+            <label id="ex-revpaper-row">Halaman revisi
+              <select id="ex-revpaper">
+                <option value="off" data-short="Sama saja">Warnanya sama</option>
+                <option value="changed" data-short="Berwarna" data-hint="Halaman yang berubah memakai warna kertas set revisinya, seperti kebiasaan di produksi.">Hanya yang berubah</option>
+                <option value="all" data-short="Semua" data-hint="Seluruh naskah memakai warna set revisi yang sedang dipakai, misalnya draf biru penuh.">Semua halaman</option>
+              </select>
+            </label>
           </div>
           <h3 class="ex-h">Keamanan PDF</h3>
           <div class="ex-card ex-sec">

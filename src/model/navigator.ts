@@ -14,7 +14,7 @@ export interface SceneInfo {
   heading: string;
   summary: string;
   color?: string;
-  page: number;
+  page: string;
   eighths: number;
   act: string;
   seq: string;
@@ -99,7 +99,7 @@ export function filterScenes(rows: SceneInfo[], f: SceneFilter): SceneInfo[] {
 }
 
 export const cellText = (r: SceneInfo, c: ColumnId): string =>
-  ({ heading: r.heading.toUpperCase(), summary: r.summary, page: String(r.page), length: formatEighths(r.eighths), act: [r.act, r.seq].filter(Boolean).join(' · '), characters: r.characters.join(', '), setting: r.setting, location: r.location, time: r.time, day: r.day, comments: r.comments ? String(r.comments) : '' })[c];
+  ({ heading: r.heading.toUpperCase(), summary: r.summary, page: r.page, length: formatEighths(r.eighths), act: [r.act, r.seq].filter(Boolean).join(' · '), characters: r.characters.join(', '), setting: r.setting, location: r.location, time: r.time, day: r.day, comments: r.comments ? String(r.comments) : '' })[c];
 
 /** A cell a spreadsheet shows as text: quotes doubled, and never read as a formula. */
 export function csvCell(v: string): string {

@@ -1,7 +1,7 @@
 // Story Map: the writer's plan (acts and sequences with target lengths) against the script as written.
 // Lengths come from the same pagination as the PDF, in eighths of a page, so the parts always add up to the whole.
 
-import type { Layout } from '../layout/paginate';
+import { pageName, type Layout } from '../layout/paginate';
 import { paperOf, sceneLabel } from './elements';
 import { newId, paragraphText, type Paragraph, type PrintSettings, type StoryPart, type StoryStructure } from './types';
 
@@ -13,7 +13,9 @@ export interface MapScene {
   id: string;
   number: string;
   heading: string;
-  page: number;
+  /** Number of the page it starts on, as printed. */
+  page: string;
+  omitted?: boolean;
   /** Position and length in eighths of a page. */
   start: number;
   length: number;
@@ -70,14 +72,19 @@ export function buildStoryMap(structure: StoryStructure | undefined, ps: Paragra
   const plan = structure?.parts ?? [];
   const cap = paperOf(print).lines;
   // Where each paragraph begins, in eighths of a page from the top of page 1.
-  const at = new Map<number, { e: number; page: number }>();
+  const at = new Map<number, { e: number; page: string }>();
   let total = 0;
+  // Locked pages can be nearly empty (10A with two lines): then a page counts for what is on it.
+  const locked = ps.some((p) => p.pages?.length);
+  let before = 0;
   layout.pages.forEach((page, pi) => {
+    const name = pageName(layout, pi);
     page.lines.forEach((l, li) => {
       if (!l) return;
-      for (const para of l.right ? [l.para, l.right.para] : [l.para]) if (!at.has(para)) at.set(para, { e: Math.round((pi + li / cap) * 8), page: pi + 1 });
-      total = Math.max(total, Math.ceil((pi + (li + 1) / cap) * 8));
+      for (const para of l.right ? [l.para, l.right.para] : [l.para]) if (!at.has(para)) at.set(para, { e: Math.round((before + li / cap) * 8), page: name });
+      total = Math.max(total, Math.ceil((before + (li + 1) / cap) * 8));
     });
+    before += locked ? page.lines.length / cap : 1;
   });
 
   const scenes: MapScene[] = [];
@@ -90,7 +97,7 @@ export function buildStoryMap(structure: StoryStructure | undefined, ps: Paragra
     for (const id of waiting) if (!marks.has(id)) marks.set(id, scenes.length);
     waiting = [];
     const prev = scenes[scenes.length - 1];
-    const here = at.get(i) ?? { e: prev?.start ?? 0, page: prev?.page ?? 1 };
+    const here = at.get(i) ?? { e: prev?.start ?? 0, page: prev?.page ?? '1' };
     scenes.push({
       para: i,
       id: p.id,
@@ -100,6 +107,7 @@ export function buildStoryMap(structure: StoryStructure | undefined, ps: Paragra
       start: here.e,
       length: 0,
       color: p.card?.color,
+      ...(p.omitted ? { omitted: true } : {}),
       act: -1,
       seq: -1,
     });

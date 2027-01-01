@@ -1,4 +1,4 @@
-import type { Layout } from './layout/paginate';
+import { pageName, type Layout } from './layout/paginate';
 import { characterName, paperOf, sceneLabel } from './model/elements';
 import { paragraphText, type Paragraph, type PrintSettings } from './model/types';
 
@@ -10,7 +10,7 @@ export interface SceneRow {
   para: number;
   number: string;
   heading: string;
-  page: number;
+  page: string;
   /** Length in eighths of a page (production convention), at least 1. */
   eighths: number;
   characters: string[];
@@ -21,7 +21,7 @@ export interface CharacterRow {
   speeches: number;
   words: number;
   scenes: number;
-  firstPage: number;
+  firstPage: string;
 }
 
 export interface LocationRow {
@@ -64,17 +64,23 @@ const countWords = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 export function buildReport(paragraphs: Paragraph[], layout: Layout, print: PrintSettings = {}): Report {
   const cap = paperOf(print).lines;
   // First page and number of lines of every paragraph (blank lines count for the element they precede).
-  const firstPage = new Map<number, number>();
+  const firstPage = new Map<number, string>();
   const linesOf = new Map<number, number>();
   layout.pages.forEach((page, pi) => {
     let pendingBlank = 0;
+    const name = pageName(layout, pi);
     for (const l of page.lines) {
       if (!l) {
         pendingBlank += 1;
         continue;
       }
-      if (!firstPage.has(l.para)) firstPage.set(l.para, pi + 1);
-      if (l.right && !firstPage.has(l.right.para)) firstPage.set(l.right.para, pi + 1);
+      if (!firstPage.has(l.para)) firstPage.set(l.para, name);
+      if (l.right && !firstPage.has(l.right.para)) firstPage.set(l.right.para, name);
+      // (CONTINUED) belongs to the page, not to the scene's length.
+      if (l.kind === 'continued') {
+        pendingBlank = 0;
+        continue;
+      }
       linesOf.set(l.para, (linesOf.get(l.para) ?? 0) + 1 + pendingBlank);
       pendingBlank = 0;
     }
@@ -92,7 +98,7 @@ export function buildReport(paragraphs: Paragraph[], layout: Layout, print: Prin
     const text = paragraphText(p);
     words += countWords(text);
     if (p.type === 'scene') {
-      current = { para: i, number: sceneLabel(p, scenes.length + 1, print), heading: text.toUpperCase(), page: firstPage.get(i) ?? 1, eighths: 0, characters: [] };
+      current = { para: i, number: sceneLabel(p, scenes.length + 1, print), heading: text.toUpperCase(), page: firstPage.get(i) ?? '1', eighths: 0, characters: [] };
       scenes.push(current);
       sceneLines.push(0);
       const { setting, location, time } = parseHeading(text);
@@ -107,7 +113,7 @@ export function buildReport(paragraphs: Paragraph[], layout: Layout, print: Prin
     if (p.type === 'character') {
       speaker = characterName(text);
       if (!speaker) return;
-      const row = chars.get(speaker) ?? { name: speaker, speeches: 0, words: 0, scenes: 0, firstPage: firstPage.get(i) ?? 1, sceneSet: new Set<number>() };
+      const row = chars.get(speaker) ?? { name: speaker, speeches: 0, words: 0, scenes: 0, firstPage: firstPage.get(i) ?? '1', sceneSet: new Set<number>() };
       row.speeches += 1;
       row.sceneSet.add(scenes.length);
       chars.set(speaker, row);

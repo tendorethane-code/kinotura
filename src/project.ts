@@ -39,6 +39,7 @@ const FIELDS: Record<keyof Script, Kind> = {
   beats: 'array',
   plots: 'array',
   timeline: 'object',
+  track: 'object',
   people: 'object',
   setups: 'array',
   comments: 'array',
@@ -63,7 +64,16 @@ function readParagraph(v: unknown, seen: Map<string, Paragraph[]>): Paragraph | 
   const known = typeof v.type === 'string' && Object.hasOwn(BASE, v.type);
   const was = typeof v.id === 'string' && v.id ? v.id : newId();
   const twins = seen.get(was) ?? [];
-  const p = { ...(v as unknown as Paragraph), id: twins.length ? newId() : was, type: known ? (v.type as Paragraph['type']) : 'general', runs };
+  const p: Paragraph = { ...(v as unknown as Paragraph), id: twins.length ? newId() : was, type: known ? (v.type as Paragraph['type']) : 'general', runs };
+  // Data of later features inside a paragraph: whole or not at all.
+  const isRuns = (x: unknown) => Array.isArray(x) && x.every((r) => isObject(r) && typeof r.text === 'string');
+  if (p.pages !== undefined && !(Array.isArray(p.pages) && p.pages.every((m) => isObject(m) && typeof m.label === 'string' && (m.at === undefined || isSpan(m.at))))) delete p.pages;
+  if (p.alts !== undefined && !(isObject(p.alts) && Array.isArray(p.alts.list) && p.alts.list.every(isRuns) && Number.isInteger(p.alts.at) && p.alts.at >= 0 && p.alts.at < p.alts.list.length)) delete p.alts;
+  if (p.omitted !== undefined) {
+    const kept = Array.isArray(p.omitted) ? readParagraphs(p.omitted) : [];
+    if (kept.length) p.omitted = kept;
+    else delete p.omitted;
+  }
   seen.set(was, [...twins, p]);
   return p;
 }
@@ -123,6 +133,11 @@ function readScript(v: unknown): Script {
     const days = isObject(w.days) ? Object.fromEntries(Object.entries(w.days).filter(([k, d]) => /^\d{4}-\d\d-\d\d$/.test(k) && isObject(d) && num(d.w) && num(d.m))) : {};
     const g = w.goal;
     out.writing = { days, ...(isObject(g) && (g.unit === 'words' || g.unit === 'minutes') && num(g.amount) && g.amount ? { goal: { unit: g.unit, amount: g.amount } } : {}) };
+  }
+  if (out.track) {
+    const t = out.track as Record<string, unknown>;
+    if (!Array.isArray(t.base)) delete out.track;
+    else out.track = { at: typeof t.at === 'number' ? t.at : 0, ...(typeof t.by === 'string' ? { by: t.by } : {}), base: readParagraphs(t.base), ...(isObject(t.log) ? { log: Object.fromEntries(Object.entries(t.log).filter(([, x]) => isObject(x) && typeof x.at === 'number' && typeof x.of === 'string')) } : {}) };
   }
   if (out.timeline) {
     const { eras, scenes } = out.timeline as Record<string, unknown>;

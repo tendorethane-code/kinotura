@@ -92,7 +92,7 @@ export interface ResumeTarget {
   /** True when the saved paragraph no longer exists and the old index was used instead. */
   approximate: boolean;
   /** Scene the paragraph is in (undefined = before the first scene). */
-  scene?: { number: string; heading: string; page?: number };
+  scene?: { number: string; heading: string; page?: string };
   /** Text of the paragraph itself, for when there is no scene. */
   text: string;
 }
@@ -104,7 +104,7 @@ export interface ResumeTarget {
 export function resolveResume(
   saved: SavedPosition | undefined,
   ps: readonly Paragraph[],
-  pages: ReadonlyMap<number, number> = new Map(),
+  pages: ReadonlyMap<number, string> = new Map(),
   print: Pick<PrintSettings, 'sceneNumbers' | 'sceneNumberStart'> = {},
 ): ResumeTarget | undefined {
   if (!saved || !ps.length) return undefined;

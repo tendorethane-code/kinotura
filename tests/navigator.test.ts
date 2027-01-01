@@ -13,7 +13,7 @@ const rows = sceneTable(ps, buildStoryMap({ parts: [{ id: 'A', level: 'act', tit
 
 describe('scene table', () => {
   it('knows each scene', () => {
-    expect(rows).toMatchObject([{ id: 's1', number: '1', characters: ['RATIH'], setting: 'INT', location: 'RUMAH', time: 'MALAM', act: 'Act 1', comments: 1, page: 1 }, { id: 's2', number: '2', characters: ['BUDI', 'RATIH'], setting: 'EXT', location: 'JALAN RAYA', time: 'PAGI', comments: 0 }]);
+    expect(rows).toMatchObject([{ id: 's1', number: '1', characters: ['RATIH'], setting: 'INT', location: 'RUMAH', time: 'MALAM', act: 'Act 1', comments: 1, page: '1' }, { id: 's2', number: '2', characters: ['BUDI', 'RATIH'], setting: 'EXT', location: 'JALAN RAYA', time: 'PAGI', comments: 0 }]);
   });
   it('filters together', () => {
     const f = (x: object) => filterScenes(rows, { ...NO_FILTER, ...x }).map((r) => r.id);

@@ -103,10 +103,10 @@ describe('Lanjut nulis: membaca posisi', () => {
     const target = ps[5];
     const saved = { pid: target.id, index: 5 };
     ps.splice(1, 0, P('action', 'Baris baru di atas.'));
-    const r = resolveResume(saved, ps, new Map([[4, 3]]))!;
+    const r = resolveResume(saved, ps, new Map([[4, '3']]))!;
     expect(r.index).toBe(6);
     expect(r.approximate).toBe(false);
-    expect(r.scene).toEqual({ number: '2', heading: 'EXT. SUMUR - MALAM', page: 3 });
+    expect(r.scene).toEqual({ number: '2', heading: 'EXT. SUMUR - MALAM', page: '3' });
   });
 
   it('falls back to the saved index, clamped, when the paragraph no longer exists', () => {

@@ -16,9 +16,12 @@ export type ElementType =
   | 'endact'
   | 'lyrics'
   | 'sfx'
-  | 'music';
+  | 'music'
+  | 'cast'
+  | 'video'
+  | 'audio';
 
-export type FormatId = 'film' | 'series' | 'sitkom' | 'teater' | 'radio';
+export type FormatId = 'film' | 'series' | 'sitkom' | 'teater' | 'radio' | 'av';
 
 /** Title page as fields the writer fills in (Kinotura's own form, Fountain keys). */
 export interface TitleFields {
@@ -72,6 +75,14 @@ export interface PrintSettings {
   /** Print "1." on the first script page (WriterDuet does; Final Draft does not). */
   numberFirstPage?: boolean;
   sceneNumberSides?: 'both' | 'left' | 'right';
+  /** Scene numbers are locked: a new scene gets a letter (12A), the others keep theirs. */
+  numbersLocked?: boolean;
+  /** (CONTINUED) at the bottom and CONTINUED: at the top where a scene goes on to the next page. */
+  sceneContinued?: boolean;
+  /** Count them: CONTINUED: (2). */
+  sceneContinuedCount?: boolean;
+  /** Number of the first page (default 1). */
+  pageStart?: number;
   /** Number of the first scene when numbering automatically. */
   sceneNumberStart?: number;
   /** Allow dialogue / action to continue on the next page (default true). */
@@ -137,8 +148,28 @@ export interface Paragraph {
   childOrder?: string;
   /** Scene card of a scene heading (Final Draft index card): title, summary, colour. */
   card?: SceneCard;
+  /** Locked pages that start at this paragraph (src/editor/locks.ts). Any mark in the script = its pages are locked. */
+  pages?: PageMark[];
+  /** Other ways to say this line (src/editor/alts.ts). Never printed, never in .fdx. */
+  alts?: Alternates;
+  /** Omitted scene (on its heading, which then reads OMITTED): the scene as it was, heading first. Never in .fdx. */
+  omitted?: Paragraph[];
   /** Story Map: the act and/or sequence that starts at this scene (ids in Script.structure). Never written to .fdx. */
   story?: StoryMark;
+}
+
+export interface Alternates {
+  /** The one in the script. */
+  at: number;
+  /** Every version, oldest first; the text of the one at `at` is the paragraph's own. */
+  list: Run[][];
+}
+
+export interface PageMark {
+  /** "10", "10A", "10-11". */
+  label: string;
+  /** Where in the paragraph the page starts; absent = at its beginning. */
+  at?: Span;
 }
 
 export interface StoryMark {
@@ -236,6 +267,16 @@ export interface Timeline {
   scenes?: Record<string, SceneTime>;
 }
 
+/** Changes tracked since a moment (src/model/track.ts). */
+export interface Tracking {
+  at: number;
+  by?: string;
+  /** The script at that moment (accepted changes are taken into it). */
+  base: Paragraph[];
+  /** Who last made each change, by paragraph id. */
+  log?: Record<string, { by?: string; at: number; of: string }>;
+}
+
 /** Something planted in one scene that pays off in another. Scenes by heading Paragraph.id. */
 export interface Setup {
   id: string;
@@ -312,7 +353,7 @@ export interface Script {
   elementOverrides?: Partial<Record<ElementType, Partial<ElementSpec>>>;
   print?: PrintSettings;
   /** Revision mode: when active, every edited paragraph is marked with the current set. */
-  revisionMode?: { active: boolean; set: number };
+  revisionMode?: { active: boolean; set: number; /** Date of each set as printed in the header, by set id. */ dates?: Record<string, string> };
   /** Unknown elements at the end of <Content>, after the last paragraph. */
   contentTail?: string[];
   /** Kinotura-only documents of the project (private notes, character bible…): never in .fdx or the PDF. */
@@ -323,6 +364,7 @@ export interface Script {
   beats?: Beat[];
   plots?: Plot[];
   timeline?: Timeline;
+  track?: Tracking;
   /** Character notes by name. */
   people?: Record<string, Person>;
   setups?: Setup[];

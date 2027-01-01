@@ -16,6 +16,11 @@ const P: Record<string, string> = {
   lyrics: '<path d="M9 17.5V6.2l10-2.2v11.2"/><circle cx="6.8" cy="17.6" r="2.3"/><circle cx="16.8" cy="15.3" r="2.3"/>',
   sfx: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/>',
   music: '<path d="M10 17.5V5l8-1.5v11"/><circle cx="7.8" cy="17.6" r="2.3"/><circle cx="15.8" cy="15" r="2.3"/><path d="M10 9l8-1.5"/>',
+  // Names between brackets.
+  cast: '<path d="M7 5.5c-2.6 3.6-2.6 9.4 0 13M17 5.5c2.6 3.6 2.6 9.4 0 13"/><path d="M9.5 10h5M9.5 14h5"/>',
+  video: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M10.3 9.3v5.4l4.4-2.7z"/>',
+  audio: '<path d="M12 4.5a2.6 2.6 0 0 1 2.6 2.6v4.4a2.6 2.6 0 0 1-5.2 0V7.1A2.6 2.6 0 0 1 12 4.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3"/>',
+  av: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M12 4.5v15"/><path d="M6.5 10v4l3-2zM15 9.5h3M15 12h3M15 14.5h2"/>',
   // tools
   undo: '<path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/>',
   redo: '<path d="M15 14l4.5-4.5L15 5"/><path d="M19.5 9.5H10a5.5 5.5 0 0 0 0 11h3"/>',
@@ -40,6 +45,8 @@ const P: Record<string, string> = {
   beats: '<path d="M3.5 4.5h17"/><rect x="4" y="8" width="6.5" height="4.5" rx="1.3"/><rect x="4" y="15.5" width="6.5" height="4.5" rx="1.3"/><path d="M14.3 9.2l5.6-1.3 1 4.3-5.6 1.3z"/><path d="M13.5 20h6.5"/>',
   // Two people; the first one speaks.
   people: '<circle cx="8.5" cy="9" r="3"/><path d="M2.8 19.5c.7-3.4 2.9-5.1 5.7-5.1s5 1.7 5.7 5.1"/><path d="M15.2 11.6a2.7 2.7 0 1 0-.6-5"/><path d="M16.8 14.6c2.2.3 3.7 1.9 4.3 4.9"/>',
+  // A schedule strip on a clapper: what the crew works from.
+  production: '<path d="M4 9.5h16v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M4.3 9.5 3.6 6.4l15.6-3.2.7 3.1z"/><path d="M8.6 5.4l1.6 2.7M13.3 4.4l1.6 2.7"/><path d="M7.5 13h4M7.5 16.3h9"/>',
   report: '<path d="M5 20V11M10 20V5M15 20v-6M20 20V8"/>',
   settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
   script: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M9 11.5h6M9 14.5h6M9 17.5h3.5"/>',
@@ -67,6 +74,10 @@ const P: Record<string, string> = {
   center: '<path d="M4 6h16M7.5 10.5h9M4 15h16M8.5 19.5h7"/>',
   newpage: '<path d="M6 3.5h12v6H6zM6 14.5h12v6H6z"/><path d="M3 12h2M8 12h2M14 12h2M19 12h2"/>',
   caps: '<path d="M3.5 18 7.5 6l4 12M5 14h5"/><path d="M13.5 18 17 9l3.5 9M14.6 15.2h4.8"/>',
+  // One line, two ways.
+  alts: '<path d="M4 7h10M4 11h7"/><path d="M4 17.5h7"/><path d="M15.5 13.5l3-3 3 3M18.5 10.5v6a3 3 0 0 1-3 3H14"/>',
+  // A word struck out, its successor underlined.
+  track: '<path d="M4 7.5h9"/><path d="M5.5 5h6M5.5 10h6"/><path d="M11 15h8M11 18.8h8"/><path d="M16.5 4.5l1.6 1.6 3-3.2"/>',
   comment: '<path d="M5.5 4.5h13A1.5 1.5 0 0 1 20 6v9a1.5 1.5 0 0 1-1.5 1.5H13L8.5 20v-3.5h-3A1.5 1.5 0 0 1 4 15V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8.5 10.5h7"/>',
   bookmark: '<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.3L6 20V5a1 1 0 0 1 1-1z"/>',
   // Pen leaving a note in the margin.

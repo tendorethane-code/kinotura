@@ -24,13 +24,13 @@ export function bandOf(print: PrintSettings, kind: BandKind): BandTexts {
 export const hasBand = (print: PrintSettings, kind: BandKind): boolean => Object.values(bandOf(print, kind)).some(Boolean);
 
 /** What is printed on script page `idx` (0-based), or null for nothing. */
-export function bandOn(print: PrintSettings, kind: BandKind, idx: number, info: { title?: string; date?: string }): BandTexts | null {
+export function bandOn(print: PrintSettings, kind: BandKind, idx: number, info: { title?: string; date?: string; page?: string }): BandTexts | null {
   if (idx === 0 && print[KEYS[kind][3]] === false) return null;
   const fill = (t: string) =>
     t
       .replace(/\{TITLE\}/gi, () => info.title ?? '')
       .replace(/\{DATE\}/gi, () => info.date ?? '')
-      .replace(/\{PAGE\}/gi, String(idx + 1));
+      .replace(/\{PAGE\}/gi, info.page ?? String(idx + 1));
   const b = bandOf(print, kind);
   const out = { left: fill(b.left), center: fill(b.center), right: fill(b.right) };
   return out.left || out.center || out.right ? out : null;

@@ -21,7 +21,7 @@ import { clearSceneNumbers, fixedSceneNumbers, isCentered } from './editor/comma
 import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
 import { TableRead, castFor, speechSupported } from './editor/tableread';
-import { setActiveTitle, setRevisionMode } from './editor/active';
+import { setActivePrint, setActiveTitle, setRevisionMode } from './editor/active';
 import { REVISION_SETS, clearRevision } from './model/revisions';
 import { buildReport, formatEighths, reportCsv, type Report } from './reports';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
@@ -33,25 +33,30 @@ import { initStory } from './story';
 import { initBeats } from './beats';
 import { initPeople, renameDialog } from './people';
 import type { AppHost } from './sheet';
-import { initComments } from './comments';
+import { initComments, me } from './comments';
+import { initAlternates } from './altsheet';
+import { signChanges } from './model/track';
 import { initCompare } from './compare';
 import { initLibrary } from './library';
 import { initLanes } from './lanes';
 import { structureLines, type StructureLine } from './model/lanes';
 import { buildStoryMap } from './model/structure';
 import { initTimeline } from './timeline';
+import { initProduction } from './production';
+import { parasOfScenes, pickPages, scenesOf } from './model/pick';
+import { pickScenes } from './scenepick';
 import { initNavigator } from './navigator';
 import { initWriting } from './writing';
 import { NOT_TYPED, TypedCount } from './editor/typed';
 import { mergeComments } from './model/merge';
 import { logWriting } from './model/writing';
-import { plain, speechColors } from './model/marks';
+import { inOrder, openComments, plain, roleOf, speechColors } from './model/marks';
 import { initWorkspace, type RailAction } from './workspace';
 import { icon } from './icons';
 import { parseFountain, serializeFountain } from './fountain/fountain';
 import { pickFile, safeFileName, saveFdx, savePdf, saveProject, saveText, type FsFileHandle, type OpenedFile } from './fileio';
 import { ProjectError, backupState, compareWithLocal, looksLikeProject, parseProject, serializeProject } from './project';
-import { paginate, type Layout } from './layout/paginate';
+import { pageName, paginate, type Layout } from './layout/paginate';
 import { bandDate, sameBands } from './model/bands';
 import { FORMAT_ORDER, PROFILES, sceneLabel, specsFor } from './model/elements';
 import { hasTitlePage } from './model/titlepage';
@@ -360,8 +365,28 @@ const appHost: AppHost = {
 const beats = initBeats({ ...appHost, openStory: () => story.open() });
 const people = initPeople(appHost);
 const timeline = initTimeline({ ...appHost, openStory: () => story.open() });
-const marks = initComments({ ...appHost, pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks'), adopt: (p) => current && (current.script = { ...current.script, ...p }), lineHistory: async () => current && openLineHistory(appHost, await listSnapshots(current.id), fmtTime) });
+const alternates = initAlternates(appHost);
+const marks = initComments({ ...appHost, alternates: () => alternates.open(), pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks'), adopt: (p) => current && (current.script = { ...current.script, ...p }), lineHistory: async () => current && openLineHistory(appHost, await listSnapshots(current.id), fmtTime) });
 
+const production = initProduction({
+  ...appHost,
+  setPrint(p) {
+    if (!current) return;
+    current.script = { ...currentScript(), print: { ...current.script.print, ...p } };
+    setActivePrint(current.script.print!);
+    layoutDoc = undefined; // other page breaks for the same text
+    relayout();
+    scheduleSave();
+  },
+  setRevision(r) {
+    if (!current) return;
+    current.script = { ...currentScript(), revisionMode: r };
+    setRevisionMode(r);
+    renderToolbar(view?.state.selection.$from.parent.attrs.type as ElementType | undefined);
+    scheduleSave();
+  },
+  exportRevised: () => openExport('pdf', 'revised'),
+});
 const compare = initCompare(appHost);
 const checkup = initCheckup(appHost);
 const navigator2 = initNavigator({
@@ -390,7 +415,7 @@ const writing = initWriting({ ...appHost, flush: () => void flushSave() });
 
 /** The screens that cover the page, by rail button. */
 function screens(): Partial<Record<RailAction | 'compare' | 'navigator' | 'checkup' | 'timeline', { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
-  return { cards, beats, story, people, compare, checkup, timeline, navigator: navigator2 };
+  return { cards, beats, story, people, compare, checkup, timeline, production, navigator: navigator2 };
 }
 /** True when one was open. */
 function closeScreens(): boolean {
@@ -478,7 +503,9 @@ function takeDirty(): StoredScript | undefined {
   marks.settle();
   current.script = currentScript();
   current.updatedAt = Date.now();
+  const textWas = textChanged;
   noteWriting(current);
+  if (textWas && current.script.track) current.script = { ...current.script, track: signChanges(current.script.track, current.script.paragraphs, me().name, Date.now()) };
   return current;
 }
 
@@ -765,9 +792,9 @@ function contentWidth(group: HTMLElement): number {
   return kids.length ? Math.max(...kids.map((r) => r.right)) - Math.min(...kids.map((r) => r.left)) : 0;
 }
 
-function pageOfParagraph(l: Layout): Map<number, number> {
-  const map = new Map<number, number>();
-  l.pages.forEach((p, i) => p.lines.forEach((line) => line && !map.has(line.para) && map.set(line.para, i + 1)));
+function pageOfParagraph(l: Layout): Map<number, string> {
+  const map = new Map<number, string>();
+  l.pages.forEach((p, i) => p.lines.forEach((line) => line && !map.has(line.para) && map.set(line.para, pageName(l, i))));
   return map;
 }
 
@@ -861,6 +888,7 @@ function openInEditor(rec: StoredScript): void {
       markCenter();
       rememberPosition();
     },
+    onOmitted: (id) => production.showOmitted(id),
     onLayout(l) {
       layout = l;
       layoutDoc = view?.state.doc;
@@ -1414,7 +1442,7 @@ async function actionLibrary(): Promise<void> {
 const dlgNew = $<HTMLDialogElement>('#dlg-new');
 const dlgSettings = $<HTMLDialogElement>('#dlg-settings');
 
-const FORMAT_ICON: Record<FormatId, string> = { film: 'film', series: 'tv', sitkom: 'sitcom', teater: 'stage', radio: 'radio' };
+const FORMAT_ICON: Record<FormatId, string> = { film: 'film', series: 'tv', sitkom: 'sitcom', teater: 'stage', radio: 'radio', av: 'av' };
 
 function renderFormats(container: HTMLElement, name: string, selected: FormatId): void {
   container.replaceChildren(
@@ -1605,8 +1633,51 @@ function storyLines(): StructureLine[] {
   return s?.structure ? structureLines(buildStoryMap(s.structure, paras(), freshLayout(), s.print), paras().length) : [];
 }
 
-function openExport(type: ExportType): void {
+/** What the PDF holds besides the whole script: chosen scenes (heading ids) or one character. */
+let exScenes: string[] = [];
+let exWho = '';
+const exPart = () => $<HTMLSelectElement>('#ex-part').value as 'all' | 'pages' | 'scenes' | 'who' | 'revised';
+const exPick = $<HTMLButtonElement>('#ex-pick');
+function syncPart(): void {
+  const part = exPart();
+  $('#ex-pages-row').hidden = part !== 'pages';
+  exPick.hidden = part !== 'scenes' && part !== 'who';
+  const n = exScenes.length;
+  exPick.textContent = part === 'scenes' ? (n ? `${n} scene dipilih. Ganti…` : 'Pilih scene…') : exWho ? `${exWho}, ${scenesOf(paras(), exWho).length} scene. Ganti…` : 'Pilih tokoh…';
+}
+$('#ex-part').addEventListener('change', () => {
+  syncPart();
+  // Choosing "Scene" or "Tokoh" goes straight on to which.
+  if ((exPart() === 'scenes' && !exScenes.length) || (exPart() === 'who' && !exWho)) exPick.click();
+});
+exPick.addEventListener('click', async () => {
   if (!current) return;
+  if (exPart() === 'scenes') {
+    const map = buildStoryMap(undefined, paras(), freshLayout(), current.script.print);
+    exScenes = (await pickScenes({ title: 'Scene yang dicetak', scenes: map.scenes, selected: exScenes, multi: true })) ?? exScenes;
+  } else {
+    const rows = buildReport(paras(), freshLayout(), current.script.print).characters;
+    exWho = (await choiceDialog({ title: 'Scene tokoh yang mana?', choices: rows.map((c) => ({ id: c.name, label: c.name, hint: `bicara di ${c.scenes} scene`, primary: c.name === exWho })) })) ?? exWho;
+  }
+  syncPart();
+});
+
+function openExport(type: ExportType, part: 'all' | 'revised' = 'all'): void {
+  if (!current) return;
+  exScenes = [];
+  exWho = '';
+  $<HTMLSelectElement>('#ex-part').value = part;
+  $<HTMLInputElement>('#ex-pages').value = '';
+  const revised = paras().some((p) => p.revision);
+  $('#ex-revpaper-row').hidden = !revised;
+  $<HTMLSelectElement>('#ex-revpaper').value = part === 'revised' ? 'changed' : 'off';
+  $<HTMLSelectElement>('#ex-paper').value = 'white';
+  const open = openComments(current.script.comments);
+  const exCom = $<HTMLInputElement>('#ex-comments');
+  exCom.disabled = !open;
+  exCom.checked = false;
+  $('#ex-comments-note').textContent = open ? `${open} komentar yang masih terbuka: diberi nomor di tepi halaman, isinya di bagian belakang.` : 'Belum ada komentar yang terbuka.';
+  syncPart();
   (document.querySelector<HTMLInputElement>(`input[name="ex-type"][value="${type}"]`) as HTMLInputElement).checked = true;
   $<HTMLInputElement>('#ex-name').value = safeFileName(current.title);
   const hasTp = hasTitlePage(current.script.titlePage);
@@ -1666,8 +1737,56 @@ function courierPrimeBytes() {
     }));
 }
 
+interface ExportPart {
+  pick?: (page: number) => boolean;
+  only?: Set<number>;
+  /** For the file name. */
+  name: string;
+}
+/** The chosen part of the script, or a sentence on why nothing can be printed. */
+function readPart(l: Layout): ExportPart | string {
+  const ps = paras();
+  const rm = current?.script.revisionMode;
+  switch (exPart()) {
+    case 'pages': {
+      const text = $<HTMLInputElement>('#ex-pages').value.trim();
+      if (!text) return 'Tulis dulu halaman yang mau dicetak, misalnya 3-5, 8.';
+      const r = pickPages(text, l);
+      return 'wrong' in r ? `Halaman “${r.wrong}” tidak ada. Naskah ini berisi halaman ${pageName(l, 0)} sampai ${pageName(l, l.pages.length - 1)}.` : { pick: (i) => r.pages.has(i), name: `hal ${text.replace(/\s+/g, '')}` };
+    }
+    case 'scenes': {
+      if (!exScenes.length) return 'Pilih dulu scene yang mau dicetak.';
+      const numbers = buildStoryMap(undefined, ps, l, current!.script.print).scenes.filter((x) => exScenes.includes(x.id)).map((x) => x.number);
+      return { only: parasOfScenes(ps, new Set(exScenes)), name: `scene ${numbers.slice(0, 6).join(',')}${numbers.length > 6 ? ' dst' : ''}` };
+    }
+    case 'who':
+      return exWho ? { only: parasOfScenes(ps, new Set(scenesOf(ps, exWho))), name: exWho } : 'Pilih dulu tokohnya.';
+    case 'revised': {
+      const set = rm?.set ?? 1;
+      const hit = new Set(l.pages.flatMap((p, i) => (p.lines.some((x) => x?.revision === set || x?.right?.revision === set) ? [i] : [])));
+      return hit.size ? { pick: (i) => hit.has(i), name: 'halaman revisi' } : 'Belum ada halaman yang berubah di set revisi ini.';
+    }
+  }
+  return { name: '' };
+}
+const PAPERS: Record<string, { paper: string; ink: string } | undefined> = { cream: { paper: '#fbf5e9', ink: '#22201c' }, sepia: { paper: '#f1e3ca', ink: '#3a2a18' }, dark: { paper: '#17171d', ink: '#e6e3dc' } };
+
+/** Open comments as numbered marks beside the text and a list for the back. */
+function printedComments(l: Layout): { markers: Map<number, string>; note: { title: string; text: string } } {
+  const ps = paras();
+  const pages = pageOfParagraph(l);
+  const markers = new Map<number, string>();
+  const lines: string[] = [];
+  inOrder((current?.script.comments ?? []).filter((c) => !c.done), ps).forEach(({ item: c, para }, i) => {
+    if (para >= 0) markers.set(para, [markers.get(para), String(i + 1)].filter(Boolean).join(','));
+    const by = [c.author, roleOf(c.role).label].filter(Boolean).join(', ');
+    lines.push(`${i + 1}. ${para >= 0 ? `Hal. ${pages.get(para) ?? '-'}` : 'Teksnya sudah dihapus'} - ${by}`, ...(c.quote ? [`   "${c.quote.slice(0, 160)}"`] : []), ...c.text.split('\n').map((x) => `   ${x}`), ...(c.replies ?? []).map((r) => `   > ${[r.author, roleOf(r.role).label].filter(Boolean).join(', ')}: ${r.text}`), '');
+  });
+  return { markers, note: { title: 'Komentar', text: lines.join('\n') } };
+}
+
 /** Null when the chosen content would print nothing (see pdfParts). */
-async function makePdf(o: PdfContent & { highlight?: boolean; structure?: boolean; watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean; security?: SecurityLevel; trace?: string }): Promise<Uint8Array | null> {
+async function makePdf(o: PdfContent & { highlight?: boolean; structure?: boolean; part?: ExportPart; colors?: { paper: string; ink: string }; revisionPaper?: 'changed' | 'all'; comments?: boolean; watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean; security?: SecurityLevel; trace?: string }): Promise<Uint8Array | null> {
   const { layoutToPdf } = await import('./pdf/export');
   const { webFallbackSource } = await import('./pdf/fallback');
   const scriptFonts = await courierPrimeBytes();
@@ -1684,13 +1803,22 @@ async function makePdf(o: PdfContent & { highlight?: boolean; structure?: boolea
   if (!parts) return null;
   const layout = parts.script ? paginate(paras(), { specs: specsFor(s), print: s.print }) : { pages: [], breaks: [] };
   const date = bandDate();
+  const talk = o.comments && parts.script ? printedComments(layout) : undefined;
+  const rm = s.revisionMode;
   return layoutToPdf(layout, {
+    pick: o.part?.pick,
+    only: o.part?.only,
+    colors: o.colors,
+    revisionPaper: o.revisionPaper,
+    revisionSet: rm?.set,
+    revisionDates: rm?.dates,
+    markers: talk?.markers,
     title: current!.title,
     watermark: o.watermark,
     print: s.print,
     date,
     titlePage: parts.titlePage,
-    notes: parts.notes,
+    notes: [...(talk ? [talk.note] : []), ...(parts.notes ?? [])],
     // 囍, →, ✓, emoji… come from fonts downloaded on first use (then cached for offline use).
     fallback: webFallbackSource(import.meta.env.BASE_URL),
     scriptFonts,
@@ -1847,6 +1975,10 @@ $('#export-form').addEventListener('submit', async (e) => {
       say('Pilih setidaknya satu isi: halaman judul, naskah, atau catatan.');
       return;
     }
+    const part = o.script ? readPart(freshLayout()) : { name: '' };
+    if (typeof part === 'string') return say(part, 6000);
+    const revPaper = $<HTMLSelectElement>('#ex-revpaper').value;
+    Object.assign(o, { part, colors: PAPERS[$<HTMLSelectElement>('#ex-paper').value], revisionPaper: revPaper === 'off' ? undefined : revPaper, comments: $<HTMLInputElement>('#ex-comments').checked });
     const level = $<HTMLSelectElement>('#pdf-sec').value as SecurityLevel;
     setSecPref(level);
     const code = newTraceCode();
@@ -1855,7 +1987,8 @@ $('#export-form').addEventListener('submit', async (e) => {
       say('Tidak ada yang bisa diekspor: halaman judul belum diisi atau catatan masih kosong.', 5000);
       return;
     }
-    const how = await savePdf(bytes, watermark && to ? `${name} - untuk ${safeFileName(to)}.pdf` : `${name}.pdf`);
+    const whole = [name, part.name && safeFileName(part.name), watermark && to ? `untuk ${safeFileName(to)}` : ''].filter(Boolean).join(' - ');
+    const how = await savePdf(bytes, `${whole}.pdf`);
     if (how === 'cancelled') return;
     await recordShare({ to: watermark ? to : '', watermark: watermark ? text : '', code, level });
     dlgExport.close();
@@ -2062,7 +2195,11 @@ function actionRevision(): void {
 $('#revision-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!current) return;
-  const rm = { active: $<HTMLInputElement>('#rev-active').checked, set: Number(document.querySelector<HTMLInputElement>('input[name="rev-set"]:checked')?.value ?? 1) };
+  const active = $<HTMLInputElement>('#rev-active').checked;
+  const set = Number(document.querySelector<HTMLInputElement>('input[name="rev-set"]:checked')?.value ?? 1);
+  const dates = current.script.revisionMode?.dates;
+  // The day a set is first used is the date printed on its pages.
+  const rm = { active, set, ...(active || dates ? { dates: { ...dates, ...(active && !dates?.[set] ? { [set]: bandDate() } : {}) } } : {}) };
   current.script = { ...currentScript(), revisionMode: rm };
   setRevisionMode(rm);
   dirty = true;
@@ -2104,6 +2241,11 @@ const ACTIONS: Record<string, () => unknown> = {
     navigator2.open();
   },
   lanes: toggleLanes,
+  track: () => {
+    closeScreens();
+    workspace.toScript();
+    marks.track();
+  },
   timeline: () => {
     closeScreens();
     workspace.closeOverlay();

@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { PAGE, paperOf } from '../model/elements';
-import { cellCount, type Layout, type Span } from '../layout/paginate';
+import { cellCount, pageName, type Layout, type Span } from '../layout/paginate';
 import type { PrintSettings, TitleLine } from '../model/types';
 import { bandOn } from '../model/bands';
 import type { StructureLine } from '../model/lanes';
@@ -51,6 +51,19 @@ export interface PdfOptions {
   highlight?: Map<number, string>;
   /** Coloured lines for acts and sequences in the left margin, with their names. */
   structure?: StructureLine[];
+  /** Print only these pages (by index); they keep their own numbers. */
+  pick?: (page: number) => boolean;
+  /** Print only these paragraphs: the rest of each page stays blank (sides). */
+  only?: ReadonlySet<number>;
+  /** Paper and ink other than white and black (#rrggbb). */
+  colors?: { paper: string; ink: string };
+  /** Coloured paper for revised pages, or for every page in the colour of `revisionSet`. */
+  revisionPaper?: 'changed' | 'all';
+  revisionSet?: number;
+  /** Date of each revision set, for the header. */
+  revisionDates?: Record<string, string>;
+  /** Numbered marks beside paragraphs (the comments listed at the back), by paragraph index. */
+  markers?: ReadonlyMap<number, string>;
   /** Hidden trace code: in the file's info and as faint dots on every page (src/pdf/protect.ts). */
   trace?: string;
 }
@@ -91,8 +104,8 @@ function placeLabel(p: PDFPage, l: OutlineLabel, x: number, y: number, angle: nu
 }
 
 /** The page number printed on script page idx (0-based), or null. Page 1 is unnumbered unless turned on (Final Draft's way; owner decision 2026-12-09). */
-export function pageLabel(idx: number, print: PrintSettings = {}): string | null {
-  return idx > 0 || print.numberFirstPage === true ? `${idx + 1}.` : null;
+export function pageLabel(idx: number, print: PrintSettings = {}, name = String(idx + 1)): string | null {
+  return idx > 0 || print.numberFirstPage === true ? `${name}.` : null;
 }
 
 const PT = 72;
@@ -108,7 +121,11 @@ interface Fonts {
   mark: PDFFont;
   /** Character → fallback glyph (embedded font or outline), for characters outside Courier's WinAnsi set. */
   fallback: Map<string, FallbackGlyph>;
+  /** Colour of lines and drawn glyphs; text takes the page's own. */
+  ink?: ReturnType<typeof rgb>;
 }
+
+const hexRgb = (c: string) => rgb(parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255);
 
 const encodeCache = new WeakMap<PDFFont, Map<string, boolean>>();
 /** Characters an embedded font has (an embedded font does not throw for missing glyphs, it draws an empty box). */
@@ -176,7 +193,7 @@ function drawMixed(page: PDFPage | null, fonts: Fonts, font: PDFFont, text: stri
     const draw = (gx: number, gy: number, size: number) => {
       if (!page) return;
       if ('font' in fb) page.drawText(ch, { x: gx, y: gy, size, font: fb.font });
-      else page.drawSvgPath(fb.d, { x: gx, y: gy, scale: size, color: rgb(0, 0, 0), borderWidth: 0 });
+      else page.drawSvgPath(fb.d, { x: gx, y: gy, scale: size, color: fonts.ink ?? rgb(0, 0, 0), borderWidth: 0 });
     };
     if (!isWide(cp) && w <= CHAR * 1.05) {
       draw(x + (CHAR - w) / 2, y, SIZE);
@@ -209,10 +226,10 @@ function drawSpans(page: PDFPage, fonts: Fonts, spans: Span[], left: number, y: 
     const font = fontFor(fonts, span);
     const w = drawMixed(page, fonts, font, span.text, x, y);
     if (span.underline) {
-      page.drawLine({ start: { x, y: y - 1.6 }, end: { x: x + w, y: y - 1.6 }, thickness: 0.6 });
+      page.drawLine({ start: { x, y: y - 1.6 }, end: { x: x + w, y: y - 1.6 }, thickness: 0.6, ...(fonts.ink ? { color: fonts.ink } : {}) });
     }
     if (span.strike) {
-      page.drawLine({ start: { x, y: y + 3.4 }, end: { x: x + w, y: y + 3.4 }, thickness: 0.7 });
+      page.drawLine({ start: { x, y: y + 3.4 }, end: { x: x + w, y: y + 3.4 }, thickness: 0.7, ...(fonts.ink ? { color: fonts.ink } : {}) });
     }
     x += w;
   }
@@ -223,16 +240,16 @@ function baseline(i: number, h: number): number {
   return h - PAGE.topIn * PT - i * LINE - LINE * 0.8;
 }
 
-function drawTitlePages(pdf: PDFDocument, fonts: Fonts, lines: TitleLine[], w: number, h: number, maxLines: number, wm?: Watermark, marks?: Marks): void {
+function drawTitlePages(sheet: () => PDFPage, fonts: Fonts, lines: TitleLine[], w: number, h: number, maxLines: number, wm?: Watermark, marks?: Marks): void {
   const left = 1.0;
   const right = 7.5;
   const width = Math.round((right - left) * PAGE.charsPerInch);
-  let page = pdf.addPage([w, h]);
+  let page = sheet();
   if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h, marks);
   let i = 0;
   for (const line of lines) {
     if ((line.newPage && i > 0) || i >= maxLines) {
-      page = pdf.addPage([w, h]);
+      page = sheet();
       if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h, marks);
       i = 0;
     }
@@ -303,7 +320,17 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
   const h = paper.heightIn * PT;
   const wm = opts.watermark;
   const sides = print.sceneNumberSides ?? 'both';
-  const band = (kind: 'header' | 'footer', idx: number) => bandOn(print, kind, idx, { title: opts.title, date: opts.date });
+  const band = (kind: 'header' | 'footer', idx: number) => bandOn(print, kind, idx, { title: opts.title, date: opts.date, page: pageName(layout, idx) });
+  const ink = opts.colors && /^#[0-9a-f]{6}$/i.test(opts.colors.ink) ? hexRgb(opts.colors.ink) : undefined;
+  /** A sheet with its colour, and the ink every text on it gets. */
+  const sheet = (paper?: string): PDFPage => {
+    const p = pdf.addPage([w, h]);
+    const bg = paper ?? opts.colors?.paper;
+    if (bg && /^#[0-9a-f]{6}$/i.test(bg) && bg.toLowerCase() !== '#ffffff') p.drawRectangle({ x: 0, y: 0, width: w, height: h, color: hexRgb(bg) });
+    if (ink) p.setFontColor(ink);
+    return p;
+  };
+  fonts.ink = ink;
   // Characters Courier cannot draw, anywhere in the PDF text (script, title page, header/footer, notes).
   const strange = new Set<string>();
   const scan = (t: string | undefined) => {
@@ -334,12 +361,18 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     if (b.right) drawMixed(p, fonts, fonts.regular, b.right, right - width(b.right), y);
   };
 
-  if (opts.titlePage?.some((l) => l.text.trim())) drawTitlePages(pdf, fonts, opts.titlePage, w, h, paper.lines, wm, marks);
+  if (opts.titlePage?.some((l) => l.text.trim())) drawTitlePages(sheet, fonts, opts.titlePage, w, h, paper.lines, wm, marks);
 
-  layout.pages.forEach((page, idx) => {
-    const p = pdf.addPage([w, h]);
+  layout.pages.forEach((full, idx) => {
+    if (opts.pick && !opts.pick(idx)) return;
+    const keep = opts.only;
+    const page = keep ? { ...full, lines: full.lines.map((l) => (l && !keep.has(l.para) ? null : l)) } : full;
+    if (keep && !page.lines.some(Boolean)) return;
+    const changed = Math.max(0, ...page.lines.map((l) => (l?.text && l.revision) || (l?.right?.text && l.right.revision) || 0));
+    const set = opts.revisionPaper === 'all' ? opts.revisionSet : opts.revisionPaper ? changed : 0;
+    const p = sheet(revisionSet(set || undefined)?.paper);
     if (wm?.text) drawWatermark(p, fonts.mark, wm, w, h, marks);
-    const label = pageLabel(idx, print);
+    const label = pageLabel(idx, print, pageName(layout, idx));
     const top = band('header', idx);
     drawBand(p, top, h - PAGE.numberTopIn * PT - SIZE, PAGE.numberRightIn * PT - (label ? (label.length + 2) * CHAR : 0));
     drawBand(p, band('footer', idx), 0.62 * PT, PAGE.numberRightIn * PT);
@@ -362,7 +395,7 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
       p.drawText('*', { x: Math.min(7.75, paper.widthIn - 0.4) * PT, y: baseline(i, h), size: SIZE, font: fonts.regular });
     });
     if (revs.size) {
-      const label = encodable(fonts.regular, `Revisi ${revisionSet(Math.max(...revs))?.label ?? ''} ${opts.date ?? ''}`.trim());
+      const label = encodable(fonts.regular, `Revisi ${revisionSet(Math.max(...revs))?.label ?? ''} ${opts.revisionDates?.[Math.max(...revs)] ?? opts.date ?? ''}`.trim());
       p.drawText(label, { x: 1.5 * PT + (top?.left ? (cellCount(top.left) + 2) * CHAR : 0), y: h - PAGE.numberTopIn * PT - SIZE, size: 10, font: fonts.regular });
     }
 
@@ -378,6 +411,15 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
           p.drawRectangle({ x: l.left * PT - 3, y: baseline(i, h) - LINE * 0.2, width: cellCount(l.text) * CHAR + 6, height: LINE, color: rgb(tint(1), tint(3), tint(5)) });
         }
       });
+
+    // A marker stands beside the first line of its paragraph on this page.
+    const marked = new Set<number>();
+    page.lines.forEach((line, i) => {
+      const m = line && !line.synthetic && opts.markers?.get(line.para);
+      if (!m || marked.has(line.para)) return;
+      marked.add(line.para);
+      p.drawText(m, { x: 7.72 * PT, y: baseline(i, h) + 1, size: 8, font: fonts.bold, color: rgb(0.72, 0.32, 0.1) });
+    });
 
     page.lines.forEach((line, i) => {
       if (!line) return;
@@ -395,11 +437,13 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     });
   });
 
-  if (opts.notes?.length) drawNotes(pdf, fonts, opts.notes, w, h, paper.lines, wm, marks);
+  if (opts.notes?.length) drawNotes(sheet, fonts, opts.notes, w, h, paper.lines, wm, marks);
 
   // Hidden trace on every page + in the file info; scrambled text layer for the protected levels.
   if (opts.trace) {
-    for (const p of pdf.getPages()) drawTraceDots(p, opts.trace);
+    const bg = opts.colors?.paper;
+    const dark = !!bg && parseInt(bg.slice(3, 5), 16) < 128;
+    for (const p of pdf.getPages()) drawTraceDots(p, opts.trace, dark);
     setTraceInfo(pdf, opts.trace);
   }
   if (opts.security === 'protected' || opts.security === 'max') {
@@ -436,7 +480,7 @@ function drawStructure(p: PDFPage, fonts: Fonts, lines: Layout['pages'][number][
 }
 
 /** Notes after the script: title in bold, text wrapped at 60 characters (the action width). */
-function drawNotes(pdf: PDFDocument, fonts: Fonts, notes: { title: string; text: string }[], w: number, h: number, maxLines: number, wm?: Watermark, marks?: Marks): void {
+function drawNotes(sheet: () => PDFPage, fonts: Fonts, notes: { title: string; text: string }[], w: number, h: number, maxLines: number, wm?: Watermark, marks?: Marks): void {
   const width = 60;
   for (const note of notes) {
     const lines: { text: string; bold?: boolean }[] = [{ text: note.title.toUpperCase(), bold: true }, { text: '' }];
@@ -458,7 +502,7 @@ function drawNotes(pdf: PDFDocument, fonts: Fonts, notes: { title: string; text:
     let i = 0;
     for (const l of lines) {
       if (!page || i >= maxLines) {
-        page = pdf.addPage([w, h]);
+        page = sheet();
         if (wm?.text) drawWatermark(page, fonts.mark, wm, w, h, marks);
         i = 0;
       }

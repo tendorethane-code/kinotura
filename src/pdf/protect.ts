@@ -19,9 +19,10 @@ export function dotPositions(): { x: number; y: number }[] {
 }
 
 /** The trace as faint dots in the bottom margin: present = 1, absent = 0, framed by two sync dots. */
-export function drawTraceDots(page: PDFPage, code: string): void {
+export function drawTraceDots(page: PDFPage, code: string, onDark = false): void {
   const bits = [1, ...traceBits(code), 1];
-  const color = rgb(DOTS.gray, DOTS.gray, DOTS.gray);
+  const g = onDark ? 0.36 : DOTS.gray;
+  const color = rgb(g, g, g);
   dotPositions().forEach((p, i) => {
     if (bits[i]) page.drawCircle({ x: p.x, y: p.y, size: DOTS.r, color, borderWidth: 0 });
   });
@@ -33,9 +34,11 @@ export function drawTraceDots(page: PDFPage, code: string): void {
  */
 export function readTraceDots(lum: (x: number, y: number) => number): string | undefined {
   const dark = (x: number, y: number) => {
-    let m = 255;
-    for (const dx of [-0.5, -0.25, 0, 0.25, 0.5]) for (const dy of [-0.5, -0.25, 0, 0.25, 0.5]) m = Math.min(m, lum(x + dx, y + dy));
-    return m < 225;
+    // Against the paper just above it, which may be coloured or dark.
+    const paper = lum(x, y + 4);
+    let m = 0;
+    for (const dx of [-0.5, -0.25, 0, 0.25, 0.5]) for (const dy of [-0.5, -0.25, 0, 0.25, 0.5]) m = Math.max(m, Math.abs(lum(x + dx, y + dy) - paper));
+    return m > 30;
   };
   const pos = dotPositions();
   if (!dark(pos[0].x, pos[0].y) || !dark(pos[49].x, pos[49].y)) return undefined;

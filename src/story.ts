@@ -45,7 +45,7 @@ export interface StoryHost {
 }
 
 /** Usual length per format, only the value the length field starts with. */
-const USUAL: Record<FormatId, number> = { film: 110, series: 50, sitkom: 35, teater: 90, radio: 30 };
+const USUAL: Record<FormatId, number> = { film: 110, series: 50, sitkom: 35, teater: 90, radio: 30, av: 2 };
 const MAX_PAGES = 400;
 
 /** "Sequence 12" → "12" where the map has no room; a name of one's own is cut off instead. */

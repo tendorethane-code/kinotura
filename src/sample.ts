@@ -21,7 +21,7 @@ export function sampleScript(): Script {
   return { title: 'Contoh: Draf Terakhir', format: 'film', paragraphs: LINES.map(([t, s]) => makeParagraph(t, s)) };
 }
 
-const FIRST: Record<FormatId, ElementType> = { film: 'scene', series: 'act', sitkom: 'act', teater: 'act', radio: 'scene' };
+const FIRST: Record<FormatId, ElementType> = { film: 'scene', series: 'act', sitkom: 'act', teater: 'act', radio: 'scene', av: 'video' };
 
 export function emptyScript(title = 'Naskah baru', format: FormatId = 'film'): Script {
   return { title, format, paragraphs: [makeParagraph(FIRST[format])], titlePage: { fields: { title }, edited: true } };
