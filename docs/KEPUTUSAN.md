@@ -87,6 +87,9 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 79 | Naskah yang sama di dua tab: tab lain melanjutkan dari simpanan terbaru; diketik bersamaan → versi lain masuk Riwayat | Default Claude 1 Jan 2027 |
 | 80 | Membuka `.kinotura` naskah yang sudah ada: bisa mengambil **komentarnya saja**; teks naskah tidak pernah digabung otomatis | Review GPT/Gemini; default Claude 1 Jan 2027 |
 | 81 | Kata yang dihitung sebagai tulisan dinilai per suntingan (ketik/dikte ya; tempel, Urungkan, ganti nama tidak) | Mengganti batas 60 kata per simpanan di keputusan 76 |
+| 82 | Cek kesehatan boleh membetulkan hanya bila ditekan; "Abaikan" diingat per naskah | Default Claude 1 Jan 2027 |
+| 83 | Bahasa EN/ID dikerjakan tepat sebelum pengecekan akhir, bukan bersama tugas 12 | Mengikuti keputusan 37; supaya teks fitur baru tidak diterjemahkan dua kali |
+| 84 | Versi yang diberi nama dan isi laci potongan tidak pernah terhapus sendiri | Default Claude 1 Jan 2027 |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

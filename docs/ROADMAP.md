@@ -71,8 +71,8 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Kerapian menyeluruh: semua dialog dipotret dan diperiksa di 4 perangkat × 2 ukuran tulisan **(v1)**
 - ✅ **Panel proyek ala WriterDuet** (rel kiri: Dokumen, Adegan, Kartu, Laporan, Atur; laci di HP) **(v1)**
 - ✅ Dokumen tambahan per proyek: catatan pribadi, + tambah dokumen (bible tokoh, outline, riset) **(v1)**
-- ⬜ Petunjuk singkat di dalam app (tips pertama kali per fitur)
-- 🟡 Ukuran huruf antarmuka ✅; aksesibilitas (pembaca layar, kontras) ⬜ (tugas 12)
+- ✅ Petunjuk singkat di dalam app (tips pertama kali per layar)
+- ✅ Ukuran huruf antarmuka, kontras, keyboard, nama untuk pembaca layar (pembaca layar asli belum dicoba)
 - 🔒 Uji di HP/iPad/laptop asli tiap versi (pemilik) **(v1)**
 
 ## D. Fitur Pro (Final Draft / WriterDuet)

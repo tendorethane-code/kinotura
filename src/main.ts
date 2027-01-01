@@ -57,6 +57,8 @@ import { newTraceCode, type SecurityLevel } from './pdf/tracecode';
 import { initKeyboard, nameDialog } from './a11y';
 import { initCheckup } from './checkup';
 import { checkScript } from './health';
+import { esc } from './ui';
+import { openLineHistory } from './linehistory';
 import { SaveQueue } from './saves';
 import { renderTips, resetTips } from './tips';
 import { PositionMemory, resolveResume, sceneAt } from './position';
@@ -70,7 +72,9 @@ import {
   getScript,
   listScripts,
   listSnapshots,
+  nameSnapshot,
   putScript,
+  seenScript,
   requestPersistence,
   type StoredScript,
 } from './storage/db';
@@ -347,7 +351,7 @@ const appHost: AppHost = {
 };
 const beats = initBeats({ ...appHost, openStory: () => story.open() });
 const people = initPeople(appHost);
-const marks = initComments({ ...appHost, pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks'), adopt: (p) => current && (current.script = { ...current.script, ...p }) });
+const marks = initComments({ ...appHost, pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks'), adopt: (p) => current && (current.script = { ...current.script, ...p }), lineHistory: async () => current && openLineHistory(appHost, await listSnapshots(current.id), fmtTime) });
 
 const compare = initCompare(appHost);
 const checkup = initCheckup(appHost);
@@ -402,7 +406,7 @@ function currentScript(): Script {
 const snapshotAt = new Map<string, number>();
 const saves = new SaveQueue<StoredScript>(
   async (rec) => {
-    await putScript(rec);
+    if (await putScript(rec)) say('Naskah ini juga ditulis di tab lain. Versi dari sana disimpan di Riwayat versi.', 6000);
     otherTabs?.postMessage({ id: rec.id, updatedAt: rec.updatedAt });
     if (Date.now() - (snapshotAt.get(rec.id) ?? 0) < SNAPSHOT_EVERY_MS) return;
     snapshotAt.set(rec.id, Date.now());
@@ -509,6 +513,7 @@ if (otherTabs)
     if (dirty || saves.peek(mine.id) || document.querySelector('dialog[open]')) {
       // Typed in both at the same moment: this tab goes on, the other version stays in the history.
       await addSnapshot(theirs.id, theirs.script, theirs.updatedAt);
+      seenScript(theirs);
       say('Naskah ini juga ditulis di tab lain. Versi dari sana disimpan di Riwayat versi.', 6000);
       return;
     }
@@ -803,6 +808,7 @@ function openInEditor(rec: StoredScript): void {
   typed.reset();
   textChanged = false;
   current = rec;
+  seenScript(rec);
   layout = undefined;
   layoutDoc = undefined;
   paraCache = rec.script.paragraphs;
@@ -902,12 +908,14 @@ async function openProject(recs: StoredScript[]): Promise<void> {
   let carried = 0;
   const names: string[] = [];
   let last: StoredScript | undefined;
-  for (const rec of recs) {
+  for (const { versions, ...rec } of recs) {
     const local = await readScript(rec.id);
+    const keepVersions = (id = rec.id) => takeVersions({ ...rec, versions }, id);
     const how = compareWithLocal(rec, local);
     // The same script, and it came from a file: that copy is a backup of this very state.
     const backup = { at: Date.now(), updatedAt: rec.updatedAt };
     if (how === 'same') {
+      await keepVersions();
       kept++;
       last = local;
       continue;
@@ -915,6 +923,7 @@ async function openProject(recs: StoredScript[]): Promise<void> {
     if (how === 'new') {
       last = { ...rec, backup };
       await saves.put(last);
+      await keepVersions();
       added++;
       continue;
     }
@@ -960,6 +969,7 @@ async function openProject(recs: StoredScript[]): Promise<void> {
       replaced++;
     }
     await saves.put(last);
+    await keepVersions(last.id);
   }
   if (!many) {
     if (last) openInEditor(last);
@@ -986,7 +996,7 @@ async function saveAsProject(name: string): Promise<boolean> {
   await flushSave();
   const rec = current;
   const stamp = { at: Date.now(), updatedAt: rec.updatedAt };
-  const res = await saveProject(serializeProject([{ ...rec, script: currentScript() }]), `${name}.kinotura`, projectHandles.get(rec.id));
+  const res = await saveProject(serializeProject([await withVersions({ ...rec, script: currentScript() })]), `${name}.kinotura`, projectHandles.get(rec.id));
   if (res.how === 'cancelled') return false;
   if (res.handle) projectHandles.set(rec.id, res.handle);
   await patchRecord(rec.id, { backup: stamp });
@@ -1002,7 +1012,7 @@ async function backupAll(): Promise<void> {
 }
 /** These scripts in one file, each noted as backed up in the state it was in (patchRecord reads a newer one again). */
 async function saveBackup(all: StoredScript[], file: string): Promise<void> {
-  const res = await saveProject(serializeProject(all), file);
+  const res = await saveProject(serializeProject(await Promise.all(all.map(withVersions))), file);
   if (res.how === 'cancelled') return;
   for (const r of all) await patchRecord(r.id, { backup: { at: Date.now(), updatedAt: r.updatedAt } });
   renderBackup();
@@ -1293,20 +1303,28 @@ async function renderHistory(): Promise<void> {
     const diff = older ? n - older.script.paragraphs.length : 0;
     const row = document.createElement('div');
     row.className = 'hist-row';
-    row.innerHTML = `<span class="hist-time"></span><span class="hist-meta"></span><button type="button" class="pill" data-cmp>Bandingkan</button><button type="button" class="pill" data-back>Pulihkan</button>`;
+    row.innerHTML = `<span class="hist-time"></span><span class="hist-meta"></span><button type="button" class="ib" data-name aria-label="Beri nama versi ini" title="Beri nama">${icon(s.name ? 'bookmark' : 'pad')}</button><button type="button" class="pill" data-cmp>Bandingkan</button><button type="button" class="pill" data-back>Pulihkan</button>`;
+    row.classList.toggle('named', !!s.name);
+    row.querySelector('[data-name]')!.addEventListener('click', async () => {
+      const name = await promptDialog({ title: 'Nama versi', value: s.name ?? '', placeholder: 'Misalnya: Draf 1 untuk produser', ok: 'Simpan' });
+      if (name === null) return;
+      await nameSnapshot(s.id!, name.trim().slice(0, 60));
+      await renderHistory();
+    });
     row.querySelector('[data-cmp]')!.addEventListener('click', () => {
       dlgHistory.close();
-      showCompare(s.script.paragraphs, `Versi ${fmtTime(s.at)}`);
+      showCompare(s.script.paragraphs, s.name || `Versi ${fmtTime(s.at)}`);
     });
     (row.querySelector('.hist-time') as HTMLElement).textContent = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    (row.querySelector('.hist-meta') as HTMLElement).textContent = `${n} paragraf${older ? ` · ${diff === 0 ? 'jumlah sama' : diff > 0 ? `+${diff}` : `${diff}`}` : ''}`;
+    (row.querySelector('.hist-meta') as HTMLElement).innerHTML = s.name ? `<b>${esc(s.name)}</b>` : '';
+    (row.querySelector('.hist-meta') as HTMLElement).append(`${n} paragraf${older ? ` · ${diff === 0 ? 'jumlah sama' : diff > 0 ? `+${diff}` : `${diff}`}` : ''}`);
     row.querySelector('[data-back]')!.addEventListener('click', async () => {
       if (!current || !(await confirmDialog({ title: 'Pulihkan versi ini?', message: 'Versi yang sedang terbuka disimpan dulu ke riwayat, jadi tidak ada yang hilang.', ok: 'Pulihkan' }))) return;
       await flushSave();
       await addSnapshot(current.id, currentScript());
       // The writing log is a diary, not part of a version, and comments written since are not thrown away with the text.
       const { comments, gone } = mergeComments(s.script, current.script);
-      current.script = { ...s.script, title: current.title, writing: current.script.writing, comments, gone };
+      current.script = { ...s.script, title: current.title, writing: current.script.writing, comments, gone, scraps: current.script.scraps };
       current.updatedAt = Date.now();
       await saves.put(current);
       openInEditor(current);
@@ -1315,6 +1333,27 @@ async function renderHistory(): Promise<void> {
     });
     group!.appendChild(row);
   });
+}
+
+$('#btn-name-version').addEventListener('click', async () => {
+  if (!current) return;
+  const name = (await promptDialog({ title: 'Nama versi', placeholder: 'Misalnya: Draf 1 untuk produser', ok: 'Simpan' }))?.trim().slice(0, 60);
+  if (!name || !current) return;
+  await flushSave();
+  await addSnapshot(current.id, currentScript(), Date.now(), name);
+  await renderHistory();
+  say(`Versi “${name}” disimpan.`);
+});
+/** With the versions that have a name, for a project file. */
+async function withVersions(rec: StoredScript): Promise<StoredScript> {
+  const named = (await listSnapshots(rec.id)).flatMap((s) => (s.name ? [{ at: s.at, name: s.name, script: s.script }] : []));
+  return named.length ? { ...rec, versions: named } : rec;
+}
+/** Named versions of a project file into the history under this id, unless they are there already. */
+async function takeVersions(rec: StoredScript, id = rec.id): Promise<void> {
+  if (!rec.versions?.length) return;
+  const have = new Set((await listSnapshots(id)).map((s) => `${s.at} ${s.name ?? ''}`));
+  for (const v of rec.versions) if (!have.has(`${v.at} ${v.name}`)) await addSnapshot(id, v.script, v.at, v.name);
 }
 
 const dlgHistory = $<HTMLDialogElement>('#dlg-history');

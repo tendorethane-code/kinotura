@@ -85,7 +85,9 @@
       <div id="mark-pop" class="mark-pop" role="menu" hidden>
         <button type="button" role="menuitem" data-mk="comment"><i data-ic="comment"></i><span><b>Tulis komentar</b><small>Di teks terpilih atau baris ini</small></span></button>
         <button type="button" role="menuitem" data-mk="mark"><i data-ic="bookmark"></i><span><b>Pasang penanda</b><small>Supaya mudah ditemukan lagi</small></span></button>
-        <button type="button" role="menuitem" data-mk="list"><i data-ic="scenes"></i><span><b>Lihat semuanya</b><small>Panel Komentar &amp; penanda</small></span></button>
+        <button type="button" role="menuitem" data-mk="scrap"><i data-ic="drawer"></i><span><b>Simpan ke laci</b><small>Keluar dari naskah, tidak terbuang</small></span></button>
+        <button type="button" role="menuitem" data-mk="history"><i data-ic="history"></i><span><b>Riwayat baris ini</b><small>Lihat dan pakai lagi versi lamanya</small></span></button>
+        <button type="button" role="menuitem" data-mk="list"><i data-ic="scenes"></i><span><b>Lihat semuanya</b><small>Komentar, penanda, dan laci</small></span></button>
       </div>
       <div class="zoombar" role="group" aria-label="Zoom">
         <button type="button" id="zoom-out" aria-label="Perkecil">−</button>
@@ -286,7 +288,8 @@
     <dialog id="dlg-history" class="sheet" aria-labelledby="hist-h">
       <div class="sheet-body">
         <div class="sheet-head"><h2 id="hist-h" class="with-ic"><i data-ic="history"></i> Riwayat versi</h2><button type="button" data-close class="ib" aria-label="Tutup"><i data-ic="close"></i></button></div>
-        <p class="note">Selama kamu menulis, Kinotura menyimpan versi naskah ini secara otomatis setiap 5 menit, hingga 30 versi terakhir. Memulihkan versi lama tidak menghapus versi sekarang, karena versi sekarang disimpan dulu ke riwayat.</p>
+        <p class="note">Selama kamu menulis, Kinotura menyimpan versi naskah ini secara otomatis setiap 5 menit, hingga 30 versi terakhir. Versi yang kamu beri nama tidak pernah terhapus sendiri. Memulihkan versi lama tidak menghapus versi sekarang, karena versi sekarang disimpan dulu ke riwayat.</p>
+        <button type="button" id="btn-name-version" class="wide"><i data-ic="bookmark"></i> Simpan versi sekarang dengan nama…</button>
         <button type="button" id="btn-compare-file" class="wide"><i data-ic="compare"></i> Bandingkan dengan file lain…</button>
         <div id="snapshot-list" class="hist"></div>
       </div>

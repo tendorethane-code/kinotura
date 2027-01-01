@@ -24,6 +24,7 @@ const full: Required<Script> = {
   setups: [{ id: 's1', title: 'Kunci', setup: 'a1' }],
   gone: { lama: 2 },
   healthOk: ['names:A|B'],
+  scraps: [{ id: 'sc', at: 4, scene: 'INT. A', paragraphs: [{ id: 'sp', type: 'dialogue', runs: [{ text: 'dibuang' }] }] }],
   comments: [{ id: 'c1', para: 'a2', quote: 'Ya', text: 'kurang', role: 'producer', at: 5, replies: [{ id: 'r1', text: 'siap', at: 6 }] }],
   bookmarks: [{ id: 'm1', para: 'a1', label: 'cek' }],
   highlight: true,

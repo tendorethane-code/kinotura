@@ -215,6 +215,14 @@ export interface WritingLog {
   goal?: { unit: 'words' | 'minutes'; amount: number };
 }
 
+/** A piece cut from the script and kept, with the scene it came from. */
+export interface Scrap {
+  id: string;
+  at: number;
+  paragraphs: Paragraph[];
+  scene?: string;
+}
+
 /** A place the writer wants to find again. */
 export interface Bookmark {
   id: string;
@@ -284,6 +292,8 @@ export interface Script {
   comments?: Comment[];
   /** Deleted comments by id (src/model/merge.ts), so an older copy of the script does not bring them back. */
   gone?: Record<string, number>;
+  /** Laci potongan: lines taken out of the script but kept. */
+  scraps?: Scrap[];
   /** Issues of Cek kesehatan naskah the writer waved away (HealthIssue.key). */
   healthOk?: string[];
   bookmarks?: Bookmark[];

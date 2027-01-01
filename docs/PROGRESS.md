@@ -574,3 +574,16 @@ Cara gagal: `history({newGroupDelay: 0})` tetap menggabungkan langkah dalam mili
 - Kecepatan: penanda nama di seluruh naskah membuat ketikan 23 → 35 ms (2.241 penyebutan), jadi hanya di sekitar layar (±1 ms). Pembaruan editor tersendiri menambah 8 ms saat membuka, jadi dititipkan ke transaksi layout (`LAID_OUT`). Sesudahnya buka 656 vs 690 ms, kerja 158 vs 166 ms (baru vs live).
 - Cara ukur: dua build identik berbeda ±25 ms di `buka2.cjs`; pakai `kerja.cjs` (waktu CPU) untuk selisih kecil, `incl.cjs` dengan `--minify false` untuk mencari penyebab. Naskah uji penuh nama: `fx/bignama.fdx`.
 - Uji: 336 tes, `t7.cjs` di HP, iPad 11", iPad 13" tegak, laptop, `dlg.cjs` 5 kombinasi, regresi e2e, loss, loss2, t1–t6, storye2e, tb, icons, hidden, d15: lolos.
+
+### Tugas V, AB, AC, AD: riset WriterDuet, laci potongan, pendekkan naskah, versi bernama, riwayat satu baris
+- Riset: `docs/RISET-WRITERDUET.md` (105 artikel resmi). Empat tugas baru AA–AD. Yang perlu ditanya ke pemilik: mind map, layar terbagi dua, tipe baris buatan sendiri, margin per elemen, uji Bechdel.
+- Laci potongan (`src/editor/scraps.ts`, tab Laci di panel Komentar; `Script.scraps`): teks terpilih atau baris ini keluar dari naskah, bisa ditaruh lagi di kursor; ikut `.kinotura`.
+- Pendekkan naskah (`src/model/shorten.ts`, di bawah Cek kesehatan): paragraf yang baris terakhirnya ≤12 huruf.
+- Versi bernama: tidak pernah terhapus sendiri, ikut `.kinotura` (`StoredScript.versions`, hanya di file). Riwayat baris ini (`src/linehistory.ts`): dari tombol pena. Memulihkan versi lama tidak membuang isi laci.
+- **Bug yang ditangkap uji ulang**: dua tab menyimpan di saat yang sama bisa menghilangkan tulisan salah satunya (perbaikan Z1b pagi tadi belum cukup; sempat live `fcd440c`–`313a2a6`, sebelumnya lebih parah). Kini `putScript` memeriksa di dalam transaksinya (`known`, `seenScript`) dan memasukkan versi yang belum pernah dilihat ke Riwayat. Uji pasti: `ONLY=tanpaPesan loss2.cjs` (versi lama kehilangan 4, baru 0). Uji "12 kali bersamaan" tidak membuktikan apa-apa karena versi lama juga lolos.
+- Uji: 344 tes; `t8.cjs` di HP, iPad 11", iPad 13" tegak, laptop; regresi e2e, loss, loss2, t1–t5, t7, anchor, tb, dlg, upg dari versi live: lolos. Layout 3 naskah × 2 mode sama dengan `738ccd6`. Mengetik di naskah terpadat nama 31,9 vs 33,2 ms (±1 ms, CPU 4×); membuka setara.
+
+### Posisi dan langkah berikutnya
+Selesai dan live: 0b, 1–5, 7, 8, 12 (tanpa EN/ID), C, F, G, K, S, V, AB, AC, AD. Berikutnya urut: **6 + jalur outline, Y** → 9, R, T, AA, A, B, D, E, L, 11 → 10/H/I/J → U, M, N → O, P → 12b (EN/ID) → 13 → Q.
+Perintah: `cd /home/user/kinotura && git checkout claude/amazing-lamport-fgjxl8 && git pull && npm ci && npx vitest run && npm run typecheck` (344/344, bersih). Alat uji: making-something `sesi/2027-01-01-kinotura/alat/`.
+Menunggu pemilik: masalah dari pemakaian nyata; coba di HP/iPad (garis merah di nama tokoh, seret kartu dengan tulisan Terbesar); unggah ulang dua file WriterDuet; file Final Draft 13 (isi di TUGAS nomor N).

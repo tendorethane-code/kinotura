@@ -25,12 +25,16 @@ export interface StoredScript {
   backup?: { at: number; updatedAt: number };
   /** Folder in Naskah saya; absent = no folder. */
   folder?: string;
+  /** Only in a project file: the versions with a name. On the device they are in the history. */
+  versions?: { at: number; name: string; script: Script }[];
 }
 
-interface Snapshot {
+export interface Snapshot {
   id?: number;
   scriptId: string;
   at: number;
+  /** Given by the writer; a named version is never thrown away by itself. */
+  name?: string;
   script: Script;
 }
 
@@ -65,10 +69,35 @@ export async function getScript(id: string): Promise<StoredScript | undefined> {
   return (await db()).get('scripts', id);
 }
 
-export async function putScript(rec: StoredScript): Promise<void> {
-  const tx = (await db()).transaction('scripts', 'readwrite');
-  await tx.store.put(rec);
+/** updatedAt of each script as this tab last read or wrote it. */
+const known = new Map<string, number>();
+/** This tab goes on from the stored state with this time. */
+export const seenScript = (rec: Pick<StoredScript, 'id' | 'updatedAt'>): void => void known.set(rec.id, rec.updatedAt);
+
+/**
+ * Store a script. If another tab stored a version this one has never seen, that version goes to the history first, in the
+ * same transaction: two tabs saving in the same instant cannot lose either. Returns true when that happened.
+ */
+export async function putScript(rec: StoredScript): Promise<boolean> {
+  const tx = (await db()).transaction(['scripts', 'snapshots'], 'readwrite');
+  const store = tx.objectStore('scripts');
+  const base = known.get(rec.id);
+  const at = rec.updatedAt; // the record may go on changing while this waits
+  let other = false;
+  if (base !== undefined) {
+    // Only the keys: reading the stored script itself at every save would cost time for nothing.
+    for (let c = await store.index('byUpdated').openKeyCursor(); c; c = await c.continue())
+      if (c.primaryKey === rec.id) {
+        other = c.key !== base && c.key !== at;
+        break;
+      }
+  }
+  const before = other ? await store.get(rec.id) : undefined;
+  if (before) await tx.objectStore('snapshots').add({ scriptId: rec.id, at: before.updatedAt, script: before.script });
+  await store.put(rec);
   await tx.done;
+  known.set(rec.id, at);
+  return !!before;
 }
 
 /** Change a stored script, reading and writing in one transaction: nothing another tab stores in between is undone. */
@@ -80,6 +109,7 @@ export async function changeScript(id: string, change: (rec: StoredScript) => vo
     await tx.store.put(rec);
   }
   await tx.done;
+  if (rec && known.has(id)) known.set(id, rec.updatedAt);
   return !!rec;
 }
 
@@ -92,14 +122,31 @@ export async function deleteScript(id: string): Promise<void> {
   await tx.done;
 }
 
-/** Store a snapshot and keep only the newest SNAPSHOTS_KEPT for the script. */
-export async function addSnapshot(scriptId: string, script: Script, at = Date.now()): Promise<void> {
+/** Store a snapshot and keep only the newest SNAPSHOTS_KEPT for the script, besides those with a name. */
+export async function addSnapshot(scriptId: string, script: Script, at = Date.now(), name?: string): Promise<void> {
   const d = await db();
   const tx = d.transaction('snapshots', 'readwrite');
-  await tx.store.add({ scriptId, at, script });
-  const keys = await tx.store.index('byScript').getAllKeys(scriptId);
-  const excess = keys.length - SNAPSHOTS_KEPT;
-  for (let i = 0; i < excess; i++) await tx.store.delete(keys[i]);
+  await tx.store.add({ scriptId, at, script, ...(name ? { name } : {}) });
+  const index = tx.store.index('byScript');
+  // Most often there is nothing to throw away: then the versions themselves need not be read.
+  if (!name && (await index.count(scriptId)) > SNAPSHOTS_KEPT) {
+    const old: { key: number; at: number }[] = [];
+    for (let c = await index.openCursor(scriptId); c; c = await c.continue()) if (!c.value.name) old.push({ key: c.primaryKey, at: c.value.at });
+    old.sort((a, b) => b.at - a.at);
+    for (const x of old.slice(SNAPSHOTS_KEPT)) await tx.store.delete(x.key);
+  }
+  await tx.done;
+}
+
+/** Give a version a name, or take it away ('' = it may be thrown away again when it gets old). */
+export async function nameSnapshot(id: number, name: string): Promise<void> {
+  const tx = (await db()).transaction('snapshots', 'readwrite');
+  const s = await tx.store.get(id);
+  if (s) {
+    if (name) s.name = name;
+    else delete s.name;
+    await tx.store.put(s);
+  }
   await tx.done;
 }
 

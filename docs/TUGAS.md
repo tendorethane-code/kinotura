@@ -43,9 +43,9 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
 | V | Riset fitur WriterDuet sampai tuntas, lalu cocokkan lagi ke daftar ini | ✅ `RISET-WRITERDUET.md` (105 artikel resmi) |
 | AA | Sides: ekspor scene atau halaman pilihan, atau semua scene satu tokoh; komentar ikut di PDF bila dicentang | ⬜ dari V |
-| AB | Laci potongan: simpan teks yang dibuang, ambil lagi kapan saja | ⬜ dari V |
-| AC | Pendekkan naskah: cari kata menggantung yang menambah satu baris atau halaman | ⬜ dari V |
-| AD | Versi bernama di Riwayat; riwayat satu baris | ⬜ dari V |
+| AB | Laci potongan: simpan teks yang dibuang, ambil lagi kapan saja | ✅ |
+| AC | Pendekkan naskah: cari kata menggantung yang menambah satu baris atau halaman | ✅ |
+| AD | Versi bernama di Riwayat; riwayat satu baris | ✅ |
 | W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
 | Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ⬜ baru, disetujui pemilik 1 Jan 2027 |

@@ -425,3 +425,25 @@ button.health-head { width: 100%; border: 0; background: none; color: var(--ink)
 .nv-n { display: contents; }
 @media (max-width: 640px) { .tip { align-items: flex-start; flex-wrap: wrap; } .tip p { flex-basis: calc(100% - 40px); } .tip .pill { margin-left: 34px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* ---------- laci potongan, versi bernama, riwayat baris ---------- */
+.sc { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.sc-text { display: flex; flex-direction: column; gap: 4px; }
+.sc-text p { margin: 0; font: 400 13px/1.45 var(--mono); overflow-wrap: anywhere; }
+.sc-text .t-character { padding-left: 24%; text-transform: uppercase; }
+.sc-text .t-dialogue, .sc-text .t-parenthetical { padding-inline: 10%; }
+.sc-text .t-scene, .sc-text .t-transition { text-transform: uppercase; font-weight: 700; }
+.sc .cm-acts { margin: 0; }
+.hist-row.named { border-left: 3px solid var(--accent); padding-left: 9px; }
+.hist-meta b { display: block; color: var(--ink); font-weight: 650; }
+.lh-sheet .df { margin-top: 8px; }
+.lh-now { border-color: var(--line) !important; background: var(--bg) !important; padding-block: 8px !important; color: var(--ink) !important; }
+.ck-short { border-top: 1px solid var(--line); padding-top: 18px; }
+.ck-short .note { margin: 0 0 10px; }
+.ck-short mark { background: color-mix(in srgb, var(--accent) 32%, transparent); color: inherit; border-radius: 3px; padding: 0 3px; }
+.hist-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.hist-row .hist-meta { flex: 1 1 90px; min-width: 0; }
+.hist-row .ib { flex: none; }
+@media (max-width: 640px) { .hist-row .hist-meta { flex-basis: calc(100% - 130px); } .hist-row [data-cmp] { margin-left: auto; } }
+.lh-sheet .df-h { flex-wrap: wrap; }
+.lh-sheet .df-h .pill { flex: none; padding: 6px 12px; font-size: 13px; }

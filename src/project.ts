@@ -42,6 +42,7 @@ const FIELDS: Record<keyof Script, Kind> = {
   comments: 'array',
   gone: 'object',
   healthOk: 'array',
+  scraps: 'array',
   bookmarks: 'array',
   highlight: 'boolean',
   writing: 'object',
@@ -64,6 +65,11 @@ function readParagraph(v: unknown, seen: Map<string, Paragraph[]>): Paragraph | 
   seen.set(was, [...twins, p]);
   return p;
 }
+
+const readParagraphs = (v: unknown[]): Paragraph[] => {
+  const seen = new Map<string, Paragraph[]>();
+  return v.map((p) => readParagraph(p, seen)).filter((p) => p !== null);
+};
 
 /**
  * Two paragraphs had the same id: whatever pointed at it may mean either of them. A comment goes to the one that has
@@ -103,6 +109,7 @@ function readScript(v: unknown): Script {
   const count = (x: unknown) => typeof x === 'number' && Number.isInteger(x) && x >= 0;
   for (const c of (out.comments ?? []) as Record<string, unknown>[]) for (const k of ['rev', 'textRev', 'doneRev']) if (!count(c[k])) delete c[k];
   if (out.gone) out.gone = Object.fromEntries(Object.entries(out.gone as object).filter(([, n]) => count(n)));
+  if (out.scraps) out.scraps = (out.scraps as unknown[]).filter((x): x is Record<string, unknown> => isObject(x) && typeof x.id === 'string' && Array.isArray(x.paragraphs)).map((x) => ({ id: x.id, at: typeof x.at === 'number' ? x.at : 0, paragraphs: readParagraphs(x.paragraphs as unknown[]), ...(typeof x.scene === 'string' ? { scene: x.scene } : {}) })).filter((x) => x.paragraphs.length);
   if (out.healthOk) out.healthOk = (out.healthOk as unknown[]).filter((x) => typeof x === 'string');
   if (out.people) out.people = Object.fromEntries(Object.entries(out.people as object).filter(([, x]) => isObject(x)));
   // Lists inside those records too: a screen calls includes() or join() on them.
@@ -146,6 +153,7 @@ export function parseProject(text: string): StoredScript[] {
       script: { ...script, title },
       ...(Array.isArray(r.shares) ? { shares: r.shares.filter(isObject) as unknown as StoredScript['shares'] } : {}),
       ...(typeof r.folder === 'string' && r.folder ? { folder: r.folder } : {}),
+      ...(Array.isArray(r.versions) ? { versions: r.versions.filter((x): x is Record<string, unknown> => isObject(x) && typeof x.at === 'number' && typeof x.name === 'string' && isObject(x.script) && Array.isArray(x.script.paragraphs)).map((x) => ({ at: x.at as number, name: x.name as string, script: readScript(x.script) })) } : {}),
     };
   });
   if (!recs.length) throw new ProjectError('File ini tidak berisi naskah.');

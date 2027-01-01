@@ -3,13 +3,14 @@
 
 import { confirmDialog, promptDialog } from './ask';
 import { MARK_EVENT, movedMarks, setMarks } from './editor/marks';
+import { putBack, takeOut } from './editor/scraps';
 import { cursorParagraph } from './editor/view';
 import { icon } from './icons';
 import { locate, spanOf, type Span } from './model/anchor';
 import { buried, changed } from './model/merge';
 import { ROLES, inOrder, openComments, orNone, roleOf, toggleBookmark } from './model/marks';
 import type { Layout } from './layout/paginate';
-import { newId, paragraphText, type Bookmark, type Comment, type Script } from './model/types';
+import { newId, paragraphText, type Bookmark, type Comment, type Scrap, type Script } from './model/types';
 import type { AppHost } from './sheet';
 import { autosize, esc } from './ui';
 
@@ -30,18 +31,19 @@ function me(): Me {
 const when = (t: number) => (t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 const byline = (c: { author?: string; role?: string }) => [c.author, roleOf(c.role).label].filter(Boolean).join(' · ');
 
-export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, number>; openPanel(): void; adopt(p: Partial<Script>): void }) {
+export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, number>; openPanel(): void; adopt(p: Partial<Script>): void; lineHistory(): void }) {
   const pane = document.querySelector<HTMLElement>('.pane[data-pane="marks"]')!;
   const box = pane.querySelector<HTMLElement>('.mk-body')!;
   const badge = document.querySelector<HTMLElement>('.rail [data-pane="marks"] .rail-n')!;
   const fab = document.querySelector<HTMLButtonElement>('#fab-mark')!;
   const pop = document.querySelector<HTMLElement>('#mark-pop')!;
-  let tab: 'comments' | 'bookmarks' = 'comments';
+  let tab: 'comments' | 'bookmarks' | 'scraps' = 'comments';
   let showDone = false;
   let current = '';
 
   const comments = (): Comment[] => host.script()?.comments ?? [];
   const bookmarks = (): Bookmark[] => host.script()?.bookmarks ?? [];
+  const scraps = (): Scrap[] => host.script()?.scraps ?? [];
   const store = (c: Comment[]) => {
     host.patch({ comments: orNone(c) });
     update();
@@ -129,13 +131,23 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
     const pages = l ? host.pageOf(l) : new Map<number, number>();
     const marks = bookmarks();
     const done = comments().length - n;
-    const tabs = `<div class="seg" role="tablist"><button type="button" role="tab" data-tab2="comments" aria-selected="${tab === 'comments'}">Komentar${n ? ` ${n}` : ''}</button><button type="button" role="tab" data-tab2="bookmarks" aria-selected="${tab === 'bookmarks'}">Penanda${marks.length ? ` ${marks.length}` : ''}</button></div>`;
+    const tabs = `<div class="seg" role="tablist"><button type="button" role="tab" data-tab2="comments" aria-selected="${tab === 'comments'}">Komentar${n ? ` ${n}` : ''}</button><button type="button" role="tab" data-tab2="bookmarks" aria-selected="${tab === 'bookmarks'}">Penanda${marks.length ? ` ${marks.length}` : ''}</button><button type="button" role="tab" data-tab2="scraps" aria-selected="${tab === 'scraps'}">Laci${scraps().length ? ` ${scraps().length}` : ''}</button></div>`;
     let html: string;
     if (tab === 'comments') {
       const list = inOrder(comments().filter((c) => showDone || !c.done), ps);
       html = `<button type="button" class="doc-add mk-new" data-do="new">${icon('comment')} Komentar di baris kursor</button>
         ${list.length ? `<ul class="cm-list">${list.map((x) => commentCard(x.item, x.para, ps, pages)).join('')}</ul>` : `<p class="note mk-none">${done ? 'Semua komentar sudah selesai.' : 'Belum ada komentar. Pilih teks di naskah, lalu tekan tombol pena di samping Urungkan.'}</p>`}
         ${done ? `<button type="button" class="linkish" data-do="show-done">${showDone ? 'Sembunyikan' : 'Tampilkan'} ${done} yang sudah selesai</button>` : ''}`;
+    } else if (tab === 'scraps') {
+      html = `<button type="button" class="doc-add mk-new" data-do="scrap">${icon('drawer')} Pindahkan teks terpilih ke laci</button>
+        ${
+          scraps().length
+            ? `<ul class="cm-list">${[...scraps()]
+                .reverse()
+                .map((x) => `<li class="sc" data-id="${esc(x.id)}"><div class="sc-text">${x.paragraphs.slice(0, 5).map((p) => `<p class="t-${p.type}">${esc(paragraphText(p)) || '&nbsp;'}</p>`).join('')}${x.paragraphs.length > 5 ? `<small>dan ${x.paragraphs.length - 5} baris lagi</small>` : ''}</div><small class="cm-place">${esc([x.scene, when(x.at)].filter(Boolean).join(' · '))}</small><div class="cm-acts"><button type="button" class="pill" data-do="put">Taruh di kursor</button><button type="button" class="ib danger" data-do="remove" aria-label="Buang potongan" title="Buang">${icon('trash')}</button></div></li>`)
+                .join('')}</ul>`
+            : '<p class="note mk-none">Laci masih kosong. Pilih teks yang ingin dikeluarkan dari naskah tetapi sayang dibuang, misalnya satu dialog atau satu scene.</p>'
+        }`;
     } else {
       const list = inOrder(marks, ps);
       html = `<button type="button" class="doc-add mk-new" data-do="mark">${icon('bookmark')} Tandai baris kursor</button>
@@ -177,6 +189,17 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
         return void write();
       case 'mark':
         return mark();
+      case 'scrap':
+        return toDrawer();
+      case 'put': {
+        const x = scraps().find((y) => y.id === id);
+        const view = host.view();
+        if (!x || !view) return;
+        const { tr, para } = putBack(view.state, x.paragraphs);
+        view.dispatch(tr);
+        host.jump(para);
+        return host.say('Potongan ditaruh di naskah dan tetap ada di laci.');
+      }
       case 'show-done':
         showDone = !showDone;
         return render();
@@ -201,6 +224,13 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
         return;
       }
       case 'remove':
+        if (tab === 'scraps') {
+          if (await confirmDialog({ title: 'Buang potongan ini?', message: 'Potongan ini tidak bisa dikembalikan.', ok: 'Buang', danger: true })) {
+            host.patch({ scraps: orNone(scraps().filter((x) => x.id !== id)) });
+            render();
+          }
+          return;
+        }
         if (m) return storeMarks(bookmarks().filter((x) => x.id !== id));
         if (c && (await confirmDialog({ title: 'Hapus komentar?', message: `${c.replies?.length ? 'Balasannya ikut dihapus. ' : ''}Naskah tidak berubah.`, ok: 'Hapus', danger: true }))) {
           const now = comments().find((x) => x.id === id) ?? c;
@@ -308,6 +338,17 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
     host.say(r.added ? 'Penanda dipasang. Daftarnya ada di panel Komentar.' : 'Penanda dilepas.');
   }
 
+  /** Out of the script, into the drawer. Undo brings the text back; the piece stays in the drawer. */
+  function toDrawer(): void {
+    const view = host.view();
+    const out = view && takeOut(view.state);
+    if (!view || !out) return host.say('Pilih dulu teks di naskah yang ingin dipindahkan ke laci.');
+    view.dispatch(out.tr);
+    host.patch({ scraps: [...scraps(), out.scrap] });
+    render();
+    host.say('Dipindahkan ke laci. Isinya ada di panel Komentar, tab Laci.');
+  }
+
   // ---------- the small menu beside Undo and Redo ----------
   const setPop = (open: boolean) => {
     if (open) {
@@ -326,6 +367,8 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, nu
     setPop(false);
     if (what === 'comment') void write();
     else if (what === 'mark') mark();
+    else if (what === 'scrap') toDrawer();
+    else if (what === 'history') host.lineHistory();
     else host.openPanel();
   });
   document.addEventListener('pointerdown', (e) => {
