@@ -2,7 +2,7 @@
 
 Semua masuk **v1**, termasuk APK dan .exe (mengganti keputusan lama "setelah v1"). Font sendiri paling akhir.
 Urutan: masalah yang pemilik temui saat menulis selalu duluan, lalu fitur menulis, struktur, produksi, baru APK/.exe.
-Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum live · ⬜ belum · 🔒 butuh pemilik.
+Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum live · ⬜ belum · 🔒 butuh pemilik · ⏸ ditunda.
 
 | # | Tugas | Status |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 7 | Komentar di naskah, warna per peran | ⬜ |
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ⬜ |
 | 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif | ⬜ |
-| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); ekspor CSV, PDF dan kalender .ics | ⬜ |
+| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ⬜ |
 | 11 | Impor/ekspor lebih luas (.docx, .txt, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas, EN/ID | ⬜ |
 | A | Kunci halaman + halaman A/B | ⬜ |
@@ -40,13 +40,13 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | T | PDF berwarna sesuai tema | ⬜ baru |
 | U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
 | V | Riset fitur WriterDuet sampai tuntas (baru halaman harga + blog), lalu cocokkan lagi ke daftar ini | ⬜ baru |
-| W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | 🔒 baru: butuh server. Ada layanan dengan jatah gratis, batasnya belum dicek (UNVERIFIED); tidak dikerjakan sampai pemilik memutuskan |
+| W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
-| Y | Ide lanjutan struktur: kronologi cerita vs urutan naskah (hari, flashback), keadaan tokoh per scene, peta lokasi (INT/EXT, siang/malam, jumlah scene) | 🔒 baru: usul Claude 8 Des, pemilik belum memilih |
+| Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ⬜ baru, disetujui pemilik 1 Jan 2027 |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap | ⬜ |
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
 
-Nomor A–P dan R–Y dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, K (struktur) →
+Nomor A–P dan R–Y (kecuali W) dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, Y, K (struktur) →
 9, R, S, T, A, B, D, E, L, 11 (format dan produksi naskah) → 10/H/I/J (jadwal) → U, M, N → O, P → 13 → Q. V dikerjakan sebelum fitur menulis ditutup; X berjalan selama
 pemilik memakai app.
 
@@ -57,7 +57,7 @@ pemilik memakai app.
 | "semua fitur terbaik di Final draft dan Writerduet, buat di punya kita. kalo lu perlu riset bahkan soal final draft dan writerduet, riset! gas!" | 8 Des | V, R–T |
 | "trs fitur fitur final draft tadi jga udah semua emg? semua fiturnya, yg bagus" apalagi, pro, premium" | 9 Des | R, S, T, W. Claude menjawab "Semua ⬜ di atas udah masuk rencana kerja", tetapi R, S, T tidak pernah tercatat di dokumen mana pun |
 | "trs masukin di rencana kerja jga soal organisir naskah, ada folder, isi, proyek dll biar enak organisir nya" | 9 Des | 8: dulu hanya tertulis "folder naskah", proyek belum |
-| "apalagi? hahaha" (jawaban saat memilih fitur struktur) | 8 Des | Y. Claude memberi enam ide; tiga sudah di daftar (template struktur sudah live di Story Map, tempo dan setup/payoff di 5), tiga lagi tidak pernah dicatat |
+| "apalagi? hahaha" (jawaban saat memilih fitur struktur) | 8 Des | Y. Claude memberi enam ide; tiga sudah di daftar (template struktur sudah live di Story Map, tempo dan setup/payoff di 5), tiga lagi tidak pernah dicatat: kronologi → Y, peta lokasi → 10, keadaan tokoh → ditunda |
 | Fitur Final Draft yang ditempel pemilik dengan kata "bisa pls kita bikin yg sekeren ini, versi kita": "Outline directly in the Navigator, edit scene headings, monitor inclusivity stats, and so much more." | 8 Des | 5: outline di navigator belum tertulis |
 | "dgn begini format impor, ekspor dan jenis file di kinotura harus lebih luas bro" | 8 Des | 10 dan 11: CSV, .ics, OSF belum tertulis |
 | "trs ada pilih export yg bisa dipilih, nama file, jenis file nya, opsi untuk setiap jenis file yg dipilih" | 8 Des | 11: berlaku juga untuk jenis file baru |
@@ -67,6 +67,7 @@ naskah utuh (ROADMAP C dan G, wajib v1) → X; profil tokoh (ROADMAP D) → 5; h
 dari .fdx (KEPUTUSAN, pertanyaan terbuka) → 6; saran uji GPT yang masih terbuka, kecepatan mengetik saat mode revisi menyala, dialog Ekspor dipakai dengan keyboard, toolbar tablet Android saat keyboard muncul (SESI dan transkrip 9 Des) → 13;
 ekspor harus kokoh dulu sebelum sync (SESI, saran GPT) → syarat M.
 Perlu dicek pemilik di perangkatnya: `text.txt` saat ekspor .fdx dari HP, bar ikon AutoFill di atas keyboard iPad, lama ekspor tingkat Maksimal di iPad.
+Ditunda (pemilik setuju, 1 Jan 2027): W, dan "keadaan tokoh per scene" (harus diisi satu per satu).
 Tidak dimasukkan: novel/buku dan mode fokus (ditolak pemilik); makro, tesaurus, sisip gambar (pemilik belum menanggapi).
 Di luar Kinotura: perbaikan pembersih HAR di repo `bookmarklet-decrypt` (laporannya sudah dibuat 5 Des; perbaikan kodenya menunggu keputusan pemilik).
 

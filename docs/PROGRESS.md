@@ -293,10 +293,11 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 **Posisi terakhir: semua pembacaan dan pencocokan yang diminta di pesan no. 8 selesai. Tidak ada kode app yang diubah dan tidak ada kerjaan baru yang dimulai. Menunggu pemilik compact, lalu bilang lanjut.**
 
 ### EVENT TERAKHIR TERCATAT (mengganti penanda lama, baris 1521)
-- Baris `.jsonl` 2864, id `6be05041-575c-46cf-b494-2b2068a67658`, 2027-01-01T09:15:06.145Z (assistant).
-- Pesan pemilik terakhir: no. 9, baris 2853, id `96013772-dd72-83bb-af01-c9ff998f1446`, 2027-01-01T09:14:46.114Z. Isi persis: "1 gw gak paham? maksudnya? / 2 w yg pake google drive itu gak bisa ya? gak ada gratisnya? y itu gmna? bingung gw". Ini pertanyaan atas laporan penutup (1 = riwayat commit publik, 2 = tugas W dan Y), dijawab di chat. Belum ada keputusan pemilik untuk ketiganya.
+- Baris `.jsonl` 2883, id `2fe79f8b-7269-4ecc-9174-8e113757a4f7`, 2027-01-01T09:18:04.086Z (assistant).
+- Pesan pemilik terakhir: no. 10, baris 2873, id `da020b21-2478-8f82-a764-b64d88326e52`, 2027-01-01T09:17:39.535Z. Isi persis: "setuju semua saran lu, simpen dulu, gw mau compact". Artinya: riwayat commit dibiarkan, W ditunda, kronologi diambil, peta lokasi masuk tugas 10, keadaan tokoh ditunda (keputusan 71–73).
+- Pesan no. 9, baris 2853, id `96013772-dd72-83bb-af01-c9ff998f1446`, 2027-01-01T09:14:46.114Z. Isi persis: "1 gw gak paham? maksudnya? / 2 w yg pake google drive itu gak bisa ya? gak ada gratisnya? y itu gmna? bingung gw". Ini pertanyaan atas laporan penutup (1 = riwayat commit publik, 2 = tugas W dan Y), dijawab di chat. Keputusannya di pesan no. 10.
 - Pesan no. 8: baris 1904, 2027-01-01T09:00:46.327Z, isi lengkap di poin 11.
-- Sesudah compact: baca `.jsonl` mulai baris 2865. Isinya seharusnya hanya commit dan pengecekan penyimpanan ini serta laporan penutup.
+- Sesudah compact: baca `.jsonl` mulai baris 2884. Isinya seharusnya hanya commit dan pengecekan penyimpanan ini serta laporan penutup.
 
 ### Langkah berikutnya (persis)
 1. `cd /home/user/kinotura && git checkout claude/amazing-lamport-fgjxl8 && git pull && npm ci && npx vitest run && npm run typecheck` (harus 257/257 dan bersih).
@@ -314,7 +315,7 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 - Sejak pesan no. 8 tidak ada dialog baru.
 
 ### Keputusan
-Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu file JSON, APK/.exe dan font masuk v1, kata sandi PDF tetap dibuat, syarat uji sebelum live, aturan ganti nama tokoh). 64, 69, 70 adalah default Claude yang belum ditinjau pemilik.
+Keputusan 63–73 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu file JSON, APK/.exe dan font masuk v1, kata sandi PDF tetap dibuat, syarat uji sebelum live, aturan ganti nama tokoh). 64, 69, 70 adalah default Claude yang belum ditinjau pemilik.
 
 ### File yang berubah dan tes yang harus diulang
 - Sejak poin 11: hanya dokumen (`TUGAS`, `KEPUTUSAN`, `ROADMAP`, `SESI-LANJUTAN`, `PROGRESS`).
@@ -331,10 +332,10 @@ Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu fi
 
 ### Belum terbukti dan yang butuh pemilik
 - Belum terbukti: semua di poin 8 masih berlaku (tugas 1–5 di browser, kecepatan di naskah 120 halaman, perangkat asli, Final Draft).
-- Butuh pemilik: masalah dari pemakaian nyata; unggah ulang file WriterDuet (446/446 dan 538/538); uji perangkat asli; akun Google untuk sync; trial Final Draft 30 hari; kunci tanda tangan APK; pilihan domain dan bentuk font; keputusan kolaborasi realtime (butuh server; jatah gratis ada, batasnya belum dicek).
+- Butuh pemilik: masalah dari pemakaian nyata; unggah ulang file WriterDuet (446/446 dan 538/538); uji perangkat asli; akun Google untuk sync; trial Final Draft 30 hari; kunci tanda tangan APK; pilihan domain dan bentuk font.
 
-### Privasi di repo publik (butuh keputusan pemilik)
-- Judul satu naskah pemilik dan nama peran pernah masuk beberapa commit lama; isi file sekarang sudah diganti, tetapi riwayat commit masih menyimpannya. Claude menawarkan penulisan ulang riwayat pada 11 Des, belum dijawab. Jangan dilakukan tanpa izin.
+### Privasi di repo publik (sudah diputuskan: riwayat dibiarkan)
+- Judul satu naskah pemilik dan nama peran pernah masuk beberapa commit lama; isi file sekarang sudah diganti, tetapi riwayat commit masih menyimpannya. Pemilik setuju riwayat dibiarkan (keputusan 73); jangan ditulis ulang.
 - Satu nama peran di `KEPUTUSAN.md` diganti hari ini. Nama peran serupa masih dipakai sebagai contoh di tiga file tes (`integrity`, `position`, `health`): ganti dengan nama buatan saat kerjaan kode dimulai lagi.
 
 ### Live
@@ -357,7 +358,7 @@ Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu fi
 | 7 | Komentar di naskah, warna per peran | ⬜ |
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ⬜ |
 | 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif | ⬜ |
-| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); ekspor CSV, PDF dan kalender .ics | ⬜ |
+| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ⬜ |
 | 11 | Impor/ekspor lebih luas (.docx, .txt, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas, EN/ID | ⬜ |
 | A | Kunci halaman + halaman A/B | ⬜ |
@@ -381,13 +382,13 @@ Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu fi
 | T | PDF berwarna sesuai tema | ⬜ baru |
 | U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
 | V | Riset fitur WriterDuet sampai tuntas (baru halaman harga + blog), lalu cocokkan lagi ke daftar ini | ⬜ baru |
-| W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | 🔒 baru: butuh server. Ada layanan dengan jatah gratis, batasnya belum dicek (UNVERIFIED); tidak dikerjakan sampai pemilik memutuskan |
+| W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
-| Y | Ide lanjutan struktur: kronologi cerita vs urutan naskah (hari, flashback), keadaan tokoh per scene, peta lokasi (INT/EXT, siang/malam, jumlah scene) | 🔒 baru: usul Claude 8 Des, pemilik belum memilih |
+| Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ⬜ baru, disetujui pemilik 1 Jan 2027 |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap | ⬜ |
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
 
-Nomor A–P dan R–Y dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, K (struktur) →
+Nomor A–P dan R–Y (kecuali W) dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, Y, K (struktur) →
 9, R, S, T, A, B, D, E, L, 11 (format dan produksi naskah) → 10/H/I/J (jadwal) → U, M, N → O, P → 13 → Q. V dikerjakan sebelum fitur menulis ditutup; X berjalan selama
 pemilik memakai app.
 
@@ -398,7 +399,7 @@ pemilik memakai app.
 | "semua fitur terbaik di Final draft dan Writerduet, buat di punya kita. kalo lu perlu riset bahkan soal final draft dan writerduet, riset! gas!" | 8 Des | V, R–T |
 | "trs fitur fitur final draft tadi jga udah semua emg? semua fiturnya, yg bagus" apalagi, pro, premium" | 9 Des | R, S, T, W. Claude menjawab "Semua ⬜ di atas udah masuk rencana kerja", tetapi R, S, T tidak pernah tercatat di dokumen mana pun |
 | "trs masukin di rencana kerja jga soal organisir naskah, ada folder, isi, proyek dll biar enak organisir nya" | 9 Des | 8: dulu hanya tertulis "folder naskah", proyek belum |
-| "apalagi? hahaha" (jawaban saat memilih fitur struktur) | 8 Des | Y. Claude memberi enam ide; tiga sudah di daftar (template struktur sudah live di Story Map, tempo dan setup/payoff di 5), tiga lagi tidak pernah dicatat |
+| "apalagi? hahaha" (jawaban saat memilih fitur struktur) | 8 Des | Y. Claude memberi enam ide; tiga sudah di daftar (template struktur sudah live di Story Map, tempo dan setup/payoff di 5), tiga lagi tidak pernah dicatat: kronologi → Y, peta lokasi → 10, keadaan tokoh → ditunda |
 | Fitur Final Draft yang ditempel pemilik dengan kata "bisa pls kita bikin yg sekeren ini, versi kita": "Outline directly in the Navigator, edit scene headings, monitor inclusivity stats, and so much more." | 8 Des | 5: outline di navigator belum tertulis |
 | "dgn begini format impor, ekspor dan jenis file di kinotura harus lebih luas bro" | 8 Des | 10 dan 11: CSV, .ics, OSF belum tertulis |
 | "trs ada pilih export yg bisa dipilih, nama file, jenis file nya, opsi untuk setiap jenis file yg dipilih" | 8 Des | 11: berlaku juga untuk jenis file baru |
@@ -408,5 +409,6 @@ naskah utuh (ROADMAP C dan G, wajib v1) → X; profil tokoh (ROADMAP D) → 5; h
 dari .fdx (KEPUTUSAN, pertanyaan terbuka) → 6; saran uji GPT yang masih terbuka, kecepatan mengetik saat mode revisi menyala, dialog Ekspor dipakai dengan keyboard, toolbar tablet Android saat keyboard muncul (SESI dan transkrip 9 Des) → 13;
 ekspor harus kokoh dulu sebelum sync (SESI, saran GPT) → syarat M.
 Perlu dicek pemilik di perangkatnya: `text.txt` saat ekspor .fdx dari HP, bar ikon AutoFill di atas keyboard iPad, lama ekspor tingkat Maksimal di iPad.
+Ditunda (pemilik setuju, 1 Jan 2027): W, dan "keadaan tokoh per scene" (harus diisi satu per satu).
 Tidak dimasukkan: novel/buku dan mode fokus (ditolak pemilik); makro, tesaurus, sisip gambar (pemilik belum menanggapi).
 Di luar Kinotura: perbaikan pembersih HAR di repo `bookmarklet-decrypt` (laporannya sudah dibuat 5 Des; perbaikan kodenya menunggu keputusan pemilik).

@@ -76,6 +76,9 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 68 | Sebelum live: tiap bagian diuji di HP, iPad 11" dan 13", laptop, terang dan gelap. Pembagian halaman naskah lama tidak berubah kecuali pemilik menyalakan fitur yang mengubahnya. Mengetik dan membuka app diukur sebelum dan sesudah di naskah 120 halaman | Pemilik 1 Jan 2027 |
 | 69 | Ganti nama tokoh: nama lebih panjang (PAK BUDI, PELAYAN 2) dianggap orang lain; kata huruf kecil hanya dihitung; satu langkah Urungkan; isi Cards dan Beat Board tidak ikut diganti | Default Claude, belum ditinjau pemilik |
 | 70 | Scene baru dari beat selalu masuk ke Act/Sequence beat itu; lama tampil tokoh ditulis sebagai perkiraan | Default Claude, belum ditinjau pemilik |
+| 71 | Kolaborasi realtime **ditunda**; gantinya bergantian kirim `.kinotura` + komentar + bandingkan versi. Sync Google Drive (keputusan 32) tetap dikerjakan | Pemilik setuju 1 Jan 2027 |
+| 72 | Kronologi cerita **masuk** daftar; peta lokasi digabung ke breakdown; keadaan tokoh per scene **ditunda** | Pemilik setuju 1 Jan 2027 |
+| 73 | Riwayat commit lama **tidak ditulis ulang** | Pemilik setuju 1 Jan 2027: hanya nama, bukan isi cerita |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)
