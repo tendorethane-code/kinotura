@@ -1,8 +1,8 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu, lalu `docs/SESI-LANJUTAN.md` bagian ★, lalu lanjut dari poin 9. Poin 1–10 disimpan sebelum pemadatan ke-4; poin 11
-hasil pemulihan sesudahnya dan lebih baru. **Posisi: tugas 1–5 kodenya ada, belum pernah dicoba di browser, belum live. Langkah berikutnya:
-poin 9 nomor 1 (sambungkan Beat Board dan Tokoh).** Pemilik belum menyuruh lanjut sesudah pemulihan; tunggu "gas".
+Baca file ini dulu (mulai dari poin 12, yang terbaru), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+**Posisi: tugas 1–5 kodenya ada, belum pernah dicoba di browser, belum live.** Langkah berikutnya: poin 9 nomor 1 (sambungkan Beat Board dan Tokoh).
+Live = `0620c3a`. Pemilik minta berhenti untuk compact; **jangan mulai sebelum pemilik bilang lanjut.**
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -288,3 +288,7 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 
 ### Jejak lokasi
 - making-something commit `3664758`: `hasil/rekaman-teks.txt.gz` (rekaman teks lengkap tanpa gambar, email, dan isi memori), `transkrip.md` terbaru, `alat/render.py`, `alat/pg.py`. Ini mengganti catatan di poin 7 bahwa rekaman tidak disalin; yang tidak disalin sekarang hanya `.jsonl` aslinya.
+
+## 12. Persiapan compact ke-5 (1 Jan 2027, mulai 09.00 UTC)
+- Pesan pemilik no. 8 (poin 11) memberi daftar tugas v1 yang baru. Daftar final: `docs/TUGAS.md`.
+- Perubahan keputusan: APK dan .exe masuk v1; kata sandi PDF tetap diminta (B), walau tingkat keamanan keputusan 59 sudah ada.
