@@ -14,7 +14,9 @@ export default defineConfig({
       workbox: {
         // + Courier Prime WOFF: embedded in every PDF (src/main.ts courierPrimeBytes), so export works offline.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'assets/courier-prime-latin-*.woff', 'assets/inter-latin-700-normal-*.woff', 'assets/*.mjs'],
-        globIgnores: ['fonts/fb/**'],
+        // The introduction page is read online; it must not open the app in its place.
+        globIgnores: ['fonts/fb/**', 'tentang/**'],
+        navigateFallbackDenylist: [/\/tentang(\/|$)/],
         // Fallback fonts are fetched only when a PDF needs them, then kept for offline use.
         runtimeCaching: [{ urlPattern: /\/fonts\/fb\//, handler: 'CacheFirst', options: { cacheName: 'kinotura-pdf-fonts', expiration: { maxEntries: 300 } } }],
       },

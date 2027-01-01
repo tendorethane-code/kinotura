@@ -31,18 +31,13 @@ const start = async (...files) => {
   return { app, gone, browser, page };
 };
 const text = (p) => p.textContent('.script');
-const type = (p, t) =>
-  p.evaluate((t) => {
-    const q = document.querySelectorAll('.script p')[1];
-    const r = document.createRange();
-    r.selectNodeContents(q);
-    r.collapse(false);
-    document.querySelector('.script').focus();
-    const s = getSelection();
-    s.removeAllRanges();
-    s.addRange(r);
-    document.execCommand('insertText', false, t);
-  }, t);
+/** At the end of the second paragraph, with real key events; the text must be there before anything is concluded from it. */
+const type = async (p, t) => {
+  await p.locator('.script p').nth(1).click();
+  await p.keyboard.press('End');
+  await p.keyboard.type(t, { delay: 15 });
+  ok((await text(p)).includes(t.trim()), `mengetik "${t.trim()}"`);
+};
 
 let w = await start(one);
 await wait(1500);

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Kinotura: aplikasi menulis naskah film</title>
+<meta name="description" content="Aplikasi gratis untuk menulis naskah film, series, dan teater dalam bahasa Indonesia. Membuka dan menyimpan .fdx, jalan di iPad, HP, dan laptop, juga tanpa internet." />
+<meta name="theme-color" content="#16161c" />
+<meta property="og:title" content="Kinotura: aplikasi menulis naskah film" />
+<meta property="og:description" content="Gratis, berbahasa Indonesia, membuka dan menyimpan .fdx." />
+<meta property="og:image" content="https://tendorethane-code.github.io/kinotura/tentang/laptop.webp" />
+<link rel="icon" href="../icon.svg" type="image/svg+xml" />
+<style>
+@font-face { font-family: CP; src: url(cp.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: CP; font-weight: 700; src: url(cpb.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: IN; src: url(in.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: IN; font-weight: 600; src: url(inb.woff2) format('woff2'); font-display: swap; }
+:root { --ink: #1b1b1f; --soft: #66635b; --desk: #e4e1da; --paper: #fffefb; --night: #16161c; --cream: #fbf7ef; --amber: #e8a33b; --amber-ink: #8a5a0c; --rule: #d6d2c8; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 400 17px/1.6 IN, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+.in { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.go { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 12px; background: var(--amber); color: #1b1406; font-weight: 600; text-decoration: none; transition: background .15s, transform .15s; }
+.go:hover { background: #f0b44c; }
+.go:active { transform: scale(.98); }
+.night { background: var(--night); color: var(--cream); }
+.bar { display: flex; align-items: center; gap: 12px; padding-top: 18px; padding-bottom: 18px; }
+.bar img { width: 34px; height: 34px; border-radius: 8px; }
+.bar b { font-weight: 600; font-size: 18px; flex: 1; }
+.bar .go { min-height: 42px; padding: 0 18px; font-size: 15px; }
+/* The opening is set like the first page of a script: heading, action, a name, a line. */
+.open { padding-top: 56px; overflow: hidden; }
+.open .slug { font: 400 16px CP, monospace; letter-spacing: .01em; color: #b9b4a8; margin: 0 0 22px; }
+h1 { font: 700 clamp(34px, 6vw, 62px)/1.08 CP, 'Courier New', monospace; letter-spacing: -.02em; margin: 0 0 22px; max-width: 17ch; text-wrap: balance; }
+.open p.lead { font-size: 19px; color: #cfcabe; max-width: 52ch; margin: 0 0 30px; }
+.open .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.open .acts span { color: #a5a094; font-size: 15px; }
+.stage { position: relative; margin-top: 56px; }
+.stage .lap { display: block; width: 100%; height: auto; border-radius: 14px 14px 0 0; box-shadow: 0 -2px 60px rgb(0 0 0 / .5); border: 1px solid #2c2c35; border-bottom: 0; }
+.stage .ph { position: absolute; right: -6px; bottom: 0; width: 21%; min-width: 128px; height: auto; max-height: 92%; object-fit: cover; object-position: top; border-radius: 22px 22px 0 0; border: 6px solid #0c0c10; border-bottom: 0; box-shadow: 0 10px 50px rgb(0 0 0 / .55); }
+/* One long sheet of paper on the desk. */
+.sheet { background: var(--paper); max-width: 860px; margin: 72px auto; padding: 72px 84px 84px 112px; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 18px 50px rgb(0 0 0 / .1); position: relative; }
+.sheet::before { content: '2.'; position: absolute; top: 34px; right: 84px; font: 400 16px CP, monospace; color: var(--soft); }
+h2 { font: 700 20px/1.35 CP, 'Courier New', monospace; text-transform: uppercase; margin: 64px 0 14px; position: relative; }
+h2:first-of-type { margin-top: 0; }
+h2 i { position: absolute; left: -48px; font-style: normal; font-weight: 400; color: var(--soft); }
+.sheet p { margin: 0 0 16px; max-width: 60ch; }
+.say { margin: 28px 0 28px 12%; max-width: 40ch; font: 400 17px/1.45 CP, monospace; }
+.say b { display: block; font-weight: 400; margin-left: 30%; }
+.list { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.list li { display: grid; grid-template-columns: 11.5em 1fr; gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+.list b { font-weight: 600; }
+.list span { color: #45423c; }
+figure { margin: 28px -48px 8px -64px; }
+figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); }
+figcaption { font-size: 14.5px; color: var(--soft); padding: 10px 4px 0; }
+.sheet .cut { text-align: right; max-width: none; font: 400 17px CP, monospace; margin: 48px 0 0; }
+.how { padding: 72px 0 84px; }
+.how h2, .ask h2 { font-size: 24px; text-transform: none; margin: 0 0 8px; }
+.how .in > p { color: #b9b4a8; margin: 0 0 30px; max-width: 60ch; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid #33333d; }
+.steps section { padding: 24px 28px 0 0; }
+.steps section + section { padding-left: 28px; border-left: 1px solid #33333d; }
+.steps h3 { font-size: 17px; margin: 0 0 8px; font-weight: 600; }
+.steps p { margin: 0; color: #cfcabe; font-size: 16px; }
+.ask { max-width: 860px; margin: 0 auto; padding: 72px 24px 88px; }
+details { border-bottom: 1px solid #cbc6bb; }
+summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; font-weight: 600; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: '+'; font: 400 24px/1 CP, monospace; color: var(--amber-ink); }
+details[open] summary::after { content: '−'; }
+details p { margin: 0 0 20px; max-width: 64ch; color: #45423c; }
+.end { text-align: center; padding: 72px 24px 64px; }
+.end p { font: 400 20px/1.5 CP, monospace; margin: 0 0 26px; }
+.end small { display: block; margin-top: 46px; color: #8f8a7f; font-size: 14px; }
+@media (max-width: 760px) {
+  body { font-size: 16.5px; }
+  .open { padding-top: 34px; }
+  .stage { margin-top: 40px; margin-right: -24px; }
+  .stage .lap { border-radius: 12px 0 0 0; width: 150%; max-width: none; }
+  .stage .ph { right: 24px; width: 40%; border-width: 5px; border-radius: 18px 18px 0 0; }
+  .sheet { margin: 0; padding: 64px 24px 56px; box-shadow: none; }
+  .sheet::before { right: 24px; top: 28px; }
+  h2 i { position: static; margin-right: .7em; }
+  .list li { grid-template-columns: 1fr; gap: 2px; }
+  figure { margin: 24px -12px 8px; }
+  .say { margin-left: 0; }
+  .steps { grid-template-columns: 1fr; }
+  .steps section, .steps section + section { padding: 20px 0; border-left: 0; border-bottom: 1px solid #33333d; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .go { transition: none; } }
+</style>
+</head>
+<body>
+<header class="night">
+  <div class="in bar"><img src="../icon.svg" alt="" width="34" height="34" /><b>Kinotura</b><a class="go" href="../">Buka Kinotura</a></div>
+  <div class="in open">
+    <p class="slug">INT. KAMAR PENULIS - MALAM</p>
+    <h1>Kamu menulis. Formatnya ikut sendiri.</h1>
+    <p class="lead">Kinotura adalah aplikasi untuk menulis naskah film, series, dan teater dalam bahasa Indonesia. Gratis, tanpa akun, dan membuka maupun menyimpan file Final Draft (.fdx).</p>
+    <div class="acts"><a class="go" href="../">Mulai menulis</a><span>Langsung di browser. Tidak perlu memasang apa pun.</span></div>
+    <div class="stage"><img class="lap" src="laptop.webp" width="1680" height="1050" alt="Kinotura di laptop: halaman naskah dengan daftar scene di kiri dan tombol unsur naskah di atas" fetchpriority="high" /><img class="ph" src="hp.webp" width="700" height="1515" alt="Naskah yang sama di HP, mode gelap" /></div>
+  </div>
+</header>
+
+<main>
+  <article class="sheet">
+    <h2><i>1</i>INT. HALAMAN KOSONG - PAGI</h2>
+    <p>Ketik nama tokoh dengan huruf besar, tekan Enter, lalu tulis dialognya. Kinotura tahu mana scene heading, action, character, dan dialogue, dan menaruhnya di tempat yang benar di halaman.</p>
+    <p>Halaman dihitung seperti naskah cetak: Courier 12, 54 baris per halaman, dan dialog yang terpotong diberi (MORE) dan (CONT'D). Pembagian halaman di layar sama dengan di PDF-nya.</p>
+    <div class="say"><b>WIRA</b>Habis, Mbak. Besok pagi jam lima.</div>
+    <ul class="list">
+      <li><b>Banyak cara bilang</b><span>Simpan beberapa versi satu baris dialog, pilih nanti.</span></li>
+      <li><b>Dibaca keras-keras</b><span>Tiap tokoh punya suara sendiri, supaya dialog yang kaku ketahuan.</span></li>
+      <li><b>Tersimpan sendiri</b><span>Disimpan sambil kamu mengetik, dengan riwayat versi yang bisa dibuka lagi.</span></li>
+      <li><b>Catatan dari orang lain</b><span>Komentar di baris naskah dan lacak perubahan, lalu terima atau tolak satu per satu.</span></li>
+    </ul>
+
+    <h2><i>2</i>INT. DINDING PENUH KARTU - SIANG</h2>
+    <p>Kalau ceritanya belum rapi, mundur selangkah. Susun scene sebagai kartu, tulis ide di Beat Board, dan lihat di Story Map apakah Act 2 kepanjangan.</p>
+    <ul class="list">
+      <li><b>Story Map</b><span>Panjang tiap Act dan Sequence dibandingkan dengan targetmu.</span></li>
+      <li><b>Kronologi</b><span>Hari apa scene ini terjadi, termasuk kilas balik.</span></li>
+      <li><b>Tokoh</b><span>Seberapa sering mereka bicara, dan kapan mereka lama menghilang.</span></li>
+    </ul>
+
+    <h2><i>3</i>EXT. LOKASI SYUTING - DINI HARI</h2>
+    <p>Naskah yang sudah jadi tetap berguna di lokasi. Nomor scene dan halaman bisa dikunci, lalu dari naskah yang sama dibuat breakdown, jadwal syuting, dan call sheet.</p>
+    <figure><img src="jadwal.webp" width="1500" height="901" alt="Jadwal syuting di Kinotura: strip berwarna per scene dan tabel Day Out of Days" loading="lazy" /><figcaption>Strip jadwal dan Day Out of Days, disusun dari naskah contoh.</figcaption></figure>
+
+    <h2><i>4</i>INT. TAS PENULIS - SORE</h2>
+    <p>Naskah tersimpan di perangkatmu. Kinotura tidak mengirim isinya ke mana pun dan tidak meminta akun. Karena itu, simpan juga cadangannya sendiri; ada tombol untuk mencadangkan semua naskah sekaligus.</p>
+    <ul class="list">
+      <li><b>Dibuka</b><span>.fdx, Fountain, PDF, Word, RTF, teks, halaman web, Celtx, Fade In, Highland</span></li>
+      <li><b>Disimpan sebagai</b><span>.fdx, PDF, Word, RTF, Fountain, teks, halaman web, proyek Kinotura</span></li>
+      <li><b>PDF untuk dikirim</b><span>Watermark dengan nama penerima, kata sandi, dan jejak tersembunyi untuk tahu salinan siapa yang bocor</span></li>
+    </ul>
+    <p class="cut">CUT TO:</p>
+  </article>
+
+  <section class="night how"><div class="in">
+    <h2>Pasang seperti aplikasi</h2>
+    <p>Tidak wajib, tetapi lebih nyaman: layarnya penuh, ada ikonnya, dan bisa dipakai tanpa internet sesudah dibuka sekali.</p>
+    <div class="steps">
+      <section><h3>iPad dan iPhone</h3><p>Buka Kinotura di Safari, tekan tombol Bagikan, lalu pilih Tambah ke Layar Utama.</p></section>
+      <section><h3>HP Android</h3><p>Buka di Chrome, tekan menu tiga titik, lalu pilih Instal aplikasi atau Tambahkan ke layar utama.</p></section>
+      <section><h3>Laptop</h3><p>Buka di Chrome atau Edge, lalu tekan ikon pasang di ujung kanan kolom alamat.</p></section>
+    </div>
+  </div></section>
+
+  <section class="ask">
+    <h2>Yang sering ditanyakan</h2>
+    <details><summary>Benar gratis?</summary><p>Ya. Tidak ada biaya, iklan, atau fitur yang dikunci.</p></details>
+    <details><summary>Apakah naskah saya dikirim ke suatu tempat?</summary><p>Tidak. Naskah hanya ada di perangkatmu dan di file yang kamu simpan atau bagikan sendiri. Artinya, kalau data browser dihapus dan kamu belum punya cadangan, naskahnya ikut hilang. Simpan cadangan secara berkala.</p></details>
+    <details><summary>Apakah hasilnya sama dengan Final Draft?</summary><p>File .fdx bisa bolak-balik, termasuk bagian yang tidak dikenal Kinotura. Pembagian halamannya mengikuti aturan yang sama, tetapi belum dibandingkan langsung dengan Final Draft, jadi bisa ada selisih kecil.</p></details>
+    <details><summary>Bisa menulis berdua?</summary><p>Bisa bergantian: kirim file proyeknya, beri komentar, lalu bandingkan versinya. Mengetik bersamaan di waktu yang sama belum ada.</p></details>
+    <details><summary>Bagaimana pindah ke perangkat lain?</summary><p>Ekspor sebagai Proyek Kinotura, kirim ke perangkat lain, lalu buka di sana. Kinotura memberi tahu kalau file yang kamu buka ternyata versi lama.</p></details>
+  </section>
+</main>
+
+<footer class="night end"><p>Kursi penulisnya masih kosong.</p><a class="go" href="../">Mulai menulis</a><small>Final Draft, Celtx, Fade In, Highland, Word, dan WriterDuet adalah merek milik pemiliknya masing-masing. Kinotura tidak berafiliasi dengan mereka.</small></footer>
+</body>
+</html>

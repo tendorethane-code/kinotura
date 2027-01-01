@@ -40,7 +40,17 @@ async function tap(re, tries = 12) {
 
 const FDX = '<?xml version="1.0" encoding="UTF-8" standalone="no" ?><FinalDraft DocumentType="Script" Template="No" Version="5"><Content><Paragraph Type="Scene Heading"><Text>INT. RUMAH - MALAM</Text></Paragraph><Paragraph Type="Action"><Text>Hujan deras.</Text></Paragraph></Content></FinalDraft>';
 writeFileSync('uji-hp.fdx', FDX);
-adb('push', 'uji-hp.fdx', '/sdcard/Download/uji-hp.fdx');
+// Shared storage comes up some time after the phone says it has started.
+for (let i = 0; ; i++) {
+  try {
+    sh('mkdir -p /sdcard/Download');
+    adb('push', 'uji-hp.fdx', '/sdcard/Download/uji-hp.fdx');
+    break;
+  } catch (e) {
+    if (i > 20) throw e;
+    await wait(3000);
+  }
+}
 sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/uji-hp.fdx');
 adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk');
 sh('svc wifi disable; svc data disable');
