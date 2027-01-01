@@ -5,6 +5,7 @@ import { EditorState, Plugin, PluginKey, TextSelection, type Transaction } from 
 import type { Node as PMNode, Slice } from 'prosemirror-model';
 import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
 import { paginate, type Layout, type Line } from '../layout/paginate';
+import { bandDate, bandOn, hasBand, type BandTexts } from '../model/bands';
 import { paperOf } from '../model/elements';
 import { newId, type ElementType, type Script } from '../model/types';
 import { active, elementCss, setActiveScript } from './active';
@@ -44,6 +45,9 @@ interface BreakInfo {
   /** Lines the layout adds at the bottom of the page before / the top of this page: (MORE), NAME (CONT'D). */
   bottom: Line[];
   top: Line[];
+  /** Footer of the page before and header of this one. */
+  footer?: BandTexts | null;
+  header?: BandTexts | null;
   /** For a break inside a paragraph: the paragraph's left edge in inches (the band spans the paper). */
   left?: number;
 }
@@ -77,6 +81,36 @@ function addedLine(l: Line, cls: string): HTMLElement {
   return d;
 }
 
+/** A header or footer line; the sides stand where the PDF puts them (features.css). */
+export function bandLine(b: BandTexts, cls: string): HTMLElement {
+  const el = document.createElement('span');
+  el.className = `band ${cls}`;
+  for (const side of ['left', 'center', 'right'] as const) {
+    if (!b[side]) continue;
+    const s = document.createElement('span');
+    s.className = `band-${side}`;
+    s.textContent = b[side];
+    el.appendChild(s);
+  }
+  return el;
+}
+
+/** Header of the first page and footer of the last one: outside the editor, on the paper itself. */
+function paperBands(paper: HTMLElement | null, pages: number): void {
+  if (!paper) return;
+  const pr = active.print;
+  const info = { title: active.title, date: bandDate() };
+  for (const [cls, b] of [['band-first', bandOn(pr, 'header', 0, info)], ['band-last', bandOn(pr, 'footer', pages - 1, info)]] as const) {
+    const old = paper.querySelector(`:scope > .${cls}`);
+    const el = b ? bandLine(b, cls) : null;
+    if (el) el.setAttribute('aria-hidden', 'true');
+    if (!old && !el) continue;
+    if (old && el && old.textContent === el.textContent && old.children.length === el.children.length) continue;
+    old?.remove();
+    if (el) paper.appendChild(el);
+  }
+}
+
 function pageBreakWidget(info: BreakInfo, inline: boolean): HTMLElement {
   const el = document.createElement(inline ? 'span' : 'div');
   el.className = inline ? 'pagebreak pagebreak-inline' : 'pagebreak';
@@ -93,6 +127,13 @@ function pageBreakWidget(info: BreakInfo, inline: boolean): HTMLElement {
   const gap = document.createElement('span');
   gap.className = 'pb-gap';
   gap.dataset.page = `${info.page}.`;
+  if (info.footer) gap.appendChild(bandLine(info.footer, 'band-foot'));
+  if (info.header) {
+    const line = bandLine(info.header, 'band-head');
+    // The right text ends two characters before the page number, as in the PDF.
+    line.style.setProperty('--n', String(gap.dataset.page.length + 2));
+    gap.appendChild(line);
+  }
   el.appendChild(gap);
   info.top.forEach((l) => el.appendChild(addedLine(l, 'pb-line pb-top')));
   return el;
@@ -134,6 +175,8 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
           types.push(n.attrs.type);
         });
         const capacity = paperOf(active.print).lines;
+        const words = { title: active.title, date: bandDate() };
+        const bands = hasBand(active.print, 'header') || hasBand(active.print, 'footer');
         const decos = layout.breaks.map((b) => {
           const start = starts[b.para];
           const prev = layout.pages[b.page - 2]?.lines ?? [];
@@ -148,7 +191,12 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
             if (l.text) top.push(l);
           }
           const info: BreakInfo = { page: b.page, fill: Math.max(0, capacity - prev.length), bottom, top };
-          const sig = `${b.page}-${info.fill}-${bottom.map((l) => l.text).join('|')}-${top.map((l) => l.text).join('|')}`;
+          let sig = `${b.page}-${info.fill}-${bottom.map((l) => l.text).join('|')}-${top.map((l) => l.text).join('|')}`;
+          if (bands) {
+            info.footer = bandOn(active.print, 'footer', b.page - 2, words);
+            info.header = bandOn(active.print, 'header', b.page - 1, words);
+            sig += `-${JSON.stringify([info.footer, info.header])}`;
+          }
           if (b.offset <= 0) return Decoration.widget(start, () => pageBreakWidget(info, false), { side: -1, key: `pb${sig}-${start}` });
           info.left = active.specs[types[b.para] as ElementType]?.left;
           return Decoration.widget(start + 1 + b.offset, () => pageBreakWidget(info, true), { side: -1, key: `pbi${sig}-${start}-${b.offset}` });
@@ -166,7 +214,9 @@ function pagesPlugin(cb: EditorCallbacks): Plugin<DecorationSet> {
           }
         }
         view.dispatch(view.state.tr.setMeta(pagesKey, DecorationSet.create(doc, decos)).setMeta(LAID_OUT, true).setMeta('addToHistory', false));
-        view.dom.closest('.paper')?.classList.toggle('number-first', pr.numberFirstPage === true);
+        const sheet = view.dom.closest<HTMLElement>('.paper');
+        sheet?.classList.toggle('number-first', pr.numberFirstPage === true);
+        paperBands(sheet, layout.pages.length);
         cb.onLayout(layout);
       };
       let worker = layoutWorker();

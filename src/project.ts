@@ -37,6 +37,7 @@ const FIELDS: Record<keyof Script, Kind> = {
   notes: 'array',
   structure: 'object',
   beats: 'array',
+  plots: 'array',
   people: 'object',
   setups: 'array',
   comments: 'array',
@@ -50,7 +51,7 @@ const FIELDS: Record<keyof Script, Kind> = {
 };
 
 /** Text fields the screens read without asking. */
-const MUST: Record<string, string[]> = { notes: ['title', 'text'], beats: ['title'], setups: ['title'], comments: ['para', 'text'], bookmarks: ['para'] };
+const MUST: Record<string, string[]> = { notes: ['title', 'text'], beats: ['title'], plots: ['name'], setups: ['title'], comments: ['para', 'text'], bookmarks: ['para'] };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const fits = (v: unknown, k: Kind) => (k === 'array' ? Array.isArray(v) : k === 'object' ? isObject(v) : typeof v === k);

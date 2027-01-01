@@ -2,6 +2,8 @@ import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } 
 import { PAGE, paperOf } from '../model/elements';
 import { cellCount, type Layout, type Span } from '../layout/paginate';
 import type { PrintSettings, TitleLine } from '../model/types';
+import { bandOn } from '../model/bands';
+import type { StructureLine } from '../model/lanes';
 import { revisionSet } from '../model/revisions';
 import { isInvisible, isWide, prepareFallback, type FallbackGlyph, type FallbackSource } from './fallback';
 import { drawTraceDots, outlineLabel, outlineText, scrambleText, setTraceInfo, type OutlineLabel, type SecurityLevel } from './protect';
@@ -47,6 +49,8 @@ export interface PdfOptions {
   security?: SecurityLevel;
   /** Speeches printed on a light colour, by paragraph index (rehearsal copy). */
   highlight?: Map<number, string>;
+  /** Coloured lines for acts and sequences in the left margin, with their names. */
+  structure?: StructureLine[];
   /** Hidden trace code: in the file's info and as faint dots on every page (src/pdf/protect.ts). */
   trace?: string;
 }
@@ -299,8 +303,7 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
   const h = paper.heightIn * PT;
   const wm = opts.watermark;
   const sides = print.sceneNumberSides ?? 'both';
-  const fill = (tpl: string, page: number) =>
-    tpl.replace(/\{TITLE\}/gi, opts.title ?? '').replace(/\{DATE\}/gi, opts.date ?? '').replace(/\{PAGE\}/gi, String(page));
+  const band = (kind: 'header' | 'footer', idx: number) => bandOn(print, kind, idx, { title: opts.title, date: opts.date });
   // Characters Courier cannot draw, anywhere in the PDF text (script, title page, header/footer, notes).
   const strange = new Set<string>();
   const scan = (t: string | undefined) => {
@@ -313,8 +316,7 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     }
   opts.titlePage?.forEach((l) => scan(l.text));
   opts.notes?.forEach((n) => (scan(n.title), scan(n.text)));
-  scan(print.header && fill(print.header, 1));
-  scan(print.footer && fill(print.footer, 1));
+  for (const kind of ['header', 'footer'] as const) Object.values(band(kind, 1) ?? {}).forEach((t) => scan(t as string));
   if (strange.size) {
     if (opts.fallback) {
       const fb = await prepareFallback(pdf, strange, opts.fallback);
@@ -323,9 +325,13 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     } else opts.onMissing?.([...strange]);
   }
   const marks = await prepareMarks(pdf, opts.markFont, wm, w);
-  const centered = (p: PDFPage, text: string, y: number) => {
-    const tw = drawMixed(null, fonts, fonts.regular, text, 0, y);
-    drawMixed(p, fonts, fonts.regular, text, w / 2 - tw / 2, y);
+  /** Header or footer: left at the text margin, centred on the paper, right up to `right` (before the page number). */
+  const drawBand = (p: PDFPage, b: ReturnType<typeof band>, y: number, right: number) => {
+    if (!b) return;
+    const width = (t: string) => drawMixed(null, fonts, fonts.regular, t, 0, y);
+    if (b.left) drawMixed(p, fonts, fonts.regular, b.left, 1.5 * PT, y);
+    if (b.center) drawMixed(p, fonts, fonts.regular, b.center, w / 2 - width(b.center) / 2, y);
+    if (b.right) drawMixed(p, fonts, fonts.regular, b.right, right - width(b.right), y);
   };
 
   if (opts.titlePage?.some((l) => l.text.trim())) drawTitlePages(pdf, fonts, opts.titlePage, w, h, paper.lines, wm, marks);
@@ -333,10 +339,10 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
   layout.pages.forEach((page, idx) => {
     const p = pdf.addPage([w, h]);
     if (wm?.text) drawWatermark(p, fonts.mark, wm, w, h, marks);
-    if (print.header?.trim()) centered(p, fill(print.header, idx + 1), h - PAGE.numberTopIn * PT - SIZE);
-    if (print.footer?.trim()) centered(p, fill(print.footer, idx + 1), 0.62 * PT);
-
     const label = pageLabel(idx, print);
+    const top = band('header', idx);
+    drawBand(p, top, h - PAGE.numberTopIn * PT - SIZE, PAGE.numberRightIn * PT - (label ? (label.length + 2) * CHAR : 0));
+    drawBand(p, band('footer', idx), 0.62 * PT, PAGE.numberRightIn * PT);
     if (label) {
       p.drawText(label, {
         x: PAGE.numberRightIn * PT - fonts.regular.widthOfTextAtSize(label, SIZE),
@@ -357,8 +363,10 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     });
     if (revs.size) {
       const label = encodable(fonts.regular, `Revisi ${revisionSet(Math.max(...revs))?.label ?? ''} ${opts.date ?? ''}`.trim());
-      p.drawText(label, { x: 1.5 * PT, y: h - PAGE.numberTopIn * PT - SIZE, size: 10, font: fonts.regular });
+      p.drawText(label, { x: 1.5 * PT + (top?.left ? (cellCount(top.left) + 2) * CHAR : 0), y: h - PAGE.numberTopIn * PT - SIZE, size: 10, font: fonts.regular });
     }
+
+    if (opts.structure?.length) drawStructure(p, fonts, page.lines, opts.structure, h);
 
     // Colours first, text over them.
     if (opts.highlight?.size)
@@ -400,6 +408,31 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
     await scrambleText(pdf, embedded);
   }
   return pdf.save();
+}
+
+/** One line per act (left) and sequence (beside it) over the lines of this page that belong to it, its name along it. */
+function drawStructure(p: PDFPage, fonts: Fonts, lines: Layout['pages'][number]['lines'], parts: StructureLine[], h: number): void {
+  const at = lines.map((l) => l?.para ?? -1);
+  for (const s of parts) {
+    const inside = (k: number) => k >= s.from && k < s.to;
+    const first = at.findIndex(inside);
+    if (first < 0) continue;
+    let last = at.length - 1;
+    while (!inside(at[last])) last--;
+    const act = s.level === 'act';
+    const x = (act ? 0.34 : 0.52) * PT;
+    const top = baseline(first, h) + LINE * 0.8;
+    const bottom = baseline(last, h) - LINE * 0.2;
+    const c = (k: number) => parseInt(s.color.slice(k, k + 2), 16) / 255;
+    const color = rgb(c(1), c(3), c(5));
+    p.drawRectangle({ x, y: bottom, width: act ? 3 : 1.5, height: top - bottom, color, opacity: act ? 1 : 0.7 });
+    // The name reads upwards beside the line, as far as it fits.
+    const size = 6.5;
+    const name = encodable(fonts.regular, s.title).slice(0, Math.floor((top - bottom) / (size * 0.6)));
+    if (name.length < 3) continue;
+    const tw = fonts.regular.widthOfTextAtSize(name, size);
+    p.drawText(name, { x: x + (act ? 9.5 : 8), y: top - tw, size, font: fonts.regular, rotate: degrees(90), color: rgb(0.35, 0.35, 0.35) });
+  }
 }
 
 /** Notes after the script: title in bold, text wrapped at 60 characters (the action width). */

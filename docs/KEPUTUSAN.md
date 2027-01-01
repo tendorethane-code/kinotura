@@ -90,6 +90,8 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 82 | Cek kesehatan boleh membetulkan hanya bila ditekan; "Abaikan" diingat per naskah | Default Claude 1 Jan 2027 |
 | 83 | Bahasa EN/ID dikerjakan tepat sebelum pengecekan akhir, bukan bersama tugas 12 | Mengikuti keputusan 37; supaya teks fitur baru tidak diterjemahkan dua kali |
 | 84 | Versi yang diberi nama dan isi laci potongan tidak pernah terhapus sendiri | Default Claude 1 Jan 2027 |
+| 85 | Garis struktur di atas naskah **bawaan mati**; dinyalakan per perangkat | Default Claude 1 Jan 2027: pemilik butuh tinggi layar di laptop; Final Draft juga menyembunyikannya |
+| 86 | Beat bisa dikelompokkan per **jalur cerita** (A/B story); jalur = baris di garis struktur | Default Claude 1 Jan 2027, pengganti jalur bebas Outline Editor |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

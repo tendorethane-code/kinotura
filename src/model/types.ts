@@ -82,6 +82,16 @@ export interface PrintSettings {
   /** Header and footer text on script pages; {TITLE}, {DATE} and {PAGE} are filled in. */
   header?: string;
   footer?: string;
+  /** The same at the sides (`header` and `footer` are the centre). src/model/bands.ts */
+  headerLeft?: string;
+  headerRight?: string;
+  footerLeft?: string;
+  footerRight?: string;
+  /** false = not on the first script page. */
+  headerFirstPage?: boolean;
+  footerFirstPage?: boolean;
+  /** Header or footer changed in Kinotura: the .fdx gets it on save (otherwise the file keeps its own). */
+  bandsEdited?: boolean;
 }
 
 /** A run of text with uniform styling. */
@@ -183,6 +193,16 @@ export interface Beat {
   scenes?: string[];
   /** Pages the writer expects it to take. */
   pages?: number;
+  /** Plot line it belongs to (Plot.id). */
+  plot?: string;
+}
+
+/** A plot line (main story, love story…): beats of one line get their own row above the script. */
+export interface Plot {
+  id: string;
+  name: string;
+  /** #rrggbb */
+  color?: string;
 }
 
 /** What the writer knows about a character, by name (capitals, as in the cue). Kinotura-only. */
@@ -286,6 +306,7 @@ export interface Script {
   structure?: StoryStructure;
   /** Beat Board, in story order. */
   beats?: Beat[];
+  plots?: Plot[];
   /** Character notes by name. */
   people?: Record<string, Person>;
   setups?: Setup[];

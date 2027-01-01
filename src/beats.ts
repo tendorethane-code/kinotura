@@ -1,6 +1,6 @@
 // Beat Board: beats in columns by act (Story Map), dragged into order, tied to scenes, sent to the script.
 
-import { confirmDialog, choiceDialog } from './ask';
+import { confirmDialog, choiceDialog, promptDialog } from './ask';
 import { CARD_COLORS } from './cards';
 import { dragSort } from './dragsort';
 import { insertScene } from './editor/scenes';
@@ -8,8 +8,8 @@ import { placeParts } from './editor/story';
 import { NOT_TYPED } from './editor/typed';
 import { icon } from './icons';
 import { addBeat, beatColumns, beatLength, beatsFromScenes, beatsInOrder, moveBeat, patchBeat, placeByScenes, removeBeat, sceneSlot, type BeatColumn } from './model/beats';
-import { buildStoryMap, startRange, type StoryMap } from './model/structure';
-import type { Beat } from './model/types';
+import { PART_COLORS, buildStoryMap, startRange, type StoryMap } from './model/structure';
+import { newId, type Beat, type Plot } from './model/types';
 import { pickScenes } from './scenepick';
 import { makeSheet, type AppHost, type Screen } from './sheet';
 import { autosize, esc, hex, pages, stepper, swatches } from './ui';
@@ -30,26 +30,31 @@ function readView(): BoardView {
   }
 }
 
-export function initBeats(host: AppHost & { openStory(): void }): Screen {
+export function initBeats(host: AppHost & { openStory(): void }): Screen & { openAt(id: string): void } {
   let menuFor = '';
   let focusNew = '';
+  let showBeat = '';
+  /** Plot line shown alone (Plot.id), '' = all. */
+  let only = '';
   let look = readView();
 
   const beats = (): Beat[] => host.script()?.beats ?? [];
   const structure = () => host.script()?.structure;
+  const plots = (): Plot[] => host.script()?.plots ?? [];
   const store = (b: Beat[]) => host.patch({ beats: b.length ? b : undefined });
   const measure = (): StoryMap | undefined => {
     const l = host.layout();
     return l && buildStoryMap(structure(), host.paragraphs(), l, host.print());
   };
 
-  return makeSheet('beats', host, (s) => {
+  const screen = makeSheet('beats', host, (s) => {
     const { body, pending } = s;
     const change = (b: Beat[]) => {
       store(b);
       s.draw();
     };
 
+    const plotOf = (b: Beat) => plots().find((p) => p.id === b.plot);
     const beatCard = (b: Beat, m: StoryMap): string => {
       const { scenes, length } = beatLength(b, m);
       const color = hex(b.color);
@@ -61,6 +66,7 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
           <button type="button" class="ib" data-do="menu" aria-expanded="${menuFor === b.id}" aria-label="Pilihan beat">${icon('more')}</button>
         </header>
         <textarea class="beat-text" rows="1" placeholder="Detail, emosi, alasan…" aria-label="Isi beat">${esc(b.text ?? '')}</textarea>
+        ${plotOf(b) ? `<span class="beat-plot" style="--c:${hex(plotOf(b)!.color) ?? 'var(--muted)'}">${esc(plotOf(b)!.name)}</span>` : ''}
         <footer>${
           scenes.length
             ? `<button type="button" class="beat-link" data-do="jump">${icon('scene')}<span>${esc(where)}</span></button><span>${pages(length)}${b.pages ? ` dari ${b.pages}` : ''}</span>`
@@ -70,6 +76,7 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
           menuFor === b.id
             ? `<div class="st-menu">
                 <div class="st-line"><span>Warna</span>${swatches(CARD_COLORS.map((c) => c.color), b.color, true)}</div>
+                <div class="st-line plot-line"><span>Jalur cerita</span><span class="plot-pick">${plots().map((p) => `<button type="button" data-plot="${esc(p.id)}" aria-pressed="${b.plot === p.id}" style="--c:${hex(p.color) ?? 'var(--muted)'}">${esc(p.name)}</button>`).join('')}<button type="button" data-do="plot-new">${icon('plus')} Jalur baru</button></span></div>
                 <div class="st-line"><span>Rencana halaman</span>${stepper('pages', b.pages, 'rencana halaman')}</div>
                 <div class="st-acts">
                   <button type="button" class="pill" data-do="up">${icon('up')} Naik</button>
@@ -122,7 +129,8 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
         </div>`;
         return;
       }
-      const cols = beatColumns(list, structure());
+      if (only && !plots().some((p) => p.id === only)) only = '';
+      const cols = beatColumns(only ? list.filter((b) => b.plot === only) : list, structure());
       // Nothing loose and acts exist: that column would only take room.
       const shown = cols.filter((c) => c.id || cols.length === 1 || c.groups[0].beats.length);
       const sortable = placeByScenes(list, structure(), m).filter((b, k) => b !== list[k]).length;
@@ -130,6 +138,7 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
       body.innerHTML = `<div class="beat-look">
           <div class="seg" role="radiogroup" aria-label="Susunan">${opt('board', look.mode === 'board', 'Papan')}${opt('list', look.mode === 'list', 'Daftar')}</div>
           <div class="seg" role="radiogroup" aria-label="Isi beat">${opt('full', !look.small, 'Lengkap')}${opt('small', look.small, 'Ringkas')}</div>
+          ${plots().length ? `<div class="plot-pick" role="group" aria-label="Jalur cerita"><button type="button" data-only="" aria-pressed="${!only}">Semua jalur</button>${plots().map((p) => `<button type="button" data-only="${esc(p.id)}" aria-pressed="${only === p.id}" style="--c:${hex(p.color) ?? 'var(--muted)'}">${esc(p.name)}</button>`).join('')}${only ? `<button type="button" class="ib" data-do="plot-name" aria-label="Ganti nama jalur" title="Ganti nama jalur">${icon('pad')}</button><button type="button" class="ib" data-do="plot-drop" aria-label="Hapus jalur" title="Hapus jalur">${icon('trash')}</button>` : ''}</div>` : ''}
         </div>
         <div class="beat-board ${look.mode}${look.small ? ' small' : ''}" style="--n:${shown.length}">${shown.map((c) => column(c, m)).join('')}</div>
         <div class="st-foot">
@@ -205,7 +214,7 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
         return body.querySelector<HTMLElement>(`[data-look="${v}"]`)?.focus({ preventScroll: true });
       }
       if (btn.dataset.add !== undefined) {
-        const r = addBeat(list, btn.dataset.add);
+        const r = addBeat(list, btn.dataset.add, only ? { plot: only } : {});
         focusNew = r.beat.id;
         return change(r.beats);
       }
@@ -213,12 +222,40 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
         const now = b.pages ?? 0;
         return change(patchBeat(list, id, { pages: Math.min(99, Math.max(0, now + Number(btn.dataset.by))) || undefined }));
       }
+      if (btn.dataset.only !== undefined) {
+        only = btn.dataset.only;
+        s.draw();
+        return body.querySelector<HTMLElement>(`[data-only="${CSS.escape(only)}"]`)?.focus({ preventScroll: true });
+      }
+      if (btn.dataset.plot && b) return change(patchBeat(list, id, { plot: b.plot === btn.dataset.plot ? undefined : btn.dataset.plot }));
       if (btn.dataset.color !== undefined && b) return change(patchBeat(list, id, { color: btn.dataset.color || undefined }));
       switch (btn.dataset.do) {
         case 'first': {
           const r = addBeat(list, structure()?.parts[0]?.id ?? '');
           focusNew = r.beat.id;
           return change(r.beats);
+        }
+        case 'plot-new': {
+          const name = (await promptDialog({ title: 'Jalur cerita baru', message: 'Misalnya cerita utama, kisah cinta, atau masalah keluarga. Tiap jalur punya barisnya sendiri di garis struktur.', placeholder: 'Nama jalur', ok: 'Buat' }))?.trim().slice(0, 40);
+          if (!name) return;
+          const plot: Plot = { id: newId(), name, color: PART_COLORS[plots().length % PART_COLORS.length] };
+          host.patch({ plots: [...plots(), plot], beats: id ? patchBeat(beats(), id, { plot: plot.id }) : beats() });
+          return s.draw();
+        }
+        case 'plot-name': {
+          const was = plots().find((p) => p.id === only);
+          const name = was && (await promptDialog({ title: 'Ganti nama jalur', value: was.name, ok: 'Simpan' }))?.trim().slice(0, 40);
+          if (!name) return;
+          host.patch({ plots: plots().map((p) => (p.id === only ? { ...p, name } : p)) });
+          return s.draw();
+        }
+        case 'plot-drop': {
+          const was = plots().find((p) => p.id === only);
+          if (!was || !(await confirmDialog({ title: `Hapus jalur “${was.name}”?`, message: 'Beat di dalamnya tidak dihapus, hanya tidak punya jalur lagi.', ok: 'Hapus jalur', danger: true }))) return;
+          const rest = plots().filter((p) => p.id !== only);
+          host.patch({ plots: rest.length ? rest : undefined, beats: beats().map((b) => { const { plot, ...x } = b; return plot === only ? x : b; }) });
+          only = '';
+          return s.draw();
         }
         case 'story':
           s.close();
@@ -288,6 +325,21 @@ export function initBeats(host: AppHost & { openStory(): void }): Screen {
         change(moveBeat(beats(), id, group, before));
       },
     });
-    return { render, onOpen: () => (menuFor = '') };
+    return {
+      render,
+      onOpen: () => {
+        menuFor = showBeat;
+        if (showBeat) only = '';
+      },
+    };
   });
+  return {
+    ...screen,
+    openAt(id) {
+      showBeat = id;
+      screen.open();
+      showBeat = '';
+      document.querySelector(`#beats [data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center', inline: 'center' });
+    },
+  };
 }

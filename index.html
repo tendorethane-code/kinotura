@@ -58,7 +58,7 @@
           </div>
         </section>
         <section class="pane scenes" id="scenes" data-pane="scenes" aria-label="Scenes" hidden>
-          <div class="pane-head scenes-head">Scenes <span id="page-count"></span><button type="button" class="ib" data-action="navigator" aria-label="Tabel scene" title="Tabel scene: filter, sunting, CSV"><i data-ic="table"></i></button><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
+          <div class="pane-head scenes-head">Scenes <span id="page-count"></span><button type="button" class="ib" data-action="lanes" aria-pressed="false" aria-label="Garis struktur di atas naskah" title="Garis struktur: Act, Sequence, beat, dan scene di atas naskah"><i data-ic="lanes"></i></button><button type="button" class="ib" data-action="navigator" aria-label="Tabel scene" title="Tabel scene: filter, sunting, CSV"><i data-ic="table"></i></button><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
           <ol id="scene-list"></ol>
         </section>
         <section class="pane" data-pane="marks" aria-label="Komentar dan penanda" hidden>
@@ -66,9 +66,12 @@
           <div class="mk-body"></div>
         </section>
       </aside>
-      <main class="desk">
-        <div id="paper" class="paper"></div>
-      </main>
+      <div class="stage">
+        <section id="lanes" class="lanes" aria-label="Garis struktur" hidden></section>
+        <main class="desk">
+          <div id="paper" class="paper"></div>
+        </main>
+      </div>
       <section id="docview" class="docview" hidden>
         <div class="docview-head">
           <input id="doc-title" class="doc-title" aria-label="Nama dokumen" maxlength="60" />
@@ -214,6 +217,7 @@
         <div class="menu-rows">
           <button data-action="settings"><i data-ic="settings"></i><span><b>Pengaturan</b><small>Tampilan, kertas, nomor halaman dan scene</small></span></button>
           <button data-action="navigator"><i data-ic="table"></i><span><b>Tabel scene</b><small>Filter, sunting heading dan ringkasan, unduh CSV</small></span></button>
+          <button data-action="lanes" aria-pressed="false"><i data-ic="lanes"></i><span><b>Garis struktur</b><small>Act, Sequence, beat, dan scene di atas naskah</small></span></button>
           <button data-action="writing"><i data-ic="timer"></i><span><b>Target &amp; sprint</b><small>Target harian, statistik, menulis berwaktu</small></span></button>
           <button data-action="rename"><i data-ic="character"></i><span><b>Ganti nama tokoh</b><small>Sekaligus di seluruh naskah</small></span></button>
           <button data-action="tips"><i data-ic="bulb"></i><span><b>Tips</b><small>Hal-hal kecil yang mempercepat kerja</small></span></button>
@@ -318,6 +322,7 @@
             <label class="check"><input type="checkbox" id="ex-script" checked /> <span>Naskah <small>Seluruh isi naskah.</small></span></label>
             <label class="check"><input type="checkbox" id="ex-notes" /> <span>Catatan &amp; dokumen <small>Dicetak terpisah di bagian belakang.</small></span></label>
             <label class="check" id="ex-hl-row"><input type="checkbox" id="ex-hl" /> <span>Sorot dialog tokoh <small id="ex-hl-note"></small></span></label>
+            <label class="check"><input type="checkbox" id="ex-struct" /> <span>Garis struktur <small id="ex-struct-note"></small></span></label>
             <label class="check"><input type="checkbox" id="pdf-numbers" /> <span>Nomor scene <small>Angka di kiri dan kanan setiap scene heading, untuk naskah produksi. Biasanya dimatikan untuk naskah yang dikirim ke produser atau lomba. Hanya berlaku untuk PDF ini.</small></span></label>
           </div>
           <h3 class="ex-h">Keamanan PDF</h3>
@@ -483,10 +488,24 @@
           <label class="check"><input type="checkbox" id="set-splitact" /> <span>Action boleh terpotong ke halaman berikutnya</span></label>
         </div></section>
 
-        <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="titlepage"></i>Header &amp; footer <small>PDF</small></button><div class="set-body">
-          <p class="note">Teks kecil di bagian atas (header) atau bawah (footer) setiap halaman PDF, misalnya judul dan versi draf. Kosongkan bila tidak diperlukan.</p>
-          <label>Header (atas) <input id="set-header" placeholder="mis. {TITLE} — Draf 2" maxlength="80" /></label>
-          <label>Footer (bawah) <input id="set-footer" placeholder="mis. Dicetak {DATE}" maxlength="80" /></label>
+        <section class="set-sec"><button type="button" class="set-head" aria-expanded="false"><i data-ic="titlepage"></i>Header &amp; footer</button><div class="set-body">
+          <p class="note">Teks kecil di bagian atas (header) dan bawah (footer) setiap halaman, tampil di naskah dan di PDF. Kosongkan bila tidak diperlukan. Nomor halaman sudah ada sendiri di kanan atas.</p>
+          <fieldset class="band-set"><legend>Header (atas)</legend>
+            <div class="band-3">
+              <label>Kiri <input type="text" id="set-headerleft" maxlength="60" /></label>
+              <label>Tengah <input type="text" id="set-header" placeholder="mis. {TITLE}" maxlength="80" /></label>
+              <label>Kanan <input type="text" id="set-headerright" maxlength="60" /></label>
+            </div>
+            <label class="check"><input type="checkbox" id="set-headerfirst" /> <span>Juga di halaman pertama naskah</span></label>
+          </fieldset>
+          <fieldset class="band-set"><legend>Footer (bawah)</legend>
+            <div class="band-3">
+              <label>Kiri <input type="text" id="set-footerleft" maxlength="60" /></label>
+              <label>Tengah <input type="text" id="set-footer" placeholder="mis. Draf 2, {DATE}" maxlength="80" /></label>
+              <label>Kanan <input type="text" id="set-footerright" maxlength="60" /></label>
+            </div>
+            <label class="check"><input type="checkbox" id="set-footerfirst" /> <span>Juga di halaman pertama naskah</span></label>
+          </fieldset>
           <div class="chips" aria-label="Sisipkan isian">
             <button type="button" data-ins="{TITLE}">+ judul</button>
             <button type="button" data-ins="{DATE}">+ tanggal</button>

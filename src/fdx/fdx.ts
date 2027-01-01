@@ -1,4 +1,5 @@
 import { DOMParser, XMLSerializer, type Document, type Element, type Node } from '@xmldom/xmldom';
+import { bandOf, hasBand, type BandKind, type BandTexts } from '../model/bands';
 import { BASE, elementFromFdx, profileOf, specsFor, type ElementSpec } from '../model/elements';
 import { REVISION_SETS } from '../model/revisions';
 import { titleLinesFromFields } from '../model/titlepage';
@@ -324,9 +325,94 @@ function readElementSettings(root: Element): Partial<Record<ElementType, Partial
   return out;
 }
 
+/**
+ * <HeaderAndFooter> → header and footer texts. The shape (Header/Footer > Paragraph > Text and DynamicLabel, and the
+ * Visible/FirstPage attributes) is how two independent FDX tools read it; UNVERIFIED against a file from Final Draft 13.
+ * The page number and the revision's name are left out: Kinotura prints those itself. A label it does not know leaves a
+ * gap rather than a wrong word. The element stays in the file as it was unless the writer changes the texts.
+ */
+function readBands(root: Element): PrintSettings {
+  const hf = childElements(root).find((e) => e.nodeName === 'HeaderAndFooter');
+  const out: PrintSettings = {};
+  if (!hf) return out;
+  const is = (k: string, v: string) => (hf.getAttribute(k) ?? '').toLowerCase() === v;
+  for (const [kind, name] of [['header', 'Header'], ['footer', 'Footer']] as const) {
+    const box = childElements(hf).find((e) => e.nodeName === name);
+    if (!box || is(`${name}Visible`, 'no')) continue;
+    const at: BandTexts = { left: '', center: '', right: '' };
+    const add = (side: keyof BandTexts, t: string) => {
+      const clean = t
+        .replace(/\{PAGE\}/g, kind === 'header' && side === 'right' ? '\u0000' : '{PAGE}')
+        .replace(/\u0000\.?/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (clean) at[side] = [at[side], clean].filter(Boolean).join(' ');
+    };
+    for (const p of childElements(box).filter((e) => e.nodeName === 'Paragraph')) {
+      const words = childElements(p)
+        .map((c) => (c.nodeName === 'Text' ? (c.textContent ?? '') : c.nodeName === 'DynamicLabel' ? (LABELS[(c.getAttribute('Type') ?? '').toLowerCase()] ?? '') : ''))
+        .join('');
+      const align = (p.getAttribute('Alignment') ?? 'left').toLowerCase();
+      // Tabs put the pieces at the tab stops: the last one ends at the right margin, one between them is the middle.
+      const bits = words.split('\t');
+      if (align === 'center' || align === 'right') add(align, words.replace(/\t/g, ' '));
+      else if (bits.length === 1) add('left', words);
+      else {
+        add('left', bits[0]);
+        add('right', bits[bits.length - 1]);
+        add('center', bits.slice(1, -1).join(' '));
+      }
+    }
+    if (at.left) out[`${kind}Left`] = at.left;
+    if (at.center) out[kind] = at.center;
+    if (at.right) out[`${kind}Right`] = at.right;
+    if ((at.left || at.center || at.right) && !is(`${name}FirstPage`, 'yes')) out[`${kind}FirstPage`] = false;
+  }
+  return out;
+}
+const LABELS: Record<string, string> = { 'page #': '{PAGE}', date: '{DATE}', 'file name': '{TITLE}' };
+
+/** The header and footer written in Kinotura, one paragraph per side, with Final Draft's own fields for date, title and page. */
+function writeBands(doc: Document, script: Script): void {
+  const print = script.print ?? {};
+  const root = doc.documentElement!;
+  let hf = childElements(root).find((e) => e.nodeName === 'HeaderAndFooter');
+  if (hf ? !print.bandsEdited : !hasBand(print, 'header') && !hasBand(print, 'footer')) return;
+  if (!hf) {
+    hf = doc.createElement('HeaderAndFooter');
+    hf.setAttribute('StartingPage', '1');
+    root.appendChild(doc.createTextNode('\n  '));
+    root.appendChild(hf);
+  }
+  for (const [kind, name] of [['header', 'Header'], ['footer', 'Footer']] as [BandKind, string][]) {
+    childElements(hf).filter((e) => e.nodeName === name).forEach((e) => hf!.removeChild(e));
+    const b = bandOf(print, kind);
+    const box = doc.createElement(name);
+    const number = kind === 'header' ? '{PAGE}.' : '';
+    const sides = [['Left', b.left], ['Center', b.center], ['Right', [b.right, number].filter(Boolean).join('  ')]] as const;
+    for (const [side, text] of sides) {
+      if (!text && !(side === 'Right' && sides.every(([, t]) => !t))) continue;
+      const p = doc.createElement('Paragraph');
+      p.setAttribute('Alignment', side);
+      for (const bit of text.split(/(\{(?:TITLE|DATE|PAGE)\})/i)) {
+        const label = { '{TITLE}': 'File Name', '{DATE}': 'Date', '{PAGE}': 'Page #' }[bit.toUpperCase()];
+        if (!bit && text) continue;
+        const el = doc.createElement(label ? 'DynamicLabel' : 'Text');
+        if (label) el.setAttribute('Type', label);
+        else el.appendChild(doc.createTextNode(bit));
+        p.appendChild(el);
+      }
+      box.appendChild(p);
+    }
+    hf.appendChild(box);
+    hf.setAttribute(`${name}Visible`, kind === 'header' || hasBand(print, kind) ? 'Yes' : 'No');
+    hf.setAttribute(`${name}FirstPage`, hasBand(print, kind) && print[`${kind}FirstPage`] !== false ? 'Yes' : 'No');
+  }
+}
+
 /** <MoresAndContinueds> → (MORE)/(CONT'D) behaviour; <PageLayout><PageSize> → paper. */
 function readPrintSettings(root: Element): PrintSettings {
-  const out: PrintSettings = {};
+  const out: PrintSettings = readBands(root);
   const pl = childElements(root).find((e) => e.nodeName === 'PageLayout');
   const size = pl && childElements(pl).find((e) => e.nodeName === 'PageSize');
   if (size && Math.abs((num(size.getAttribute('Width')) ?? 8.5) - 8.27) < 0.05) out.pageSize = 'a4';
@@ -565,6 +651,7 @@ export function serializeFdx(script: Script): string {
   if (!script.fdxShell) writeElementSettings(doc, script);
   if (script.titlePage?.edited) writeTitlePage(doc, script);
   writeRevisions(doc, script);
+  writeBands(doc, script);
 
   const ps = script.paragraphs;
   const before = (p: Paragraph) => (p.extraBefore ?? []).forEach((raw) => {

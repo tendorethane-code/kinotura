@@ -11,9 +11,9 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 1 | Alat menulis di tengah (THE END) | ✅ |
 | 2 | File proyek .kinotura + pengingat cadangan | ✅ |
 | 3 | Ganti nama tokoh | ✅ |
-| 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | ✅ papan, daftar, ringkas; 🟡 jalur outline (bersama 6) |
+| 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | ✅ |
 | 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, jejak kemunculan per halaman, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | ✅ Tokoh, tempo, setup/payoff; ✅ suara per tokoh, tabel scene |
-| 6 | Structure lines (Acts, Sequences, Scenes + penggaris; bisa ikut dicetak ke PDF), header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ⬜ |
+| 6 | Structure lines (Acts, Sequences, Scenes + penggaris; bisa ikut dicetak ke PDF), header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ✅ (bentuk header .fdx menunggu file Final Draft asli) |
 | 7 | Komentar di naskah, warna per peran | ✅ (ScriptNote .fdx menunggu bukti format; kecil, belum: sesudah menggabung file, sebutkan berapa komentar yang letaknya perlu dilihat lagi) |
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ✅ |
 | 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ⬜ |

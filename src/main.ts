@@ -16,12 +16,12 @@ import './features.css';
 
 import type { EditorView } from 'prosemirror-view';
 import { registerSW } from 'virtual:pwa-register';
-import { createEditor, cursorParagraph, focusEditor, runEdit, toggleDualInView, jumpToParagraph, setElementInView, setFindHighlight, setReading } from './editor/view';
+import { createEditor, cursorParagraph, focusEditor, runEdit, toggleDualInView, jumpToParagraph, relayout, setElementInView, setFindHighlight, setReading } from './editor/view';
 import { clearSceneNumbers, fixedSceneNumbers, isCentered } from './editor/commands';
 import { docToParagraphs } from './editor/schema';
 import { findAll, replaceAll, replaceCurrent, selectNext } from './editor/find';
 import { TableRead, castFor, speechSupported } from './editor/tableread';
-import { setRevisionMode } from './editor/active';
+import { setActiveTitle, setRevisionMode } from './editor/active';
 import { REVISION_SETS, clearRevision } from './model/revisions';
 import { buildReport, formatEighths, reportCsv, type Report } from './reports';
 import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
@@ -36,6 +36,9 @@ import type { AppHost } from './sheet';
 import { initComments } from './comments';
 import { initCompare } from './compare';
 import { initLibrary } from './library';
+import { initLanes } from './lanes';
+import { structureLines, type StructureLine } from './model/lanes';
+import { buildStoryMap } from './model/structure';
 import { initNavigator } from './navigator';
 import { initWriting } from './writing';
 import { NOT_TYPED, TypedCount } from './editor/typed';
@@ -48,6 +51,7 @@ import { parseFountain, serializeFountain } from './fountain/fountain';
 import { pickFile, safeFileName, saveFdx, savePdf, saveProject, saveText, type FsFileHandle, type OpenedFile } from './fileio';
 import { ProjectError, backupState, compareWithLocal, looksLikeProject, parseProject, serializeProject } from './project';
 import { paginate, type Layout } from './layout/paginate';
+import { bandDate, sameBands } from './model/bands';
 import { FORMAT_ORDER, PROFILES, sceneLabel, specsFor } from './model/elements';
 import { hasTitlePage } from './model/titlepage';
 import { pdfParts, type PdfContent } from './pdf/compose';
@@ -224,7 +228,7 @@ $('#pref-ui').addEventListener('change', (e) => {
 });
 // Header/footer: insert a field where the cursor was in the last focused box.
 let lastHF: HTMLInputElement = $<HTMLInputElement>('#set-header');
-for (const id of ['#set-header', '#set-footer']) $<HTMLInputElement>(id).addEventListener('focus', (e) => (lastHF = e.target as HTMLInputElement));
+document.querySelectorAll<HTMLInputElement>('.band-set input[type="text"]').forEach((i) => i.addEventListener('focus', () => (lastHF = i)));
 document.querySelectorAll<HTMLButtonElement>('[data-ins]').forEach((b) =>
   b.addEventListener('click', () => {
     const at = lastHF.selectionStart ?? lastHF.value.length;
@@ -325,6 +329,7 @@ const story = initStory($('#story'), {
     if (!current) return;
     current.script = { ...currentScript(), structure };
     scheduleSave();
+    lanes.refresh();
   },
   jump: (i) => goToParagraph(i),
   say: (m) => say(m),
@@ -344,6 +349,7 @@ const appHost: AppHost = {
     current.script = { ...currentScript(), ...p };
     scheduleSave();
     if ('people' in p || 'highlight' in p) marks.update();
+    if ('beats' in p || 'plots' in p) lanes.refresh();
   },
   jump: (i) => goToParagraph(i),
   say: (m, ms) => say(m, ms),
@@ -362,6 +368,21 @@ const navigator2 = initNavigator({
     await saveText(`\uFEFF${text}`, `${safeFileName(current?.title ?? '')} - scene.csv`, 'text/csv');
   },
 });
+const lanes = initLanes({
+  ...appHost,
+  cursorPara: () => view?.state.selection.$head.index(0) ?? 0,
+  openBeat: (id) => {
+    closeScreens();
+    beats.openAt(id);
+  },
+  setBeatPages: (id, pages) => appHost.patch({ beats: current?.script.beats?.map((b) => (b.id === id ? { ...b, pages } : b)) }),
+});
+function toggleLanes(): void {
+  workspace.toScript();
+  closeScreens();
+  lanes.toggle();
+  say(lanes.isOn() ? (current?.script.structure ? 'Garis struktur ditampilkan. Ketuk satu bagian untuk membukanya di naskah.' : 'Garis struktur ditampilkan. Bagi naskah ke dalam Act lewat Story Map supaya warnanya terisi.') : 'Garis struktur disembunyikan.', 4500);
+}
 const writing = initWriting({ ...appHost, flush: () => void flushSave() });
 
 /** The screens that cover the page, by rail button. */
@@ -818,8 +839,9 @@ function openInEditor(rec: StoredScript): void {
   titleInput.value = rec.title;
   localStorage.setItem(LAST_KEY, rec.id);
   view?.destroy();
+  lanes.reset();
   paper.replaceChildren();
-  view = createEditor(paper, { ...rec.script, format: rec.script.format ?? 'film' }, {
+  view = createEditor(paper, { ...rec.script, title: rec.title, format: rec.script.format ?? 'film' }, {
     onChange(words) {
       textChanged = true;
       typed.add(words);
@@ -832,6 +854,7 @@ function openInEditor(rec: StoredScript): void {
     // highlight used to follow element-type changes only).
     onParagraph: () => {
       markCurrentScene();
+      lanes.follow();
       markCenter();
       rememberPosition();
     },
@@ -841,6 +864,7 @@ function openInEditor(rec: StoredScript): void {
       Object.values(screens()).forEach((s) => s.refresh());
       renderScenes();
       marks.update();
+      lanes.refresh(l);
     },
   });
   buildToolbar();
@@ -868,7 +892,17 @@ titleInput.addEventListener('input', () => {
   const b = document.querySelector<HTMLElement>('#proj-card .pc-t b');
   if (b) b.textContent = current.title || 'Tanpa judul';
   scheduleSave();
+  retitle();
 });
+/** {TITLE} in the header or footer follows the title. */
+let retitleTimer: number | undefined;
+function retitle(): void {
+  setActiveTitle(current?.title ?? '');
+  const p = current?.script.print ?? {};
+  if (!/\{TITLE\}/i.test([p.header, p.headerLeft, p.headerRight, p.footer, p.footerLeft, p.footerRight].join())) return;
+  window.clearTimeout(retitleTimer);
+  retitleTimer = window.setTimeout(relayout, 400);
+}
 
 // ---------- actions ----------
 
@@ -1167,6 +1201,7 @@ async function renameScript(id: string): Promise<void> {
   if (rec === current) {
     current.title = name;
     titleInput.value = name;
+    retitle();
     const b = document.querySelector<HTMLElement>('#proj-card .pc-t b');
     if (b) b.textContent = name;
     scheduleSave();
@@ -1425,6 +1460,8 @@ $('#set-renumber').addEventListener('click', () => {
   say('Semua scene dinomori ulang dari angka “Mulai dari”. Bisa dibatalkan dengan Urungkan.');
 });
 
+const BAND_FIELDS = [['headerleft', 'headerLeft'], ['header', 'header'], ['headerright', 'headerRight'], ['footerleft', 'footerLeft'], ['footer', 'footer'], ['footerright', 'footerRight']] as const;
+
 function actionSettings(): void {
   if (!current) return;
   const s = current.script;
@@ -1442,8 +1479,9 @@ function actionSettings(): void {
   showFixedNumbers();
   $<HTMLInputElement>('#set-splitdlg').checked = s.print?.splitDialogue !== false;
   $<HTMLInputElement>('#set-splitact').checked = s.print?.splitAction !== false;
-  $<HTMLInputElement>('#set-header').value = s.print?.header ?? '';
-  $<HTMLInputElement>('#set-footer').value = s.print?.footer ?? '';
+  for (const [id, k] of BAND_FIELDS) $<HTMLInputElement>(`#set-${id}`).value = s.print?.[k] ?? '';
+  $<HTMLInputElement>('#set-headerfirst').checked = s.print?.headerFirstPage !== false;
+  $<HTMLInputElement>('#set-footerfirst').checked = s.print?.footerFirstPage !== false;
   const pr = prefs();
   $<HTMLInputElement>('#pref-suggest').checked = pr.suggestions;
   $<HTMLInputElement>('#pref-detect').checked = pr.autodetect;
@@ -1481,9 +1519,11 @@ $('#settings-form').addEventListener('submit', async (e) => {
     sceneNumberStart: Math.max(1, Number($<HTMLInputElement>('#set-scenestart').value) || 1),
     splitDialogue: $<HTMLInputElement>('#set-splitdlg').checked,
     splitAction: $<HTMLInputElement>('#set-splitact').checked,
-    header: $<HTMLInputElement>('#set-header').value.trim(),
-    footer: $<HTMLInputElement>('#set-footer').value.trim(),
+    ...Object.fromEntries(BAND_FIELDS.map(([id, k]) => [k, $<HTMLInputElement>(`#set-${id}`).value.trim()])),
+    headerFirstPage: $<HTMLInputElement>('#set-headerfirst').checked,
+    footerFirstPage: $<HTMLInputElement>('#set-footerfirst').checked,
   };
+  if (!sameBands(s.print, current.script.print ?? {})) s.print.bandsEdited = true;
   setPrefs({
     suggestions: $<HTMLInputElement>('#pref-suggest').checked,
     autodetect: $<HTMLInputElement>('#pref-detect').checked,
@@ -1556,6 +1596,12 @@ function syncExportForm(): void {
   $('#wm-fields').hidden = !wmOn.checked;
 }
 
+/** Acts and sequences that have a starting scene, for the lines in the PDF's margin. */
+function storyLines(): StructureLine[] {
+  const s = current?.script;
+  return s?.structure ? structureLines(buildStoryMap(s.structure, paras(), freshLayout(), s.print), paras().length) : [];
+}
+
 function openExport(type: ExportType): void {
   if (!current) return;
   (document.querySelector<HTMLInputElement>(`input[name="ex-type"][value="${type}"]`) as HTMLInputElement).checked = true;
@@ -1571,6 +1617,11 @@ function openExport(type: ExportType): void {
   exHl.disabled = !colored.length;
   exHl.checked = false;
   $('#ex-hl-note').textContent = colored.length ? `Untuk latihan baca: ${colored.slice(0, 4).join(', ')}${colored.length > 4 ? ` dan ${colored.length - 4} lainnya` : ''}.` : 'Pilih dulu warna sorotnya di halaman tokoh.';
+  const exStruct = $<HTMLInputElement>('#ex-struct');
+  const placed = storyLines().length > 0;
+  exStruct.disabled = !placed;
+  exStruct.checked = false;
+  $('#ex-struct-note').textContent = placed ? 'Garis berwarna per Act dan Sequence di margin kiri, dengan namanya.' : 'Tentukan dulu scene awal tiap Act di Story Map.';
   const exNotes = $<HTMLInputElement>('#ex-notes');
   exNotes.disabled = !notes.length;
   exNotes.checked = false;
@@ -1613,7 +1664,7 @@ function courierPrimeBytes() {
 }
 
 /** Null when the chosen content would print nothing (see pdfParts). */
-async function makePdf(o: PdfContent & { highlight?: boolean; watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean; security?: SecurityLevel; trace?: string }): Promise<Uint8Array | null> {
+async function makePdf(o: PdfContent & { highlight?: boolean; structure?: boolean; watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean; security?: SecurityLevel; trace?: string }): Promise<Uint8Array | null> {
   const { layoutToPdf } = await import('./pdf/export');
   const { webFallbackSource } = await import('./pdf/fallback');
   const scriptFonts = await courierPrimeBytes();
@@ -1629,7 +1680,7 @@ async function makePdf(o: PdfContent & { highlight?: boolean; watermark?: import
   const parts = pdfParts(s, o);
   if (!parts) return null;
   const layout = parts.script ? paginate(paras(), { specs: specsFor(s), print: s.print }) : { pages: [], breaks: [] };
-  const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = bandDate();
   return layoutToPdf(layout, {
     title: current!.title,
     watermark: o.watermark,
@@ -1643,6 +1694,7 @@ async function makePdf(o: PdfContent & { highlight?: boolean; watermark?: import
     markFont: o.watermark ? await interBoldBytes() : undefined,
     security: o.security,
     highlight: o.highlight ? speechColors(plain(paras()), s.people) : undefined,
+    structure: o.structure ? storyLines() : undefined,
     trace: o.trace,
     onMissing: (chars) =>
       say(`Beberapa karakter tercetak sebagai “?” di PDF: ${chars.slice(0, 8).join(' ')}. ${navigator.onLine ? 'Font untuk karakter ini belum tersedia.' : 'Sambungkan ke internet sekali, lalu ekspor lagi agar font tambahannya terunduh.'}`, 8000),
@@ -1787,7 +1839,7 @@ $('#export-form').addEventListener('submit', async (e) => {
             style: $<HTMLSelectElement>('#wm-style').value as 'pattern' | 'center' | 'both',
           }
         : undefined;
-    const o = { title: $<HTMLInputElement>('#ex-title').checked, script: $<HTMLInputElement>('#ex-script').checked, notes: $<HTMLInputElement>('#ex-notes').checked, highlight: $<HTMLInputElement>('#ex-hl').checked, watermark, sceneNumbers: numbers };
+    const o = { title: $<HTMLInputElement>('#ex-title').checked, script: $<HTMLInputElement>('#ex-script').checked, notes: $<HTMLInputElement>('#ex-notes').checked, highlight: $<HTMLInputElement>('#ex-hl').checked, structure: $<HTMLInputElement>('#ex-struct').checked, watermark, sceneNumbers: numbers };
     if (!o.title && !o.script && !o.notes) {
       say('Pilih setidaknya satu isi: halaman judul, naskah, atau catatan.');
       return;
@@ -2048,6 +2100,7 @@ const ACTIONS: Record<string, () => unknown> = {
     workspace.closeOverlay();
     navigator2.open();
   },
+  lanes: toggleLanes,
   checkup: () => {
     closeScreens();
     workspace.closeOverlay();
@@ -2177,6 +2230,10 @@ window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
     e.preventDefault();
     void actionSave();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyL' && !document.querySelector('dialog[open]')) {
+    e.preventDefault();
+    toggleLanes();
   }
   if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
     e.preventDefault();

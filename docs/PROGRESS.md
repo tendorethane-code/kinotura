@@ -762,3 +762,9 @@ Artinya: sesudah satu bagian selesai, diuji, dan live, langsung lanjut ke bagian
 3. Pesan pemilik no. 1–15 sudah tercakup daftar tugas; tidak ada permintaan fitur baru.
 
 ### Kerjaan sesudah pemulihan
+### Tugas 6 dan jalur outline (sisa tugas 4): header/footer, garis struktur, jalur cerita
+- **Header & footer** (`src/model/bands.ts`): tiga tempat (kiri, tengah, kanan), tampil di halaman naskah dan PDF dengan isi yang sama; bisa tidak tampil di halaman pertama. `{TITLE}` ikut judul yang sedang diketik. Dari `.fdx` dibaca (`HeaderAndFooter`: Text + DynamicLabel, tab kiri/tengah/kanan); nomor halaman dan nama revisi dilewati karena Kinotura mencetaknya sendiri. Elemen aslinya dibiarkan persis sampai pemilik mengubah teksnya. Bentuk elemen ini cocok di dua alat FDX independen, **belum** dicek dengan file Final Draft 13 asli (masuk tugas N). `StartingPage` belum dipakai (dikerjakan bersama tugas A).
+- **Garis struktur** (`src/lanes.ts`, `src/model/lanes.ts`): strip di atas naskah berisi nomor halaman, Act, Sequence, satu baris beat per jalur cerita, dan scene; ketuk untuk ke sana; rencana digambar putus-putus; ujung beat rencana bisa ditarik. Bawaan mati, dinyalakan dari menu, panel Scenes, atau Ctrl/⌘+Alt+L; diingat per perangkat. Garis Act/Sequence juga di margin naskah dan (bila dicentang) di PDF.
+- **Jalur cerita** di Beat Board (`Script.plots`, `Beat.plot`): buat, saring, ganti nama, hapus. Ikut `.kinotura`.
+- Uji: 353 tes; `t9.cjs` di HP terang+gelap, iPad 11" mendatar gelap dan tegak terang, iPad 13" mendatar gelap dan tegak terang, laptop terang+gelap: lolos semua. Regresi e2e, loss, loss2, tb, storye2e, t2, t3, t4, t7, t8, hidden: lolos. Layout 3 naskah × 2 mode identik. Ketikan (120 halaman, CPU 4×): lama 31,2, baru 32,3, baru + strip 34,2 ms.
+- Cara gagal: kelas CSS `beat` bentrok dengan kartu beat → `k-beat`; posisi garis dalam em meleset sesudah zoom karena pembulatan → diukur ulang lewat ResizeObserver.

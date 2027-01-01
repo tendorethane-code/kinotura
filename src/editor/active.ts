@@ -8,12 +8,19 @@ let specs: Specs = BASE;
 let profile: FormatProfile = PROFILES.film;
 let print: PrintSettings = {};
 let revision: Script['revisionMode'];
+let title = '';
 
-export function setActiveScript(s: Pick<Script, 'format' | 'elementOverrides' | 'print' | 'revisionMode'>): void {
+export function setActiveScript(s: Pick<Script, 'format' | 'elementOverrides' | 'print' | 'revisionMode'> & { title?: string }): void {
+  title = s.title ?? '';
   specs = specsFor(s);
   profile = profileOf(s);
   print = s.print ?? {};
   revision = s.revisionMode;
+}
+
+/** For {TITLE} in the header and footer. */
+export function setActiveTitle(t: string): void {
+  title = t;
 }
 
 let people: Record<string, Person> | undefined;
@@ -40,6 +47,9 @@ export const active = {
   },
   get print(): PrintSettings {
     return print;
+  },
+  get title(): string {
+    return title;
   },
   get people(): Record<string, Person> | undefined {
     return people;
