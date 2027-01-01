@@ -2,7 +2,7 @@
 
 Semua masuk **v1**, termasuk APK dan .exe (mengganti keputusan lama "setelah v1"). Font sendiri paling akhir.
 Urutan: masalah yang pemilik temui saat menulis selalu duluan, lalu fitur menulis, struktur, produksi, baru APK/.exe.
-Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum live · ⬜ belum · 🔒 butuh pemilik · ⏸ ditunda.
+Status: ✅ selesai dan live · 🟡 kode ada di branch kerja, belum live · ⬜ belum · 🔒 butuh pemilik · ⏸ ditunda.
 
 | # | Tugas | Status |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ✅ |
 | 11 | Impor/ekspor lebih luas (.docx, .txt, .rtf, .html, Celtx, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ✅ |
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
-| 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | ⬜ |
+| 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | 🟡 1.869 teks diterjemahkan, ada di branch kerja, belum regresi penuh, belum live (sisa: `PROGRESS.md` poin 19) |
 | A | Kunci halaman + halaman A/B | ✅ |
 | B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ✅ |
 | C | Bookmark di naskah | ✅ |
@@ -34,9 +34,9 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | K | Halaman judul: draf/tanggal sebaris dengan kontak | ✅ PDF; .fdx tetap bertumpuk sampai terbukti di Final Draft |
 | L | PDF: aksara Arab, Thai, Devanagari | ✅ |
 | M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ✅ kode; 🔒 menunggu Client ID dari pemilik |
-| N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ✅ file dan panduan; 🔒 menunggu pemilik memakai trial |
-| O | APK Android dan .exe Windows | ⬜ 🔒 kunci tanda tangan di GitHub Secrets |
-| P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ⬜ 🔒 |
+| N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | 🟡 file uji jadi, belum dikirim; panduan langkah demi langkah belum ditulis (ScriptNote, 12A, omit, (CONTINUED), revisi dibuat di Final Draft, jadi masuk panduan); 🔒 pemilik memakai trial |
+| O | APK Android dan .exe Windows | 🟡 di branch kerja: Windows lolos semua uji CI termasuk pemasangnya; Android lolos 11 cek, langkah sesudah dimatikan paksa belum; belum diterbitkan; 🔒 kunci tanda tangan di GitHub Secrets |
+| P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | 🟡 `public/tentang/` di branch kerja, belum live; 🔒 pemilik memilih domain |
 | R | Track Changes: lihat, terima, tolak perubahan | ✅ |
 | S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
 | T | PDF berwarna sesuai tema | ✅ |
@@ -49,7 +49,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
 | Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ✅ |
-| 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap. Ikut dicek (dari review GPT/Gemini 1 Jan 2027): kolom isian di bawah 16 px saat tulisan aplikasi Kecil bisa memicu zoom otomatis di iPad; Split View/Stage Manager dan rotasi dengan panel terbuka; tinggi kolom (`field-sizing`) dan gambar tertunda (`content-visibility`) di Safari iPad; kelambatan p95/p99, bukan hanya median; HP mode gelap untuk fitur sesudah `738ccd6`; README diperbarui (masih v0.9) | ⬜ |
+| 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap. Ikut dicek (dari review GPT/Gemini 1 Jan 2027): kolom isian di bawah 16 px saat tulisan aplikasi Kecil bisa memicu zoom otomatis di iPad; Split View/Stage Manager dan rotasi dengan panel terbuka; tinggi kolom (`field-sizing`) dan gambar tertunda (`content-visibility`) di Safari iPad; kelambatan p95/p99, bukan hanya median; HP mode gelap untuk fitur sesudah `738ccd6`; README diperbarui (masih v0.9). Tambahan 1 Jan 2027 malam: semua layar dalam bahasa Inggris; apa pun yang memakai angka acak diuji ratusan kali (pelajaran PDF bersandi); tiap deploy dibuktikan dengan `live.sh`; PDF bersandi dicoba di Acrobat dan Pratinjau Apple; sisa kecil tugas 7 (jumlah komentar yang perlu dilihat sesudah menggabung file) | ⬜ |
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
 
 Nomor A–P dan R–Y (kecuali W) dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, Y, K (struktur) →

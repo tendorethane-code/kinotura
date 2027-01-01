@@ -97,6 +97,11 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 89 | (CONTINUED) dari file impor tidak dinyalakan otomatis | Default Claude 1 Jan 2027 |
 | 90 | File yang tidak menyimpan jenis barisnya selalu lewat layar Cek hasil baca sebelum jadi naskah | Default Claude 1 Jan 2027, sesuai permintaan pemilik "PDF dengan tahap tinjau" |
 | 91 | .sex/.mmsx tidak dibuat; gantinya CSV, PDF, .ics | Syarat pemilik: "kalau formatnya bisa dibuktikan"; tidak terbukti (1 Jan 2027) |
+| 92 | Versi mana yang lebih baru ditentukan hitungan simpanan per perangkat, bukan jam | Default Claude 1 Jan 2027: jam perangkat bisa salah, dan dua perangkat bisa sama-sama berubah |
+| 93 | Sync Drive: izin `drive.file` saja; hapus tidak menyebar; kalau bertabrakan, satu versi di depan dan yang lain masuk Riwayat kedua perangkat | Default Claude 1 Jan 2027: tidak ada tulisan yang boleh hilang |
+| 94 | APK dan .exe adalah pembungkus tipis yang membuka situs live (ikut ter-update sendiri), bukan salinan app | Default Claude 1 Jan 2027: pemilik tidak mau pasang ulang berulang (keputusan 8) |
+| 95 | Google Drive disembunyikan di dalam APK dan .exe | Kebijakan Google: login OAuth tidak boleh di dalam WebView |
+| 96 | Bahasa Inggris dipasang saat build dari satu kamus (`src/i18n/en.json`); kode tetap berbahasa Indonesia; bawaan tetap Indonesia walau perangkatnya berbahasa Inggris | Default Claude 1 Jan 2027: satu sumber teks, uji gagal kalau ada yang belum diterjemahkan |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

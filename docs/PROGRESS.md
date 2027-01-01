@@ -1,6 +1,6 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 18), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 19), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
 **Posisi: lihat poin 18 (terbaru), lalu 17 dan 16 (rincian).** Pemilik sudah minta lanjut (pesan no. 15, 1 Jan 16.29 UTC) **sampai semua tugas habis, tanpa berhenti tiap bagian kecil**; push live sesudah diuji berlaku.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
@@ -744,7 +744,7 @@ Sama persis dengan pesan no. 11 (poin 13), dicocokkan dengan skrip, kecuali satu
 
 Artinya: sesudah satu bagian selesai, diuji, dan live, langsung lanjut ke bagian berikutnya. Disimpan juga ke memori. Di antara pesan 14 dan 15 pemilik hanya menjalankan `/compact` (16.29.06). Tidak ada dialog pilihan baru, tidak ada jawaban GPT/Gemini, tidak ada file WriterDuet.
 
-### EVENT TERAKHIR TERCATAT
+### Penanda event lama (diganti di poin 19)
 - Baris `.jsonl` 5480, id `926a4153-fa17-41e6-b54b-84475d6fa469`, 2027-01-01T16:31:26.551Z (assistant). Sesudah compact, baca mulai baris sesudahnya.
 
 ### Yang dibaca
@@ -809,7 +809,7 @@ Artinya: sesudah satu bagian selesai, diuji, dan live, langsung lanjut ke bagian
 - **U**: `src/device.ts` + `StoredScript.edits` (hitungan simpanan per perangkat, seperti version vector) menggantikan tebakan dari jam. `compareWithLocal` kini membedakan file lama, file lebih baru, dan **diubah di dua tempat**. Naskah dari sebelum 1 Jan 2027 belum punya hitungan, jadi masih memakai jam. Panel Dokumen dan dialog Ekspor memberi tahu ekspor terakhir dan apakah naskah sudah berubah sesudahnya (`StoredScript.exports`, hanya di perangkat itu).
 - **M (kode siap, belum menyala)**: `src/model/sync.ts` (mesin, tanpa Google), `src/drive.ts` (Google Identity Services + Drive API v3, izin `drive.file`), `src/drivesync.ts` (kartu di Naskah saya). Tersembunyi selama `GOOGLE_CLIENT_ID` di `src/config.ts` kosong. Dua versi bertabrakan: yang satu tetap di depan, yang lain masuk Riwayat kedua perangkat dengan nama. Hapus tidak pernah menyebar. Fakta resmi (dibaca 1 Jan 2027): `drive.file` tidak sensitif; tanpa biaya; status *Testing* membuat izin kedaluwarsa 7 hari, jadi harus *In production*; kunci akses pendek dan perlu ketukan pengguna (±1 jam).
   Uji: 300 riwayat acak 3 perangkat dengan koneksi putus dan penyelipan: tidak ada kata hilang, semua berakhir sama; mesin sengaja dirusak 4 cara, 2 yang berbahaya tertangkap, 2 lainnya terbukti tidak menghilangkan kata; `t16.cjs`, `t17.cjs` dengan tiruan server Google. **Belum pernah menyentuh Google sungguhan.** Risiko tersisa: Drive tidak bisa "ganti hanya kalau belum berubah", jadi dua perangkat yang mengirim di detik yang sama bisa bersilangan (kedua versi tetap ada di Riwayat perangkat masing-masing).
-- **N**: `tools/fd-trial.ts` membuat file uji (18 halaman, 21 scene, semua karangan; hasilnya di `private/`). Panduannya dikirim di chat.
+- **N**: `tools/fd-trial.ts` membuat file uji (18 halaman, 21 scene, semua karangan; hasilnya di `private/`). File dan panduannya **belum** dikirim ke pemilik.
 
 ## 19. Persiapan compact ke-8 (1 Jan 2027, mulai 18.12 UTC)
 **Posisi: berhenti atas permintaan pemilik di tengah tugas 12b (bahasa Inggris) dan O (APK/.exe). Semua kode ada di branch kerja, commit WIP `61b07b4`. `main` = live = `feb57d3`. Kode app tidak diubah sesudah pesan no. 16.**
@@ -850,7 +850,119 @@ Alat ada di repo pribadi `sesi/2027-01-01-kinotura/alat/`; folder sementara `$S=
 1. `cd /home/user/kinotura && git status -sb && npm ci && npx tsc --noEmit && npx vitest run` (harapan 470/470; butuh `pdftotext`, `pandoc`, `python3` dengan `pypdf`).
 2. **12b**, hal yang kurang: (a) tambah ke `texts` di `src/i18n/en.json`: `(MORE) dan (CONT'D)` → `(MORE) and (CONT'D)`, hapus dari `same`, lalu hapus pengecualiannya di `tests/i18n.test.ts`; (b) `$S/pw/en.cjs` masih menganggap isi naskah contoh di placeholder Cards, Beats, dan Tokoh sebagai sisa bahasa Indonesia: pakai naskah berbahasa Inggris atau naskah `bignama`, lalu jalankan `ONLY=hp|ip11p|ip13|lap [DARK=1] node en.cjs`; (c) label rel "Characters" terpotong jadi "Charact..." di Inggris: pakai kata lebih pendek ("Cast" sudah dipakai untuk pemain; coba "People") atau kecilkan hurufnya; (d) judul kartu ekspor "Kinotura project" disamakan jadi "Kinotura Project"; (e) cek PDF jadwal dan call sheet dalam bahasa Inggris; (f) ukur: pindah bahasa tidak memperlambat bukaan dan mengetik (`key4.cjs`).
 3. Regresi penuh bahasa Indonesia sebelum live, karena semua teks kini lewat build: `reg.sh` (e2e, loss, loss2, tb, storye2e, t2, t3, t4–t17, hidden, anchor, dlg), tiga sampai empat bersamaan, lalu `dump-layout` 3 naskah × 2 mode.
-4. **O**: lihat hasil CI `61b07b4` (`$S/ci.sh`, atau `gh api repos/tendorethane-code/kinotura/actions/workflows/aplikasi.yml/runs`). Betulkan sampai Android dan Windows lolos. Jangan terbitkan APK/.exe sebelum kunci tanda tangan ada di GitHub Secrets.
+4. **O**: CI `61b07b4` selesai: Windows lolos semua; Android berhenti di langkah sesudah `am force-stop` (rincian di "Hasil tes terakhir"). Betulkan `tools/test-android.mjs`, push, lalu `$S/ci.sh <commit penuh>` (menunggu dan merangkum). Jangan terbitkan APK/.exe sebelum kunci tanda tangan ada di GitHub Secrets.
 5. Live-kan dengan `$S/commit.sh "..." live`, lalu **wajib** `$S/live.sh` sampai tertulis "LIVE benar".
-6. Lanjut 13 (termasuk README yang masih v0.9), lalu laporan di chat dengan blok GPT/Gemini lengkap yang mencakup semua sejak `d55883c`. Kirim file uji Final Draft ke pemilik.
+6. Lanjut 13 (termasuk README yang masih v0.9), lalu laporan di chat dengan blok GPT/Gemini lengkap yang mencakup semua sejak `d55883c`. Kirim file uji Final Draft ke pemilik beserta panduannya (N), panduan Client ID Google (M), panduan kunci APK (O), dan pilihan domain (P).
 
+### EVENT TERAKHIR TERCATAT
+- Baris .jsonl 7826, id 56964b3e-1910-48fb-9a7c-6666302b3437, 2027-01-01T18:19:13.435Z (assistant). Sesudah compact, baca mulai baris sesudahnya. Baris-baris terakhir sesudah ini hanya commit, push, salinan, dan laporan penyimpanan.
+
+### Jawaban dialog pilihan
+- Tidak ada dialog pilihan baru sejak poin 1. Semua keputusan di bawah ini default Claude, belum ditinjau pemilik.
+
+### Keputusan + alasan (85–96 di `KEPUTUSAN.md`)
+- 85 garis struktur bawaan mati · 86 jalur cerita · 87 nomor 12A/A12A, halaman 10A/10AA/10-11 · 88 lacak perubahan memakai salinan awal · 89 (CONTINUED) impor tidak otomatis · 90 PDF/Word tanpa gaya selalu lewat layar cek · 91 .sex/.mmsx tidak dibuat · 92 versi baru atau lama dari hitungan simpanan, bukan jam · 93 aturan sync Drive · 94 APK/.exe membuka situs live · 95 Drive disembunyikan di APK/.exe · 96 bahasa Inggris dipasang saat build.
+- Domain (belum diputuskan pemilik): `kinotura.com`, `.net`, `.app`, `.id` belum terdaftar per 1 Jan 2027 (RDAP registri, dengan pembanding). `.studio` tidak terjawab; `.io` dan `.co` belum bisa dipercaya. Kisaran harga dari hasil cari (Hostinger/Dynadot, bisa berubah): .com sekitar Rp200 ribuan per tahun, .app perpanjangan sekitar Rp350 ribu. **Penting**: naskah tersimpan per alamat situs. Pindah domain berarti tiap perangkat harus "Cadangkan semua" lalu membukanya di alamat baru, jadi domain sebaiknya dipilih sebelum naskahnya banyak. Nama "Kinotura" tidak muncul sebagai aplikasi atau merek lain di satu pencarian; pangkalan data merek DJKI belum dicek.
+
+### File yang diubah sejak `d55883c` dan tes yang wajib diulang bila disentuh lagi
+| Bagian | File | Tes |
+| --- | --- | --- |
+| Mesin halaman, kunci, omit, (CONTINUED) | `src/layout/paginate.ts`, `src/model/numbering.ts`, `src/editor/locks.ts`, `src/production.ts` | `production.test`, `t11.cjs`, dump-layout 3 naskah × 2 mode (hash `d4d090e1 432005f9 f3626358 7596b816 2df73eb6 9a5e4814`) |
+| Header/footer, garis struktur, kronologi | `src/model/bands.ts`, `lanes.ts`, `timeline.ts`, `src/lanes.ts`, `src/timeline.ts` | `bands`, `lanes`, `timeline.test`, `t9`, `t10`, `key4` |
+| Versi lain, lacak perubahan, daftar pemain, dua kolom | `src/editor/alts.ts`, `track.ts`, `cast.ts`, `src/model/track.ts`, `src/altsheet.ts`, `src/comments.ts` | `alts-track`, `cast-av.test`, `t12`, `t4`, `t8` |
+| PDF: pilihan, warna, sandi, aksara | `src/model/pick.ts`, `src/pdf/export.ts`, `encrypt.ts`, `shape.ts`, `rasterize.ts` | `pick`, `encrypt` (150 file), `shape`, `pdf-fallback.test`, `t13` |
+| Impor/ekspor | `src/convert/*`, `src/importreview.ts`, `src/fileio.ts` | `convert.test`, `t14`, `alat/lain/conv.ts` (banding dengan screenplain) |
+| Breakdown, jadwal, call sheet | `src/model/production.ts`, `sun.ts`, `src/breakdown.ts`, `schedule.ts`, `callsheet.ts`, `datepick.ts`, `prodtabs.ts`, `src/pdf/sheets.ts` | `schedule`, `sheets.test`, `t15`, `perf10` |
+| Dua perangkat, ekspor terakhir, sync | `src/device.ts`, `src/project.ts`, `src/storage/db.ts`, `src/model/sync.ts`, `src/drive.ts`, `src/drivesync.ts`, `src/config.ts` | `project`, `sync.test`, `t2`, `t16`, `t17`, `loss`, `loss2` |
+| Aplikasi Android/Windows (belum live) | `android/`, `windows/`, `src/native.ts`, `tools/test-*.mjs`, `.github/workflows/aplikasi.yml` | workflow "Uji aplikasi Android dan Windows" |
+| Bahasa (belum live) | `tools/i18n.mjs`, `src/i18n/en.json`, `vite.config.ts`, `index.html` | `i18n.test`, `en.cjs`, dan **semua** regresi, karena tiap teks lewat build |
+| Halaman perkenalan (belum live) | `public/tentang/` | `ttg.cjs`; cek service worker tidak membuka app di alamat itu |
+
+### Hasil tes terakhir
+- `61b07b4` (18.13 UTC): **470/470 tes** (48 file), typecheck bersih, build berhasil.
+- `en.cjs` (bahasa Inggris, isi kode sama dengan `61b07b4`): laptop terang, HP gelap, iPad 11" tegak: pindah bahasa bolak-balik berhasil, tanpa galat JS, naskah tidak ikut diterjemahkan. Cek "sisa bahasa Indonesia" **GAGAL**: satu teks asli ("(MORE) dan (CONT'D)"), sisanya isi naskah contoh yang salah dihitung oleh ujinya.
+- CI aplikasi `61b07b4`: **Windows lolos semua** (buka dari Explorer, simpan ke file yang sama, jendela tunggal, kata terakhir tidak hilang saat ditutup, pemasang 2,3 MB terpasang). **Android (emulator API 35)**: 11 cek lolos (buka pertama tanpa internet, ukuran, keyboard, mengetik, buka dan simpan .fdx, simpan PDF, bagikan, tombol Kembali, suara), lalu skrip berhenti: "Target page, context or browser has been closed" saat membuka lagi sesudah `am force-stop` (`tools/test-android.mjs:171`). Dugaan: Playwright memegang WebView yang lama; belum dibuktikan. Jadi "naskah kembali sesudah dimatikan paksa", putar layar, dan "tidak mogok" di Android belum teruji.
+- `feb57d3` (live): 463 tes; `t16`, `t17`, `t2`, `t3`, `loss2` lolos sebelum deploy. `live.sh`: isi situs sama dengan commit itu. Regresi e2e dan kawan-kawan terakhir dijalankan sebelum `92bfe4c`.
+- **Belum dijalankan** sesudah bahasa Inggris dan `native.ts` masuk: e2e, loss, loss2, tb, storye2e, t2–t17, hidden, anchor, dlg, key4, dump-layout. Jangan live sebelum itu.
+
+### Error + solusi, cara yang gagal (tambahan)
+- Deploy gagal diam-diam empat kali, sementara Claude sudah menyebutnya live. Aturan lama "tunggu deploy sukses" ada di SESI tetapi tidak diikuti. Sekarang `live.sh` wajib.
+- PDF bersandi: jumlah putaran kunci meleset satu, 6% file tidak bisa dibuka. Ketahuan dari uji yang gagal sekali-sekali. Tidak pernah sampai ke situs.
+- TypeScript 7 tidak punya API JavaScript → `@babel/parser`. Saringan "nama untuk mesin" di `tools/i18n.mjs` sempat membuang 19 kalimat yang memuat ".fdx" → ekstensi file dikecualikan.
+- Uji di WebView2/Android: `execCommand` tidak masuk kalau jendela tidak berfokus → ketikan sungguhan; dialog sambutan menutupi layar di perangkat baru → ditutup dulu; penyimpanan `/sdcard` belum siap sesudah boot → diulang.
+- Membandingkan nama `assets/index-*.js` tidak bisa membuktikan live (hash ikut folder build) → bandingkan isinya.
+- Enter di formulir Breakdown tidak menambah apa pun (penangan lama melepas fokus) → dikecualikan untuk isian di dalam formulir.
+- Perintah Bash panjang berisi banyak backtick ditolak pemeriksa keamanan → dokumen panjang ditulis dengan alat Edit.
+
+### Belum terbukti
+- Perangkat asli (iPad, HP, laptop) untuk semua fitur sejak `d55883c`; memilih kata dengan jari di Breakdown; APK/.exe di perangkat pemilik.
+- File asli Final Draft 13, WriterDuet, Celtx, Fade In, Highland; PDF buatan Final Draft/WriterDuet untuk impor; regresi 446/446 dan 538/538 (file tidak ada di sini).
+- PDF bersandi di Acrobat dan Pratinjau Apple; aksara Arab, Devanagari, Thai diperiksa pembaca aslinya.
+- Google Drive sungguhan (semua uji memakai tiruan). Mutu terjemahan Inggris belum dibaca orang lain.
+
+### Menunggu pemilik
+- Ada masalah waktu menulis? (selalu duluan) · garis merah ejaan di nama tokoh di iPad · seret kartu dengan tulisan Terbesar.
+- Pilihan WriterDuet: mind map, layar terbagi dua, elemen buatan sendiri, margin per elemen, uji Bechdel.
+- Jawaban GPT/Gemini. Unggah ulang dua file WriterDuet (.fdx + PDF). Trial Final Draft dengan file uji.
+- Client ID Google (M), kunci tanda tangan APK (O), domain (P), bentuk font (Q).
+
+### Live dan belum
+- **Live**: `main` = situs = `feb57d3`, dibuktikan `live.sh`. **Belum live**: bahasa Inggris, halaman perkenalan, pembungkus Android/Windows dan `src/native.ts`. Google Drive live tetapi tersembunyi.
+
+### Pencocokan permintaan
+- Pesan no. 1–16 dicocokkan dengan `TUGAS.md`. Pesan 16 hanya meminta penyimpanan. Tidak ada permintaan fitur yang belum masuk. Ditambahkan ke tugas 13: layar Inggris, uji angka acak, bukti deploy, PDF bersandi di Acrobat/Pratinjau, sisa kecil tugas 7.
+- Masih berlaku dari pesan 15: sesudah pemulihan, kerjakan terus sampai selesai, jangan berhenti menunggu "gas".
+
+### Proses latar dan salinan
+- Tidak ada tes, server, atau CI yang jalan (server uji port 4173 dan 4174 sudah dimatikan; CI `61b07b4` selesai).
+- Repo pribadi `sesi/2027-01-01-kinotura/`: `alat/pw/` (semua skrip uji sampai `t17`, `en`, `promo`, `ttg`), `alat/lain/` (`live.sh`, `ci.sh`, `commit.sh`, `serve.sh`, `enc.*`, `conv.ts`, `mkdict.py`), `alat/terjemahan/` (daftar teks + terjemahan mentah), `hasil/log-compact8/` (log CI), `hasil/gambar/compact8/`, `hasil/Uji Final Draft - Kinotura.fdx` (karangan), `hasil/rekaman-teks.txt.gz`.
+- File uji Final Draft juga ada di `private/` (diabaikan git); bisa dibuat ulang dengan `npx tsx tools/fd-trial.ts <tujuan>`.
+
+### Daftar tugas lengkap (salinan `docs/TUGAS.md`)
+| # | Tugas | Status |
+| --- | --- | --- |
+| 0 | Masalah dari pemakaian nyata pemilik (selalu duluan) | 🔒 belum ada laporan baru |
+| 0b | Temuan review GPT dan Gemini (pesan no. 13): simpanan, jangkar komentar, id ganda, hitungan kata, bandingkan versi, gabung komentar, seret kartu di Safari lama | ✅ (rincian `PROGRESS.md` poin 16) |
+| 1 | Alat menulis di tengah (THE END) | ✅ |
+| 2 | File proyek .kinotura + pengingat cadangan | ✅ |
+| 3 | Ganti nama tokoh | ✅ |
+| 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | ✅ |
+| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, jejak kemunculan per halaman, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | ✅ Tokoh, tempo, setup/payoff; ✅ suara per tokoh, tabel scene |
+| 6 | Structure lines (Acts, Sequences, Scenes + penggaris; bisa ikut dicetak ke PDF), header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ✅ (bentuk header .fdx menunggu file Final Draft asli) |
+| 7 | Komentar di naskah, warna per peran | ✅ (ScriptNote .fdx menunggu bukti format; kecil, belum: sesudah menggabung file, sebutkan berapa komentar yang letaknya perlu dilihat lagi) |
+| 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ✅ |
+| 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ✅ |
+| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ✅ |
+| 11 | Impor/ekspor lebih luas (.docx, .txt, .rtf, .html, Celtx, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ✅ |
+| 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
+| 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | 🟡 1.869 teks diterjemahkan, ada di branch kerja, belum regresi penuh, belum live (sisa: `PROGRESS.md` poin 19) |
+| A | Kunci halaman + halaman A/B | ✅ |
+| B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ✅ |
+| C | Bookmark di naskah | ✅ |
+| D | Cast list sitkom | ✅ |
+| E | Format AV dua kolom (iklan) | ✅ |
+| F | Highlight per tokoh untuk latihan baca | ✅ |
+| G | Rapikan semua dialog + setelan default terbaik + ukuran huruf tampilan app | ✅ |
+| H | Rincian tugas 10: cast ID, day break, 3 peringatan (jadwal berubah, naskah berubah, call sheet basi) | ✅ |
+| I | Isi call sheet: jam panggil umum + per pemain + per departemen; lokasi + parkir + rumah sakit terdekat; cuaca + matahari terbit/terbenam (boleh manual); scene hari itu + panjang halaman + pemain; kontak kru; catatan khusus; jadwal besok. Jadi PDF dan dibagikan dari HP | ✅ |
+| J | Ekspor jadwal .sex/.mmsx, kalau formatnya bisa dibuktikan | ❌ tidak bisa dibuktikan (format tertutup) |
+| K | Halaman judul: draf/tanggal sebaris dengan kontak | ✅ PDF; .fdx tetap bertumpuk sampai terbukti di Final Draft |
+| L | PDF: aksara Arab, Thai, Devanagari | ✅ |
+| M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ✅ kode; 🔒 menunggu Client ID dari pemilik |
+| N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | 🟡 file uji jadi, belum dikirim; panduan langkah demi langkah belum ditulis (ScriptNote, 12A, omit, (CONTINUED), revisi dibuat di Final Draft, jadi masuk panduan); 🔒 pemilik memakai trial |
+| O | APK Android dan .exe Windows | 🟡 di branch kerja: Windows lolos semua uji CI termasuk pemasangnya; Android lolos 11 cek, langkah sesudah dimatikan paksa belum; belum diterbitkan; 🔒 kunci tanda tangan di GitHub Secrets |
+| P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | 🟡 `public/tentang/` di branch kerja, belum live; 🔒 pemilik memilih domain |
+| R | Track Changes: lihat, terima, tolak perubahan | ✅ |
+| S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
+| T | PDF berwarna sesuai tema | ✅ |
+| U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ✅ |
+| V | Riset fitur WriterDuet sampai tuntas, lalu cocokkan lagi ke daftar ini | ✅ `RISET-WRITERDUET.md` (105 artikel resmi). Menunggu jawaban pemilik: mind map, layar terbagi dua, elemen buatan sendiri, margin per elemen, uji Bechdel |
+| AA | Sides: ekspor scene atau halaman pilihan, atau semua scene satu tokoh; komentar ikut di PDF bila dicentang | ✅ |
+| AB | Laci potongan: simpan teks yang dibuang, ambil lagi kapan saja | ✅ |
+| AC | Pendekkan naskah: cari kata menggantung yang menambah satu baris atau halaman | ✅ |
+| AD | Versi bernama di Riwayat; riwayat satu baris | ✅ |
+| W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
+| X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
+| Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ✅ |
+| 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap. Ikut dicek (dari review GPT/Gemini 1 Jan 2027): kolom isian di bawah 16 px saat tulisan aplikasi Kecil bisa memicu zoom otomatis di iPad; Split View/Stage Manager dan rotasi dengan panel terbuka; tinggi kolom (`field-sizing`) dan gambar tertunda (`content-visibility`) di Safari iPad; kelambatan p95/p99, bukan hanya median; HP mode gelap untuk fitur sesudah `738ccd6`; README diperbarui (masih v0.9). Tambahan 1 Jan 2027 malam: semua layar dalam bahasa Inggris; apa pun yang memakai angka acak diuji ratusan kali (pelajaran PDF bersandi); tiap deploy dibuktikan dengan `live.sh`; PDF bersandi dicoba di Acrobat dan Pratinjau Apple; sisa kecil tugas 7 (jumlah komentar yang perlu dilihat sesudah menggabung file) | ⬜ |
+| Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
