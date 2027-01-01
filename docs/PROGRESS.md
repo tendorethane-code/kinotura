@@ -1,7 +1,7 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 14), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
-**Posisi: lihat poin 14.** Pemilik sudah minta lanjut (pesan no. 11, 1 Jan 09.19 UTC); push live sesudah diuji berlaku lagi.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 15), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+**Posisi: lihat poin 15 (terbaru) dan 14 (rincian).** Pemilik sudah minta lanjut (pesan no. 11, 1 Jan 09.19 UTC); push live sesudah diuji berlaku lagi.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -498,8 +498,25 @@ Selesai dan live: 1–5, 7, 8, C, F, G, K. Berikutnya urut: 12 (cek konsistensi,
 Perintah uji: `$S/serve.sh dist-new 4175`, lalu di `$S/pw`: `URL=http://localhost:4175/kinotura/ node t1..t6.cjs` (`ONLY=hp|ip11|ip13p|lap` untuk t4–t6), `dlg.cjs`, `tb.cjs`, `e2e.cjs ../fx/mid.fdx`, `loss.cjs`, `key2.cjs` (kecepatan, berpasangan dengan build lama).
 Belum terbukti: semua di perangkat asli; suara per tokoh (Chromium di sini tanpa suara); regresi WriterDuet 446/538 (file perlu diunggah ulang; `src/layout` tidak berubah, hasil layout 3 naskah identik).
 
-### EVENT TERAKHIR TERCATAT
+### Penanda event lama (diganti di poin 15)
 - Baris `.jsonl` 3920, id `4f1126c6-379f-406a-98cb-e0300bea042c`, 2027-01-01T10:00:21.455Z. Sesudah compact berikutnya, baca mulai baris 3921. Sejak pesan no. 11 tidak ada pesan pemilik baru.
 
 ### Live
 - `main` = live = `738ccd6` (isi aplikasi). Diuji di situs live: t1, t2, t3, t4 (HP), t6 (laptop), loss: semua lolos. `src/layout` dan `src/fdx` tidak berubah sejak `0620c3a`. Tidak ada proses latar yang ditinggalkan.
+
+## 15. Persiapan compact ke-6 (1 Jan 2027)
+**Posisi: tugas 1–5, 7, 8, C, F, G, K selesai dan live (`738ccd6`). Tidak ada kerjaan setengah jalan, tidak ada file tertinggal, tidak ada proses latar.**
+
+### EVENT TERAKHIR TERCATAT
+- Baris `.jsonl` 3953, id `f0f0fb76-3d26-4fcc-8660-584410312457`, 2027-01-01T14:20:34.241Z (assistant). Sesudah compact, baca mulai baris 3954.
+- Pesan pemilik no. 12: baris 3947, id `6c4c8779-0edf-804d-8876-cd61b77104bd`, 2027-01-01T14:20:07.067Z. Isi persis: "simpen dlu, mau compact".
+- Laporan lengkap + blok GPT/Gemini untuk poin 14 sudah terkirim ke pemilik sebelum pesan no. 12 (ada di transkrip private).
+
+### Langkah berikutnya (persis), begitu pemilik bilang lanjut
+1. `cd /home/user/kinotura && git checkout claude/amazing-lamport-fgjxl8 && git pull && npm ci && npx vitest run && npm run typecheck` (harus 283/283, bersih).
+2. Tanya dulu: ada masalah waktu dipakai? Itu selalu didahulukan.
+3. Tugas 12: cek konsistensi (termasuk lokasi/waktu), kamus nama tokoh untuk pemeriksa ejaan, tips dalam app, aksesibilitas, bahasa EN/ID. Lalu V, lalu 6 + jalur outline dan Y. Urutan lengkap di poin 14 dan `TUGAS.md`.
+4. Alat uji ada di making-something `sesi/2027-01-01-kinotura/alat/` (`serve.sh`, `fx/`, `pw/`). `serve.sh` dan skripnya memakai folder `/tmp/claude-0/s/978373085408/scratchpad`; bila folder itu kosong, salin dulu (lihat poin 9).
+
+### Menunggu pemilik
+- Coba di HP: tulis komentar, seret beat dengan jari, ekspor Proyek Kinotura lalu buka di iPad. Unggah ulang dua file WriterDuet (.fdx dan PDF). Jawaban GPT/Gemini atas 7 pertanyaan di blok terakhir (jangkar komentar, batas tempelan 60 kata, ambang kemiripan 0,4, penggabungan komentar antar orang, `zoom` CSS di Safari iPad, dekorasi 1.100 potong, contoh .fdx asli berisi ScriptNote dan baris judul dua sisi).
