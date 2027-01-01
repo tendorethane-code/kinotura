@@ -27,7 +27,7 @@ import {
 } from './model/structure';
 import type { FormatId, Paragraph, PrintSettings, StoryStructure } from './model/types';
 import { PendingWrites } from './pending';
-import { formatEighths } from './reports';
+import { esc, hex, pages, pct, stepper } from './ui';
 
 export interface StoryHost {
   view(): EditorView | undefined;
@@ -45,17 +45,6 @@ export interface StoryHost {
 /** Usual length per format, only the value the length field starts with. */
 const USUAL: Record<FormatId, number> = { film: 110, series: 50, sitkom: 35, teater: 90, radio: 30 };
 const MAX_PAGES = 400;
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const pages = (e: number) => `${formatEighths(e)} hal.`;
-/** Card colours can come from an imported file: only a plain #rrggbb goes into the page. */
-const hex = (c: string | undefined) => (c && /^#[0-9a-f]{6}$/i.test(c) ? c : undefined);
-const pct = (x: number) => `${Math.round(x * 1e4) / 100}%`;
-
-/** − value + with the number itself editable; hold nothing, tap to step. */
-function stepper(name: string, value: number | undefined, label: string, step = 1): string {
-  return `<span class="stepper" data-step="${step}"><button type="button" data-by="-1" aria-label="Kurangi ${label}">−</button><input name="${name}" inputmode="numeric" maxlength="3" value="${value ?? ''}" placeholder="–" aria-label="${label}" /><button type="button" data-by="1" aria-label="Tambah ${label}">+</button></span>`;
-}
 
 /** "Sequence 12" → "12" where the map has no room; a name of one's own is cut off instead. */
 const short = (t: string) => /^(?:act|sequence)\s+(\d+)$/i.exec(t)?.[1] ?? t;

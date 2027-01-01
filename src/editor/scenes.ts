@@ -2,7 +2,8 @@
 
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorState, Transaction } from 'prosemirror-state';
-import type { SceneCard } from '../model/types';
+import { newId, type SceneCard } from '../model/types';
+import { schema } from './schema';
 import { marksAfterMove, sceneHeadings, writeMarks } from './story';
 
 export interface SceneBlock {
@@ -58,4 +59,27 @@ export function setSceneCard(state: EditorState, id: string, card: SceneCard): T
     tr = state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, card: clean });
   });
   return tr;
+}
+
+/**
+ * Write a new scene (heading, then an empty action line) in front of the scene with index `before`, or at the end.
+ * Returns the transaction and the new heading's paragraph id and index.
+ */
+export function insertScene(state: EditorState, before: number, heading: string, card?: SceneCard): { tr: Transaction; id: string; para: number } {
+  const blocks = sceneBlocks(state.doc);
+  const id = newId();
+  const nodes = [
+    schema.nodes.para.create({ type: 'scene', id, card: card ?? null }, heading ? schema.text(heading) : null),
+    schema.nodes.para.create({ type: 'action', id: newId() }),
+  ];
+  const tr = state.tr;
+  const only = state.doc.childCount === 1 ? state.doc.child(0) : null;
+  if (only && !only.content.size) {
+    // An empty script: its one blank line becomes the scene.
+    tr.replaceWith(0, state.doc.content.size, nodes);
+    return { tr, id, para: 0 };
+  }
+  const at = before < blocks.length ? blocks[before].from : state.doc.content.size;
+  tr.insert(at, nodes);
+  return { tr, id, para: before < blocks.length ? blocks[before].para : state.doc.childCount };
 }
