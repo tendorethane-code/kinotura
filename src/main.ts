@@ -24,7 +24,7 @@ import { TableRead, castFor, speechSupported } from './editor/tableread';
 import { setActivePrint, setActiveTitle, setRevisionMode } from './editor/active';
 import { REVISION_SETS, clearRevision } from './model/revisions';
 import { buildReport, formatEighths, reportCsv, type Report } from './reports';
-import { FdxError, parseFdx, serializeFdx } from './fdx/fdx';
+import { FdxError, serializeFdx } from './fdx/fdx';
 import { active } from './editor/active';
 import { applyTheme, applyToolbarPos, prefs, setPrefs, DESKTOP_QUERY } from './editor/prefs';
 import { initZoom, isPageView } from './editor/zoom';
@@ -53,8 +53,10 @@ import { logWriting } from './model/writing';
 import { inOrder, openComments, plain, roleOf, speechColors } from './model/marks';
 import { initWorkspace, type RailAction } from './workspace';
 import { icon } from './icons';
-import { parseFountain, serializeFountain } from './fountain/fountain';
-import { pickFile, safeFileName, saveFdx, savePdf, saveProject, saveText, type FsFileHandle, type OpenedFile } from './fileio';
+import type { DocOptions } from './convert/blocks';
+import type { Imported } from './convert/import';
+import { serializeFountain } from './fountain/fountain';
+import { pickFile, safeFileName, saveFdx, savePdf, saveBlob, saveProject, saveText, type FsFileHandle, type OpenedFile } from './fileio';
 import { ProjectError, backupState, compareWithLocal, looksLikeProject, parseProject, serializeProject } from './project';
 import { pageName, paginate, type Layout } from './layout/paginate';
 import { bandDate, sameBands } from './model/bands';
@@ -947,22 +949,53 @@ async function actionOpen(): Promise<void> {
 async function openFile(f: OpenedFile): Promise<void> {
   try {
     await flushSave();
-    const text = await f.file.text();
-    if (looksLikeProject(f.name, text)) return await openProject(parseProject(text));
-    const base = f.name.replace(/\.(fdx|fountain|spmd|txt)$/i, '');
-    const isFdx = /\.fdx$/i.test(f.name) || text.trimStart().startsWith('<?xml') || text.includes('<FinalDraft');
-    const isFountain = /\.(fountain|spmd|txt)$/i.test(f.name);
-    if (!isFdx && !isFountain) {
-      say('Kinotura dapat membuka file .kinotura, .fdx (Final Draft), dan .fountain.');
-      return;
+    const bytes = new Uint8Array(await f.file.arrayBuffer());
+    const project = projectText(f.name, bytes);
+    if (project !== null) return await openProject(parseProject(project));
+    const got = await importScript(f.name, bytes);
+    if (!got) return;
+    if (got.guesses) {
+      hideToast();
+      const { reviewImport } = await import('./importreview');
+      const paragraphs = await reviewImport(f.name, got.guesses);
+      if (!paragraphs) return;
+      got.script.paragraphs = paragraphs;
     }
-    const { script, warnings } = isFdx ? parseFdx(text, base) : parseFountain(text, base);
-    await createAndOpen(script);
-    if (f.handle && isFdx) handles.set(current!.id, f.handle);
-    say(warnings.length ? `Naskah dibuka dengan catatan: ${warnings[0]}` : `“${script.title}” dibuka.`);
+    await createAndOpen(got.script);
+    if (f.handle && got.inPlace) handles.set(current!.id, f.handle);
+    say(got.warnings.length ? `Naskah dibuka dengan catatan: ${got.warnings[0]}` : `“${got.script.title}” dibuka.`);
   } catch (e) {
-    say(e instanceof FdxError || e instanceof ProjectError ? e.message : `Gagal membuka file: ${(e as Error).message}`, 6000);
+    sayOpenError(e);
   }
+}
+const sayOpenError = (e: unknown) => say(e instanceof FdxError || e instanceof ProjectError || (e as Error).name === 'ConvertError' ? (e as Error).message : `Gagal membuka file: ${(e as Error).message}`, 7000);
+/** The text of a .kinotura file, or null for any other file. */
+function projectText(name: string, bytes: Uint8Array): string | null {
+  if (!/\.(kinotura|json)$/i.test(name) && bytes[0] !== 0x7b /* { */) return null;
+  const text = new TextDecoder().decode(bytes);
+  return looksLikeProject(name, text) ? text : null;
+}
+/** Any other script file. Null when the writer gave up on a password. */
+async function importScript(name: string, bytes: Uint8Array): Promise<Imported | null> {
+  const { importFile } = await import('./convert/import');
+  let gaveUp = false;
+  const got = await importFile(name, bytes, async (b) => {
+    say('Membaca PDF…', 60_000);
+    const { readScriptPdf } = await import('./pdf/rasterize');
+    const res = await readScriptPdf(b, {
+      onPage: (n, of) => say(`Membaca halaman ${n} dari ${of}…`, 60_000),
+      password: (again) => {
+        hideToast();
+        return promptDialog({ title: 'PDF ini berkata sandi', message: again ? 'Kata sandinya tidak cocok. Coba lagi.' : 'Masukkan kata sandinya untuk membukanya.', ok: 'Buka' });
+      },
+    });
+    gaveUp = !res;
+    return res ?? { lines: [], title: [] };
+  }).catch((e) => {
+    if (gaveUp) return null;
+    throw e;
+  });
+  return got;
 }
 
 /** Put what a .kinotura file holds on this device. A script that is already here is never overwritten silently. */
@@ -1324,15 +1357,15 @@ $('#btn-compare-file').addEventListener('click', async () => {
   const f = await pickFile().catch(() => undefined);
   if (!f) return;
   try {
-    const text = await f.file.text();
-    const base = f.name.replace(/\.[a-z]+$/i, '');
-    const script = looksLikeProject(f.name, text) ? (await pickFromProject(parseProject(text)))?.script : text.includes('<FinalDraft') ? parseFdx(text, base).script : /\.(fountain|spmd|txt)$/i.test(f.name) ? parseFountain(text, base).script : null;
-    if (script === null) say('Pilih file .kinotura, .fdx, atau .fountain.');
+    const bytes = new Uint8Array(await f.file.arrayBuffer());
+    const project = projectText(f.name, bytes);
+    const script = project !== null ? (await pickFromProject(parseProject(project)))?.script : (await importScript(f.name, bytes))?.script;
     if (!script) return;
+    hideToast();
     dlgHistory.close();
     showCompare(script.paragraphs, f.name);
   } catch (e) {
-    say(e instanceof FdxError || e instanceof ProjectError ? e.message : `Gagal membuka file: ${(e as Error).message}`, 6000);
+    sayOpenError(e);
   }
 });
 /** A file with several scripts: this one if it is in there, else ask. */
@@ -1579,8 +1612,11 @@ $('#settings-form').addEventListener('submit', async (e) => {
 const dlgExport = $<HTMLDialogElement>('#dlg-export');
 const exportPop = $('#export-pop');
 const exportBtn = $<HTMLButtonElement>('#btn-export');
-type ExportType = 'pdf' | 'fdx' | 'fountain' | 'kinotura';
-const EXT: Record<ExportType, string> = { pdf: '.pdf', fdx: '.fdx', fountain: '.fountain', kinotura: '.kinotura' };
+type ExportType = 'pdf' | 'fdx' | 'fountain' | 'kinotura' | 'doc';
+type DocKind = 'docx' | 'rtf' | 'txt' | 'html';
+const docKind = () => $<HTMLSelectElement>('#ex-doc').value as DocKind;
+const extOf = (t: ExportType) => `.${t === 'doc' ? docKind() : t}`;
+$('#ex-doc').addEventListener('change', () => ($('#ex-ext').textContent = extOf('doc')));
 const exType = () => (document.querySelector<HTMLInputElement>('input[name="ex-type"]:checked')?.value ?? 'pdf') as ExportType;
 
 function setExportPop(open: boolean): void {
@@ -1603,6 +1639,13 @@ $('#ex-more').addEventListener('click', () => {
   openExport('pdf');
 });
 
+async function writeDocument(kind: DocKind, s: Script, o: DocOptions): Promise<Blob> {
+  const mime = { docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', rtf: 'application/rtf', txt: 'text/plain', html: 'text/html' }[kind];
+  const data =
+    kind === 'docx' ? (await import('./convert/docx')).writeDocx(s, o) : kind === 'rtf' ? (await import('./convert/rtf')).writeRtf(s, o) : kind === 'html' ? (await import('./convert/html')).writeHtml(s, o) : (await import('./convert/text')).writeText(s, o);
+  return new Blob([data as BlobPart], { type: mime });
+}
+
 function renderShares(): void {
   const list = $('#share-list');
   list.replaceChildren();
@@ -1621,9 +1664,9 @@ function renderShares(): void {
 
 function syncExportForm(): void {
   const t = exType();
-  $('#ex-ext').textContent = EXT[t];
+  $('#ex-ext').textContent = extOf(t);
   document.querySelectorAll<HTMLElement>('.ex-opts').forEach((sec) => (sec.hidden = sec.dataset.for !== t));
-  $('#ex-go span').textContent = { pdf: 'Ekspor PDF', fdx: 'Simpan .fdx', fountain: 'Ekspor Fountain', kinotura: 'Simpan proyek' }[t];
+  $('#ex-go span').textContent = { pdf: 'Ekspor PDF', fdx: 'Simpan .fdx', fountain: 'Ekspor Fountain', kinotura: 'Simpan proyek', doc: 'Ekspor dokumen' }[t];
   $('#ex-inplace').hidden = !(t === 'fdx' && current && handles.has(current.id));
   $('#wm-fields').hidden = !wmOn.checked;
 }
@@ -1967,6 +2010,15 @@ $('#export-form').addEventListener('submit', async (e) => {
     }
     if (t === 'kinotura') {
       if (await saveAsProject(name)) dlgExport.close();
+      return;
+    }
+    if (t === 'doc') {
+      const kind = docKind();
+      const opts = { title: $<HTMLInputElement>('#ex-dtitle').checked, sceneNumbers: $<HTMLInputElement>('#ex-dscenes').checked, pageNumbers: $<HTMLInputElement>('#ex-dpages').checked };
+      const how = await saveBlob(await writeDocument(kind, currentScript(), opts), `${name}.${kind}`);
+      if (how === 'cancelled') return;
+      dlgExport.close();
+      say(how === 'shared' ? 'Dokumen dibagikan.' : 'Dokumen diunduh.');
       return;
     }
     if (t === 'fountain') {

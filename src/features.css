@@ -620,3 +620,41 @@ body:not(.view-flow) .script p.el-video::after { content: ''; position: absolute
   body.view-flow .script p.el-video { border-left-color: #2f8fb5; }
   body.view-flow .script p.el-audio { border-left-color: var(--accent); margin-top: 0.5em !important; }
 }
+
+/* ---------- opening a PDF or Word file: what each line was taken for ---------- */
+dialog.import-sheet { width: min(720px, calc(100vw - 24px)); max-width: none; height: min(860px, calc(100dvh - 24px)); max-height: none; overflow: hidden; }
+.import-sheet .sheet-body { display: flex; flex-direction: column; height: 100%; max-height: none; padding-bottom: 0; overflow: hidden; }
+.im-top { flex: none; }
+.im-sum { display: grid; gap: 2px; margin: 10px 0; font-size: 13.5px; color: var(--muted); }
+.im-sum b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.im-seg { margin-bottom: 10px; }
+.im-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px 12px; border-top: 1px solid var(--line); }
+.im-page { padding: 14px 4px 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.im-row { content-visibility: auto; contain-intrinsic-size: auto 44px; border-radius: 10px; }
+.import-sheet button.im-line { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: baseline; width: 100%; min-height: 40px; padding: 8px 6px; border: 0; border-radius: 10px; background: none; box-shadow: none; color: inherit; text-align: left; font: inherit; }
+.import-sheet button.im-line:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.im-kind { font-size: 12px; font-weight: 600; color: var(--muted); }
+.im-text { font: 14px/1.45 'Courier Prime', 'Courier New', monospace; overflow-wrap: anywhere; }
+.im-text.t-scene, .im-text.t-act { font-weight: 700; }
+.im-text.t-character { padding-left: 24%; }
+.im-text.t-parenthetical { padding-left: 16%; }
+.im-text.t-dialogue { padding: 0 12% 0 10%; }
+.im-text.t-transition { text-align: right; }
+.im-row.unsure { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.im-row.unsure .im-kind { color: var(--ink); }
+.im-row.unsure .im-kind::after { content: ' ?'; }
+.im-row.drop .im-text { text-decoration: line-through; opacity: .5; }
+.im-row.join .im-kind { font-weight: 500; font-style: italic; }
+.im-edit { padding: 2px 6px 12px 100px; }
+.im-kinds, .im-more { display: flex; flex-wrap: wrap; gap: 6px; }
+.im-more { margin-top: 8px; }
+.im-kinds .pill[aria-checked='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--paper)); font-weight: 650; }
+.im-edit label.check { margin-top: 10px; }
+.im-foot { flex: none; padding: 12px 0 calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+@media (max-width: 560px) {
+  dialog.import-sheet { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; border: 0; }
+  .import-sheet button.im-line { grid-template-columns: 74px 1fr; gap: 8px; }
+  .im-edit { padding-left: 6px; }
+}
+.ex-types { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 560px) { .ex-types { grid-template-columns: repeat(6, 1fr); } .ex-type { grid-column: span 2; } .ex-type:nth-child(n + 4) { grid-column: span 3; } }

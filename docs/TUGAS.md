@@ -18,7 +18,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ✅ |
 | 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ✅ |
 | 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ⬜ |
-| 11 | Impor/ekspor lebih luas (.docx, .txt, .rtf, .html, Celtx, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
+| 11 | Impor/ekspor lebih luas (.docx, .txt, .rtf, .html, Celtx, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ✅ |
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
 | 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | ⬜ |
 | A | Kunci halaman + halaman A/B | ✅ |

@@ -39,7 +39,8 @@ async function hash(password: Uint8Array, salt: Uint8Array, user: Uint8Array = n
     const e = await aes(await key(k.slice(0, 16)), k.slice(16, 32), k1, true);
     const mod = e.slice(0, 16).reduce((n, b) => n + b, 0) % 3; // 256 ≡ 1 (mod 3), so the sum of the bytes will do
     k = new Uint8Array(await crypto.subtle.digest(['SHA-256', 'SHA-384', 'SHA-512'][mod], e));
-    if (round >= 63 && e[e.length - 1] <= round - 32) return k.slice(0, 32);
+    // The standard counts from 1 here: after the 64th round the last byte must be at most 64 − 32.
+    if (round >= 63 && e[e.length - 1] <= round + 1 - 32) return k.slice(0, 32);
   }
 }
 

@@ -112,7 +112,8 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Revisi ke .fdx
 - ✅ File proyek `.kinotura` (satu file JSON, live), untuk pindah perangkat tanpa kehilangan data Kinotura **(v1)**
 - ⬜ Penanda "terakhir diekspor" + peringatan versi basi antar perangkat **(v1)**
-- ⬜ Ekspor .docx / teks untuk dibagi; impor PDF, Highland, Fade In; CSV dan .ics untuk produksi
+- ✅ Ekspor Word, RTF, teks, web; impor PDF, Word, RTF, web, Celtx, Highland, Fade In
+- ⬜ CSV dan .ics untuk produksi
 - ✅ Folder dan proyek berisi beberapa naskah
 - ⬜ Sync antar perangkat lewat Google Drive pemilik (keputusan 32); kolaborasi realtime tetap butuh server
 

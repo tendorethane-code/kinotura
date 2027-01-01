@@ -24,6 +24,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The tests check our PDF and Word files with readers that are not ours.
+      - name: Alat baca untuk uji
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends poppler-utils pandoc
+          sudo pip install --quiet --break-system-packages --ignore-installed pypdf cryptography
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3

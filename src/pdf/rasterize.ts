@@ -159,3 +159,25 @@ export async function readTracePdf(bytes: Uint8Array, password?: string): Promis
   }
   return {};
 }
+
+/** Lines of a PDF someone else made, to turn into a script. `password` is asked for when the file needs one. */
+export async function readScriptPdf(bytes: Uint8Array, o: { password(again: boolean): Promise<string | null>; onPage?(n: number, of: number): void }): Promise<Awaited<ReturnType<typeof import('../convert/pdftext').readPdfLines>> | null> {
+  const lib = await pdfjs();
+  const { readPdfLines } = await import('../convert/pdftext');
+  let password: string | undefined;
+  for (;;) {
+    // The names of the fonts tell bold and italic.
+    const task = lib.getDocument({ data: bytes.slice(), fontExtraProperties: true, ...(password ? { password } : {}) });
+    try {
+      const doc = await task.promise;
+      return await readPdfLines(doc as never, o.onPage);
+    } catch (e) {
+      if ((e as Error).name !== 'PasswordException') throw e;
+      const pw = await o.password(password !== undefined);
+      if (!pw) return null;
+      password = pw;
+    } finally {
+      await task.destroy();
+    }
+  }
+}

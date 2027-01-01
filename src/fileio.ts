@@ -26,6 +26,12 @@ const OPEN_TYPES = [
       'application/octet-stream': ['.kinotura'],
       'text/xml': ['.fdx'],
       'text/plain': ['.fountain', '.spmd', '.txt'],
+      'application/pdf': ['.pdf'],
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+      'application/rtf': ['.rtf'],
+      'text/html': ['.html', '.htm'],
+      'application/zip': ['.celtx', '.highland', '.fadein'],
+      'application/xml': ['.osf'],
     },
   },
 ];
@@ -136,6 +142,8 @@ async function saveToDisk(blob: Blob, name: string, types: object, handle?: FsFi
 export async function saveText(text: string, name: string, mime: string): Promise<SaveResult['how']> {
   return shareOrDownload(new Blob([text], { type: mime }), name);
 }
+
+export const saveBlob = (blob: Blob, name: string): Promise<SaveResult['how']> => shareOrDownload(blob, name);
 
 export async function savePdf(bytes: Uint8Array, name: string): Promise<SaveResult['how']> {
   return shareOrDownload(new Blob([bytes as BlobPart], { type: 'application/pdf' }), name);

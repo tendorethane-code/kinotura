@@ -1,7 +1,7 @@
 // A password on a PDF, checked with two readers that have nothing to do with this code (poppler and pypdf).
 
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PDFDocument } from 'pdf-lib';
@@ -47,6 +47,21 @@ describe('PDF password', () => {
     expect(info).toMatch(/print:no copy:no/);
     expect(run('pdfinfo', [await file({ password: '', noCopy: true }, 'copy')])).toMatch(/print:yes copy:no/);
   });
+  it('every file opens, not only most: the key takes a different number of rounds each time', async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage([200, 200]);
+    pdf.setTitle('Uji');
+    const plain = await pdf.save();
+    const dir = mkdtempSync(join(tmpdir(), 'kinotura-enc-'));
+    for (let i = 0; i < 150; i++) writeFileSync(join(dir, `${i}.pdf`), await encryptPdf(plain, { password: `kopi ${i}` }));
+    const bad = run('python3', ['-I', '-c', `import sys,logging,pypdf
+logging.disable(logging.CRITICAL); bad=[]
+for i in range(150):
+    r=pypdf.PdfReader(f'{sys.argv[1]}/{i}.pdf')
+    if int(r.decrypt(f'kopi {i}'))!=1 or r.metadata.title!='Uji': bad.append(i)
+print(bad)`, dir]);
+    expect(bad.trim()).toBe('[]');
+  }, 30_000);
   it('nothing readable is left in the file', async () => {
     const raw = Buffer.from(await encryptPdf(await make(), { password: 'x' })).toString('latin1');
     expect(raw).not.toContain('Rahasia');
