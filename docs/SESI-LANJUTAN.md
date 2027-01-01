@@ -1,6 +1,6 @@
 # Serah-terima sesi (MULAI DI SINI)
 
-Terakhir diperbarui: 2026-12-09 ±04.00 WIB (commit 4013fa8, live). Bagian ★ di bawah adalah ringkasan terbaru. Daftar lengkap sampai
+Terakhir diperbarui: 2027-01-01. Bagian ★ di bawah adalah ringkasan terbaru. Daftar lengkap sampai
 final: `docs/ROADMAP.md` (tunjukkan isinya ke pemilik di chat, pemilik tidak membuka repo/Markdown). Sesi
 berikutnya: baca file ini sampai habis, lalu `CLAUDE.md` dan `docs/KEPUTUSAN.md` (keputusan 21–37), lalu lanjut
 dari **bagian 3 "Percakapan yang sedang berjalan"**.
@@ -13,6 +13,27 @@ branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
   `fd13-panduan-final-draft.txt` untuk riset fitur).
 
 ## ★ MULAI DI SINI: KONSOLIDASI 2026-12-09 ±04.00 WIB (paling baru; menggantikan bagian lain bila bertentangan)
+
+**STATUS 1 JAN 2027 (paling baru; antrean A SELESAI kecuali A11 opsional).** Branch `claude/amazing-lamport-fgjxl8`; `main`/live masih
+`95ca2c3` sampai pemilik setuju deploy (cek `git log origin/main` dulu). 199 tes (19 file), typecheck bersih.
+- **Temuan terpenting: ketikan bisa hilang** (versi live 95ca2c3 gagal 5/5 di `loss.cjs`, versi baru lolos 5/5): catatan, halaman judul
+  dan isi Cards ditulis dengan jeda ±0,4 dtk memakai satu timer bersama; pindah dokumen/naskah atau menutup app di jeda itu menghilangkan
+  ketikan terakhir, dan halaman judul bisa masuk ke naskah lain. Kini `src/pending.ts` (timer per kunci + `flush()`), dipanggil saat
+  pindah, ekspor, simpan dan pagehide. Jangan menambah `setTimeout` simpan sendiri: pakai `PendingWrites`.
+- A5 ✅ trace CDP (120 hal., CPU 4×): "buka pertama" hanya 5–12 ms lebih berat (dugaan lama salah). Penyebab nyata: menutup laci HP menata
+  ulang seluruh naskah (frame terpanjang 186–190 → 17 ms; laci tertutup = `display:none`) dan tabel Laporan digambar sekaligus
+  (147–151 → 55–64 ms; 30 baris lalu bertahap). Panel iPad ±120–140 ms (sekali penyesuaian zoom) dibiarkan.
+- A6 ✅ `freshLayout()` · A7 ✅ `showDialog()` (jangan panggil `showModal()` langsung) · A8 ✅ · A9 ✅ `src/back.ts` (CloseWatcher, hanya
+  layar sentuh; tombol Back di HP asli UNVERIFIED) · A10 ✅ `icons.cjs`: kunci ketik, pegangan dan ⋯ card miring 1,5–2 px → 0 ·
+  A12 ✅ · A13 ✅ · A14 ✅ (panjang scene kini dihitung per 1/8 halaman; baris kosong antara cue dan dialog tidak lagi dianggap salah).
+- A15 ✅ diukur: JS per ketukan ±6,5 ms, plugin ±0,7 ms, frame median 22 ms → dugaan "plugin O(n)" SALAH, tidak ada yang diubah.
+  Belum diukur: mode revisi menyala.
+- Ikut diperbaiki: "Nomor scene mulai dari" kini sama di editor, Scenes, Cards, Laporan, Lanjut nulis, PDF (`sceneLabel`); pratinjau
+  halaman judul = PDF (selisih ≤0,001 in); kontak A4 di baris terakhir; strip kosong di atas panel laptop saat Halaman judul terbuka;
+  Laporan di HP satu scroller + tombol CSV menempel di bawah; ringkasan Laporan enam kotak rata.
+- BELUM diuji: regresi PDF WriterDuet (file `private/` hilang; gantinya: layout dua naskah buatan identik dengan `origin/main` di mode
+  standar dan `AUTO_CONTD=off WD=1`); perangkat asli pemilik; `urgent.cjs` basi (mencari pensil kartu proyek yang sudah dibuang).
+- Skrip uji baru: making-something `sesi/2027-01-01-kinotura/`. **Berikutnya:** masalah dari pemakaian pemilik, lalu B.
 
 **Status (11 Des ±12.00 WIB):** kode terakhir = commit `22b8adb` (live, deploy sukses), **184 tes** lolos, typecheck bersih. Pemilik
 sedang MEMAKAI Kinotura untuk menulis naskahnya sendiri (iPad Pro M4 13" + laptop Windows) dan akan mengumpulkan naskah. Perbaikan
@@ -119,7 +140,7 @@ akar masalah UNVERIFIED); Pengaturan pakai akordeon sendiri + segmen; menu ⋯ b
 + Cek kesehatan naskah; Riwayat versi = dialog sendiri; laci HP terbuka DI ATAS Cards; Laporan di HP = kartu.
 
 ### ANTREAN (urut; kerjakan dari atas)
-A. Sisa kualitas & desain (sekarang)
+A. Sisa kualitas & desain (SELESAI 1 Jan 2027, kecuali 11 yang opsional; lihat status di atas)
  1. Tes fake-timer race posisi "Lanjut nulis" (A→B→A sebelum 800 ms); `renderResume()` kecil setelah tulis posisi (label
     tidak basi saat panel terbuka, tanpa menjalankan cek kesehatan); fallback bila paragraf tersimpan sudah tidak ada.
  2. Sorot scene di panel Scenes: kursor sebelum scene pertama harus menghapus sorotan; uji setelah daftar dibangun ulang.
@@ -141,7 +162,7 @@ A. Sisa kualitas & desain (sekarang)
  15. Lag MENGETIK: median 63–67 ms, p90 79–85 ms (CPU 4×, 131 hal.), sama dengan versi lama → profil per ketukan
      (dugaan UNVERIFIED: revisionPlugin/uniqueIds/dekorasi halaman O(n) per transaksi); `contain: style` per paragraf
      (Gemini) hanya diukur dulu.
-B. Fitur struktur (setelah A): Story Map + target vs nyata, Beat Board, Character Navigator (co-presence, screen time perkiraan,
+B. Fitur struktur (SEKARANG): Story Map + target vs nyata, Beat Board, Character Navigator (co-presence, screen time perkiraan,
    suara per tokoh), structure lines, traits/inklusivitas, template struktur, grafik tempo, setup/payoff manual. Model data:
    ID scene stabil, act/sequence = penanda awal (null = cold open), beat = record dengan linkedSceneIds + targetPages, disimpan
    di .kinotura (bukan .fdx). Riset: `docs/RISET-STRUKTUR-PRODUKSI.md`.

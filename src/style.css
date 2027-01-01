@@ -1367,3 +1367,20 @@ body.tb-hidden .toolbar { display: none !important; }
 dialog.quick-sheet { width: min(460px, calc(100vw - 24px)); }
 .quick-sheet .sheet-body { gap: 14px; }
 .ask-actions .ask-cancel[hidden] + .ask-ok { grid-column: 1 / -1; }
+
+/* The element bar is hidden while the title page or a note is open: no empty strip where it was (laptop). */
+body.doc-open.tb-top .layout { top: calc(52px + env(safe-area-inset-top)); }
+
+/* Laporan: six facts, one full row (two rows of three on a phone). */
+#report-summary { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#report-summary strong { white-space: nowrap; }
+@media (max-width: 640px) {
+  #report-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* One scroller on a phone (decision 42): the page itself. The CSV button stays in reach at the bottom. */
+  #dlg-report .table-wrap { max-height: none; overflow: visible; border: 0; border-radius: 0; }
+  #report-csv { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 2; box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
+}
+
+/* Icons sat on the text baseline, 1.5–2 px above the centre of their button. */
+#zoom-lock, .card-drag, .card-more { display: inline-grid; place-items: center; }
+@media (hover: hover) and (pointer: fine) { #zoom-lock { display: none; } }
