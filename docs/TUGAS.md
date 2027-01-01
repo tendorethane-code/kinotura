@@ -11,7 +11,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 2 | File proyek .kinotura + pengingat cadangan | 🟡 |
 | 3 | Ganti nama tokoh | 🟡 belum disambungkan |
 | 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | 🟡 belum disambungkan |
-| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene di navigator; Navigator: filter, pilih kolom, CSV | 🟡 belum disambungkan |
+| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | 🟡 belum disambungkan |
 | 6 | Structure lines (Acts, Sequences, Scenes + penggaris), template struktur, header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ⬜ |
 | 7 | Komentar di naskah, warna per peran | ⬜ |
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ⬜ |
@@ -56,6 +56,7 @@ pemilik memakai app.
 | "semua fitur terbaik di Final draft dan Writerduet, buat di punya kita. kalo lu perlu riset bahkan soal final draft dan writerduet, riset! gas!" | 8 Des | V, R–T |
 | "trs fitur fitur final draft tadi jga udah semua emg? semua fiturnya, yg bagus" apalagi, pro, premium" | 9 Des | R, S, T, W. Claude menjawab "Semua ⬜ di atas udah masuk rencana kerja", tetapi R, S, T tidak pernah tercatat di dokumen mana pun |
 | "trs masukin di rencana kerja jga soal organisir naskah, ada folder, isi, proyek dll biar enak organisir nya" | 9 Des | 8: dulu hanya tertulis "folder naskah", proyek belum |
+| Fitur Final Draft yang ditempel pemilik dengan kata "bisa pls kita bikin yg sekeren ini, versi kita": "Outline directly in the Navigator, edit scene headings, monitor inclusivity stats, and so much more." | 8 Des | 5: outline di navigator belum tertulis |
 | "dgn begini format impor, ekspor dan jenis file di kinotura harus lebih luas bro" | 8 Des | 10 dan 11: CSV, .ics, OSF belum tertulis |
 | "trs ada pilih export yg bisa dipilih, nama file, jenis file nya, opsi untuk setiap jenis file yg dipilih" | 8 Des | 11: berlaku juga untuk jenis file baru |
 

@@ -261,7 +261,7 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 ### Bagian 4: 08.34–08.41 (baris 1291–1521), menghasilkan `deb5ecb`, `39a1c4e`
 - `src/people.ts` ditulis pukul 08.36 saat pesan "tahan simpen dulu" sudah masuk (08.35.45) tapi baru terbaca sesudah perintah itu selesai. Sesudahnya tidak ada kode baru.
 - Batas pemadatan dulu 400 ribu token; sejak 08.38 menjadi 1 juta (terpicu di sekitar 901 ribu).
-- **Event terakhir yang dibaca: baris 1521, pesan pemilik no. 7, 08.41.03 UTC.** Sesudah itu hanya pemulihan ini.
+- **Event terakhir yang dibaca: baris 1521, pesan pemilik no. 7, 08.41.03 UTC.** Sesudah itu hanya pemulihan ini. (penanda lama, diganti di poin 12)
 
 ### Cara dan cakupan pembacaan
 - `.jsonl`: semua pesan, semua perintah, dan semua hasil dari baris 1 sampai 1521 dibaca. 82 hasil yang panjangnya di atas 3.000 huruf hanya dibaca awal dan akhirnya; hampir semuanya isi file yang masih ada di repo, sisanya keluaran ukur/log yang intinya sudah tercatat.
@@ -290,5 +290,116 @@ Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di 
 - making-something commit `3664758`: `hasil/rekaman-teks.txt.gz` (rekaman teks lengkap tanpa gambar, email, dan isi memori), `transkrip.md` terbaru, `alat/render.py`, `alat/pg.py`. Ini mengganti catatan di poin 7 bahwa rekaman tidak disalin; yang tidak disalin sekarang hanya `.jsonl` aslinya.
 
 ## 12. Persiapan compact ke-5 (1 Jan 2027, mulai 09.00 UTC)
-- Pesan pemilik no. 8 (poin 11) memberi daftar tugas v1 yang baru. Daftar final: `docs/TUGAS.md`.
-- Perubahan keputusan: APK dan .exe masuk v1; kata sandi PDF tetap diminta (B), walau tingkat keamanan keputusan 59 sudah ada.
+**Posisi terakhir: semua pembacaan dan pencocokan yang diminta di pesan no. 8 selesai. Tidak ada kode app yang diubah dan tidak ada kerjaan baru yang dimulai. Menunggu pemilik compact, lalu bilang lanjut.**
+
+### EVENT TERAKHIR TERCATAT (mengganti penanda lama, baris 1521)
+- Baris `.jsonl` 2778, id `05d1197f-1909-442d-a581-7db04f4df122`, 2027-01-01T09:10:50.102Z (assistant).
+- Pesan pemilik terakhir: no. 8, baris 1904, id `b7f6a8a8-0e4b-8ac2-b7ac-67b4606f846e`, 2027-01-01T09:00:46.327Z. Sesudah itu tidak ada pesan pemilik lain; semuanya sudah tercatat di poin 11.
+- Sesudah compact: baca `.jsonl` mulai baris 2779. Isinya seharusnya hanya commit dan pengecekan penyimpanan ini serta laporan penutup.
+
+### Langkah berikutnya (persis)
+1. `cd /home/user/kinotura && git checkout claude/amazing-lamport-fgjxl8 && git pull && npm ci && npx vitest run && npm run typecheck` (harus 257/257 dan bersih).
+2. Poin 9 nomor 1: sambungkan Beat Board dan Tokoh, lalu uji browser tugas 1–5, baru live. Sesudahnya ikuti urutan di bawah tabel tugas.
+3. Yang perlu diperiksa saat menyambungkan (belum terbukti): id tanpa `CSS.escape` di `[data-id="…"]`; `saveAsProject`/`backupAll` mungkin menyimpan isi lama bila mengetik saat dialog simpan terbuka; `src/scenepick.ts` memanggil `showModal()` langsung; `.ex-types` masih 3 kolom.
+
+### Yang dibaca untuk pesan no. 8
+- Transkrip 5 Des: seluruh tulisan pemilik dan jawaban Claude. Transkrip 8 Des: seluruh tulisan pemilik; jawaban Claude baris 1–386 dari 1.450 dibaca utuh, sisanya disaring kata kunci (usul, belum, nanti, rencana, UNVERIFIED, dan sejenisnya). Tempelan GPT/Gemini di kedua transkrip disaring kata kunci, tidak dibaca utuh.
+- Sesi "Script writing application" dan "Kinotura lanjutan": ditelusuri lewat `list_events` sampai event pertama. Pesan pemilik dan jawaban dialog diambil semua; hasil alat di dalamnya tidak dibaca. 71 pesan/jawaban dicocokkan otomatis dengan transkrip: satu tidak ada di transkrip, yaitu "adohh bingunggg hahahha" (pilihan nama app).
+- `ROADMAP.md`, `KEPUTUSAN.md` (kecuali baris 73–169: hasil uji dan riset), antrean ★ dan antrean lama di `SESI-LANJUTAN.md`, `CATATAN-KESEL.md`, `RISET-STRUKTUR-PRODUKSI.md`: dicocokkan dengan daftar tugas.
+
+### Jawaban dialog pemilik
+- Sesi ini (1 Jan): lihat poin 1 (push ke main; mulai dari Story Map; alat menulis di tengah).
+- 5 Des (tidak ada di transkrip): nama satu kata "Kinora,Scriptura"; nama final "Kinotura"; naskah pertama "Film panjang".
+- Sejak pesan no. 8 tidak ada dialog baru.
+
+### Keputusan
+Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu file JSON, APK/.exe dan font masuk v1, kata sandi PDF tetap dibuat, syarat uji sebelum live, aturan ganti nama tokoh). 64, 69, 70 adalah default Claude yang belum ditinjau pemilik.
+
+### File yang berubah dan tes yang harus diulang
+- Sejak poin 11: hanya dokumen (`TUGAS`, `KEPUTUSAN`, `ROADMAP`, `SESI-LANJUTAN`, `PROGRESS`).
+- Kode yang belum live (tugas 1–5): 28 file di `index.html`, `src/`, `tests/` dibanding `main`, ditambah `vite.config.ts`. Rincian dan tes wajib ulang: poin 3 dan 5, masih berlaku.
+
+### Hasil tes terakhir
+- 09.09 UTC: 257/257 tes (24 file), typecheck bersih, build berhasil, pada kode app commit `39a1c4e` (HEAD sesudahnya hanya menambah dokumen).
+- Uji browser terakhir: kode Story Map (`0620c3a`), sebelum tugas 1–5.
+
+### Error, solusi, cara yang gagal (tambahan untuk poin 4)
+- `list_events` dengan saringan `user` mengembalikan halaman kecil langsung ke percakapan dan menghabiskan konteks → ambil tanpa saringan supaya hasilnya masuk file, lalu saring dengan `own.py`.
+- Saringan bahasa Indonesia sempat membuang kalimat Inggris tulisan pemilik ("why not u go search first and we try?") → dicek ulang dari log mentah lewat `cross.py`.
+- Jawaban Claude 9 Des "Semua ⬜ di atas udah masuk rencana kerja" tidak benar: Track Changes, cek kesalahan format, dan PDF berwarna tidak tercatat di dokumen mana pun. Kini R, S, T.
+
+### Belum terbukti dan yang butuh pemilik
+- Belum terbukti: semua di poin 8 masih berlaku (tugas 1–5 di browser, kecepatan di naskah 120 halaman, perangkat asli, Final Draft).
+- Butuh pemilik: masalah dari pemakaian nyata; unggah ulang file WriterDuet (446/446 dan 538/538); uji perangkat asli; akun Google untuk sync; trial Final Draft 30 hari; kunci tanda tangan APK; pilihan domain dan bentuk font; keputusan kolaborasi realtime (butuh server, ada biaya).
+
+### Live
+- Live: `main` = `0620c3a` (sampai Story Map). Belum live: tugas 1–5 (hanya di branch kerja).
+
+### Proses latar dan salinan
+- Tidak ada server, browser, atau tes yang berjalan (dicek 09.09 UTC). Tidak ada stash dan file tertinggal di kedua repo.
+- making-something commit `cb8e7bf`: rekaman teks dan transkrip terbaru, alat pencocokan. Tidak disalin: `.jsonl` mentah dan halaman `list_events` (berisi email, gambar, naskah), hasil build, folder `pdf-*` sisa tes.
+
+### Daftar tugas lengkap (salinan `docs/TUGAS.md`, 1 Jan 2027)
+| # | Tugas | Status |
+| --- | --- | --- |
+| 0 | Masalah dari pemakaian nyata pemilik (selalu duluan) | 🔒 belum ada laporan baru |
+| 1 | Alat menulis di tengah (THE END) | 🟡 |
+| 2 | File proyek .kinotura + pengingat cadangan | 🟡 |
+| 3 | Ganti nama tokoh | 🟡 belum disambungkan |
+| 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | 🟡 belum disambungkan |
+| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | 🟡 belum disambungkan |
+| 6 | Structure lines (Acts, Sequences, Scenes + penggaris), template struktur, header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ⬜ |
+| 7 | Komentar di naskah, warna per peran | ⬜ |
+| 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ⬜ |
+| 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif | ⬜ |
+| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); ekspor CSV, PDF dan kalender .ics | ⬜ |
+| 11 | Impor/ekspor lebih luas (.docx, .txt, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ⬜ |
+| 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas, EN/ID | ⬜ |
+| A | Kunci halaman + halaman A/B | ⬜ |
+| B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ⬜ |
+| C | Bookmark di naskah | ⬜ |
+| D | Cast list sitkom | ⬜ |
+| E | Format AV dua kolom (iklan) | ⬜ |
+| F | Highlight per tokoh untuk latihan baca | ⬜ |
+| G | Rapikan semua dialog + setelan default terbaik + ukuran huruf tampilan app | ⬜ |
+| H | Rincian tugas 10: cast ID, day break, 3 peringatan (jadwal berubah, naskah berubah, call sheet basi) | ⬜ |
+| I | Isi call sheet: jam panggil umum + per pemain + per departemen; lokasi + parkir + rumah sakit terdekat; cuaca + matahari terbit/terbenam (boleh manual); scene hari itu + panjang halaman + pemain; kontak kru; catatan khusus; jadwal besok. Jadi PDF dan dibagikan dari HP | ⬜ |
+| J | Ekspor jadwal .sex/.mmsx, kalau formatnya bisa dibuktikan | ⬜ |
+| K | Halaman judul: draf/tanggal sebaris dengan kontak | ⬜ |
+| L | PDF: aksara Arab, Thai, Devanagari | ⬜ |
+| M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ⬜ 🔒 |
+| N | File uji + panduan trial Final Draft 30 hari | ⬜ 🔒 |
+| O | APK Android dan .exe Windows | ⬜ 🔒 kunci tanda tangan di GitHub Secrets |
+| P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ⬜ 🔒 |
+| R | Track Changes: lihat, terima, tolak perubahan | ⬜ baru |
+| S | Cek kesalahan format naskah (Format Assistant) | ⬜ baru |
+| T | PDF berwarna sesuai tema | ⬜ baru |
+| U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ⬜ baru |
+| V | Riset fitur WriterDuet sampai tuntas (baru halaman harga + blog), lalu cocokkan lagi ke daftar ini | ⬜ baru |
+| W | Kolaborasi realtime | 🔒 baru: butuh server, berarti ada biaya; tidak dikerjakan sampai pemilik memutuskan |
+| X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
+| 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap | ⬜ |
+| Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
+
+Nomor A–P dan R–X dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, K (struktur) →
+9, R, S, T, A, B, D, E, L, 11 (format dan produksi naskah) → 10/H/I/J (jadwal) → U, M, N → O, P → 13 → Q. V dikerjakan sebelum fitur menulis ditutup; X berjalan selama
+pemilik memakai app.
+
+#### Permintaan lama yang belum ada di daftar (kutipan persis, ditemukan 1 Jan 2027)
+| Kutipan pemilik | Kapan | Masuk ke |
+| --- | --- | --- |
+| "sama fitur fitur pro dan premium writerduet dan final draft juga buat di kinotura ya, aplikasi terbaik😎" | 5 Des | R, S, T, W; 5 (Navigator) |
+| "semua fitur terbaik di Final draft dan Writerduet, buat di punya kita. kalo lu perlu riset bahkan soal final draft dan writerduet, riset! gas!" | 8 Des | V, R–T |
+| "trs fitur fitur final draft tadi jga udah semua emg? semua fiturnya, yg bagus" apalagi, pro, premium" | 9 Des | R, S, T, W. Claude menjawab "Semua ⬜ di atas udah masuk rencana kerja", tetapi R, S, T tidak pernah tercatat di dokumen mana pun |
+| "trs masukin di rencana kerja jga soal organisir naskah, ada folder, isi, proyek dll biar enak organisir nya" | 9 Des | 8: dulu hanya tertulis "folder naskah", proyek belum |
+| Fitur Final Draft yang ditempel pemilik dengan kata "bisa pls kita bikin yg sekeren ini, versi kita": "Outline directly in the Navigator, edit scene headings, monitor inclusivity stats, and so much more." | 8 Des | 5: outline di navigator belum tertulis |
+| "dgn begini format impor, ekspor dan jenis file di kinotura harus lebih luas bro" | 8 Des | 10 dan 11: CSV, .ics, OSF belum tertulis |
+| "trs ada pilih export yg bisa dipilih, nama file, jenis file nya, opsi untuk setiap jenis file yg dipilih" | 8 Des | 11: berlaku juga untuk jenis file baru |
+
+Dari dokumen (bukan kutipan pemilik) yang belum ada di daftar: penanda terakhir diekspor (ROADMAP E, wajib v1) → U; uji perangkat asli dan satu
+naskah utuh (ROADMAP C dan G, wajib v1) → X; profil tokoh (ROADMAP D) → 5; template struktur (SESI antrean B) → 6; header/footer
+dari .fdx (KEPUTUSAN, pertanyaan terbuka) → 6; saran uji GPT yang masih terbuka, kecepatan mengetik saat mode revisi menyala (SESI) → 13;
+ekspor harus kokoh dulu sebelum sync (SESI, saran GPT) → syarat M.
+Perlu dicek pemilik di perangkatnya: `text.txt` saat ekspor .fdx dari HP, bar ikon AutoFill di atas keyboard iPad, lama ekspor tingkat Maksimal di iPad.
+Tidak dimasukkan: novel/buku dan mode fokus (ditolak pemilik); makro, tesaurus, sisip gambar (pemilik belum menanggapi).
+Di luar Kinotura: perbaikan pembersih HAR di repo `bookmarklet-decrypt` (laporannya sudah dibuat 5 Des; perbaikan kodenya menunggu keputusan pemilik).

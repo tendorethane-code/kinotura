@@ -2,7 +2,8 @@
 
 Terakhir diperbarui: 2027-01-01 (199 tes; antrean kualitas A selesai, berikutnya fitur struktur). Tabel di bawah masih hitungan v0.7; status terbaru dan antrean lengkap ada di `docs/SESI-LANJUTAN.md` bagian ★.
 
-**v1** = pemilik nyaman menulis satu naskah film utuh di Kinotura (HP, iPad, laptop). Setelah v1: APK dan .exe.
+**v1** = pemilik nyaman menulis satu naskah film utuh di Kinotura (HP, iPad, laptop), **dan semua tugas di `docs/TUGAS.md` selesai**, termasuk APK,
+.exe dan font sendiri (pemilik, 1 Jan 2027). Bila berbeda, `docs/TUGAS.md` yang berlaku.
 
 ## Ringkasan
 
@@ -99,6 +100,9 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 - ⬜ Cast list sitkom
 - ⬜ Format AV dua kolom (iklan)
 - ⬜ Highlight per tokoh (latihan baca)
+- ⬜ Track Changes, cek kesalahan format (Format Assistant), PDF berwarna sesuai tema, Navigator dengan filter/kolom/CSV (ditemukan 1 Jan 2027)
+- ⬜ Structure lines, template struktur, statistik tokoh, tempo, setup/payoff, inklusivitas
+- ⬜ Stripboard, DOOD, call sheet
 
 ## E. File & data
 - ✅ Buka/simpan .fdx, data asing dijaga
@@ -106,9 +110,10 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 - ✅ Simpan lokal (IndexedDB) + riwayat
 - ✅ Kartu adegan ke SceneProperties (hanya bila diubah)
 - ✅ Revisi ke .fdx
-- ⬜ File proyek Kinotura (.zip: .fdx + catatan/kartu/beat), untuk pindah perangkat tanpa kehilangan data Kinotura **(v1)**
+- 🟡 File proyek `.kinotura` (satu file JSON; kode ada, belum live), untuk pindah perangkat tanpa kehilangan data Kinotura **(v1)**
 - ⬜ Penanda "terakhir diekspor" + peringatan versi basi antar perangkat **(v1)**
-- ⬜ Ekspor .docx / teks untuk dibagi
+- ⬜ Ekspor .docx / teks untuk dibagi; impor PDF, Highland, Fade In; CSV dan .ics untuk produksi
+- ⬜ Folder dan proyek berisi beberapa naskah
 - ⬜ Sync antar perangkat lewat Google Drive pemilik (keputusan 32); kolaborasi realtime tetap butuh server
 
 ## F. Kecocokan dengan Final Draft (butuh trial Final Draft di laptop pemilik)
@@ -122,5 +127,6 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 ## G. Rilis
 - ✅ PWA di GitHub Pages, deploy otomatis tiap push
 - ⬜ v1: pemilik menulis satu naskah utuh tanpa hambatan **(v1)**
-- ⬜ APK (Android) dan .exe (Windows) setelah v1
+- ⬜ APK (Android) dan .exe (Windows), masuk v1
+- ⬜ Font Kinotura sendiri, paling akhir
 - 🔒 Nama domain / ikon final / halaman perkenalan (opsional)

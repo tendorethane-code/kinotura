@@ -17,6 +17,8 @@ branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
 
 ## ★ MULAI DI SINI: KONSOLIDASI 2026-12-09 ±04.00 WIB (paling baru; menggantikan bagian lain bila bertentangan)
 
+**DAFTAR TUGAS YANG BERLAKU: `docs/TUGAS.md`; posisi kerja: `docs/PROGRESS.md` poin 12.** Antrean B–D di bawah hanya latar belakang.
+
 **STATUS 1 JAN 2027 (paling baru; antrean A SELESAI kecuali A11 opsional).** Branch `claude/amazing-lamport-fgjxl8`; `main`/live =
 `0620c3a` (Story Map, deploy sukses 08.27 UTC; `loss.cjs` lolos 5/5 di situs live pada `9643bab`). 199 tes di `9643bab`, 223 tes setelah Story Map, typecheck bersih.
 - **Temuan terpenting: ketikan bisa hilang** (versi live 95ca2c3 gagal 5/5 di `loss.cjs`, versi baru lolos 5/5): catatan, halaman judul

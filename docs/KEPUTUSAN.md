@@ -68,6 +68,14 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 60 | **Jejak tersembunyi** di setiap PDF: kode 8 huruf (40 bit + CRC-8) di info file + 50 titik abu-abu samar di margin bawah tiap halaman; tercatat di "Riwayat PDF yang dikirim" (nama penerima, tanggal, tingkat, kode); **Cek PDF bocor** (menu ⋯ dan dialog Ekspor) membaca kode dari info atau, bila dibuang, dari titik pada halaman yang dirender | Pemilik 11 Des. Tidak tahan foto/scan/ketik ulang (dijelaskan ke pemilik) |
 | 61 | Font khas Kinotura (turunan Courier Prime, lisensi OFL, nama sendiri) **setelah v1** | Pilihan pemilik 11 Des |
 | 62 | **Story Map**: awal Act/Sequence adalah batas, bukan milik scene. Scene pertamanya dipindah atau dihapus → scene berikutnya mengambil alih; Urungkan mengembalikan keduanya. Act yang berikutnya belum punya awal tidak dinilai "lebih" | Default Claude 1 Jan 2027, belum ditinjau pemilik. Rencana lama (act = ID scene) membuat satu Act mengecil dan Act sebelumnya membengkak saat satu scene digeser |
+| 63 | File proyek = **`.kinotura`, satu file JSON** (bukan zip seperti keputusan 4). Isi: naskah + semua data Kinotura, termasuk data asing dari .fdx | Dibangun 1 Jan 2027; disarankan ke pemilik untuk tetap JSON, tidak ada keberatan. Bolak-balik dites utuh |
+| 64 | Membuka `.kinotura` tidak pernah menimpa diam-diam: versi berbeda → dialog pilihan; cadangan semua naskah → yang terbaru menang, yang lain masuk riwayat | Default Claude 1 Jan 2027 |
+| 65 | **APK (Android) dan .exe (Windows) masuk v1**, dikerjakan paling akhir sebelum pengecekan akhir. Kunci tanda tangan hanya di GitHub Secrets | Pemilik 1 Jan 2027; mengganti waktu di keputusan 8 |
+| 66 | **Font Kinotura sendiri masuk daftar v1, paling akhir** (sesudah pengecekan akhir); pemilik memilih bentuknya dulu | Pemilik 1 Jan 2027; mengganti waktu di keputusan 61 |
+| 67 | **Kata sandi PDF + cegah cetak/salin tetap dibuat**, di samping tingkat keamanan keputusan 59; batasnya dijelaskan di app | Pemilik 1 Jan 2027 |
+| 68 | Sebelum live: tiap bagian diuji di HP, iPad 11" dan 13", laptop, terang dan gelap. Pembagian halaman naskah lama tidak berubah kecuali pemilik menyalakan fitur yang mengubahnya. Mengetik dan membuka app diukur sebelum dan sesudah di naskah 120 halaman | Pemilik 1 Jan 2027 |
+| 69 | Ganti nama tokoh: nama lebih panjang (PAK BUDI, PELAYAN 2) dianggap orang lain; kata huruf kecil hanya dihitung; satu langkah Urungkan; isi Cards dan Beat Board tidak ikut diganti | Default Claude, belum ditinjau pemilik |
+| 70 | Scene baru dari beat selalu masuk ke Act/Sequence beat itu; lama tampil tokoh ditulis sebagai perkiraan | Default Claude, belum ditinjau pemilik |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)
