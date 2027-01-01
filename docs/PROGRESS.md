@@ -7,7 +7,25 @@ Baca file ini dulu, lalu `docs/SESI-LANJUTAN.md` bagian ★, lalu lanjut dari po
 2. (jawaban dialog) "Push ke main (Recommended)"
 3. (jawaban dialog) "mulai dri 1 dlu boleh, 2 dan 3 itu ada dlm daftar kerjaan ya apa gmna? sama di tools kinotura nih blm ada tools buat nulis di tengah gitu, kek misal mau the end atau apa gtu, gak ada opsi buat nulis di tengah. jadi tambahin ke daftar kerjaan aja ya"
 4. "buat gpt sama gemini tolong lengkap semua, detail, semuanya. lgsg push live aja, sama daftar kerjaan lu banyak kan? gw minta tolong digarap semua sekaligus ya, kerjain secara maksimal semuanya. setelah semua pekerjaan selesai, lakukan pengecekan ulang terhadap Kinotura saat ini dan semua pengerjaan yang sudah diselesaikan, pastiin terbaik, udah bener, pas, berfungsi dengan baik dan benar semua, nyaman, lancar, bagus."
-5. "ehh tahan simpen dulu, mau gw compact, konteks udah mepet. Jangan mulai kerjaan baru. gw mau set autocompact di konteks lebih gede juga. SIMPAN DULU, baru nunggu tes: catat inti poin 1, 2, 3, dan 9 ke docs/PROGRESS.md, langsung commit + push. Habis itu baru lengkapin sisanya, commit + push lagi. Tes yang masih jalan: tunggu kalau sebentar, kalau lama catat perintah + lokasi hasilnya."
+5. (masuk 08.35 UTC, di tengah kerja)
+   > ehh tahan simpen dulu, mau gw compact, konteks udah mepet. Jangan mulai kerjaan baru. gw mau set autocompact di konteks lebih gede juga.
+   > SIMPAN DULU, baru nunggu tes: catat inti poin 1, 2, 3, dan 9 ke docs/PROGRESS.md, langsung commit + push. Habis itu baru lengkapin sisanya, commit + push lagi. Tes yang masih jalan: tunggu kalau sebentar, kalau lama catat perintah + lokasi hasilnya.
+   > Yang harus ada di PROGRESS.md:
+   >
+   > Simpan semua ke docs/PROGRESS.md:
+   > 1. Semua pesan dan koreksi gw yang belum tercatat, kutip persis.
+   > 2. Status tiap tugas: kelar, setengah jalan, belum, urut antrean.
+   > 3. Semua hasil.
+   > 4. Keputusan + alasan, cara yang gagal, error + solusi.
+   > 5. Kode mana yang dibekukan buat ujian, apa yang berubah sesudahnya, dan tes apa yang jadi wajib diulang.
+   > 6. Proses latar yang masih jalan.
+   > 7. Skrip + ringkasan hasil di folder sementara: salin ke repo. Rekaman, log mentah.
+   > 8. Yang belum kebukti.
+   > 9. Langkah berikutnya persis + perintahnya.
+   > 10. Waktu dan event terakhir yang tercatat.
+   > Commit, push, cocokin sama server, baca ulang PROGRESS.md buat mastiin nggak ada yang kurang, baru kabarin aman.
+
+Pesan 1 masuk dua kali (06.47, lalu dikirim ulang saat proses dimulai ulang 07.10 UTC). Ubah autocompact dilakukan pemilik sendiri, bukan tugas Claude.
 
 ## 2. Status tugas (urut antrean)
 | # | Tugas | Status |
@@ -27,11 +45,103 @@ Baca file ini dulu, lalu `docs/SESI-LANJUTAN.md` bagian ★, lalu lanjut dari po
 | 13 | Pengecekan ulang seluruh Kinotura + dokumen + laporan + blok GPT/Gemini | Belum |
 
 ## 3. Hasil
-- Live (`main`) = `0620c3a`: Story Map, deploy sukses, tombol Story Map terlihat di situs live.
-- Semua yang sesudah itu hanya ada di branch `claude/amazing-lamport-fgjxl8`, belum live.
-- 257 tes unit lolos, dijalankan sebelum `src/people.ts` ditulis. Typecheck bersih setelah `src/people.ts` ditulis.
+**Unit**
+- 257/257 tes (24 file) lolos dan typecheck bersih pada `deb5ecb` (dijalankan ulang 08.36 UTC, sesudah `src/people.ts` dan `src/beats.ts` ditulis). Tes itu TIDAK menyentuh layar: `src/people.ts`, `src/beats.ts`, `src/sheet.ts`, `src/dragsort.ts`, `src/scenepick.ts` belum pernah dijalankan.
+- Urutan jumlah tes: 199 (`9643bab`) → 223 (Story Map) → 231 (alat tengah) → 238 (.kinotura) → 257 (ganti nama 8 + beats/tokoh 11).
+
+**Browser (semua pada kode Story Map, SEBELUM tugas 1–5)**
+- `storye2e.cjs` lolos semua, `loss.cjs` 5/5 (lokal dan live `9643bab`), `icons.cjs` 921 kotak ikon 0 miring, `hidden.cjs` bersih, `d15.cjs` 6 perangkat tanpa tabrakan, `gptp1.cjs` tanpa error.
+- `e2e.cjs`: 1 GAGAL ("jawaban tidak tertukar") saat 10 pekerjaan jalan bersamaan; dijalankan sendiri lolos 3/3.
+
+**Live**
+- `9643bab` dan `0620c3a`: deploy GitHub Actions sukses. `main` = live = `0620c3a`.
+
+**Kode baru per tugas**
+- 1: `src/editor/commands.ts` (`isCentered`, `toggleCenter`), `CLOSING_LINE` di `src/model/elements.ts`, tombol `.tb-center`, `tests/center.test.ts`.
+- 2: `src/project.ts`, `src/fileio.ts`, `src/ask.ts` (`choiceDialog`), `src/features.css`, bagian `openFile/openProject/saveAsProject/backupAll/renderBackup/nudgeBackup` di `src/main.ts`, `file_handlers` di `vite.config.ts`, `tests/project.test.ts`.
+- 3: `src/editor/rename.ts`, `tests/rename.test.ts`, `renameDialog` di `src/people.ts`.
+- 4: `src/model/beats.ts`, `insertScene` di `src/editor/scenes.ts`, `src/beats.ts`, `src/dragsort.ts`, `src/scenepick.ts`.
+- 5: `src/model/people.ts`, `src/people.ts`, `tests/beats-people.test.ts` (juga untuk tugas 4).
+- Bersama: `src/sheet.ts` (`makeSheet`, `AppHost`), `src/ui.ts` (fungsi kecil yang dipindah dari `src/story.ts`).
+
+## 4. Keputusan, cara yang gagal, error
+**Keputusan (belum masuk `KEPUTUSAN.md`; nomor berikutnya 63)**
+- File proyek dikerjakan lebih dulu, karena Beat Board, Tokoh, dan Komentar tidak boleh masuk ke .fdx dan butuh tempat aman saat pindah perangkat.
+- Membuka .kinotura tidak pernah menimpa diam-diam: versi berbeda → dialog pilihan; isi cadangan seluruh naskah → yang terbaru menang, yang lain masuk riwayat.
+- Setiap field baru di `Script` wajib didaftarkan di `FIELDS` (`src/project.ts`), kalau lupa typecheck gagal. Nama fieldnya sengaja dibuat wajib supaya tidak ada data hilang.
+- Ganti nama: nama yang lebih panjang (PAK BUDI, PELAYAN 2) dianggap orang lain; kata huruf kecil ("bunga") tidak diubah, hanya dihitung; satu langkah Urungkan. Catatan tokoh disalin ke nama baru dan yang lama tetap ada, supaya Urungkan tidak menghilangkannya. Isi Cards dan Beat Board tidak ikut diganti.
+- Scene baru dari beat selalu ditaruh di dalam Act/Sequence beat itu.
+- Lama tampil tokoh = perkiraan (1 halaman ±1 menit) dan ditulis sebagai perkiraan di layar.
+- Alat tengah memakai atribut .fdx `Alignment`, jadi ikut tersimpan ke Final Draft.
+- Google Drive tidak bisa diselesaikan sendiri: butuh akun developer Google milik pemilik (sudah dibilang ke pemilik). Kalibrasi Final Draft juga menunggu pemilik.
+
+**Rencana untuk tugas berikutnya**
+- Urutan rel: Dokumen, Scenes, Komentar | Cards, Beat Board, Story Map, Tokoh, Produksi, Laporan | Atur. Cek muat di laptop tinggi 768 px.
+- Muat saat perlu (dynamic import): produksi, impor docx/PDF, bandingkan versi.
+- Nama di HTML lewat `esc()`, warna lewat `hex()`. Tugas 9: field Paragraph `alts`, `omitted`. Tugas 10: `Script.production`. Baca `docs/RISET-STRUKTUR-PRODUKSI.md` sebelum tugas 10.
+
+**Cara yang gagal, error, solusi**
+- 10 skrip browser bersamaan → gagal palsu di e2e. Solusi: jalankan satu per satu.
+- "THE END" + Enter berubah jadi Character → `CLOSING_LINE` + penjaga baris tengah.
+- Tes round-trip .kinotura gagal: parser menambah `title`/`text` kosong ke setup/beat → daftar `MUST` per jenis, hanya field yang dibaca layar.
+- Tes tokoh gagal 5 vs 6 kata: salah hitung di tesnya, bukan di kode.
+- Bash kadang menolak dengan pesan "Repeat the identical Bash call once": diulang sama persis, berhasil.
+- `filt.py` lama tidak menangkap pesan pemilik yang masuk di tengah giliran → versi baru di `sesi/2027-01-01-kinotura/alat/`.
+
+## 5. Kode yang dibekukan dan tes yang wajib diulang
+Tidak ada kode yang dibekukan secara resmi untuk ujian. Patokan yang sudah lolos uji browser = `0620c3a` (isi aplikasinya sama dengan `98b3675`; sesudah itu hanya dokumen).
+Berubah sesudahnya: `index.html`, `vite.config.ts`, dan di `src/`: `main.ts`, `story.ts`, `ask.ts`, `fileio.ts`, `icons.ts`, `shortcuts.ts`, `storage/db.ts`, `model/types.ts`, `model/elements.ts`, `editor/commands.ts`, `editor/scenes.ts`, `editor/view.ts`, plus file baru di poin 3.
+TIDAK berubah: `src/layout`, `src/pdf`, `src/fdx`.
+
+Wajib diulang setelah layar baru tersambung:
+- `storye2e.cjs` dan `story.cjs`: `src/story.ts` memakai fungsi dari `src/ui.ts` sekarang.
+- `e2e.cjs`, `loss.cjs`, `gptp1.cjs`: `main.ts` banyak berubah (buka file, simpan, cadangan).
+- `d15.cjs`, `icons.cjs`, `hidden.cjs`, `shots27.cjs`: ada tombol toolbar baru "Tengah" dan kartu cadangan.
+- `upd.cjs`/`upd2.cjs`: manifest PWA berubah.
+- Baru, belum ada skripnya: ekspor → hapus → impor .kinotura, dialog konflik, cadangan semua naskah, seret file, tombol Tengah, dan semua layar tugas 3–5.
+- Regresi WriterDuet 446/446 dan 538/538: file pemilik tidak ada di sini, minta unggah ulang. Tidak wajib selama `src/layout` tidak berubah.
+
+## 6. Proses latar
+Tidak ada yang jalan. Tidak ada server preview, browser, atau tes tersisa (dicek 08.36 UTC). Semua tes sudah selesai sebelum file ini ditulis.
+
+## 7. Salinan folder sementara
+Semua ada di repo private `tendorethane-code/making-something`, branch `claude/amazing-lamport-fgjxl8`, commit `e2b24ea`, folder `sesi/2027-01-01-kinotura/`:
+- `transkrip.md`: percakapan tersaring (tanpa email dan hasil alat).
+- `alat/`: `serve.sh`, `gen.mjs`, `filt.py`, `fx/*.fdx` (naskah buatan), `pw/*.cjs`. Skrip yang tidak berubah tetap di `sesi/2026-12-08-kinotura/alat/pw/`.
+- `hasil/log/` (keluaran mentah), `hasil/trace/` (trace CDP), `hasil/gambar/` (78 screenshot, dikompres ke JPG).
+- Tidak disalin: `dist-old`/`dist-new` (bisa dibuat ulang), 10 folder `pdf-*` sisa tes, dan rekaman mentah sesi 18 MB, karena berisi email. Rekaman itu ada di `/root/.claude/projects/-home-user/bbb32cf2-6069-5b0c-9df7-a0c0a57bde3e.jsonl` dan hilang bila container diganti.
+
+## 8. Belum kebukti
+- Tugas 1–5 di browser sungguhan: belum satu pun dicoba. Tampilan, ukuran HP/iPad/laptop, mode gelap, sentuhan, keyboard.
+- Dialog ganti nama, Beat Board, dan layar Tokoh: hanya lolos typecheck. Seret beat dengan jari: belum pernah dijalankan.
+- Buka .kinotura dari file manager (`file_handlers`) pada app terpasang, dan berbagi .kinotura di Android/iPad.
+- Atribut `Alignment` untuk teks tengah saat dibuka di Final Draft asli.
+- Kecepatan fitur baru pada naskah 120 halaman (CPU 4×).
+- Tombol Back di Android asli, `text.txt` saat membagikan .fdx di HP, waktu ekspor Maksimal di iPad asli, posisi halaman terhadap Final Draft asli.
+- Ikon yang dipakai layar baru lewat `icon('down', 'left')`: belum ada CSS kelas `left`.
 
 ## 9. Langkah berikutnya
-1. `cd /home/user/kinotura && git checkout claude/amazing-lamport-fgjxl8 && npm ci && npx vitest run && npm run typecheck`
-2. Sambungkan layar `beats` dan `people` ke `index.html`, `src/main.ts`, `src/workspace.ts`, `src/icons.ts`, lalu tulis CSS-nya di `src/features.css`.
-3. Cek tugas 1–5 di browser pada semua perangkat, push ke main, cek live, lalu lanjut tugas 6.
+```
+cd /home/user/kinotura && git checkout claude/amazing-lamport-fgjxl8 && git pull
+npm ci && npx vitest run && npm run typecheck        # harus 257/257, bersih
+```
+1. Sambungkan layar `beats` dan `people`:
+   - `index.html`: dua `<section id="beats|people" class="cards story">` seperti `#story`, dua tombol `data-rail="beats|people"`.
+   - `src/main.ts`: `initBeats`, `initPeople` dengan satu objek `AppHost` (+ `openStory`), lalu tambahkan di `workspace.rail`, `closeCards`, `flushPending`, `onLayout`, `ACTIONS` (+ aksi "Ganti nama tokoh").
+   - `src/workspace.ts`: tipe `rail`. `src/icons.ts`: ikon `beats` dan `people`.
+   - `src/features.css`: gaya `.beat*`, `.pp-*`, `.tp-*`, `.su-*`, `.rn-*`, `.chip`, `.pick-*`, `.drag-ghost`, `.drop-line`, `.stepper` sudah ada. Ekspor: `.ex-types` untuk 4 jenis (sekarang 3 kolom).
+2. Uji browser (jalankan SATU PER SATU):
+```
+S=/tmp/claude-0/s/978373085408/scratchpad; A=/home/user/making-something/sesi/2027-01-01-kinotura/alat
+# bila $S kosong (container baru): mkdir -p $S && cp -r $A/serve.sh $A/fx $A/pw $S/ && cp -n $A/../../2026-12-08-kinotura/alat/pw/*.cjs $S/pw/
+$S/serve.sh dist-new 4175; export NO_COLOR=1 URL=http://localhost:4175/kinotura/; cd $S/pw
+node storye2e.cjs ../fx/mid.fdx ../fx/small.fdx; node e2e.cjs ../fx/mid.fdx; node loss.cjs; node icons.cjs ../fx/mid.fdx; node d15.cjs
+```
+   Lalu tulis skrip baru untuk tugas 1–5 (daftar di poin 5), dengan screenshot semua perangkat, terang dan gelap.
+3. Commit, push ke branch dan `main` (pemilik sudah mengizinkan), tunggu deploy sukses, cek live: `gh api 'repos/tendorethane-code/kinotura/actions/runs?per_page=3'`.
+4. Lanjut tugas 6 sampai 12 berurutan, tiap bagian diuji lalu live.
+5. Tugas 13: cek ulang semuanya, perbarui `SESI-LANJUTAN.md` ★, `ROADMAP.md`, `KEPUTUSAN.md` (63+), lalu laporan singkat + blok "Pesan buat GPT & Gemini (copas)" yang LENGKAP dan detail. Tanyakan masalah dari pemakaian nyata dan minta file WriterDuet diunggah ulang.
+
+## 10. Waktu dan kejadian terakhir
+- 06.47 UTC sesi mulai · 07.05 `9643bab` · 07.22 Story Map `98b3675` · 07.24 `0620c3a` · 08.26 pemilik minta semua digarap, `0620c3a` di-push ke main · 08.28 alat tengah `f8cb259` · 08.31 .kinotura `0074af2` · 08.35.45 pemilik minta tahan dan simpan · 08.36.40 `deb5ecb` (inti PROGRESS.md) di-push.
+- Kejadian terakhir: penyimpanan ini. Tidak ada kerjaan baru yang dimulai sesudah pesan 5.

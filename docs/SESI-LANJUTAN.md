@@ -1,5 +1,8 @@
 # Serah-terima sesi (MULAI DI SINI)
 
+**PALING BARU: `docs/PROGRESS.md` (1 Jan 2027, 08.37 UTC). Baca itu dulu.** Story Map sudah live (`0620c3a`), pemilik minta semua daftar
+kerjaan digarap. Bila bertentangan dengan bagian ★, PROGRESS.md yang benar.
+
 Terakhir diperbarui: 2027-01-01. Bagian ★ di bawah adalah ringkasan terbaru. Daftar lengkap sampai
 final: `docs/ROADMAP.md` (tunjukkan isinya ke pemilik di chat, pemilik tidak membuka repo/Markdown). Sesi
 berikutnya: baca file ini sampai habis, lalu `CLAUDE.md` dan `docs/KEPUTUSAN.md` (keputusan 21–37), lalu lanjut
