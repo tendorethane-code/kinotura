@@ -1,0 +1,80 @@
+name: Terbitkan aplikasi
+
+# By hand only, when the owner says so: builds the signed Android app and the Windows installer and puts both in a GitHub
+# release. The signing key comes from the repository's secrets and never touches the checkout.
+on:
+  workflow_dispatch:
+    inputs:
+      versi:
+        description: 'Versi, misalnya 1.0.0'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: { group: rilis, cancel-in-progress: false }
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Periksa versi
+        env: { VERSI: '${{ inputs.versi }}' }
+        run: '[[ "$VERSI" =~ ^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}$ ]] || { echo "::error::Tulis versi seperti 1.0.0"; exit 1; }'
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: npm ci && npm run build && tools/android-assets.sh
+      - name: APK bertanda tangan
+        env:
+          VERSI: ${{ inputs.versi }}
+          KUNCI: ${{ secrets.KINOTURA_KEYSTORE_B64 }}
+          KINOTURA_KEYSTORE_PASSWORD: ${{ secrets.KINOTURA_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KUNCI" ] && [ -n "$KINOTURA_KEYSTORE_PASSWORD" ] || { echo "::error::Kunci tanda tangan belum ada di Secrets"; exit 1; }
+          export KINOTURA_KEYSTORE="$RUNNER_TEMP/kinotura.p12"
+          echo "$KUNCI" | base64 -d > "$KINOTURA_KEYSTORE"
+          IFS=. read -r a b c <<< "$VERSI"
+          export KINOTURA_VERSION_NAME="$VERSI" KINOTURA_VERSION_CODE=$((a * 10000 + b * 100 + c))
+          (cd android && gradle --no-daemon -q :app:assembleRelease)
+          rm "$KINOTURA_KEYSTORE"
+          cp android/app/build/outputs/apk/release/app-release.apk Kinotura.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify --print-certs Kinotura.apk | grep SHA-256
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: Kinotura.apk, retention-days: 1 }
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pemasang
+        env: { VERSI: '${{ inputs.versi }}' }
+        run: |
+          if ($env:VERSI -notmatch '^\d{1,2}\.\d{1,2}\.\d{1,2}$') { throw 'Tulis versi seperti 1.0.0' }
+          dotnet build windows/Kinotura.csproj -c Release "-p:Version=$env:VERSI"
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress | Out-Null; $env:Path += ';C:\Program Files (x86)\Inno Setup 6' }
+          iscc /Q "/DAppVersion=$env:VERSI" windows\kinotura.iss
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: windows/bin/Kinotura-Setup.exe, retention-days: 1 }
+
+  terbit:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSI: ${{ inputs.versi }}
+          SHA: ${{ github.sha }}
+        run: |
+          sha256sum Kinotura.apk Kinotura-Setup.exe
+          gh release create "v$VERSI" Kinotura.apk Kinotura-Setup.exe --target "$SHA" --title "Kinotura $VERSI" --notes "Kinotura.apk untuk Android 8 ke atas, Kinotura-Setup.exe untuk Windows 10 dan 11. Aplikasinya memperbarui diri sendiri; file ini cukup dipasang sekali."
