@@ -1,7 +1,7 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 19), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
-**Posisi: lihat poin 18 (terbaru), lalu 17 dan 16 (rincian).** Pemilik sudah minta lanjut (pesan no. 15, 1 Jan 16.29 UTC) **sampai semua tugas habis, tanpa berhenti tiap bagian kecil**; push live sesudah diuji berlaku.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 20), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+**Posisi: lihat poin 20 (terbaru), lalu 19 (rincian).** Pemilik sudah minta lanjut (pesan no. 15, 1 Jan 16.29 UTC) **sampai semua tugas habis, tanpa berhenti tiap bagian kecil**; push live sesudah diuji berlaku.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -854,7 +854,7 @@ Alat ada di repo pribadi `sesi/2027-01-01-kinotura/alat/`; folder sementara `$S=
 5. Live-kan dengan `$S/commit.sh "..." live`, lalu **wajib** `$S/live.sh` sampai tertulis "LIVE benar".
 6. Lanjut 13 (termasuk README yang masih v0.9), lalu laporan di chat dengan blok GPT/Gemini lengkap yang mencakup semua sejak `d55883c`. Kirim file uji Final Draft ke pemilik beserta panduannya (N), panduan Client ID Google (M), panduan kunci APK (O), dan pilihan domain (P).
 
-### EVENT TERAKHIR TERCATAT
+### Penanda event lama (diganti di poin 20)
 - Baris .jsonl 7826, id 56964b3e-1910-48fb-9a7c-6666302b3437, 2027-01-01T18:19:13.435Z (assistant). Sesudah compact, baca mulai baris sesudahnya. Baris-baris terakhir sesudah ini hanya commit, push, salinan, dan laporan penyimpanan.
 
 ### Jawaban dialog pilihan
@@ -966,3 +966,32 @@ Alat ada di repo pribadi `sesi/2027-01-01-kinotura/alat/`; folder sementara `$S=
 | Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ✅ |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap. Ikut dicek (dari review GPT/Gemini 1 Jan 2027): kolom isian di bawah 16 px saat tulisan aplikasi Kecil bisa memicu zoom otomatis di iPad; Split View/Stage Manager dan rotasi dengan panel terbuka; tinggi kolom (`field-sizing`) dan gambar tertunda (`content-visibility`) di Safari iPad; kelambatan p95/p99, bukan hanya median; HP mode gelap untuk fitur sesudah `738ccd6`; README diperbarui (masih v0.9). Tambahan 1 Jan 2027 malam: semua layar dalam bahasa Inggris; apa pun yang memakai angka acak diuji ratusan kali (pelajaran PDF bersandi); tiap deploy dibuktikan dengan `live.sh`; PDF bersandi dicoba di Acrobat dan Pratinjau Apple; sisa kecil tugas 7 (jumlah komentar yang perlu dilihat sesudah menggabung file) | ⬜ |
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
+
+## 20. Pemulihan sesudah compact ke-8 (1 Jan 2027, mulai 20.44 UTC)
+**Posisi: pemulihan selesai, kerjaan dilanjutkan dari 12b. Kemajuan dicatat di bagian bawah poin ini.**
+
+### EVENT TERAKHIR TERCATAT
+- Baris .jsonl 8144, id pesan pemilik terakhir `ad558acf-1686-802e-a08d-56d5cd3e057a` (baris 7931, 2027-01-01T20:44:08.029Z). Sesudah compact, baca mulai baris 8145.
+
+### Pesan pemilik no. 17 (baris 7931, 20.44.08 UTC, dengan satu gambar layar iPad)
+Sama persis dengan pesan no. 15 (dicocokkan dengan skrip), kecuali satu kalimat baru di paragraf pertama:
+   > Sempat ada beberapa compact tadi di tengah" pekerjaan, jadi make sure cek ulang pekerjaan.
+
+Gambarnya menunjuk pemadatan otomatis pukul 17.12 UTC, di tengah uji PDF bersandi (tugas B). Antara pesan 16 dan 17 pemilik hanya menjalankan `/compact` dua kali; giliran Claude terputus batas pemakaian 5 jam pukul 18.19, sebelum laporan penutup sempat terkirim.
+
+### Yang dibaca
+- Penuh: `PROGRESS`, `TUGAS`, `KEPUTUSAN`, `ROADMAP`, `SESI-LANJUTAN`, dua `RISET`, `CATATAN-KESEL`, dua `CLAUDE.md`, dua memori repo ini + tiga memori making-something, semua tugas di TaskList (rincian enam yang belum selesai).
+- `.jsonl`: baris 7826 sampai akhir (semua pesan dan perintah, hasil alat hanya awalnya), baris 6330–6520 di sekitar pemadatan 17.12, dan semua kalimat kerja Claude baris 5480–7645. `list_events`: dua halaman mundur sampai penanda lama ketemu; yang tidak ada di rekaman lokal hanya status teknis.
+
+### Kondisi (20.45 UTC)
+- Dua repo bersih dan sama dengan server (`6222e0f`, `2b2a6b4`), tanpa stash, file tertinggal, atau proses latar. 470/470 tes, typecheck bersih, build berhasil. `main` = live = `feb57d3`, dibuktikan `live.sh`.
+
+### Sebelas pemadatan di sesi ini
+- Yang terjadi di tengah kerja (otomatis): 07.03, 08.26, 08.34, 09.02, 17.12 UTC. Yang 17.12: uji yang gagal ternyata salah pola di ujinya, diulang di enam ukuran/tema dan lolos; cacat kunci yang meleset satu (6% file tidak bisa dibuka) lolos dari uji itu dan baru ketahuan di tugas 11, sudah diperbaiki.
+- Kerjaan di sekitar titik-titik itu (Story Map, tugas 1–5, B, L) masuk daftar cek ulang tugas 13.
+
+### Yang berbeda antara catatan dan file
+1. `live.sh` memeriksa HEAD branch kerja, bukan `main`, jadi menggantung bila branch kerja lebih maju. Kini bawaannya `origin/main`.
+2. Poin 18 menulis "bentuk ScriptNote belum terbukti"; padahal 16.33 UTC ditemukan contoh .fdx di paket `afterwriting` yang memuat note dan tidak pernah ditindaklanjuti. Masuk tugas 13.
+
+### Kerjaan sesudah pemulihan
