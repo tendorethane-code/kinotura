@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
                 out.flush();
                 fd.getFileDescriptor().sync();
             } catch (IOException | RuntimeException e) {
-                error = "File tidak bisa ditulis. Pakai Ekspor untuk menyimpannya sebagai file baru.";
+                error = "write";
             }
             tell(cb, JSONObject.quote(error));
         }
@@ -322,7 +322,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> startActivity(Intent.createChooser(send, name)));
                 tell(cb, "\"\"");
             } catch (IOException e) {
-                tell(cb, JSONObject.quote("File tidak bisa disiapkan. Ruang penyimpanan HP mungkin penuh."));
+                tell(cb, "\"share\"");
             }
         }
         @JavascriptInterface public String voices() {

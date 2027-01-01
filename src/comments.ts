@@ -344,7 +344,7 @@ export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, st
     d.className = 'sheet cm-sheet';
     const about = o.edit?.quote ?? o.reply?.text ?? at?.quote ?? at?.text ?? '';
     d.innerHTML = `<form method="dialog" class="sheet-body">
-      <div class="sheet-head"><h2>${o.reply ? 'Balas komentar' : o.edit ? 'Ubah komentar' : 'Komentar'}</h2><button type="button" class="ib" data-x aria-label="Tutup">${icon('close')}</button></div>
+      <div class="sheet-head"><h2>${o.reply ? 'Balas komentar' : o.edit ? 'Ubah komentar' : 'Komentar baru'}</h2><button type="button" class="ib" data-x aria-label="Tutup">${icon('close')}</button></div>
       <q class="cm-about"></q>
       <textarea name="text" rows="3" placeholder="Tulis komentarmu" aria-label="Isi komentar"></textarea>
       ${

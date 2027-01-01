@@ -995,3 +995,9 @@ Gambarnya menunjuk pemadatan otomatis pukul 17.12 UTC, di tengah uji PDF bersand
 2. Poin 18 menulis "bentuk ScriptNote belum terbukti"; padahal 16.33 UTC ditemukan contoh .fdx di paket `afterwriting` yang memuat note dan tidak pernah ditindaklanjuti. Masuk tugas 13.
 
 ### Kerjaan sesudah pemulihan
+#### 12b (bahasa Inggris) dan P (halaman perkenalan): live
+- Sisa 12b dari poin 19 selesai: `(MORE) and (CONT'D)`, label rel utuh, istilah Inggris dibaca ulang semua (1.557 kalimat, sekitar 50 dipoles), PDF jadwal, Day Out of Days, call sheet, CSV dan .ics ikut Inggris termasuk nama filenya. Pesan galat dari sisi Android kini dari kamus.
+- Cacat yang ketemu: "CONTINUOUS" patah di tengah kata di PDF jadwal dan call sheet (juga versi Indonesia); kolom "Tokoh"/"Pemain" di call sheet jadi "Nama tokoh"/"Nama pemain"; cek label terpotong dulu lolos karena pembulatan `scrollWidth` (kini diukur dengan Range).
+- Cara uji sisa bahasa Indonesia: semua kata dari teks Indonesia yang tidak ada di teks Inggris (937 kata) dicari di tiap layar, dengan naskah contoh berbahasa Inggris (`fx/english.fountain`). `en.cjs` di HP, iPad 11" dua arah, iPad 13", laptop, terang dan gelap; `enpdf.cjs` untuk file hasil ekspor.
+- Regresi penuh bahasa Indonesia sesudah semua teks lewat build: e2e, loss, loss2, tb, storye2e, hidden, anchor, t1–t17, dlg, icons, d15, `upg` dari versi live: lolos. dump-layout 3 naskah × 2 mode identik. Mengetik 28,5 (lama) dan 29,5 ms (baru), p99 58,4 dan 58,1; membuka (terbaik dari 8) 137 dan 141 ms.
+- Naskah contoh tetap berbahasa Indonesia di versi Inggris.

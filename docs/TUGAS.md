@@ -20,7 +20,7 @@ Status: ✅ selesai dan live · 🟡 kode ada di branch kerja, belum live · ⬜
 | 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ✅ |
 | 11 | Impor/ekspor lebih luas (.docx, .txt, .rtf, .html, Celtx, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ✅ |
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
-| 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | 🟡 1.869 teks diterjemahkan, ada di branch kerja, belum regresi penuh, belum live (sisa: `PROGRESS.md` poin 19) |
+| 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | ✅ |
 | A | Kunci halaman + halaman A/B | ✅ |
 | B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ✅ |
 | C | Bookmark di naskah | ✅ |
@@ -36,7 +36,7 @@ Status: ✅ selesai dan live · 🟡 kode ada di branch kerja, belum live · ⬜
 | M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ✅ kode; 🔒 menunggu Client ID dari pemilik |
 | N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | 🟡 file uji jadi, belum dikirim; panduan langkah demi langkah belum ditulis (ScriptNote, 12A, omit, (CONTINUED), revisi dibuat di Final Draft, jadi masuk panduan); 🔒 pemilik memakai trial |
 | O | APK Android dan .exe Windows | 🟡 di branch kerja: Windows lolos semua uji CI termasuk pemasangnya; Android lolos 11 cek, langkah sesudah dimatikan paksa belum; belum diterbitkan; 🔒 kunci tanda tangan di GitHub Secrets |
-| P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | 🟡 `public/tentang/` di branch kerja, belum live; 🔒 pemilik memilih domain |
+| P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ✅ halaman `/tentang/` live; 🔒 pemilik memilih domain |
 | R | Track Changes: lihat, terima, tolak perubahan | ✅ |
 | S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
 | T | PDF berwarna sesuai tema | ✅ |

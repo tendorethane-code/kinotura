@@ -235,7 +235,7 @@ const schedRows = (job: SheetJob, rows: SceneRow[]) => {
     cells: [{ text: r.number, bold: true }, r.io, { text: r.set, bold: true }, r.time, placeName(job.prod, r.set), r.cast.map((c) => cast.get(c)?.no ?? '').join(', '), formatEighths(r.eighths)] as Cells,
   }));
 };
-const SCHED_COLS: Col[] = [{ w: 0.7 }, { w: 0.8 }, { w: 3 }, { w: 1.2 }, { w: 2 }, { w: 1.4 }, { w: 0.9, align: 'right' }];
+const SCHED_COLS: Col[] = [{ w: 0.7 }, { w: 0.8 }, { w: 2.8 }, { w: 1.5 }, { w: 1.9 }, { w: 1.4 }, { w: 0.9, align: 'right' }];
 const SCHED_HEAD: Cells = ['Scene', 'I/E', 'Set', 'Waktu', 'Tempat', 'Pemain', 'Hal.'];
 
 function castKey(p: Paper, job: SheetJob): void {
@@ -313,7 +313,7 @@ export async function callSheetPdf(job: SheetJob, dayId: string): Promise<Uint8A
     p.band('Pemain');
     p.table(
       [{ w: 0.5, align: 'right' }, { w: 2 }, { w: 2 }, { w: 1 }, { w: 1 }, { w: 1 }, { w: 1.4 }],
-      ['No', 'Tokoh', 'Pemain', 'Jemput', 'Makeup', 'Di set', 'Scene'],
+      ['No', 'Nama tokoh', 'Nama pemain', 'Jemput', 'Makeup', 'Di set', 'Scene'],
       d.cast.map((n) => cast.get(n)!).sort((a, b) => a.no - b.no).map((c) => { const t = sheet.people?.[c.name] ?? {}; return { cells: [String(c.no), { text: c.name, bold: true }, c.actor, t.pickup ?? '', t.makeup ?? '', t.set || sheet.call || '', d.rows.filter((r) => r.cast.includes(c.name)).map((r) => r.number).join(', ')] }; }),
     );
     p.y -= 10;

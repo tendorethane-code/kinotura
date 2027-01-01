@@ -56,12 +56,25 @@ adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk');
 sh('svc wifi disable; svc data disable');
 await wait(4000);
 
-const [device] = await _android.devices();
+let [device] = await _android.devices();
 const launch = async () => {
   sh(`am start -W -n ${PKG}/app.kinotura.MainActivity`);
-  const view = await device.webView({ pkg: PKG }, { timeout: 60_000 });
-  const page = await view.page();
-  await page.waitForSelector('.script p', { timeout: 60_000 });
+  // Playwright may still hold the page of the app as it was before: then start over with a new connection.
+  let page;
+  for (let i = 0; !page; i++) {
+    try {
+      const view = await device.webView({ pkg: PKG }, { timeout: 30_000 });
+      const at = await view.page();
+      await at.waitForSelector('.script p', { timeout: 30_000 });
+      page = at;
+    } catch (e) {
+      if (i > 3) throw e;
+      console.log('     sambungan ulang:', String(e).split('\n')[0].slice(0, 120));
+      await device.close().catch(() => {});
+      await wait(2000);
+      [device] = await _android.devices();
+    }
+  }
   await wait(1200);
   if (await page.evaluate(() => !!document.querySelector('#dlg-welcome[open]'))) {
     shot('0-sambutan');
@@ -168,6 +181,7 @@ ok(voices, 'pembaca suara tersedia');
 
 await wait(1500);
 sh(`am force-stop ${PKG}`);
+for (let i = 0; i < 20 && device.webViews().length; i++) await wait(500);
 p = await launch();
 ok((await p.textContent('.script')).includes('Angin kencang.'), 'sesudah dimatikan paksa, naskah terakhir kembali');
 shot('5-kembali');

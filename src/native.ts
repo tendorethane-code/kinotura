@@ -113,8 +113,7 @@ function android(native: AndroidBridge): void {
         write: async (d: Blob | string) => void parts.push(d),
         async close() {
           const id = await hand(new Blob(parts));
-          const error = await ask<string>((cb) => native.write(cb, p.uri, id));
-          if (error) throw new Error(error);
+          if (await ask<string>((cb) => native.write(cb, p.uri, id))) throw new Error('File tidak bisa ditulis. Pakai Ekspor untuk menyimpannya sebagai file baru.');
         },
       };
     },
@@ -139,8 +138,7 @@ function android(native: AndroidBridge): void {
   define('share', async (d: { files: File[] }) => {
     const [f] = d.files;
     const id = await hand(f);
-    const error = await ask<string>((cb) => native.share(cb, f.name, typeOf(f.name), id));
-    if (error) throw new Error(error);
+    if (await ask<string>((cb) => native.share(cb, f.name, typeOf(f.name), id))) throw new Error('File tidak bisa disiapkan. Ruang penyimpanan HP mungkin penuh.');
   });
 
   // ---------- Back ----------

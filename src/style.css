@@ -786,7 +786,7 @@ body.tb-top .toast, body.tb-top.paper-shown .toast { bottom: 70px; }
 /* ---------- rail ---------- */
 .rail { background: linear-gradient(180deg, #1a1a21, #141419); border-right: 1px solid #0b0b0f; padding-top: 10px; gap: 4px; }
 .rail button { position: relative; gap: 4px; padding: 9px 2px 7px; font-size: 10.5px; font-weight: 500; min-width: 0; }
-.rail button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.rail button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rail .ic { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .rail button[aria-pressed='true'] { color: #f3f1ec; background: #262630; }
 .rail button[aria-pressed='true']::before { content: ''; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }

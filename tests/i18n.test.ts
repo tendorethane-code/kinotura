@@ -32,7 +32,7 @@ describe('English', () => {
     const id = /\b(yang|dan|dengan|tidak|belum|sudah|untuk|naskah|halaman|tokoh|adalah|kamu|scene ini|atau|dari|semua)\b/i;
     expect(Object.values(d.texts).filter((v) => id.test(v))).toEqual([]);
     // And none taken for "the same" by mistake. These are words of scripts and formats, not of the screen.
-    const fine = /^(DINI HARI|SAAT YANG SAMA|Ditulis oleh|Skenario oleh|Naskah oleh|\(MORE\) dan|the a an|\u0000)/;
+    const fine = /^(DINI HARI|SAAT YANG SAMA|Ditulis oleh|Skenario oleh|Naskah oleh|the a an|\u0000)/;
     expect(d.same.filter((k) => id.test(k) && !fine.test(k))).toEqual([]);
   });
   it('numbers choose their form', () => {
