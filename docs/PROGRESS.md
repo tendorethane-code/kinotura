@@ -145,3 +145,23 @@ node storye2e.cjs ../fx/mid.fdx ../fx/small.fdx; node e2e.cjs ../fx/mid.fdx; nod
 ## 10. Waktu dan kejadian terakhir
 - 06.47 UTC sesi mulai · 07.05 `9643bab` · 07.22 Story Map `98b3675` · 07.24 `0620c3a` · 08.26 pemilik minta semua digarap, `0620c3a` di-push ke main · 08.28 alat tengah `f8cb259` · 08.31 .kinotura `0074af2` · 08.35.45 pemilik minta tahan dan simpan · 08.36.40 `deb5ecb` (inti PROGRESS.md) di-push.
 - Kejadian terakhir: penyimpanan ini. Tidak ada kerjaan baru yang dimulai sesudah pesan 5.
+
+## 11. Pemulihan konteks (1 Jan 2027, mulai 08.41 UTC, sesudah pemadatan ke-4)
+Dibaca langsung dari rekaman sesi, bukan dari ringkasan. Nomor baris = baris di file `.jsonl` sesi ini.
+
+### Pesan pemilik yang belum tercatat
+6. (08.38–08.39) pemilik sendiri menjalankan `/autocompact 1m` lalu `/compact`. Batas pemadatan sekarang 1 juta token.
+7. (08.41)
+   > habis compaction, pulihkan konteks lo sampai bisa lanjut persis dari titik terakhir. jgn andelin ringkasan.
+   > pake get_session, list_events dari event pertama sampai terakhir, semua halaman. baca file .jsonl sesi ini di ~/.claude/projects.
+   > baca bertahap. tiap selesai satu bagian, langsung catat ke PROGRESS.md: semua permintaan dan koreksi gw (kutip persis), keputusan dan alasannya, file yang diubah, error dan solusinya, cara yang sudah gagal, dan kerjaan yang belum selesai. catat jg event terakhir yang dibaca. cek TaskList dan TaskGet, git status, git diff, git diff --staged, git log. buka juga file baru yang belum di-track, dan cek proses background yang masih jalan. klo riwayat dan kondisi file beda, percaya kondisi file dan bilang ke gw. setelah semua ini lu lakuin, catat semuanya, temuan, kejadian dan apapun itu anything setelah pemulihan konteks biar memudahkan untuk lanjut lagi kalau sampai ada compaction berikutnya. catat dan simpan semuanya di repo dan PROGRESS.md
+
+### Bagian 1: 06.47–07.03 (baris 1–437), menghasilkan `7a0c8e7`
+- Awal: 184/184 tes, `main` = `95ca2c3`, tidak ada kerjaan tertinggal di branch lama `ccr-*`.
+- Diukur sebelum diubah (HP, naskah 120 halaman, CPU 4× lebih lambat): menutup laci = frame terlama 189 ms, Laporan 150 ms, ketikan median 22 ms (p90 27). Sesudah: menutup laci 17 ms, Laporan 56 ms. Ketikan tidak diubah. Panel iPad (121–141 ms per buka/tutup) juga TIDAK diperbaiki.
+- Lima jalur kehilangan ketikan terbukti di versi live waktu itu (`loss.cjs` gagal 5/5), diperbaiki lewat `src/pending.ts` (`PendingWrites`), `takeDirty()`/`writeRecord()` di `main.ts`. Sesudahnya 5/5.
+- `src/back.ts` (`BackLayer`): tombol Back Android menutup lapisan teratas. Diuji lewat Esc di Chromium, belum di Android asli.
+- `sceneLabel()` jadi satu-satunya sumber nomor scene; `freshLayout()` untuk nomor halaman yang selalu baru; `showDialog()` membuka dialog dari atas; pratinjau halaman judul = PDF (selisih ≤0,001 inci).
+- Regresi layout pengganti (file WriterDuet tidak ada): hash keluaran `dump-layout` lama = baru untuk `big.fdx` dan `mid.fdx`, dengan dan tanpa `AUTO_CONTD=off WD=1`.
+- Cara gagal: `vite preview` kedua menolak jalan → pakai `--bypass-lock` (sudah di `serve.sh`). `loss.cjs` skenario 5 awalnya salah tes ("DUA" tidak benar-benar terketik) → tes diperbaiki dan dibuktikan gagal di versi lama. Tes kiri-margin halaman judul mengira 1,5 inci, aslinya 1 inci.
+- `urgent.cjs` (skrip lama) macet karena mencari `#proj-card .pc-ren` yang memang sudah dihapus: skrip usang, bukan bug.
