@@ -968,10 +968,11 @@ Alat ada di repo pribadi `sesi/2027-01-01-kinotura/alat/`; folder sementara `$S=
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
 
 ## 20. Pemulihan sesudah compact ke-8 (1 Jan 2027, mulai 20.44 UTC)
-**Posisi: pemulihan selesai, kerjaan dilanjutkan dari 12b. Kemajuan dicatat di bagian bawah poin ini.**
+**Posisi: semua tugas yang bisa dikerjakan tanpa pemilik selesai dan live. Sisanya menunggu pemilik: domain (P), Client ID (M), trial Final Draft (N), kunci APK + kata "siap" (O), bentuk font (Q), uji perangkat (X).**
 
 ### EVENT TERAKHIR TERCATAT
-- Baris .jsonl 8144, id pesan pemilik terakhir `ad558acf-1686-802e-a08d-56d5cd3e057a` (baris 7931, 2027-01-01T20:44:08.029Z). Sesudah compact, baca mulai baris 8145.
+- **Baris .jsonl 9453**, uuid:22fb17f3-bd48-4cc7-9068-6fd7f451d2d1,timestamp:2027-01-01T21:49:00.387Z. Sesudah compact, baca mulai baris sesudahnya.
+- Pesan pemilik terakhir: `ad558acf-1686-802e-a08d-56d5cd3e057a` (baris 7931, 2027-01-01T20:44:08.029Z). Sesudahnya tidak ada pesan pemilik lain.
 
 ### Pesan pemilik no. 17 (baris 7931, 20.44.08 UTC, dengan satu gambar layar iPad)
 Sama persis dengan pesan no. 15 (dicocokkan dengan skrip), kecuali satu kalimat baru di paragraf pertama:
