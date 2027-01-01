@@ -28,6 +28,7 @@ import { active } from './editor/active';
 import { applyTheme, applyToolbarPos, prefs, setPrefs, DESKTOP_QUERY } from './editor/prefs';
 import { initZoom, isPageView } from './editor/zoom';
 import { initCards } from './cards';
+import { initStory } from './story';
 import { initWorkspace } from './workspace';
 import { icon } from './icons';
 import { parseFountain, serializeFountain } from './fountain/fountain';
@@ -222,13 +223,18 @@ const workspace = initWorkspace({
     scheduleSave();
   },
   rail(action) {
-    if (action === 'cards') return cards.isOpen() ? cards.close() : cards.open();
+    // Cards and Story Map cover the page: one at a time, and their button closes them again.
+    const sheet = action === 'cards' ? cards : action === 'story' ? story : undefined;
+    const wasOpen = sheet?.isOpen();
     cards.close();
+    story.close();
+    if (sheet) return wasOpen ? undefined : sheet.open();
     void ACTIONS[action]?.();
   },
   closeCards: () => {
-    if (!cards.isOpen()) return false;
+    if (!cards.isOpen() && !story.isOpen()) return false;
     cards.close();
+    story.close();
     return true;
   },
   backToScript() {
@@ -278,8 +284,27 @@ const cards = initCards($('#cards'), {
   paragraphs: () => paras(),
   layout: () => (current && view ? freshLayout() : layout),
   print: () => current?.script.print ?? {},
-  jump: (i) => view && jumpToParagraph(view, i),
+  jump: (i) => goToParagraph(i),
   say: (m) => say(m),
+});
+
+// ---------- story map ----------
+
+const story = initStory($('#story'), {
+  view: () => view,
+  paragraphs: () => paras(),
+  layout: () => (current && view ? freshLayout() : layout),
+  print: () => current?.script.print ?? {},
+  format: () => current?.script.format ?? 'film',
+  structure: () => current?.script.structure,
+  setStructure(structure) {
+    if (!current) return;
+    current.script = { ...currentScript(), structure };
+    scheduleSave();
+  },
+  jump: (i) => goToParagraph(i),
+  say: (m) => say(m),
+  showDialog: (d) => showDialog(d),
 });
 
 // ---------- feedback ----------
@@ -360,6 +385,7 @@ function writeRecord(rec: StoredScript): Promise<void> {
 function flushPending(): void {
   workspace.flush();
   cards.flush();
+  story.flush();
 }
 
 /** Save now and say whether everything typed so far is really stored (gate for reloading into a new version). */
@@ -669,6 +695,7 @@ function openInEditor(rec: StoredScript): void {
       layout = l;
       layoutDoc = view?.state.doc;
       cards.refresh();
+      story.refresh();
       renderScenes();
     },
   });
@@ -1593,6 +1620,7 @@ const ACTIONS: Record<string, () => unknown> = {
   read: actionRead,
   revision: actionRevision,
   cards: () => cards.open(),
+  story: () => story.open(),
   dual: () => {
     if (!view) return;
     const was = !!view.state.selection.$from.parent.attrs.dualGroup;

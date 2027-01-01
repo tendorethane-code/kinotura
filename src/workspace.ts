@@ -15,7 +15,7 @@ export interface WorkspaceHost {
   title(): string;
   setNotes(notes: NoteDoc[]): void;
   setTitleFields(fields: TitleFields): void;
-  rail(action: 'cards' | 'report' | 'settings'): void;
+  rail(action: 'cards' | 'story' | 'report' | 'settings'): void;
   /** Close the scene cards (they cover the page) when another panel is chosen; true if they were open. */
   closeCards(): boolean;
   /** The script editor is shown again (focus it). */
@@ -86,7 +86,7 @@ export function initWorkspace(host: WorkspaceHost) {
   document.querySelectorAll<HTMLButtonElement>('.rail [data-rail]').forEach((b) =>
     b.addEventListener('click', () => {
       if (phone()) setPane(null);
-      host.rail(b.dataset.rail as 'cards' | 'report' | 'settings');
+      host.rail(b.dataset.rail as 'cards' | 'story' | 'report' | 'settings');
     }),
   );
   panel.querySelectorAll('.pane-x').forEach((x) => x.addEventListener('click', () => setPane(null)));

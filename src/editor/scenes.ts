@@ -3,6 +3,7 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorState, Transaction } from 'prosemirror-state';
 import type { SceneCard } from '../model/types';
+import { marksAfterMove, sceneHeadings, writeMarks } from './story';
 
 export interface SceneBlock {
   /** Paragraph index of the heading. */
@@ -38,6 +39,9 @@ export function moveScene(state: EditorState, from: number, to: number): Transac
   const after = sceneBlocks(tr.doc);
   const at = to >= after.length ? tr.doc.content.size : after[to].from;
   tr.insert(at, slice.content);
+  // Story Map: an act stays where it starts when its first scene is moved away (same step, so Undo restores both).
+  const list = sceneHeadings(state.doc);
+  if (list.some((h) => h.story)) writeMarks(tr, marksAfterMove(list, from, to));
   return tr.scrollIntoView();
 }
 

@@ -25,6 +25,9 @@ export const schema = new Schema({
         childOrder: { default: null },
         revision: { default: null },
         card: { default: null },
+        // Story Map mark. Deliberately not written to the DOM: a pasted scene must not bring a second "Act 2 starts
+        // here" along, and a scene that is cut hands its mark to the next one (src/editor/story.ts).
+        story: { default: null },
       },
       // id and FDX data are written to the DOM too, so cut/paste inside the editor (moving a scene)
       // keeps them. Duplicates from copy/paste are renumbered by uniqueIdsPlugin.
@@ -139,6 +142,7 @@ export function scriptToDoc(script: Script): PMNode {
           childOrder: p.childOrder ?? null,
           revision: p.revision ?? null,
           card: p.card ?? null,
+          story: p.story ?? null,
         },
         p.runs.map(runToNode).filter((n): n is PMNode => n !== null),
       ),
@@ -180,6 +184,7 @@ export function docToParagraphs(doc: PMNode): Paragraph[] {
     if (a.childOrder) p.childOrder = a.childOrder;
     if (a.revision) p.revision = a.revision;
     if (a.card) p.card = a.card;
+    if (a.story) p.story = a.story;
     out.push(p);
   });
   return out;

@@ -28,6 +28,8 @@ const P: Record<string, string> = {
   docs: '<path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5"/><path d="M4.5 7v15h11"/>',
   scenes: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle class="dot" cx="4.8" cy="6.5" r="1.3"/><circle class="dot" cx="4.8" cy="12" r="1.3"/><circle class="dot" cx="4.8" cy="17.5" r="1.3"/>',
   cards: '<rect x="3.5" y="4" width="7.5" height="7" rx="1.6"/><rect x="13" y="4" width="7.5" height="7" rx="1.6"/><rect x="3.5" y="13" width="7.5" height="7" rx="1.6"/><rect x="13" y="13" width="7.5" height="7" rx="1.6"/>',
+  // Three acts on two lines: the plan above, the script below.
+  story: '<path d="M3.5 8h4.5M10.5 8h6M19 8h1.5"/><path d="M3.5 15.5h6.5M12.5 15.5h3.5"/><path d="M9.2 4.5v5M11.2 13v5"/><circle class="dot" cx="19.2" cy="15.5" r="1.5"/>',
   report: '<path d="M5 20V11M10 20V5M15 20v-6M20 20V8"/>',
   settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
   script: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M9 11.5h6M9 14.5h6M9 17.5h3.5"/>',

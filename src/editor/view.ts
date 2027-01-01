@@ -13,6 +13,7 @@ import { prefs } from './prefs';
 import { suggestPlugin } from './suggest-plugin';
 import { findAll } from './find';
 import { docToParagraphs, schema, scriptToDoc } from './schema';
+import { storyPlugin } from './story';
 
 export interface EditorCallbacks {
   /** The document changed (typing, element change...). Read the paragraphs only when needed. */
@@ -332,7 +333,7 @@ function pasteWholeParagraphs(view: EditorView, slice: Slice): boolean {
 function sameParagraph(a: PMNode, b: PMNode): boolean {
   if (!a.content.eq(b.content)) return false;
   for (const k of Object.keys(a.attrs)) {
-    if (k === 'revision' || k === 'card') continue; // a card note is not a script revision
+    if (k === 'revision' || k === 'card' || k === 'story') continue; // a card note or a Story Map mark is not a script revision
     if (JSON.stringify(a.attrs[k]) !== JSON.stringify(b.attrs[k])) return false;
   }
   return true;
@@ -736,6 +737,7 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
       }),
       keymap(baseKeymap),
       uniqueIdsPlugin(),
+      storyPlugin(),
       revisionPlugin(),
       dualPlugin(),
       cursorParaPlugin(),

@@ -8,14 +8,14 @@ Terakhir diperbarui: 2027-01-01 (199 tes; antrean kualitas A selesai, berikutnya
 
 | Kelompok | ✅ | 🟡 | ⬜ | 🔒 |
 | --- | --- | --- | --- | --- |
-| A. Menulis (inti) | 12 | 0 | 1 | 0 |
+| A. Menulis (inti) | 12 | 0 | 2 | 0 |
 | B. Halaman & PDF | 11 | 1 | 4 | 0 |
 | C. Tampilan & kenyamanan | 14 | 2 | 2 | 1 |
-| D. Fitur Pro (Final Draft/WriterDuet) | 10 | 0 | 13 | 0 |
+| D. Fitur Pro (Final Draft/WriterDuet) | 11 | 0 | 13 | 0 |
 | E. File & data | 5 | 0 | 3 | 1 |
 | F. Kecocokan Final Draft | 2 | 0 | 0 | 4 |
 | G. Rilis | 1 | 0 | 2 | 1 |
-| **Total** | **55** | **3** | **25** | **7** |
+| **Total** | **56** | **3** | **26** | **7** |
 
 Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai).
 
@@ -32,6 +32,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 - ✅ Dialog berdampingan (Ctrl+D, tombol toolbar, bar edit)
 - ✅ Kartu adegan (ringkasan, warna, seret)
 - ✅ Mode mesin tik
+- ⬜ Alat menulis di tengah, misalnya THE END (permintaan pemilik 1 Jan 2027)
 - ⬜ Ganti nama tokoh sekaligus di seluruh naskah (Rename Character Final Draft) **(v1)**
 
 ## B. Halaman & PDF
@@ -85,6 +86,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 - ✅ Mode mesin tik
 - ✅ Profil format (series, sitkom, teater, radio)
 - ⬜ Catatan/komentar di naskah (ScriptNote) **(v1)**
+- ✅ Story Map: Act dan Sequence, target vs panjang nyata (1 Jan 2027, belum live)
 - ⬜ Papan beat / outline (Beat Board)
 - ⬜ Kunci halaman + halaman A/B (Lock Pages)
 - ⬜ Kunci nomor adegan + 12A + Omit Scene

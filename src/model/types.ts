@@ -124,6 +124,29 @@ export interface Paragraph {
   childOrder?: string;
   /** Scene card of a scene heading (Final Draft index card): title, summary, colour. */
   card?: SceneCard;
+  /** Story Map: the act and/or sequence that starts at this scene (ids in Script.structure). Never written to .fdx. */
+  story?: StoryMark;
+}
+
+export interface StoryMark {
+  act?: string;
+  seq?: string;
+}
+
+/** One act or sequence of the plan. Sequences follow the act they belong to in StoryStructure.parts. */
+export interface StoryPart {
+  id: string;
+  level: 'act' | 'seq';
+  title: string;
+  /** Planned length in pages. An act with sequences uses their sum instead. */
+  target?: number;
+  /** #rrggbb */
+  color?: string;
+}
+
+/** The writer's plan (Story Map), in story order. Where each part starts is marked on the scene (Paragraph.story). */
+export interface StoryStructure {
+  parts: StoryPart[];
 }
 
 export interface NoteDoc {
@@ -171,6 +194,8 @@ export interface Script {
   contentTail?: string[];
   /** Kinotura-only documents of the project (private notes, character bible…): never in .fdx or the PDF. */
   notes?: NoteDoc[];
+  /** Story Map plan (Kinotura-only, like notes). */
+  structure?: StoryStructure;
   /**
    * The imported FDX document with an empty <Content>. Everything outside Content (title page,
    * element settings, header/footer...) is kept from here when saving back.
