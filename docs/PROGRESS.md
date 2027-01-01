@@ -1,7 +1,7 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 15), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
-**Posisi: lihat poin 15 (terbaru) dan 14 (rincian).** Pemilik sudah minta lanjut (pesan no. 11, 1 Jan 09.19 UTC); push live sesudah diuji berlaku lagi.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 16), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+**Posisi: lihat poin 16 (terbaru), 15, dan 14 (rincian).** Pemilik sudah minta lanjut (pesan no. 11, 1 Jan 09.19 UTC); push live sesudah diuji berlaku lagi.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -507,7 +507,7 @@ Belum terbukti: semua di perangkat asli; suara per tokoh (Chromium di sini tanpa
 ## 15. Persiapan compact ke-6 (1 Jan 2027)
 **Posisi: tugas 1–5, 7, 8, C, F, G, K selesai dan live (`738ccd6`). Tidak ada kerjaan setengah jalan, tidak ada file tertinggal, tidak ada proses latar.**
 
-### EVENT TERAKHIR TERCATAT
+### Penanda event lama (diganti di poin 16)
 - Baris `.jsonl` 3953, id `f0f0fb76-3d26-4fcc-8660-584410312457`, 2027-01-01T14:20:34.241Z (assistant). Sesudah compact, baca mulai baris 3954.
 - Pesan pemilik no. 12: baris 3947, id `6c4c8779-0edf-804d-8876-cd61b77104bd`, 2027-01-01T14:20:07.067Z. Isi persis: "simpen dlu, mau compact".
 - Laporan lengkap + blok GPT/Gemini untuk poin 14 sudah terkirim ke pemilik sebelum pesan no. 12 (ada di transkrip private).
@@ -520,3 +520,25 @@ Belum terbukti: semua di perangkat asli; suara per tokoh (Chromium di sini tanpa
 
 ### Menunggu pemilik
 - Coba di HP: tulis komentar, seret beat dengan jari, ekspor Proyek Kinotura lalu buka di iPad. Unggah ulang dua file WriterDuet (.fdx dan PDF). Jawaban GPT/Gemini atas 7 pertanyaan di blok terakhir (jangkar komentar, batas tempelan 60 kata, ambang kemiripan 0,4, penggabungan komentar antar orang, `zoom` CSS di Safari iPad, dekorasi 1.100 potong, contoh .fdx asli berisi ScriptNote dan baris judul dua sisi).
+
+## 16. Pemulihan sesudah compact ke-6 (1 Jan 2027, mulai 14.23 UTC)
+**Posisi: pemulihan selesai. Berikutnya: menilai dan memperbaiki temuan review GPT dan Gemini (data naskah dulu), lalu tugas 12.**
+
+### EVENT TERAKHIR TERCATAT
+- Baris `.jsonl` 4193, id `614b347c-439f-4d48-83b3-4c6a4659435c`, 2027-01-01T14:24:54.078Z (assistant). Sesudah compact, baca mulai baris 4194.
+
+### Pesan pemilik no. 13 (baris 4002, id `699f05bf-d47b-89e1-bcb1-742d9dbbd050`, 14.23.29 UTC)
+- Kalimat pemilik sama persis dengan pesan no. 11 (poin 13, dicocokkan dengan skrip, 2.700 huruf). Di bawahnya dua tempelan: jawaban **GPT** (membaca kode di `738ccd6`) dan **Gemini** (tidak membaca kode) atas 7 pertanyaan di blok terakhir, ditambah satu temuan baru GPT soal penyimpanan. Teks lengkapnya ada di transkrip private.
+- Tidak ada permintaan baru dari pemilik selain itu, dan tidak ada dialog pilihan baru. `/compact` (14.21.40) dijalankan pemilik.
+
+### Yang dibaca
+- Penuh: `PROGRESS`, `TUGAS`, `KEPUTUSAN`, `ROADMAP`, `SESI-LANJUTAN`, `RISET-STRUKTUR-PRODUKSI`, `CATATAN-KESEL`, dua `CLAUDE.md`, memori (satu milik repo ini, lima milik making-something), 22 tugas lewat TaskGet.
+- `.jsonl` baris 3945 sampai sekarang: semua pesan dan perintah, hasil alat hanya awalnya. `list_events`: 98 event terbaru, penanda lama ada di dalamnya, tidak ada event yang hilang di rekaman lokal. Halaman lebih lama tidak diambil karena penandanya sudah ketemu.
+
+### Kondisi (14.24 UTC)
+- Dua repo bersih, sama dengan server (`bcaaec8`, `420ab75`), tanpa stash, tanpa file tertinggal, tanpa proses latar.
+- 283/283 tes (28 file), typecheck bersih, build berhasil. `main` = live = `738ccd6`; berkas JS live dibanding build lokal: sama persis sesudah hash nama berkas dibuang.
+
+### Yang berbeda antara catatan dan file (file yang dipercaya)
+1. `ROADMAP.md` masih menulis tugas 1–5, 7, 8, C, F, G, K sebagai belum, dan tabelnya hitungan v0.7. Ditandai ulang dan dihitung ulang dengan skrip.
+2. `SESI-LANJUTAN.md` masih bilang live `0620c3a` dan menunjuk poin 12. Dibetulkan.

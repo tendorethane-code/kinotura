@@ -1,6 +1,6 @@
 # Peta jalan Kinotura sampai final
 
-Terakhir diperbarui: 2027-01-01 (199 tes; antrean kualitas A selesai, berikutnya fitur struktur). Tabel di bawah masih hitungan v0.7; status terbaru dan antrean lengkap ada di `docs/SESI-LANJUTAN.md` bagian ★.
+Terakhir diperbarui: 2027-01-01 (pemulihan ke-6). Tabel dihitung ulang dari daftar di bawah. Daftar yang berlaku: `docs/TUGAS.md`.
 
 **v1** = pemilik nyaman menulis satu naskah film utuh di Kinotura (HP, iPad, laptop), **dan semua tugas di `docs/TUGAS.md` selesai**, termasuk APK,
 .exe dan font sendiri (pemilik, 1 Jan 2027). Bila berbeda, `docs/TUGAS.md` yang berlaku.
@@ -9,16 +9,16 @@ Terakhir diperbarui: 2027-01-01 (199 tes; antrean kualitas A selesai, berikutnya
 
 | Kelompok | ✅ | 🟡 | ⬜ | 🔒 |
 | --- | --- | --- | --- | --- |
-| A. Menulis (inti) | 12 | 0 | 2 | 0 |
+| A. Menulis (inti) | 14 | 0 | 0 | 0 |
 | B. Halaman & PDF | 11 | 1 | 4 | 0 |
-| C. Tampilan & kenyamanan | 14 | 2 | 2 | 1 |
-| D. Fitur Pro (Final Draft/WriterDuet) | 11 | 0 | 13 | 0 |
-| E. File & data | 5 | 0 | 3 | 1 |
-| F. Kecocokan Final Draft | 2 | 0 | 0 | 4 |
-| G. Rilis | 1 | 0 | 2 | 1 |
-| **Total** | **56** | **3** | **26** | **7** |
+| C. Tampilan & kenyamanan | 16 | 1 | 1 | 1 |
+| D. Fitur Pro | 18 | 1 | 8 | 0 |
+| E. File & data | 7 | 0 | 3 | 0 |
+| F. Kecocokan dengan Final Draft | 2 | 0 | 0 | 4 |
+| G. Rilis | 1 | 0 | 3 | 1 |
+| **Total** | **69** | **3** | **19** | **6** |
 
-Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai).
+Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 
 ## A. Menulis (inti)
 - ✅ Editor elemen naskah, Enter/Tab ala Final Draft, Ctrl+1…9, toolbar per format
@@ -33,8 +33,8 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 - ✅ Dialog berdampingan (Ctrl+D, tombol toolbar, bar edit)
 - ✅ Kartu adegan (ringkasan, warna, seret)
 - ✅ Mode mesin tik
-- ⬜ Alat menulis di tengah, misalnya THE END (permintaan pemilik 1 Jan 2027)
-- ⬜ Ganti nama tokoh sekaligus di seluruh naskah (Rename Character Final Draft) **(v1)**
+- ✅ Alat menulis di tengah, misalnya THE END (permintaan pemilik 1 Jan 2027)
+- ✅ Ganti nama tokoh sekaligus di seluruh naskah (Rename Character Final Draft) **(v1)**
 
 ## B. Halaman & PDF
 - ✅ Pagination kisi karakter; WriterDuet 446/446 & 538/538 baris
@@ -67,12 +67,12 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 - ✅ Bar atas tidak menggencet judul di iPad
 - ✅ Kursor tidak tertutup toolbar
 - ✅ Sambutan pertama kali
-- 🟡 **Setelan default terbaik siap pakai** (pemilik minta): sambutan sudah; default lain perlu keputusan pemilik **(v1)**
-- 🟡 Kerapian menyeluruh: ikon toolbar, dialog lain (PDF, revisi, naskah saya, laporan) belum dirapikan seperti menu/pengaturan **(v1)**
+- ✅ **Setelan default terbaik siap pakai** (pemilik minta) **(v1)**
+- ✅ Kerapian menyeluruh: semua dialog dipotret dan diperiksa di 4 perangkat × 2 ukuran tulisan **(v1)**
 - ✅ **Panel proyek ala WriterDuet** (rel kiri: Dokumen, Adegan, Kartu, Laporan, Atur; laci di HP) **(v1)**
 - ✅ Dokumen tambahan per proyek: catatan pribadi, + tambah dokumen (bible tokoh, outline, riset) **(v1)**
 - ⬜ Petunjuk singkat di dalam app (tips pertama kali per fitur)
-- ⬜ Ukuran huruf antarmuka / aksesibilitas (pembaca layar, kontras)
+- 🟡 Ukuran huruf antarmuka ✅; aksesibilitas (pembaca layar, kontras) ⬜ (tugas 12)
 - 🔒 Uji di HP/iPad/laptop asli tiap versi (pemilik) **(v1)**
 
 ## D. Fitur Pro (Final Draft / WriterDuet)
@@ -86,22 +86,22 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 - ✅ Cari & ganti
 - ✅ Mode mesin tik
 - ✅ Profil format (series, sitkom, teater, radio)
-- ⬜ Catatan/komentar di naskah (ScriptNote) **(v1)**
+- ✅ Catatan/komentar di naskah (ScriptNote) **(v1)**
 - ✅ Story Map: Act dan Sequence, target vs panjang nyata (1 Jan 2027, live)
-- ⬜ Papan beat / outline (Beat Board)
+- ✅ Papan beat / outline (Beat Board)
 - ⬜ Kunci halaman + halaman A/B (Lock Pages)
 - ⬜ Kunci nomor adegan + 12A + Omit Scene
-- ⬜ Bandingkan dua draf (Script Compare)
+- ✅ Bandingkan dua draf (Script Compare)
 - ⬜ Dialog alternatif (Add Alt)
 - ⬜ Breakdown produksi / tagging (properti, kostum, lokasi)
-- ⬜ Profil tokoh (dari naskah + catatan)
-- ⬜ Target halaman/kata, statistik menulis, sprint timer
-- ⬜ Navigator / penanda (bookmark)
+- ✅ Profil tokoh (dari naskah + catatan)
+- ✅ Target halaman/kata, statistik menulis, sprint timer
+- ✅ Navigator / penanda (bookmark)
 - ⬜ Cast list sitkom
 - ⬜ Format AV dua kolom (iklan)
-- ⬜ Highlight per tokoh (latihan baca)
-- ⬜ Track Changes, cek kesalahan format (Format Assistant), PDF berwarna sesuai tema, Navigator dengan filter/kolom/CSV (ditemukan 1 Jan 2027)
-- ⬜ Structure lines, template struktur, statistik tokoh, tempo, setup/payoff, inklusivitas
+- ✅ Highlight per tokoh (latihan baca)
+- ⬜ Track Changes, cek kesalahan format (Format Assistant), PDF berwarna sesuai tema (Navigator dengan filter/kolom/CSV ✅)
+- 🟡 Structure lines ⬜; template struktur, statistik tokoh, tempo, setup/payoff, inklusivitas ✅
 - ⬜ Stripboard, DOOD, call sheet
 
 ## E. File & data
@@ -110,10 +110,10 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah (10 belum selesai
 - ✅ Simpan lokal (IndexedDB) + riwayat
 - ✅ Kartu adegan ke SceneProperties (hanya bila diubah)
 - ✅ Revisi ke .fdx
-- 🟡 File proyek `.kinotura` (satu file JSON; kode ada, belum live), untuk pindah perangkat tanpa kehilangan data Kinotura **(v1)**
+- ✅ File proyek `.kinotura` (satu file JSON, live), untuk pindah perangkat tanpa kehilangan data Kinotura **(v1)**
 - ⬜ Penanda "terakhir diekspor" + peringatan versi basi antar perangkat **(v1)**
 - ⬜ Ekspor .docx / teks untuk dibagi; impor PDF, Highland, Fade In; CSV dan .ics untuk produksi
-- ⬜ Folder dan proyek berisi beberapa naskah
+- ✅ Folder dan proyek berisi beberapa naskah
 - ⬜ Sync antar perangkat lewat Google Drive pemilik (keputusan 32); kolaborasi realtime tetap butuh server
 
 ## F. Kecocokan dengan Final Draft (butuh trial Final Draft di laptop pemilik)

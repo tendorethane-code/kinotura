@@ -1,7 +1,6 @@
 # Serah-terima sesi (MULAI DI SINI)
 
-**PALING BARU: `docs/PROGRESS.md` (1 Jan 2027). Baca itu dulu.** Story Map sudah live (`0620c3a`), pemilik minta semua daftar
-kerjaan digarap. Bila bertentangan dengan bagian ★, PROGRESS.md yang benar.
+**PALING BARU: `docs/PROGRESS.md` (1 Jan 2027). Baca itu dulu.** Live `738ccd6`: tugas 1–5, 7, 8, C, F, G, K. Bila bertentangan dengan bagian ★, PROGRESS.md yang benar.
 
 Terakhir diperbarui: 2027-01-01. Bagian ★ di bawah adalah ringkasan terbaru. Daftar lengkap sampai
 final: `docs/ROADMAP.md` (tunjukkan isinya ke pemilik di chat, pemilik tidak membuka repo/Markdown). Sesi
@@ -17,7 +16,7 @@ branch `ccr-727eba7d-ycxmfd` (dan `main` bila sudah digabung):
 
 ## ★ MULAI DI SINI: KONSOLIDASI 2026-12-09 ±04.00 WIB (paling baru; menggantikan bagian lain bila bertentangan)
 
-**DAFTAR TUGAS YANG BERLAKU: `docs/TUGAS.md`; posisi kerja: `docs/PROGRESS.md` poin 12.** Antrean B–D di bawah hanya latar belakang.
+**DAFTAR TUGAS YANG BERLAKU: `docs/TUGAS.md`; posisi kerja: `docs/PROGRESS.md` poin bernomor terbesar.** Antrean B–D di bawah hanya latar belakang.
 
 **STATUS 1 JAN 2027 (paling baru; antrean A SELESAI kecuali A11 opsional).** Branch `claude/amazing-lamport-fgjxl8`; `main`/live =
 `0620c3a` (Story Map, deploy sukses 08.27 UTC; `loss.cjs` lolos 5/5 di situs live pada `9643bab`). 199 tes di `9643bab`, 223 tes setelah Story Map, typecheck bersih.
