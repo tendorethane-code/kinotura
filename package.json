@@ -41,6 +41,7 @@
     "regenerator-runtime": "^0.14.1"
   },
   "devDependencies": {
+    "@babel/parser": "^8.1.9",
     "@types/node": "^26.6.11",
     "fake-indexeddb": "^6.2.9",
     "tsx": "^4.23.15",

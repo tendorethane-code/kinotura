@@ -67,7 +67,7 @@ export function scheduleTab(c: ProdCtx): Tab {
         ${views
           .map(
             (v) => `<section class="pd-card sd-day" data-day="${esc(v.day.id)}"><header><h3>Hari ${v.n}</h3><button type="button" class="pill" data-date="${esc(v.day.id)}">${esc(showDate(v.day.date))}</button><span>${v.rows.length} scene, ${pages(v.eighths)}</span><button type="button" class="ib" data-daymenu="${esc(v.day.id)}" aria-label="Pilihan hari ${v.n}">${icon('more')}</button></header>
-              ${v.day.note ? `<p class="note">${esc(v.day.note)}</p>` : ''}${v.stale ? `<p class="sd-warn">Call sheet basi: ${[v.stale.plan && 'jadwal', v.stale.script && 'naskah'].filter(Boolean).join(' dan ')} berubah sejak dibagikan.</p>` : ''}
+              ${v.day.note ? `<p class="note">${esc(v.day.note)}</p>` : ''}${v.stale ? `<p class="sd-warn">Call sheet basi: ${[v.stale.plan && 'jadwal', v.stale.script && 'isi naskah'].filter(Boolean).join(' dan ')} berubah sejak dibagikan.</p>` : ''}
               <div class="sd-strips" data-group="${esc(v.day.id)}">${v.rows.map((r) => strip(d, r, v.changed.includes(r.id))).join('') || '<p class="note sd-empty">Tarik scene ke sini.</p>'}</div></section>`,
           )
           .join('')}

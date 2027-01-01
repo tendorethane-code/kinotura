@@ -28,6 +28,7 @@ const start = async (...files) => {
   const page = browser.contexts()[0].pages()[0];
   await page.waitForSelector('.script p', { timeout: 60_000 });
   await wait(1500);
+  await page.evaluate(() => document.querySelector('#dlg-welcome[open]')?.close());
   return { app, gone, browser, page };
 };
 const text = (p) => p.textContent('.script');

@@ -10,6 +10,14 @@
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <title>Kinotura</title>
+    <script>
+      // The language is known before anything is drawn (tools/i18n.mjs). Indonesian needs no dictionary.
+      window.__loc = 'id-ID';
+      window.__t = (k, ...a) => k.replace(/\{(\d+)\}/g, (_, n) => a[n]);
+      try {
+        if (localStorage.getItem('kinotura:lang') === 'en') document.write('<script src="%BASE_URL%i18n-en.js"><\/script>');
+      } catch {}
+    </script>
   </head>
   <body>
     <header class="topbar">
@@ -288,6 +296,7 @@
           <label class="theme-opt"><input type="radio" name="welcome-view" value="page" /><span class="vw vw-page"></span>Halaman<small>Seperti PDF, bisa diperbesar</small></label>
           <label class="theme-opt"><input type="radio" name="welcome-view" value="flow" /><span class="vw vw-flow"></span>Alir<small>Teks mengikuti lebar layar, nyaman di HP</small></label>
         </div>
+        <div class="lang-pick" role="radiogroup" aria-label="Bahasa / Language"><button type="button" role="radio" data-lang="id" lang="id">Indonesia</button><button type="button" role="radio" data-lang="en" lang="en">English</button></div>
         <button type="button" id="welcome-go" class="primary wide" autofocus>Mulai menulis</button>
       </div>
     </dialog>
@@ -499,6 +508,7 @@
           <label class="check"><input type="checkbox" id="pref-detect" /> <span>Deteksi otomatis <small>Mengenali elemen dari ketikanmu: INT./EXT. menjadi scene heading, NAMA: menjadi tokoh, tanda kurung menjadi parenthetical.</small></span></label>
           <label class="check"><input type="checkbox" id="pref-typewriter" /> <span>Mode mesin tik <small>Baris yang sedang ditulis selalu berada di tengah layar.</small></span></label>
           <label class="check"><input type="checkbox" id="pref-spell" /> <span>Pemeriksa ejaan <small>Garis merah dari browser atau perangkatmu, sesuai bahasa yang terpasang di sana. Nama tokoh tidak ikut digarisbawahi.</small></span></label>
+          <div class="set-row"><span>Bahasa aplikasi</span><div class="lang-pick" role="radiogroup" aria-label="Bahasa / Language"><button type="button" role="radio" data-lang="id" lang="id">Indonesia</button><button type="button" role="radio" data-lang="en" lang="en">English</button></div><p class="note">Isi naskah tidak ikut diterjemahkan.</p></div>
           <label>Ukuran tulisan aplikasi
             <select id="pref-ui">
               <option value="0.92" data-short="Kecil" data-hint="Muat lebih banyak di layar. Ukuran naskah tidak berubah.">Kecil</option>
@@ -629,6 +639,7 @@
       </form>
     </dialog>
 
+    <script>window.__translatePage?.()</script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

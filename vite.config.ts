@@ -2,11 +2,14 @@ import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
 // @ts-expect-error plain JS build helper
 import { writeFallbackFonts } from './tools/fallback-fonts.mjs';
+// @ts-expect-error plain JS build helper
+import { i18nPlugin } from './tools/i18n.mjs';
 
 // GitHub Pages serves the app at /kinotura/.
 export default defineConfig({
   base: process.env.KINOTURA_BASE ?? '/kinotura/',
   plugins: [
+    i18nPlugin(),
     // PDF fallback fonts (CJK, symbols, emoji) copied to public/fonts/fb before every build/dev start.
     { name: 'kinotura-fallback-fonts', buildStart: () => void writeFallbackFonts() },
     VitePWA({

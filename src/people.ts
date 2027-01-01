@@ -19,7 +19,7 @@ type Tab = 'people' | 'tempo' | 'setups';
 const ROLES = [
   ['main', 'Utama'],
   ['support', 'Pendukung'],
-  ['minor', 'Kecil'],
+  ['minor', 'Peran kecil'],
 ] as const;
 const GENDERS = [
   ['f', 'Perempuan'],

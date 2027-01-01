@@ -139,6 +139,7 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        web.requestFocus();
         web.loadUrl(HOME);
     }
 

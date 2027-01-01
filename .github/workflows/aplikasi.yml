@@ -45,7 +45,13 @@ jobs:
           script: node tools/test-android.mjs
       - name: Layar hasil uji
         if: always()
-        run: for f in hasil-uji/*.png; do echo "== $f"; convert "$f" -resize 360x -colors 64 png8:- | base64 -w0; echo; done || true
+        run: |
+          pip install --quiet --break-system-packages pillow
+          python3 -c "
+          import glob,base64,io
+          from PIL import Image
+          for f in sorted(glob.glob('hasil-uji/*.png')):
+              im=Image.open(f).convert('RGB'); im=im.resize((360,round(im.height*360/im.width))); b=io.BytesIO(); im.save(b,'JPEG',quality=60); print('GAMBAR',f.split('/')[1],base64.b64encode(b.getvalue()).decode())"
 
   windows:
     runs-on: windows-latest

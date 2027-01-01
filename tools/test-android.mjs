@@ -63,6 +63,11 @@ const launch = async () => {
   const page = await view.page();
   await page.waitForSelector('.script p', { timeout: 60_000 });
   await wait(1200);
+  if (await page.evaluate(() => !!document.querySelector('#dlg-welcome[open]'))) {
+    shot('0-sambutan');
+    await page.evaluate(() => document.querySelector('#welcome-go').click());
+    await wait(600);
+  }
   return page;
 };
 const front = () => sh('dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"');
@@ -83,6 +88,16 @@ await p.evaluate(() => {
   s.removeAllRanges();
   s.addRange(r);
 });
+// A finger on the line, so that Android itself brings the keyboard up.
+const spot = await p.evaluate(() => {
+  const r = [...document.querySelectorAll('.script p')].filter((x) => x.getBoundingClientRect().top > 120 && x.getBoundingClientRect().bottom < innerHeight - 150).pop().getBoundingClientRect();
+  return { x: (r.left + 40) * devicePixelRatio, y: (r.top + r.height / 2) * devicePixelRatio };
+});
+const bar = Number(/statusBars[^\[]*\[0,0\]\[\d+,(\d+)\]/.exec(sh('dumpsys window | grep -m1 -E "type=statusBars.*frame="'))?.[1] ?? 0);
+sh(`input tap ${Math.round(spot.x)} ${Math.round(spot.y + bar)}`);
+await wait(2500);
+shot('1b-keyboard');
+ok(/mInputShown=true/.test(sh('dumpsys input_method | grep mInputShown')), 'keyboard muncul saat baris disentuh');
 sh('input text KataDariKeyboard');
 await wait(1800);
 ok((await p.textContent('.script')).includes('KataDariKeyboard'), 'mengetik lewat keyboard Android');

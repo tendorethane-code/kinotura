@@ -299,6 +299,19 @@ markTheme();
 
 // First visit: choose a theme and a view before writing.
 const WELCOME_KEY = 'kinotura:welcomed';
+/** The app in Indonesian or English: known before anything is drawn (index.html), so choosing another one starts it again. */
+const LANG_KEY = 'kinotura:lang';
+const language = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'id';
+document.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((b) => {
+  b.setAttribute('aria-checked', String(b.dataset.lang === language));
+  b.addEventListener('click', async () => {
+    if (b.dataset.lang === language) return;
+    if (!(await saveConfirmed())) return say('Naskah belum berhasil disimpan, jadi bahasanya belum diganti. Coba lagi sebentar lagi.', 6000);
+    localStorage.setItem(LANG_KEY, b.dataset.lang!);
+    location.reload();
+  });
+});
+
 function welcome(): void {
   if (localStorage.getItem(WELCOME_KEY)) return;
   const dlg = $<HTMLDialogElement>('#dlg-welcome');
