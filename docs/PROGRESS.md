@@ -341,7 +341,7 @@ Keputusan 63–70 ditulis di `KEPUTUSAN.md` beserta alasannya (.kinotura satu fi
 
 ### Proses latar dan salinan
 - Tidak ada server, browser, atau tes yang berjalan (dicek 09.09 UTC). Tidak ada stash dan file tertinggal di kedua repo.
-- making-something commit `cb8e7bf`: rekaman teks dan transkrip terbaru, alat pencocokan. Tidak disalin: `.jsonl` mentah dan halaman `list_events` (berisi email, gambar, naskah), hasil build, folder `pdf-*` sisa tes.
+- making-something commit `d020758` (rekaman sampai baris 2822): rekaman teks dan transkrip terbaru, alat pencocokan. Tidak disalin: `.jsonl` mentah dan halaman `list_events` (berisi email, gambar, naskah), hasil build, folder `pdf-*` sisa tes.
 
 ### Daftar tugas lengkap (salinan `docs/TUGAS.md`, 1 Jan 2027)
 | # | Tugas | Status |
