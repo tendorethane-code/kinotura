@@ -22,6 +22,10 @@ export const FALLBACK_PACKAGES = [
   'noto-sans-sc',
   'noto-sans-kr',
   'noto-emoji',
+  // Shaped, not drawn letter by letter (src/pdf/shape.ts).
+  'noto-naskh-arabic',
+  'noto-sans-devanagari',
+  'noto-sans-thai',
 ];
 
 function parseRanges(s) {

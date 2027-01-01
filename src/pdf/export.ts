@@ -6,6 +6,7 @@ import { bandOn } from '../model/bands';
 import type { StructureLine } from '../model/lanes';
 import { revisionSet } from '../model/revisions';
 import { isInvisible, isWide, prepareFallback, type FallbackGlyph, type FallbackSource } from './fallback';
+import { needsShaping, prepareShapers, scriptOf, visualPieces, type ScriptId, type Shaper } from './shape';
 import { drawTraceDots, outlineLabel, outlineText, scrambleText, setTraceInfo, type OutlineLabel, type SecurityLevel } from './protect';
 
 export type WatermarkStyle = 'pattern' | 'center' | 'both';
@@ -121,6 +122,8 @@ interface Fonts {
   mark: PDFFont;
   /** Character → fallback glyph (embedded font or outline), for characters outside Courier's WinAnsi set. */
   fallback: Map<string, FallbackGlyph>;
+  /** Arabic, Devanagari, Thai. */
+  shapers?: Map<ScriptId, Shaper>;
   /** Colour of lines and drawn glyphs; text takes the page's own. */
   ink?: ReturnType<typeof rgb>;
 }
@@ -163,6 +166,33 @@ function encodable(font: PDFFont, text: string): string {
  * emoji) keep their own width. Text without such characters takes the old single drawText path.
  */
 function drawMixed(page: PDFPage | null, fonts: Fonts, font: PDFFont, text: string, x0: number, y: number): number {
+  if (fonts.shapers?.size && needsShaping(text)) {
+    let x = x0;
+    const pieces = visualPieces(text).map((p) => ({ text: p.text, script: p.kind === 'shaped' ? p.script : undefined, s: p.kind === 'shaped' ? fonts.shapers!.get(p.script)?.(p.text) : undefined }));
+    // Wider than the room these characters have on the grid: made smaller, so the line stays inside its margins. One
+    // size for all words of a script on the line.
+    const sizes = new Map<string, number>();
+    for (const id of new Set(pieces.map((p) => p.script))) {
+      const mine = pieces.filter((p) => p.script === id && p.s);
+      const room = mine.reduce((n, p) => n + cellCount(p.text) * CHAR, 0);
+      if (id) sizes.set(id, Math.min(SIZE * 1.08, Math.max(SIZE * 0.7, room / Math.max(0.01, mine.reduce((n, p) => n + p.s!.advance, 0)))));
+    }
+    for (const piece of pieces) {
+      const { s } = piece;
+      if (!s) {
+        x += drawPlain(page, fonts, font, piece.text, x, y);
+        continue;
+      }
+      const size = sizes.get(piece.script!)!;
+      if (page && s.d) page.drawSvgPath(s.d, { x, y, scale: size, color: fonts.ink ?? rgb(0, 0, 0), borderWidth: 0 });
+      x += s.advance * size;
+    }
+    return x - x0;
+  }
+  return drawPlain(page, fonts, font, text, x0, y);
+}
+
+function drawPlain(page: PDFPage | null, fonts: Fonts, font: PDFFont, text: string, x0: number, y: number): number {
   if (!fonts.fallback.size || [...text].every((ch) => canEncode(font, ch))) {
     if (page) page.drawText(encodable(font, text), { x: x0, y, size: SIZE, font });
     return cellCount(text) * CHAR;
@@ -344,6 +374,11 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
   opts.titlePage?.forEach((l) => scan(l.text));
   opts.notes?.forEach((n) => (scan(n.title), scan(n.text)));
   for (const kind of ['header', 'footer'] as const) Object.values(band(kind, 1) ?? {}).forEach((t) => scan(t as string));
+  if (opts.fallback) {
+    const scripts = [...strange].map(scriptOf).filter((x): x is ScriptId => !!x);
+    fonts.shapers = await prepareShapers(scripts, opts.fallback);
+    for (const ch of strange) if (fonts.shapers.has(scriptOf(ch)!)) strange.delete(ch);
+  }
   if (strange.size) {
     if (opts.fallback) {
       const fb = await prepareFallback(pdf, strange, opts.fallback);

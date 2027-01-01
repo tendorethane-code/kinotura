@@ -63,6 +63,7 @@ import { hasTitlePage } from './model/titlepage';
 import { pdfParts, type PdfContent } from './pdf/compose';
 import { isMac, shortcutGroups } from './shortcuts';
 import { choiceDialog, confirmDialog, infoDialog, promptDialog } from './ask';
+import type { Lock } from './pdf/encrypt';
 import { newTraceCode, type SecurityLevel } from './pdf/tracecode';
 import { initKeyboard, nameDialog } from './a11y';
 import { initCheckup } from './checkup';
@@ -1678,6 +1679,9 @@ function openExport(type: ExportType, part: 'all' | 'revised' = 'all'): void {
   exCom.checked = false;
   $('#ex-comments-note').textContent = open ? `${open} komentar yang masih terbuka: diberi nomor di tepi halaman, isinya di bagian belakang.` : 'Belum ada komentar yang terbuka.';
   syncPart();
+  for (const id of ['#pdf-lock', '#pdf-noprint', '#pdf-nocopy']) $<HTMLInputElement>(id).checked = false;
+  $<HTMLInputElement>('#pdf-pw').value = '';
+  $('#pdf-pw-row').hidden = true;
   (document.querySelector<HTMLInputElement>(`input[name="ex-type"][value="${type}"]`) as HTMLInputElement).checked = true;
   $<HTMLInputElement>('#ex-name').value = safeFileName(current.title);
   const hasTp = hasTitlePage(current.script.titlePage);
@@ -1709,6 +1713,11 @@ function openExport(type: ExportType, part: 'all' | 'revised' = 'all'): void {
 }
 document.querySelectorAll<HTMLInputElement>('input[name="ex-type"]').forEach((r) => r.addEventListener('change', syncExportForm));
 
+const lockOn = $<HTMLInputElement>('#pdf-lock');
+lockOn.addEventListener('change', () => {
+  $('#pdf-pw-row').hidden = !lockOn.checked;
+  if (lockOn.checked) $('#pdf-pw').focus();
+});
 const wmOn = $<HTMLInputElement>('#wm-on');
 const wmOpacity = $<HTMLInputElement>('#wm-opacity');
 const showOpacity = () => ($('#wm-opacity-val').textContent = `${wmOpacity.value}%`);
@@ -1870,7 +1879,11 @@ const setSecPref = (v: SecurityLevel) => localStorage.setItem(SEC_KEY, v);
 const SEC_LABEL: Record<SecurityLevel, string> = { basic: 'Biasa', protected: 'Terlindungi', max: 'Maksimal' };
 
 /** "Maksimal": turn the pages into images (pdf.js, loaded only now), with progress. */
-async function finishPdf(bytes: Uint8Array | null, level: SecurityLevel): Promise<Uint8Array | null> {
+async function finishPdf(bytes: Uint8Array | null, level: SecurityLevel, lock?: Lock): Promise<Uint8Array | null> {
+  const out = await imagePages(bytes, level);
+  return out && lock ? (await import('./pdf/encrypt')).encryptPdf(out, lock) : out;
+}
+async function imagePages(bytes: Uint8Array | null, level: SecurityLevel): Promise<Uint8Array | null> {
   if (!bytes || level !== 'max') return bytes;
   const { rasterizePdf } = await import('./pdf/rasterize');
   say('Mengubah halaman jadi gambar…', 60000);
@@ -1906,7 +1919,16 @@ async function checkLeak(): Promise<void> {
   if (!file) return;
   say('Memeriksa PDF…', 20000);
   const { readTracePdf } = await import('./pdf/rasterize');
-  const { code } = await readTracePdf(new Uint8Array(await file.arrayBuffer()));
+  const data = new Uint8Array(await file.arrayBuffer());
+  let got = await readTracePdf(data);
+  while (got.locked) {
+    hideToast();
+    const pw = await promptDialog({ title: 'PDF ini berkata sandi', message: 'Masukkan kata sandinya untuk membaca jejaknya.', ok: 'Periksa' });
+    if (!pw) return;
+    got = await readTracePdf(data, pw);
+    if (got.locked) say('Kata sandinya tidak cocok.');
+  }
+  const { code } = got;
   hideToast();
   if (!code) {
     await infoDialog({ title: 'Jejak tidak ditemukan', message: 'PDF ini tidak membawa kode Kinotura. Mungkin dibuat dengan aplikasi lain, dicetak ulang, atau difoto. Jejak hanya bisa dibaca dari file PDF yang dibuat Kinotura.' });
@@ -1981,8 +2003,11 @@ $('#export-form').addEventListener('submit', async (e) => {
     Object.assign(o, { part, colors: PAPERS[$<HTMLSelectElement>('#ex-paper').value], revisionPaper: revPaper === 'off' ? undefined : revPaper, comments: $<HTMLInputElement>('#ex-comments').checked });
     const level = $<HTMLSelectElement>('#pdf-sec').value as SecurityLevel;
     setSecPref(level);
+    const password = $<HTMLInputElement>('#pdf-pw').value;
+    const lock = { password: lockOn.checked ? password : '', noPrint: $<HTMLInputElement>('#pdf-noprint').checked, noCopy: $<HTMLInputElement>('#pdf-nocopy').checked };
+    if (lockOn.checked && password.length < 4) return say('Kata sandinya terlalu pendek. Pakai minimal 4 huruf atau angka.', 5000);
     const code = newTraceCode();
-    const bytes = await finishPdf(await makePdf({ ...o, security: level, trace: code }), level);
+    const bytes = await finishPdf(await makePdf({ ...o, security: level, trace: code }), level, lock.password || lock.noPrint || lock.noCopy ? lock : undefined);
     if (!bytes) {
       say('Tidak ada yang bisa diekspor: halaman judul belum diisi atau catatan masih kosong.', 5000);
       return;
@@ -1992,7 +2017,7 @@ $('#export-form').addEventListener('submit', async (e) => {
     if (how === 'cancelled') return;
     await recordShare({ to: watermark ? to : '', watermark: watermark ? text : '', code, level });
     dlgExport.close();
-    say(how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.');
+    say(`${how === 'shared' ? 'PDF dibagikan.' : 'PDF diunduh.'}${lock.password ? ' Kirim kata sandinya lewat jalur lain, jangan bersama filenya.' : ''}`, lock.password ? 6000 : undefined);
   } catch (err) {
     say(`Ekspor gagal: ${(err as Error).message}`, 6000);
   }

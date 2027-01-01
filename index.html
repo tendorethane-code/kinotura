@@ -387,6 +387,10 @@
                 <option value="max" data-short="Maksimal" data-hint="Setiap halaman diubah jadi gambar. Paling sulit dicuri, tapi ukuran file lebih besar dan teksnya tidak bisa dicari.">Maksimal</option>
               </select>
             </label>
+            <label class="check"><input type="checkbox" id="pdf-lock" /> <span>Kata sandi untuk membuka <small>Tanpa kata sandi ini file tidak bisa dibuka siapa pun. Kinotura tidak menyimpannya, jadi catat sendiri.</small></span></label>
+            <label id="pdf-pw-row" hidden>Kata sandi <input id="pdf-pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="Minimal 4 huruf atau angka" /></label>
+            <label class="check"><input type="checkbox" id="pdf-noprint" /> <span>Larang cetak <small>Hanya permintaan: dipatuhi Acrobat dan kebanyakan aplikasi pembaca, tetapi ada aplikasi yang mengabaikannya.</small></span></label>
+            <label class="check"><input type="checkbox" id="pdf-nocopy" /> <span>Larang salin teks <small>Sama, hanya permintaan. Yang benar-benar mengacak teksnya adalah tingkat Terlindungi dan Maksimal di atas.</small></span></label>
             <p class="sec-trace"><i data-ic="shield"></i><span><b>Jejak tersembunyi selalu aktif.</b> Setiap PDF diberi kode rahasia yang tidak terlihat. Kalau suatu saat PDF-nya bocor, buka <b>Cek PDF bocor</b> untuk tahu PDF itu dikirim ke siapa.</span></p>
           </div>
           <h3 class="ex-h">Watermark</h3>

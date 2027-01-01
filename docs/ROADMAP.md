@@ -49,7 +49,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Zoom (cubit, Ctrl+scroll, tombol)
 - ✅ Pagination tidak menghambat ketikan (Web Worker)
 - ✅ Header/footer tampil di tampilan halaman editor **(v1)**
-- ⬜ **Keamanan PDF**: kata sandi buka, cegah cetak/salin (pemilik minta) **(v1)**
+- ✅ **Keamanan PDF**: kata sandi buka, cegah cetak/salin (pemilik minta) **(v1)**
 - ✅ (CONTINUED) adegan di batas halaman (naskah produksi)
 - ✅ Warna halaman revisi di PDF (biru, merah muda…)
 - ⬜ Lebar kolom dual dialogue dikalibrasi (butuh PDF Final Draft)

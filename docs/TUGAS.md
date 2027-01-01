@@ -22,7 +22,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
 | 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | ⬜ |
 | A | Kunci halaman + halaman A/B | ✅ |
-| B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ⬜ |
+| B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ✅ |
 | C | Bookmark di naskah | ✅ |
 | D | Cast list sitkom | ✅ |
 | E | Format AV dua kolom (iklan) | ✅ |
@@ -32,7 +32,7 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | I | Isi call sheet: jam panggil umum + per pemain + per departemen; lokasi + parkir + rumah sakit terdekat; cuaca + matahari terbit/terbenam (boleh manual); scene hari itu + panjang halaman + pemain; kontak kru; catatan khusus; jadwal besok. Jadi PDF dan dibagikan dari HP | ⬜ |
 | J | Ekspor jadwal .sex/.mmsx, kalau formatnya bisa dibuktikan | ⬜ |
 | K | Halaman judul: draf/tanggal sebaris dengan kontak | ✅ PDF; .fdx tetap bertumpuk sampai terbukti di Final Draft |
-| L | PDF: aksara Arab, Thai, Devanagari | ⬜ |
+| L | PDF: aksara Arab, Thai, Devanagari | ✅ |
 | M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ⬜ 🔒 |
 | N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ⬜ 🔒 |
 | O | APK Android dan .exe Windows | ⬜ 🔒 kunci tanda tangan di GitHub Secrets |

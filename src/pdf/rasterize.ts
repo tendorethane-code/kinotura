@@ -116,17 +116,23 @@ export function grey4(rgba: Uint8ClampedArray | Uint8Array, W: number, H: number
 }
 
 /** The trace code of a PDF made by Kinotura: from the file info, else from the dots on the first pages. */
-export async function readTracePdf(bytes: Uint8Array): Promise<{ code?: string; how?: 'info' | 'dots' }> {
+export async function readTracePdf(bytes: Uint8Array, password?: string): Promise<{ code?: string; how?: 'info' | 'dots'; locked?: boolean }> {
   try {
-    const code = getTraceInfo(await PDFDocument.load(bytes, { ignoreEncryption: true }));
+    const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+    const code = src.isEncrypted ? undefined : getTraceInfo(src);
     if (code) return { code, how: 'info' };
   } catch {
     // not readable by pdf-lib: try the pixels
   }
   try {
     const lib = await pdfjs();
-    const task = lib.getDocument({ data: bytes.slice() });
+    const task = lib.getDocument({ data: bytes.slice(), ...(password ? { password } : {}) });
     const doc = await task.promise;
+    const own = ((await doc.getMetadata()).info as { Custom?: Record<string, unknown> }).Custom?.KinoturaTrace;
+    if (typeof own === 'string') {
+      await task.destroy();
+      return { code: own, how: 'info' };
+    }
     for (let n = 1; n <= Math.min(doc.numPages, 4); n++) {
       const dpi = 150;
       const { canvas, ctx, hPt } = await renderPage(doc, n, dpi);
@@ -147,8 +153,9 @@ export async function readTracePdf(bytes: Uint8Array): Promise<{ code?: string; 
       }
     }
     await task.destroy();
-  } catch {
-    // not a PDF we can render
+  } catch (e) {
+    // A password, or not a PDF we can render.
+    if ((e as Error).name === 'PasswordException') return { locked: true };
   }
   return {};
 }
