@@ -645,6 +645,8 @@ body.panel-open:not(.panel-docked) .panel {
 }
 .pane-head { display: flex; align-items: center; gap: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 4px 8px 10px; }
 .pane-head > span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Three buttons and a page count of three digits fit beside the name. */
+.pane-head:has(.pane-x ~ .pane-x, .ib ~ .ib) { letter-spacing: .03em; gap: 2px; padding-right: 0; }
 .pane-x { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 14px; border-radius: 6px; padding: 2px 6px; }
 .pane-x:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 /* the old scene list now lives in a pane */
@@ -1486,3 +1488,9 @@ body.doc-open.tb-top .layout, body.cards-open.tb-top .layout { top: calc(52px + 
 @container (max-width: 78px) { .st-track em { display: none; } .st-track em.short { display: block; } }
 @container (max-width: 16px) { .st-track em.short { display: none; } }
 #dlg-scene .sheet-head { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+/* A screen over the script: only its own button is lit, the panel under it waits. */
+@media (min-width: 641px) {
+  body.cards-open .rail [data-pane][aria-pressed='true'] { color: #b9b5ad; background: none; }
+  body.cards-open .rail [data-pane][aria-pressed='true'] .ic { color: inherit; }
+  body.cards-open .rail [data-pane][aria-pressed='true']::before { content: none; }
+}

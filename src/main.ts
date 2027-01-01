@@ -76,6 +76,7 @@ import { initCheckup } from './checkup';
 import { checkScript } from './health';
 import { esc } from './ui';
 import { openLineHistory } from './linehistory';
+import { keepLastWords, restoreLastWords } from './lastwords';
 import { SaveQueue } from './saves';
 import { renderTips, resetTips } from './tips';
 import { PositionMemory, resolveResume, sceneAt } from './position';
@@ -92,6 +93,8 @@ import {
   nameSnapshot,
   putScript,
   seenScript,
+  seenState,
+  letGo,
   requestPersistence,
   type StoredScript,
   type ExportKind,
@@ -529,6 +532,7 @@ const saves = new SaveQueue<StoredScript>(
     await addSnapshot(rec.id, rec.script).catch(() => say('Naskah tersimpan, tetapi riwayat versinya tidak bisa ditambah. Penyimpanan perangkat mungkin penuh.', 6000));
   },
   (rec, error, first) => {
+    if (noted && saves.clean) note();
     window.clearTimeout(retryTimer);
     if (saves.hasFailed) retryTimer = window.setTimeout(() => void saves.settle(), 10_000);
     const open = rec.id === current?.id;
@@ -610,10 +614,21 @@ function scheduleSave(): void {
   saveTimer = window.setTimeout(flushSave, 700);
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') void flushSave();
-});
-window.addEventListener('pagehide', () => void flushSave());
+/** What is not stored yet, put down so that it survives the page (src/lastwords.ts). */
+let noted = false;
+function note(): boolean {
+  const rest = saves.all().map((rec) => ({ rec, base: seenState(rec.id) }));
+  noted = rest.length > 0;
+  return keepLastWords(rest);
+}
+const leaving = (): boolean => {
+  void flushSave();
+  return note();
+};
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && leaving());
+window.addEventListener('pagehide', () => leaving() && letGo());
+// Back from the browser's memory: another page may have gone on with the script meanwhile.
+window.addEventListener('pageshow', (e) => e.persisted && location.reload());
 // Only when storing really failed: leaving now would lose the words that are in memory alone.
 window.addEventListener('beforeunload', (e) => saves.hasFailed && e.preventDefault());
 
@@ -1383,6 +1398,7 @@ const library = initLibrary($('#script-list'), {
     }
     await saves.forget(rec.id);
     await deleteScript(rec.id);
+    if (noted) note();
     if (rec.drive || driveOn()) driveForget(rec.id);
     positions.forget(rec.id);
     if (!open) return;
@@ -2641,6 +2657,11 @@ if (vv) {
 
 async function start(): Promise<void> {
   applyTheme();
+  // Never an empty screen without a word: storage that does not answer is most often held by another tab.
+  const silent = window.setTimeout(() => {
+    setStatus('Penyimpanan belum menjawab', 'error');
+    say('Penyimpanan di perangkat ini belum menjawab, jadi naskahmu belum bisa ditampilkan. Naskahnya tidak hilang. Tutup tab Kinotura yang lain, lalu muat ulang halaman ini.', 60_000);
+  }, 6000);
   // Load every Inter weight once the app is idle: a weight used for the first time (bold labels in a panel or
   // dialog) was fetched on that first open and the panel laid out twice, which made first opens feel heavy.
   const warm = () => void Promise.all(['400', '500', '600', '700'].map((w) => document.fonts.load(`${w} 14px Inter`))).catch(() => {});
@@ -2652,7 +2673,10 @@ async function start(): Promise<void> {
     note.hidden = false;
     note.textContent = 'Browser belum menjamin naskah tersimpan permanen di perangkat ini. Sesekali simpan cadangannya lewat tombol Cadangkan semua naskah di bawah.';
   }
+  await restoreLastWords(getScript, seenScript, putScript, (r) => addSnapshot(r.id, r.script, r.updatedAt)).catch(() => []);
   const all = await listScripts();
+  window.clearTimeout(silent);
+  hideToast();
   const last = localStorage.getItem(LAST_KEY);
   const rec = all.find((r) => r.id === last) ?? all[0];
   if (rec) openInEditor(rec);

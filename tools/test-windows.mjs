@@ -25,7 +25,9 @@ const start = async (...files) => {
   const gone = new Promise((r) => app.on('exit', r));
   let browser;
   for (let i = 0; i < 60 && !browser; i++) browser = await chromium.connectOverCDP('http://localhost:9333').catch(() => wait(1000));
-  const page = browser.contexts()[0].pages()[0];
+  // The port answers before the window has its page.
+  let page;
+  for (let i = 0; i < 60 && !page; i++) page = browser.contexts()[0]?.pages()[0] ?? (await wait(500));
   await page.waitForSelector('.script p', { timeout: 60_000 });
   await wait(1500);
   await page.evaluate(() => document.querySelector('#dlg-welcome[open]')?.close());

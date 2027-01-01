@@ -1,4 +1,4 @@
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb';
 import type { Script } from '../model/types';
 
 // Local storage of scripts in IndexedDB. A save resolves only after the transaction has committed,
@@ -69,6 +69,39 @@ function db(): Promise<IDBPDatabase<KinoturaDB>> {
   return dbp;
 }
 
+/** Writes under way. */
+const open = new Set<{ abort(): void }>();
+let left = false;
+type Stores = 'scripts' | 'snapshots';
+async function write<N extends Stores[]>(stores: N): Promise<IDBPTransaction<KinoturaDB, N, 'readwrite'>> {
+  const d = await db();
+  if (left) throw new Error('halaman sudah ditinggalkan');
+  const tx = d.transaction(stores, 'readwrite');
+  open.add(tx);
+  const over = () => void open.delete(tx);
+  tx.done.then(over, over);
+  return tx;
+}
+/**
+ * The page is being left, and what is not stored yet has been put down elsewhere (src/lastwords.ts): no write may begin
+ * any more. Safari can keep the page frozen for the Back button, and a write frozen half-way locks the storage for the
+ * next page for good: it opened empty. So that one is called off. Chrome ends such a page itself when another needs the
+ * storage; there calling off would only cost a private window its whole database.
+ */
+export function letGo(): void {
+  left = true;
+  // Still running after this? Then it was not left after all, and storing goes on as always.
+  setTimeout(() => (left = false), 1500);
+  if ('userAgentData' in navigator) return;
+  for (const tx of open) {
+    try {
+      tx.abort();
+    } catch {
+      // over already
+    }
+  }
+}
+
 export async function listScripts(): Promise<StoredScript[]> {
   const all = await (await db()).getAll('scripts');
   return all.sort((a, b) => b.updatedAt - a.updatedAt);
@@ -83,12 +116,15 @@ const known = new Map<string, number>();
 /** This tab goes on from the stored state with this time. */
 export const seenScript = (rec: Pick<StoredScript, 'id' | 'updatedAt'>): void => void known.set(rec.id, rec.updatedAt);
 
+/** The stored state this tab goes on from. */
+export const seenState = (id: string): number | undefined => known.get(id);
+
 /**
  * Store a script. If another tab stored a version this one has never seen, that version goes to the history first, in the
  * same transaction: two tabs saving in the same instant cannot lose either. Returns true when that happened.
  */
 export async function putScript(rec: StoredScript): Promise<boolean> {
-  const tx = (await db()).transaction(['scripts', 'snapshots'], 'readwrite');
+  const tx = await write(['scripts', 'snapshots']);
   const store = tx.objectStore('scripts');
   const base = known.get(rec.id);
   const at = rec.updatedAt; // the record may go on changing while this waits
@@ -111,11 +147,11 @@ export async function putScript(rec: StoredScript): Promise<boolean> {
 
 /** Change a stored script, reading and writing in one transaction: nothing another tab stores in between is undone. */
 export async function changeScript(id: string, change: (rec: StoredScript) => void): Promise<boolean> {
-  const tx = (await db()).transaction('scripts', 'readwrite');
-  const rec = await tx.store.get(id);
+  const tx = await write(['scripts']);
+  const rec = await tx.objectStore('scripts').get(id);
   if (rec) {
     change(rec);
-    await tx.store.put(rec);
+    await tx.objectStore('scripts').put(rec);
   }
   await tx.done;
   if (rec && known.has(id)) known.set(id, rec.updatedAt);
@@ -123,8 +159,7 @@ export async function changeScript(id: string, change: (rec: StoredScript) => vo
 }
 
 export async function deleteScript(id: string): Promise<void> {
-  const d = await db();
-  const tx = d.transaction(['scripts', 'snapshots'], 'readwrite');
+  const tx = await write(['scripts', 'snapshots']);
   await tx.objectStore('scripts').delete(id);
   const idx = tx.objectStore('snapshots').index('byScript');
   for (let c = await idx.openCursor(id); c; c = await c.continue()) await c.delete();
@@ -133,28 +168,27 @@ export async function deleteScript(id: string): Promise<void> {
 
 /** Store a snapshot and keep only the newest SNAPSHOTS_KEPT for the script, besides those with a name. */
 export async function addSnapshot(scriptId: string, script: Script, at = Date.now(), name?: string): Promise<void> {
-  const d = await db();
-  const tx = d.transaction('snapshots', 'readwrite');
-  await tx.store.add({ scriptId, at, script, ...(name ? { name } : {}) });
-  const index = tx.store.index('byScript');
+  const tx = await write(['snapshots']);
+  await tx.objectStore('snapshots').add({ scriptId, at, script, ...(name ? { name } : {}) });
+  const index = tx.objectStore('snapshots').index('byScript');
   // Most often there is nothing to throw away: then the versions themselves need not be read.
   if (!name && (await index.count(scriptId)) > SNAPSHOTS_KEPT) {
     const old: { key: number; at: number }[] = [];
     for (let c = await index.openCursor(scriptId); c; c = await c.continue()) if (!c.value.name) old.push({ key: c.primaryKey, at: c.value.at });
     old.sort((a, b) => b.at - a.at);
-    for (const x of old.slice(SNAPSHOTS_KEPT)) await tx.store.delete(x.key);
+    for (const x of old.slice(SNAPSHOTS_KEPT)) await tx.objectStore('snapshots').delete(x.key);
   }
   await tx.done;
 }
 
 /** Give a version a name, or take it away ('' = it may be thrown away again when it gets old). */
 export async function nameSnapshot(id: number, name: string): Promise<void> {
-  const tx = (await db()).transaction('snapshots', 'readwrite');
-  const s = await tx.store.get(id);
+  const tx = await write(['snapshots']);
+  const s = await tx.objectStore('snapshots').get(id);
   if (s) {
     if (name) s.name = name;
     else delete s.name;
-    await tx.store.put(s);
+    await tx.objectStore('snapshots').put(s);
   }
   await tx.done;
 }

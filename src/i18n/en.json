@@ -1562,7 +1562,10 @@
   "jadwal.csv": "schedule.csv",
   "jadwal.ics": "schedule.ics",
   "File tidak bisa ditulis. Pakai Ekspor untuk menyimpannya sebagai file baru.": "The file cannot be written. Use Export to save it as a new file.",
-  "File tidak bisa disiapkan. Ruang penyimpanan HP mungkin penuh.": "The file could not be prepared. The phone may be out of space."
+  "File tidak bisa disiapkan. Ruang penyimpanan HP mungkin penuh.": "The file could not be prepared. The phone may be out of space.",
+  "Penyimpanan belum menjawab": "Storage does not answer",
+  "Penyimpanan di perangkat ini belum menjawab, jadi naskahmu belum bisa ditampilkan. Naskahnya tidak hilang. Tutup tab Kinotura yang lain, lalu muat ulang halaman ini.": "The storage of this device does not answer yet, so your script cannot be shown. It is not lost. Close other Kinotura tabs, then reload this page.",
+  "halaman sudah ditinggalkan": "the page was closed"
  },
  "same": [
   "\u0000baru",
