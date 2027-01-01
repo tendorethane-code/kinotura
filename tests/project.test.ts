@@ -20,9 +20,11 @@ const full: Required<Script> = {
   notes: [{ id: 'private', title: 'Catatan pribadi', text: 'rahasia', kind: 'private' }],
   structure: { parts: [{ id: 'p1', level: 'act', title: 'Act 1', target: 25, color: '#2f8fb5' }] },
   beats: [{ id: 'b1', title: 'Pulang', text: 'Dia pulang', part: 'p1', scenes: ['a1'], pages: 3 }],
-  people: { RATIH: { role: 'main', traits: ['keras'], want: 'pulang' } },
+  people: { RATIH: { color: '#3f6fd8', voice: 'X', role: 'main', traits: ['keras'], want: 'pulang' } },
   setups: [{ id: 's1', title: 'Kunci', setup: 'a1' }],
-  comments: [{ id: 'c1', para: 'a2', quote: 'Ya', text: 'kurang', at: 5 }],
+  comments: [{ id: 'c1', para: 'a2', quote: 'Ya', text: 'kurang', role: 'producer', at: 5, replies: [{ id: 'r1', text: 'siap', at: 6 }] }],
+  bookmarks: [{ id: 'm1', para: 'a1', label: 'cek' }],
+  highlight: true,
   fdxShell: '<FinalDraft/>',
 };
 const rec: StoredScript = { id: 'r1', title: 'Jembatan', updatedAt: 1000, script: full, shares: [{ to: 'Budi', at: '2027-01-01', watermark: 'X', code: 'ABCD1234' }], folder: 'Film' };

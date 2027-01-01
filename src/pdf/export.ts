@@ -45,6 +45,8 @@ export interface PdfOptions {
   markFont?: Uint8Array;
   /** 'protected' / 'max': the text layer is scrambled (copy and extraction give junk). 'max' is rasterized later. */
   security?: SecurityLevel;
+  /** Speeches printed on a light colour, by paragraph index (rehearsal copy). */
+  highlight?: Map<number, string>;
   /** Hidden trace code: in the file's info and as faint dots on every page (src/pdf/protect.ts). */
   trace?: string;
 }
@@ -357,6 +359,17 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
       const label = encodable(fonts.regular, `Revisi ${revisionSet(Math.max(...revs))?.label ?? ''} ${opts.date ?? ''}`.trim());
       p.drawText(label, { x: 1.5 * PT, y: h - PAGE.numberTopIn * PT - SIZE, size: 10, font: fonts.regular });
     }
+
+    // Colours first, text over them.
+    if (opts.highlight?.size)
+      page.lines.forEach((line, i) => {
+        for (const l of [line, line?.right]) {
+          const c = l?.text && opts.highlight!.get(l.para);
+          if (!c) continue;
+          const tint = (k: number) => 1 - (1 - parseInt(c.slice(k, k + 2), 16) / 255) * 0.38;
+          p.drawRectangle({ x: l.left * PT - 3, y: baseline(i, h) - LINE * 0.2, width: cellCount(l.text) * CHAR + 6, height: LINE, color: rgb(tint(1), tint(3), tint(5)) });
+        }
+      });
 
     page.lines.forEach((line, i) => {
       if (!line) return;

@@ -23,10 +23,12 @@ export interface WorkspaceHost {
   closeCards(): boolean;
   /** The script editor is shown again (focus it). */
   backToScript(): void;
+  /** A side panel is shown (its contents may have to be drawn). */
+  onPane(pane: string): void;
   say(msg: string): void;
 }
 
-type Pane = 'docs' | 'scenes';
+type Pane = 'docs' | 'scenes' | 'marks';
 const PANE_KEY = 'kinotura:pane';
 const TITLE_KEYS = Object.keys(TITLE_FIELD_LABELS) as (keyof TitleFields)[];
 const PRIVATE: NoteDoc = { id: 'private', title: 'Catatan pribadi', text: '', kind: 'private' };
@@ -43,7 +45,7 @@ export function initWorkspace(host: WorkspaceHost) {
   const docBody = $('#doc-body');
   const docTitle = $<HTMLInputElement>('#doc-title');
   let pane: Pane | null = (localStorage.getItem(PANE_KEY) as Pane | null) ?? (docked() ? 'scenes' : null);
-  if (pane !== null && pane !== 'docs' && pane !== 'scenes') pane = null;
+  if (pane !== null && pane !== 'docs' && pane !== 'scenes' && pane !== 'marks') pane = null;
   /** 'script' | 'title' | a note id */
   let openDoc = 'script';
   /** Typing in a note or the title page, stored a moment later; flushed before anything leaves this script. */
@@ -63,7 +65,7 @@ export function initWorkspace(host: WorkspaceHost) {
   // Rail icons drawn from the app's icon set.
   document.querySelectorAll<HTMLButtonElement>('.rail button').forEach((b) => {
     const name = b.dataset.pane ?? b.dataset.rail ?? 'docs';
-    b.querySelector('svg')!.outerHTML = icon(name === 'docs' ? 'docs' : name);
+    b.querySelector('svg')!.outerHTML = icon(name === 'marks' ? 'comment' : name);
   });
   const applyPane = () => {
     const show = pane !== null && (docked() || document.body.classList.contains('drawer-open'));
@@ -72,6 +74,7 @@ export function initWorkspace(host: WorkspaceHost) {
     drawerBack.set(phone() && document.body.classList.contains('drawer-open'));
     panel.querySelectorAll<HTMLElement>('.pane').forEach((p) => (p.hidden = p.dataset.pane !== pane));
     document.querySelectorAll<HTMLButtonElement>('.rail [data-pane]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pane === pane)));
+    if (pane && show) host.onPane(pane);
   };
   const setPane = (p: Pane | null) => {
     pane = p;
@@ -341,6 +344,11 @@ export function initWorkspace(host: WorkspaceHost) {
       renderDocs();
     },
     renderDocs,
+    /** Show a side panel (on a phone: open the drawer with it). */
+    openPane(p: Pane) {
+      if (phone()) document.body.classList.add('drawer-open');
+      setPane(p);
+    },
     /** Back to the script from the title page or a note (without focusing the editor). */
     toScript() {
       if (openDoc === 'script') return;

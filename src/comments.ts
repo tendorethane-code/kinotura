@@ -1,0 +1,324 @@
+// Comments and bookmarks: the panel that lists them, the sheet to write one, and the small menu beside Undo. They live
+// in the project (.kinotura), never in .fdx or the PDF.
+
+import { confirmDialog, promptDialog } from './ask';
+import { MARK_EVENT, setMarks } from './editor/marks';
+import { cursorParagraph } from './editor/view';
+import { icon } from './icons';
+import { ROLES, inOrder, openComments, orNone, roleOf, toggleBookmark } from './model/marks';
+import type { Layout } from './layout/paginate';
+import { newId, paragraphText, type Bookmark, type Comment } from './model/types';
+import type { AppHost } from './sheet';
+import { autosize, esc } from './ui';
+
+const ME_KEY = 'kinotura:me';
+interface Me {
+  name: string;
+  role: string;
+}
+function me(): Me {
+  try {
+    const m = JSON.parse(localStorage.getItem(ME_KEY) ?? '{}') as Partial<Me>;
+    return { name: typeof m.name === 'string' ? m.name : '', role: roleOf(m.role).id };
+  } catch {
+    return { name: '', role: ROLES[0].id };
+  }
+}
+
+const when = (t: number) => (t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+const byline = (c: { author?: string; role?: string }) => [c.author, roleOf(c.role).label].filter(Boolean).join(' · ');
+
+export function initComments(host: AppHost & { pageOf(l: Layout): Map<number, number>; openPanel(): void }) {
+  const pane = document.querySelector<HTMLElement>('.pane[data-pane="marks"]')!;
+  const box = pane.querySelector<HTMLElement>('.mk-body')!;
+  const badge = document.querySelector<HTMLElement>('.rail [data-pane="marks"] .rail-n')!;
+  const fab = document.querySelector<HTMLButtonElement>('#fab-mark')!;
+  const pop = document.querySelector<HTMLElement>('#mark-pop')!;
+  let tab: 'comments' | 'bookmarks' = 'comments';
+  let showDone = false;
+  let current = '';
+
+  const comments = (): Comment[] => host.script()?.comments ?? [];
+  const bookmarks = (): Bookmark[] => host.script()?.bookmarks ?? [];
+  const store = (c: Comment[]) => {
+    host.patch({ comments: orNone(c) });
+    update();
+  };
+  const storeMarks = (b: Bookmark[]) => {
+    host.patch({ bookmarks: orNone(b) });
+    update();
+  };
+
+  /** The editor's margin and highlights. Cheap to call: nothing happens for a script without any. */
+  function syncEditor(): void {
+    const view = host.view();
+    const s = host.script();
+    if (view && s) setMarks(view, { comments: comments(), bookmarks: bookmarks(), people: s.highlight && Object.values(s.people ?? {}).some((p) => p.color) ? s.people : undefined, current });
+  }
+
+  // ---------- the panel ----------
+  const sceneOf = (para: number, ps: ReturnType<AppHost['paragraphs']>): string => {
+    let n = 0;
+    let out = '';
+    for (let i = 0; i <= para; i++) if (ps[i].type === 'scene') out = `Scene ${++n}`;
+    return out;
+  };
+
+  const commentCard = (c: Comment, para: number, ps: ReturnType<AppHost['paragraphs']>, pages: Map<number, number>): string => {
+    const text = para < 0 ? '' : paragraphText(ps[para]);
+    const about = c.quote || text;
+    const gone = para < 0 ? 'Teksnya sudah dihapus' : c.quote && !text.includes(c.quote) ? 'Teksnya sudah berubah' : '';
+    const place = para < 0 ? '' : [sceneOf(para, ps), pages.get(para) ? `hal. ${pages.get(para)}` : ''].filter(Boolean).join(' · ');
+    return `<li class="cm${c.done ? ' done' : ''}${c.id === current ? ' now' : ''}" data-id="${esc(c.id)}" style="--c:${roleOf(c.role).color}">
+      <button type="button" class="cm-main" data-do="jump">
+        <span class="cm-by"><i></i><b>${esc(byline(c))}</b><small>${esc(when(c.at))}</small></span>
+        ${about ? `<q>${esc(about.length > 90 ? `${about.slice(0, 90).trimEnd()}…` : about)}</q>` : ''}
+        <span class="cm-text">${esc(c.text)}</span>
+        ${(c.replies ?? []).map((r) => `<span class="cm-reply" style="--c:${roleOf(r.role).color}"><b>${esc(byline(r))}</b> ${esc(r.text)}</span>`).join('')}
+        <small class="cm-place">${esc([place, gone].filter(Boolean).join(' · '))}</small>
+      </button>
+      <div class="cm-acts">
+        <button type="button" class="pill" data-do="reply">Balas</button>
+        <button type="button" class="pill" data-do="done">${c.done ? 'Buka lagi' : 'Selesai'}</button>
+        <button type="button" class="ib" data-do="edit" aria-label="Ubah komentar" title="Ubah">${icon('pad')}</button>
+        <button type="button" class="ib danger" data-do="remove" aria-label="Hapus komentar" title="Hapus">${icon('trash')}</button>
+      </div>
+    </li>`;
+  };
+
+  function render(): void {
+    const s = host.script();
+    const n = openComments(s?.comments);
+    badge.textContent = n > 99 ? '99+' : String(n);
+    badge.hidden = !n;
+    if (!s || pane.hidden || !pane.offsetParent) return;
+    const ps = host.paragraphs();
+    const l = host.layout();
+    const pages = l ? host.pageOf(l) : new Map<number, number>();
+    const marks = bookmarks();
+    const done = comments().length - n;
+    const tabs = `<div class="seg" role="tablist"><button type="button" role="tab" data-tab2="comments" aria-checked="${tab === 'comments'}" aria-selected="${tab === 'comments'}">Komentar${n ? ` ${n}` : ''}</button><button type="button" role="tab" data-tab2="bookmarks" aria-checked="${tab === 'bookmarks'}" aria-selected="${tab === 'bookmarks'}">Penanda${marks.length ? ` ${marks.length}` : ''}</button></div>`;
+    let html: string;
+    if (tab === 'comments') {
+      const list = inOrder(comments().filter((c) => showDone || !c.done), ps);
+      html = `<button type="button" class="doc-add mk-new" data-do="new">${icon('comment')} Komentar di baris kursor</button>
+        ${list.length ? `<ul class="cm-list">${list.map((x) => commentCard(x.item, x.para, ps, pages)).join('')}</ul>` : `<p class="note mk-none">${done ? 'Semua komentar sudah selesai.' : 'Belum ada komentar. Pilih teks di naskah, lalu tekan tombol pena di samping Urungkan.'}</p>`}
+        ${done ? `<button type="button" class="linkish" data-do="show-done">${showDone ? 'Sembunyikan' : 'Tampilkan'} ${done} yang sudah selesai</button>` : ''}`;
+    } else {
+      const list = inOrder(marks, ps);
+      html = `<button type="button" class="doc-add mk-new" data-do="mark">${icon('bookmark')} Tandai baris kursor</button>
+        ${
+          list.length
+            ? `<ul class="cm-list">${list
+                .map(({ item, para }) => {
+                  const text = para < 0 ? 'Barisnya sudah dihapus' : paragraphText(ps[para]) || '(baris kosong)';
+                  const place = para < 0 ? '' : [sceneOf(para, ps), pages.get(para) ? `hal. ${pages.get(para)}` : ''].filter(Boolean).join(' · ');
+                  return `<li class="bm" data-id="${esc(item.id)}"><button type="button" class="cm-main" data-do="jump">${icon('bookmark')}<span><b>${esc(item.label || (text.length > 70 ? `${text.slice(0, 70).trimEnd()}…` : text))}</b><small>${esc(place)}</small></span></button><button type="button" class="ib" data-do="label" aria-label="Beri nama penanda" title="Beri nama">${icon('pad')}</button><button type="button" class="ib danger" data-do="remove" aria-label="Hapus penanda" title="Hapus">${icon('trash')}</button></li>`;
+                })
+                .join('')}</ul>`
+            : '<p class="note mk-none">Belum ada penanda. Tandai tempat yang ingin kamu datangi lagi, misalnya dialog yang belum pas.</p>'
+        }`;
+    }
+    const top = pane.scrollTop;
+    box.innerHTML = tabs + html;
+    pane.scrollTop = top;
+  }
+
+  function update(): void {
+    syncEditor();
+    render();
+  }
+
+  box.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+    if (!b) return;
+    if (b.dataset.tab2) {
+      tab = b.dataset.tab2 as typeof tab;
+      return render();
+    }
+    const id = b.closest<HTMLElement>('li')?.dataset.id ?? '';
+    const c = comments().find((x) => x.id === id);
+    const m = bookmarks().find((x) => x.id === id);
+    switch (b.dataset.do) {
+      case 'new':
+        return void write();
+      case 'mark':
+        return mark();
+      case 'show-done':
+        showDone = !showDone;
+        return render();
+      case 'jump': {
+        const para = host.paragraphs().findIndex((p) => p.id === (c ?? m)?.para);
+        if (para < 0) return host.say('Teksnya sudah dihapus dari naskah. Urungkan bisa mengembalikannya.');
+        if (c) current = c.id;
+        host.jump(para);
+        return update();
+      }
+      case 'reply':
+        if (c) void write({ reply: c });
+        return;
+      case 'edit':
+        if (c) void write({ edit: c });
+        return;
+      case 'done':
+        return store(comments().map((x) => (x.id === id ? { ...x, done: !x.done || undefined } : x)));
+      case 'label': {
+        const name = await promptDialog({ title: 'Nama penanda', value: m?.label ?? '', placeholder: 'Misalnya: dialog belum pas', ok: 'Simpan' });
+        if (name !== null) storeMarks(bookmarks().map((x) => (x.id === id ? { ...x, label: name.trim().slice(0, 80) || undefined } : x)));
+        return;
+      }
+      case 'remove':
+        if (m) return storeMarks(bookmarks().filter((x) => x.id !== id));
+        if (c && (await confirmDialog({ title: 'Hapus komentar?', message: `${c.replies?.length ? 'Balasannya ikut dihapus. ' : ''}Naskah tidak berubah.`, ok: 'Hapus', danger: true }))) store(comments().filter((x) => x.id !== id));
+    }
+  });
+
+  // ---------- writing one ----------
+  /** The line at the cursor and the selected words in it (a selection over several lines counts for its first line). */
+  const target = (): { para: string; quote?: string; text: string } | null => {
+    const view = host.view();
+    if (!view) return null;
+    const { $from, from, to } = view.state.selection;
+    const node = $from.node(1) ?? view.state.doc.firstChild;
+    if (!node?.attrs.id) return null;
+    const quote = to > from ? view.state.doc.textBetween(from, Math.min(to, $from.end(1))).trim() : '';
+    return { para: node.attrs.id as string, ...(quote ? { quote } : {}), text: node.textContent };
+  };
+
+  async function write(o: { reply?: Comment; edit?: Comment } = {}): Promise<void> {
+    const at = o.reply || o.edit ? null : target();
+    if (!o.reply && !o.edit && !at) return;
+    const who = me();
+    const d = document.createElement('dialog');
+    d.className = 'sheet cm-sheet';
+    const about = o.edit?.quote ?? o.reply?.text ?? at?.quote ?? at?.text ?? '';
+    d.innerHTML = `<form method="dialog" class="sheet-body">
+      <div class="sheet-head"><h2>${o.reply ? 'Balas komentar' : o.edit ? 'Ubah komentar' : 'Komentar'}</h2><button type="button" class="ib" data-x aria-label="Tutup">${icon('close')}</button></div>
+      <q class="cm-about"></q>
+      <textarea name="text" rows="3" placeholder="Tulis komentarmu" aria-label="Isi komentar"></textarea>
+      ${
+        o.edit
+          ? ''
+          : `<div class="cm-me"><span class="lbl">Sebagai</span><div class="cm-roles" role="radiogroup" aria-label="Peran">${ROLES.map((r) => `<button type="button" role="radio" class="chip" data-role="${r.id}" style="--c:${r.color}"><i></i>${r.label}</button>`).join('')}</div>
+             <input name="name" placeholder="Nama (boleh kosong)" aria-label="Nama" maxlength="40" autocomplete="off" /></div>`
+      }
+      <button class="primary wide">${o.reply ? 'Kirim balasan' : 'Simpan'}</button>
+      <p class="note">Komentar tidak ikut dicetak dan tidak masuk ke .fdx. Untuk mengirimnya ke orang lain, ekspor sebagai Proyek Kinotura.</p>
+    </form>`;
+    const q = d.querySelector<HTMLElement>('.cm-about')!;
+    q.textContent = about.length > 160 ? `${about.slice(0, 160).trimEnd()}…` : about;
+    q.hidden = !about;
+    const text = d.querySelector('textarea')!;
+    text.value = o.edit?.text ?? '';
+    const name = d.querySelector<HTMLInputElement>('[name="name"]');
+    if (name) name.value = who.name;
+    const marked = () => d.querySelectorAll<HTMLElement>('[data-role]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.role === who.role)));
+    marked();
+    d.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t === d || t.closest('[data-x]')) return void leave();
+      const r = t.closest<HTMLElement>('[data-role]');
+      if (r) {
+        who.role = r.dataset.role!;
+        marked();
+      }
+    });
+    text.addEventListener('input', () => autosize(text));
+    // Ctrl/⌘+Enter saves, as in most comment boxes.
+    text.addEventListener('keydown', (e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing && d.querySelector('form')!.requestSubmit());
+    /** Closing with words in it: ask, never throw them away. */
+    const leave = async () => {
+      if (text.value.trim() && text.value.trim() !== (o.edit?.text ?? '') && !(await confirmDialog({ title: 'Buang tulisan ini?', message: 'Komentarnya belum disimpan.', ok: 'Buang', danger: true }))) return;
+      d.close();
+    };
+    d.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      void leave();
+    });
+    d.querySelector('form')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = text.value.trim();
+      if (!t) return text.focus();
+      const by = { ...(name?.value.trim() ? { author: name.value.trim() } : {}), role: who.role };
+      if (!o.edit) localStorage.setItem(ME_KEY, JSON.stringify({ name: name?.value.trim() ?? '', role: who.role }));
+      if (o.edit) store(comments().map((c) => (c.id === o.edit!.id ? { ...c, text: t } : c)));
+      else if (o.reply) store(comments().map((c) => (c.id === o.reply!.id ? { ...c, done: undefined, replies: [...(c.replies ?? []), { id: newId(), text: t, at: Date.now(), ...by }] } : c)));
+      else {
+        const c: Comment = { id: newId(), para: at!.para, ...(at!.quote ? { quote: at!.quote } : {}), text: t, at: Date.now(), ...by };
+        current = c.id;
+        tab = 'comments';
+        store([...comments(), c]);
+        host.say('Komentar disimpan. Semua komentar ada di panel Komentar.');
+      }
+      d.close();
+    });
+    d.addEventListener('close', () => d.remove());
+    document.body.appendChild(d);
+    host.showDialog(d);
+    autosize(text);
+    // Writing is what this sheet is for, and the writer asked for it: here the keyboard may come up.
+    text.focus();
+  }
+
+  function mark(): void {
+    const view = host.view();
+    if (!view) return;
+    const r = toggleBookmark(bookmarks(), cursorParagraph(view.state).id, newId());
+    storeMarks(r.list);
+    host.say(r.added ? 'Penanda dipasang. Daftarnya ada di panel Komentar.' : 'Penanda dilepas.');
+  }
+
+  // ---------- the small menu beside Undo and Redo ----------
+  const setPop = (open: boolean) => {
+    if (open) {
+      const has = bookmarks().some((b) => b.para === (host.view() ? cursorParagraph(host.view()!.state).id : ''));
+      pop.querySelector('[data-mk="mark"] b')!.textContent = has ? 'Lepas penanda' : 'Pasang penanda';
+    }
+    pop.hidden = !open;
+    fab.setAttribute('aria-expanded', String(open));
+  };
+  // Pressing these must leave the selection (and the keyboard) where they are.
+  for (const el of [fab, pop]) el.addEventListener('pointerdown', (e) => e.preventDefault());
+  fab.addEventListener('click', () => setPop(pop.hidden === true));
+  pop.addEventListener('click', (e) => {
+    const what = (e.target as HTMLElement).closest<HTMLElement>('[data-mk]')?.dataset.mk;
+    if (!what) return;
+    setPop(false);
+    if (what === 'comment') void write();
+    else if (what === 'mark') mark();
+    else host.openPanel();
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!pop.hidden && !(e.target as HTMLElement).closest('.undo-fab, #mark-pop')) setPop(false);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !pop.hidden) setPop(false);
+    if (!(e.ctrlKey || e.metaKey) || !e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
+    if (e.code !== 'KeyM' && e.code !== 'KeyB') return;
+    e.preventDefault();
+    if (e.code === 'KeyM') void write();
+    else mark();
+  });
+
+  // ---------- markers in the margin ----------
+  document.querySelector('#paper')!.addEventListener(MARK_EVENT, (e) => {
+    const d = (e as CustomEvent<{ comment?: string; bookmark?: string }>).detail;
+    tab = d.comment ? 'comments' : 'bookmarks';
+    current = d.comment ?? '';
+    host.openPanel();
+    update();
+    box.querySelector(`[data-id="${CSS.escape(d.comment ?? d.bookmark ?? '')}"]`)?.scrollIntoView({ block: 'nearest' });
+  });
+
+  return {
+    render,
+    /** After a new layout or another script: the marks in the editor and the list. */
+    update,
+    /** Another script was opened. */
+    reset() {
+      current = '';
+      showDone = false;
+      update();
+    },
+  };
+}

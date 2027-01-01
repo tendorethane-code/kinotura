@@ -61,6 +61,11 @@ const P: Record<string, string> = {
   center: '<path d="M4 6h16M7.5 10.5h9M4 15h16M8.5 19.5h7"/>',
   newpage: '<path d="M6 3.5h12v6H6zM6 14.5h12v6H6z"/><path d="M3 12h2M8 12h2M14 12h2M19 12h2"/>',
   caps: '<path d="M3.5 18 7.5 6l4 12M5 14h5"/><path d="M13.5 18 17 9l3.5 9M14.6 15.2h4.8"/>',
+  comment: '<path d="M5.5 4.5h13A1.5 1.5 0 0 1 20 6v9a1.5 1.5 0 0 1-1.5 1.5H13L8.5 20v-3.5h-3A1.5 1.5 0 0 1 4 15V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8.5 10.5h7"/>',
+  bookmark: '<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.3L6 20V5a1 1 0 0 1 1-1z"/>',
+  // Pen leaving a note in the margin.
+  mark: '<path d="M4 5.5h8M4 10h5M4 14.5h4"/><path d="M18.2 6.2l2.6 2.6-7.6 7.6-3.4.8.8-3.4z"/><path d="M12 20.5h8"/>',
+  voice: '<path d="M5 10v4M8.5 7.5v9M12 4.5v15M15.5 8v8M19 10.5v3"/>',
   trash: '<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-12.5"/><path d="M10 11v6M14 11v6"/>',
   history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/><path d="M12 8v4.2l2.8 1.8"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',

@@ -33,6 +33,7 @@
       <nav class="rail" aria-label="Panel">
         <button type="button" data-pane="docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></svg><span>Dokumen</span></button>
         <button type="button" data-pane="scenes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></svg><span>Scenes</span></button>
+        <button type="button" data-pane="marks"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Komentar</span><em class="rail-n" hidden></em></button>
         <button type="button" data-rail="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="3" y="13" width="8" height="7" rx="1.5" /><rect x="13" y="13" width="8" height="7" rx="1.5" /></svg><span>Cards</span></button>
         <button type="button" data-rail="beats" title="Beat Board"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Beats</span></button>
         <button type="button" data-rail="story"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Story Map</span></button>
@@ -59,6 +60,10 @@
           <div class="pane-head scenes-head">Scenes <span id="page-count"></span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
           <ol id="scene-list"></ol>
         </section>
+        <section class="pane" data-pane="marks" aria-label="Komentar dan penanda" hidden>
+          <div class="pane-head"><span>Komentar &amp; penanda</span><button type="button" class="pane-x ib" aria-label="Tutup panel"><i data-ic="close"></i></button></div>
+          <div class="mk-body"></div>
+        </section>
       </aside>
       <main class="desk">
         <div id="paper" class="paper"></div>
@@ -71,9 +76,15 @@
         </div>
         <div id="doc-body" class="doc-body"></div>
       </section>
-      <div class="undo-fab" role="group" aria-label="Urungkan dan ulangi">
+      <div class="undo-fab" role="group" aria-label="Urungkan, ulangi, komentar">
         <button type="button" id="fab-undo" aria-label="Urungkan" title="Urungkan (Ctrl/⌘+Z)"><i data-ic="undo"></i></button>
         <button type="button" id="fab-redo" aria-label="Ulangi" title="Ulangi (Ctrl/⌘+Y)"><i data-ic="redo"></i></button>
+        <button type="button" id="fab-mark" aria-label="Komentar dan penanda" title="Komentar dan penanda" aria-haspopup="menu" aria-expanded="false"><i data-ic="mark"></i></button>
+      </div>
+      <div id="mark-pop" class="mark-pop" role="menu" hidden>
+        <button type="button" role="menuitem" data-mk="comment"><i data-ic="comment"></i><span><b>Tulis komentar</b><small>Di teks terpilih atau baris ini</small></span></button>
+        <button type="button" role="menuitem" data-mk="mark"><i data-ic="bookmark"></i><span><b>Pasang penanda</b><small>Supaya mudah ditemukan lagi</small></span></button>
+        <button type="button" role="menuitem" data-mk="list"><i data-ic="scenes"></i><span><b>Lihat semuanya</b><small>Panel Komentar &amp; penanda</small></span></button>
       </div>
       <div class="zoombar" role="group" aria-label="Zoom">
         <button type="button" id="zoom-out" aria-label="Perkecil">−</button>
@@ -262,6 +273,7 @@
             <label class="check"><input type="checkbox" id="ex-title" checked /> <span>Halaman judul <small id="ex-title-note">Sampul di bagian depan.</small></span></label>
             <label class="check"><input type="checkbox" id="ex-script" checked /> <span>Naskah <small>Seluruh isi naskah.</small></span></label>
             <label class="check"><input type="checkbox" id="ex-notes" /> <span>Catatan &amp; dokumen <small>Dicetak terpisah di bagian belakang.</small></span></label>
+            <label class="check" id="ex-hl-row"><input type="checkbox" id="ex-hl" /> <span>Sorot dialog tokoh <small id="ex-hl-note"></small></span></label>
             <label class="check"><input type="checkbox" id="pdf-numbers" /> <span>Nomor scene <small>Angka di kiri dan kanan setiap scene heading, untuk naskah produksi. Biasanya dimatikan untuk naskah yang dikirim ke produser atau lomba. Hanya berlaku untuk PDF ini.</small></span></label>
           </div>
           <h3 class="ex-h">Keamanan PDF</h3>
@@ -297,12 +309,12 @@
         </section>
 
         <section class="ex-opts" data-for="fdx" hidden>
-          <p class="note">Format Final Draft, bisa dibuka juga di WriterDuet dan aplikasi naskah lain. Berisi naskah, halaman judul, Cards, tanda revisi, dan setelan halaman. Catatan pribadi dan dokumen tambahan tidak ikut karena hanya tersimpan di Kinotura.</p>
+          <p class="note">Format Final Draft, bisa dibuka juga di WriterDuet dan aplikasi naskah lain. Berisi naskah, halaman judul, Cards, tanda revisi, dan setelan halaman. Catatan pribadi, komentar, penanda, dan dokumen tambahan tidak ikut karena hanya tersimpan di Kinotura.</p>
           <p class="note" id="ex-inplace" hidden>Naskah ini dibuka dari file di perangkat ini, jadi file aslinya akan diperbarui (ditimpa).</p>
         </section>
 
         <section class="ex-opts" data-for="kinotura" hidden>
-          <p class="note">Satu file berisi semuanya: naskah, halaman judul, catatan pribadi, Cards, Beat Board, Story Map, catatan tokoh, dan riwayat PDF yang dikirim. Pakai ini untuk cadangan, atau untuk melanjutkan di perangkat lain: buka filenya di sana lewat Buka file.</p>
+          <p class="note">Satu file berisi semuanya: naskah, halaman judul, catatan pribadi, komentar, penanda, Cards, Beat Board, Story Map, catatan tokoh, dan riwayat PDF yang dikirim. Pakai ini untuk cadangan, atau untuk melanjutkan di perangkat lain: buka filenya di sana lewat Buka file.</p>
           <p class="note">Catatan pribadi dan nama penerima PDF ikut terbawa. Untuk mengirim naskah ke orang lain, pakai PDF atau Final Draft.</p>
         </section>
 

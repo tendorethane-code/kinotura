@@ -469,3 +469,12 @@ Sesudahnya ada giliran "Tool loaded." (otomatis, sama seperti pemulihan sebelumn
 - Cara gagal: ketukan dalam 400 ms sesudah seret buatan CDP diabaikan browser (bukan bug); membandingkan JSON tanpa mengurutkan kunci; `upd.cjs` menunjuk folder lama → pakai `upg.cjs`.
 - Belum terbukti: perangkat asli; file WriterDuet pemilik (446/538); .fdx rata tengah di Final Draft asli.
 - Sisa tugas 4–5 (permintaan lama): navigator dengan filter/kolom/CSV dan sunting judul scene; suara per tokoh; jalur outline (bersama tugas 6).
+### Tugas 7, C, F: komentar, penanda, sorot dialog per tokoh
+- Panel "Komentar" di rel (dua tab: Komentar, Penanda), tombol pena di grup Urungkan/Ulangi, pintasan Ctrl/⌘+Alt+M dan +B. Komentar: kutipan teks, peran berwarna, nama, balasan, selesai/buka lagi. Data: `Script.comments`, `.bookmarks`, `.highlight`, `Person.color`, `Person.voice`; ikut `.kinotura`, tidak pernah ke .fdx/Fountain/PDF (dites).
+- Kenapa tidak di toolbar: iPad mendatar sudah pas satu baris (keputusan 51).
+- Sorot dialog: warna dipilih di halaman tokoh, tampil di naskah dan (bila dicentang) di PDF latihan. Suara per tokoh untuk Baca naskah ada di halaman yang sama (belum bisa diuji di sini: Chromium tanpa suara).
+- **Regresi yang sempat live ±20 menit (`031e2f9`)**: tombol "Tengah" membuat toolbar iPad 11" mendatar dua baris. Diperbaiki dengan `.toolbar.tight`; dijaga skrip `tb.cjs`. `d15.cjs` tidak menangkapnya karena tidak memeriksa jumlah baris.
+- Kecepatan: tanpa sorotan sama dengan versi lama; dengan 4 tokoh disorot (1.100 potongan, 120 halaman, CPU 4×) +6 ms per ketikan.
+- ScriptNote di .fdx: bentuknya belum terbukti, jadi tidak dipetakan. ScriptNote dari file Final Draft tetap dijaga utuh seperti sebelumnya.
+- Uji: 268 tes, `t4.cjs` di HP, iPad 11" mendatar, iPad 13" tegak, laptop.
+

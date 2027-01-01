@@ -1,5 +1,5 @@
 import { BASE, PROFILES, profileOf, specsFor, type FormatProfile, type Specs } from '../model/elements';
-import type { PrintSettings, Script } from '../model/types';
+import type { Person, PrintSettings, Script } from '../model/types';
 
 // The open script's format, element specs and print settings, read by the editor's schema
 // rendering and commands (they are created once and cannot take parameters).
@@ -14,6 +14,12 @@ export function setActiveScript(s: Pick<Script, 'format' | 'elementOverrides' | 
   profile = profileOf(s);
   print = s.print ?? {};
   revision = s.revisionMode;
+}
+
+let people: Record<string, Person> | undefined;
+/** Characters with a colour, while highlighting is on (read by the side-by-side view of dual dialogue). */
+export function setSpeechColors(p: Record<string, Person> | undefined): void {
+  people = p;
 }
 
 /** Print settings changed outside the settings dialog (e.g. scene numbers from the PDF dialog). */
@@ -34,6 +40,9 @@ export const active = {
   },
   get print(): PrintSettings {
     return print;
+  },
+  get people(): Record<string, Person> | undefined {
+    return people;
   },
   get revision(): Script['revisionMode'] {
     return revision;

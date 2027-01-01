@@ -11,9 +11,9 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 2 | File proyek .kinotura + pengingat cadangan | ✅ |
 | 3 | Ganti nama tokoh | ✅ |
 | 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | ✅ papan, daftar, ringkas; 🟡 jalur outline (bersama 6) |
-| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, jejak kemunculan per halaman, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | ✅ Tokoh, tempo, setup/payoff; 🟡 navigator, suara per tokoh |
+| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, jejak kemunculan per halaman, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | ✅ Tokoh, tempo, setup/payoff; ✅ suara per tokoh; 🟡 navigator |
 | 6 | Structure lines (Acts, Sequences, Scenes + penggaris; bisa ikut dicetak ke PDF), header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ⬜ |
-| 7 | Komentar di naskah, warna per peran | ⬜ |
+| 7 | Komentar di naskah, warna per peran | ✅ (ScriptNote .fdx menunggu bukti format) |
 | 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ⬜ |
 | 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif | ⬜ |
 | 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ⬜ |
@@ -21,10 +21,10 @@ Status: ✅ selesai dan live · 🟡 kode ada, belum diuji di browser, belum liv
 | 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas, EN/ID | ⬜ |
 | A | Kunci halaman + halaman A/B | ⬜ |
 | B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ⬜ |
-| C | Bookmark di naskah | ⬜ |
+| C | Bookmark di naskah | ✅ |
 | D | Cast list sitkom | ⬜ |
 | E | Format AV dua kolom (iklan) | ⬜ |
-| F | Highlight per tokoh untuk latihan baca | ⬜ |
+| F | Highlight per tokoh untuk latihan baca | ✅ |
 | G | Rapikan semua dialog + setelan default terbaik + ukuran huruf tampilan app | ⬜ |
 | H | Rincian tugas 10: cast ID, day break, 3 peringatan (jadwal berubah, naskah berubah, call sheet basi) | ⬜ |
 | I | Isi call sheet: jam panggil umum + per pemain + per departemen; lokasi + parkir + rumah sakit terdekat; cuaca + matahari terbit/terbenam (boleh manual); scene hari itu + panjang halaman + pemain; kontak kru; catatan khusus; jadwal besok. Jadi PDF dan dibagikan dari HP | ⬜ |

@@ -1,7 +1,7 @@
 // Tokoh: who is in the script and when, how each one speaks, what the writer knows about them; plus the tempo of the
 // script and the list of setups and payoffs. Everything counted comes from the text; the rest is typed by the writer.
 
-import { confirmDialog } from './ask';
+import { choiceDialog, confirmDialog } from './ask';
 import { findName, nameKey, renameCharacter, speakingNames } from './editor/rename';
 import { icon } from './icons';
 import { peopleOf, representation, setupProblem, tempoOf, type PersonStats } from './model/people';
@@ -9,7 +9,9 @@ import { buildStoryMap, type StoryMap } from './model/structure';
 import { newId, type Person, type Setup } from './model/types';
 import { pickScenes } from './scenepick';
 import { makeSheet, type AppHost, type Screen } from './sheet';
-import { autosize, esc, pages, pct } from './ui';
+import { CARD_COLORS } from './cards';
+import { availableVoices, speechSupported } from './editor/tableread';
+import { autosize, esc, hex, pages, pct, swatches } from './ui';
 
 type Tab = 'people' | 'tempo' | 'setups';
 const ROLES = [
@@ -146,7 +148,7 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
           .map((p) => {
             const role = ROLES.find(([r]) => r === people()[p.name]?.role)?.[1];
             return `<li><button type="button" data-who="${esc(p.name)}">
-              <span class="pp-top"><b>${esc(p.name)}</b>${role ? `<em>${role}</em>` : ''}<span>${Math.round((p.words / totalWords) * 100)}% dialog</span></span>
+              <span class="pp-top">${hex(people()[p.name]?.color) ? `<i class="pp-dot" style="--c:${people()[p.name].color}"></i>` : ''}<b>${esc(p.name)}</b>${role ? `<em>${role}</em>` : ''}<span>${Math.round((p.words / totalWords) * 100)}% dialog</span></span>
               <span class="pp-bar"><i style="width:${pct(p.words / top)}"></i></span>
               ${strip(p, m)}
               <small>${num(p.words)} kata · ${p.appears.length} scene · ${minutes(p.screen)}</small>
@@ -159,6 +161,7 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
                <p class="note">Bagian dialog dari tokoh yang gendernya sudah diisi.${rep.unknown ? ` ${rep.unknown} tokoh belum diisi.` : ''}${rep.womenTalk ? ` Dua tokoh perempuan berbicara berurutan di ${rep.womenTalk.length} scene.` : ''}</p>`
             : '<p class="note">Isi gender di halaman tiap tokoh untuk melihat pembagian dialognya.</p>'
         }</section>
+        ${Object.values(people()).some((x) => hex(x.color)) ? `<label class="switch pp-hl"><input type="checkbox" data-hl ${host.script()?.highlight ? 'checked' : ''} /> <span>Sorot dialog di naskah dengan warna tokohnya</span></label>` : ''}
         <div class="st-foot"><button type="button" class="pill" data-do="rename">${icon('swap')} Ganti nama tokoh</button></div>`;
     };
 
@@ -191,6 +194,11 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
         <section class="pp-box"><h4>Cara bicara</h4>
           <p>${p.perSpeech.toFixed(1).replace('.', ',')} kata per dialog${pace ? `, ${pace}` : ''}. ${p.lines.length ? `${Math.round(p.questions * 100)}% dialognya bertanya.` : ''}</p>
           ${p.ownWords.length ? `<p class="pp-words"><span>Kata yang jauh lebih sering dia pakai:</span> ${p.ownWords.map((w) => `<b>${esc(w)}</b>`).join(' ')}</p>` : '<p class="note">Kata khas akan terlihat setelah dialognya lebih banyak.</p>'}
+        </section>
+        <section class="pp-box"><h4>Latihan baca</h4>
+          <div class="st-line"><span>Warna sorot dialog</span>${swatches(CARD_COLORS.map((c) => c.color), me.color, true)}</div>
+          ${me.color ? `<label class="switch pp-hl"><input type="checkbox" data-hl ${host.script()?.highlight ? 'checked' : ''} /> <span>Tampilkan sorotan di naskah</span></label>` : '<p class="note">Pilih warna supaya dialog tokoh ini mudah ditemukan, di naskah maupun di PDF untuk pemainnya.</p>'}
+          ${speechSupported() ? `<div class="st-line"><span>Suara di Baca naskah</span><button type="button" class="pill" data-do="voice">${icon('voice')} ${esc(me.voice ?? 'Otomatis')}</button></div>` : ''}
         </section>
         <section class="pp-box pp-form"><h4>Profil</h4>
           <span class="lbl">Peran</span>${seg('role', ROLES, me.role)}
@@ -291,7 +299,11 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
       const id = t.closest<HTMLElement>('.su-list li')?.dataset.id;
       if (id) pending.schedule(`su:${id}`, () => storeSetups(setups().map((x) => (x.id === id ? { ...x, title: t.value } : x))));
     });
-    body.addEventListener('change', () => pending.flush());
+    body.addEventListener('change', (e) => {
+      pending.flush();
+      const t = e.target as HTMLInputElement;
+      if (t.matches('[data-hl]')) host.patch({ highlight: t.checked || undefined });
+    });
 
     body.addEventListener('click', async (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('button');
@@ -311,6 +323,13 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
       if (d.para) {
         s.close();
         return host.jump(Number(d.para));
+      }
+      if (d.color !== undefined && who) {
+        const first = !Object.values(people()).some((x) => x.color);
+        patchPerson(who, { color: d.color || undefined });
+        // The first colour chosen is meant to be seen.
+        if (d.color && first) host.patch({ highlight: true });
+        return s.draw();
       }
       if (d.set) {
         const cur = people()[who]?.[d.set as 'role' | 'gender'];
@@ -339,6 +358,23 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
         case 'all':
           allLines = true;
           return s.draw();
+        case 'voice': {
+          const voices = availableVoices();
+          if (!voices.length) return host.say('Perangkat ini belum punya suara yang bisa dipakai. Pasang suara Indonesia lewat pengaturan perangkat.', 5000);
+          const mine = people()[who]?.voice;
+          const name = await choiceDialog({ title: `Suara untuk ${who}`, message: 'Suara berbeda-beda di tiap perangkat.', choices: [{ id: '', label: 'Otomatis', hint: 'Dipilihkan supaya tiap tokoh berbeda', primary: !mine }, ...voices.slice(0, 40).map((v) => ({ id: v.name, label: v.name, hint: v.lang, primary: v.name === mine }))] });
+          if (name === null) return;
+          patchPerson(who, { voice: name || undefined });
+          const say = voices.find((v) => v.name === name);
+          if (say) {
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(stats.find((x) => x.name === who)?.lines[0]?.text.slice(0, 120) ?? who);
+            u.voice = say;
+            u.lang = say.lang;
+            speechSynthesis.speak(u);
+          }
+          return s.draw();
+        }
         case 'rename': {
           const now = await renameDialog(host, who);
           if (now && who) who = now;

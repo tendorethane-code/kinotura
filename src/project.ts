@@ -22,7 +22,7 @@ export function serializeProject(recs: StoredScript[], now = new Date()): string
   return JSON.stringify({ kinotura: PROJECT_VERSION, savedAt: now.toISOString(), scripts } satisfies ProjectFile);
 }
 
-type Kind = 'string' | 'object' | 'array' | 'drop';
+type Kind = 'string' | 'object' | 'array' | 'boolean';
 /** Every field of Script: adding one without deciding here is a compile error, so none is lost on the way. */
 const FIELDS: Record<keyof Script, Kind> = {
   title: 'string',
@@ -39,14 +39,16 @@ const FIELDS: Record<keyof Script, Kind> = {
   people: 'object',
   setups: 'array',
   comments: 'array',
+  bookmarks: 'array',
+  highlight: 'boolean',
   fdxShell: 'string',
 };
 
 /** Text fields the screens read without asking. */
-const MUST: Record<string, string[]> = { notes: ['title', 'text'], beats: ['title'], setups: ['title'], comments: ['para', 'text'] };
+const MUST: Record<string, string[]> = { notes: ['title', 'text'], beats: ['title'], setups: ['title'], comments: ['para', 'text'], bookmarks: ['para'] };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const fits = (v: unknown, k: Kind) => (k === 'array' ? Array.isArray(v) : k === 'object' ? isObject(v) : typeof v === 'string');
+const fits = (v: unknown, k: Kind) => (k === 'array' ? Array.isArray(v) : k === 'object' ? isObject(v) : typeof v === k);
 
 function readParagraph(v: unknown, seen: Set<string>): Paragraph | null {
   if (!isObject(v) || !Array.isArray(v.runs)) return null;
@@ -70,6 +72,7 @@ function readScript(v: unknown): Script {
     if (Array.isArray(parts)) out.structure = { parts: parts.filter((x) => isObject(x) && typeof x.id === 'string' && typeof x.title === 'string' && (x.level === 'act' || x.level === 'seq')) };
     else delete out.structure;
   }
+  if (out.comments) out.comments = (out.comments as Record<string, unknown>[]).map((c) => ({ ...c, at: typeof c.at === 'number' ? c.at : 0, ...(c.replies === undefined ? {} : { replies: (Array.isArray(c.replies) ? c.replies : []).filter((r) => isObject(r) && typeof r.id === 'string' && typeof r.text === 'string') }) }));
   if (out.people) out.people = Object.fromEntries(Object.entries(out.people as object).filter(([, x]) => isObject(x)));
   // Lists inside those records too: a screen calls includes() or join() on them.
   for (const [rec, key] of [...((out.beats ?? []) as Record<string, unknown>[]).map((b) => [b, 'scenes'] as const), ...Object.values((out.people ?? {}) as Record<string, Record<string, unknown>>).map((x) => [x, 'traits'] as const)])

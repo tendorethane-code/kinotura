@@ -33,6 +33,8 @@ import { initStory } from './story';
 import { initBeats } from './beats';
 import { initPeople, renameDialog } from './people';
 import type { AppHost } from './sheet';
+import { initComments } from './comments';
+import { plain, speechColors } from './model/marks';
 import { initWorkspace, type RailAction } from './workspace';
 import { icon } from './icons';
 import { parseFountain, serializeFountain } from './fountain/fountain';
@@ -239,6 +241,7 @@ const workspace = initWorkspace({
   backToScript() {
     if (!typingLocked && view) focusEditor(view);
   },
+  onPane: (p) => p === 'marks' && window.setTimeout(() => marks.render(), 0),
   say: (m) => say(m),
 });
 
@@ -318,6 +321,7 @@ const appHost: AppHost = {
     if (!current) return;
     current.script = { ...currentScript(), ...p };
     scheduleSave();
+    if ('people' in p || 'highlight' in p) marks.update();
   },
   jump: (i) => goToParagraph(i),
   say: (m, ms) => say(m, ms),
@@ -325,6 +329,7 @@ const appHost: AppHost = {
 };
 const beats = initBeats({ ...appHost, openStory: () => story.open() });
 const people = initPeople(appHost);
+const marks = initComments({ ...appHost, pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks') });
 
 /** The screens that cover the page, by rail button. */
 function screens(): Partial<Record<RailAction, { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
@@ -585,9 +590,15 @@ function buildToolbar(): void {
 /** Tallest viewport seen per width: the on-screen keyboard (Android) must not flip the toolbar while typing (Gemini). */
 const tallest = new Map<number, number>();
 function applyToolbarGroup(): void {
-  toolbar.classList.remove('tabbed', 'stacked');
+  toolbar.classList.remove('tabbed', 'stacked', 'tight');
   document.body.classList.remove('tb-stacked');
-  const fits = toolbar.scrollWidth <= toolbar.clientWidth + 2;
+  let fits = toolbar.scrollWidth <= toolbar.clientWidth + 2;
+  // A tablet on its side keeps one row (owner, decision 51): first a little less air, and B I U S without their names.
+  if (!fits && innerWidth > innerHeight && innerWidth >= 1000 && !matchMedia(DESKTOP_QUERY).matches) {
+    toolbar.classList.add('tight');
+    fits = toolbar.scrollWidth <= toolbar.clientWidth + 2;
+    if (!fits) toolbar.classList.remove('tight');
+  }
   // Two rows (elements above, tools below; owner's choice) on a laptop/desktop always, and on a tablet when one
   // row is too narrow but each group fits on its own (iPad portrait). Otherwise one group at a time (phone).
   const els = toolbar.querySelector<HTMLElement>('.tb-els');
@@ -738,6 +749,7 @@ function openInEditor(rec: StoredScript): void {
       layoutDoc = view?.state.doc;
       Object.values(screens()).forEach((s) => s.refresh());
       renderScenes();
+      marks.update();
     },
   });
   buildToolbar();
@@ -747,6 +759,7 @@ function openInEditor(rec: StoredScript): void {
   markCurrentScene();
   setStatus('Tersimpan');
   workspace.reset();
+  marks.reset();
   applyLock();
   if (!typingLocked) focusEditor(view);
 }
@@ -1344,6 +1357,11 @@ function openExport(type: ExportType): void {
   exTitle.checked = hasTp;
   $('#ex-title-note').textContent = hasTp ? 'Sampul di bagian depan.' : 'Belum diisi. Isi lewat panel Dokumen, lalu Halaman judul.';
   const notes = current.script.notes?.filter((n) => n.text.trim()) ?? [];
+  const colored = Object.entries(current.script.people ?? {}).filter(([, x]) => x.color).map(([n]) => n);
+  const exHl = $<HTMLInputElement>('#ex-hl');
+  exHl.disabled = !colored.length;
+  exHl.checked = false;
+  $('#ex-hl-note').textContent = colored.length ? `Untuk latihan baca: ${colored.slice(0, 4).join(', ')}${colored.length > 4 ? ` dan ${colored.length - 4} lainnya` : ''}.` : 'Pilih dulu warna sorotnya di halaman tokoh.';
   const exNotes = $<HTMLInputElement>('#ex-notes');
   exNotes.disabled = !notes.length;
   exNotes.checked = false;
@@ -1386,7 +1404,7 @@ function courierPrimeBytes() {
 }
 
 /** Null when the chosen content would print nothing (see pdfParts). */
-async function makePdf(o: PdfContent & { watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean; security?: SecurityLevel; trace?: string }): Promise<Uint8Array | null> {
+async function makePdf(o: PdfContent & { highlight?: boolean; watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean; security?: SecurityLevel; trace?: string }): Promise<Uint8Array | null> {
   const { layoutToPdf } = await import('./pdf/export');
   const { webFallbackSource } = await import('./pdf/fallback');
   const scriptFonts = await courierPrimeBytes();
@@ -1415,6 +1433,7 @@ async function makePdf(o: PdfContent & { watermark?: import('./pdf/export').Wate
     scriptFonts,
     markFont: o.watermark ? await interBoldBytes() : undefined,
     security: o.security,
+    highlight: o.highlight ? speechColors(plain(paras()), s.people) : undefined,
     trace: o.trace,
     onMissing: (chars) =>
       say(`Beberapa karakter tercetak sebagai “?” di PDF: ${chars.slice(0, 8).join(' ')}. ${navigator.onLine ? 'Font untuk karakter ini belum tersedia.' : 'Sambungkan ke internet sekali, lalu ekspor lagi agar font tambahannya terunduh.'}`, 8000),
@@ -1559,7 +1578,7 @@ $('#export-form').addEventListener('submit', async (e) => {
             style: $<HTMLSelectElement>('#wm-style').value as 'pattern' | 'center' | 'both',
           }
         : undefined;
-    const o = { title: $<HTMLInputElement>('#ex-title').checked, script: $<HTMLInputElement>('#ex-script').checked, notes: $<HTMLInputElement>('#ex-notes').checked, watermark, sceneNumbers: numbers };
+    const o = { title: $<HTMLInputElement>('#ex-title').checked, script: $<HTMLInputElement>('#ex-script').checked, notes: $<HTMLInputElement>('#ex-notes').checked, highlight: $<HTMLInputElement>('#ex-hl').checked, watermark, sceneNumbers: numbers };
     if (!o.title && !o.script && !o.notes) {
       say('Pilih setidaknya satu isi: halaman judul, naskah, atau catatan.');
       return;
@@ -1744,7 +1763,7 @@ $('#read-play').addEventListener('click', () => {
   if (!view) return;
   reader.configure({ readActions: $<HTMLInputElement>('#read-actions').checked, readHeadings: $<HTMLInputElement>('#read-headings').checked });
   const from = view.state.selection.$from.index(0);
-  reader.start(paras(), from, castFor(paras()));
+  reader.start(paras(), from, castFor(paras(), current?.script.people));
 });
 $('#read-pause').addEventListener('click', () => {
   const resume = speechSynthesis.paused;

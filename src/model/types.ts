@@ -192,7 +192,10 @@ export interface Person {
   want?: string;
   need?: string;
   notes?: string;
+  /** Highlight for this character's speeches. */
   color?: string;
+  /** Name of the device voice that reads this character (each device has its own voices). */
+  voice?: string;
 }
 
 /** Something planted in one scene that pays off in another. Scenes by heading Paragraph.id. */
@@ -201,6 +204,14 @@ export interface Setup {
   title: string;
   setup?: string;
   payoff?: string;
+}
+
+/** A place the writer wants to find again. */
+export interface Bookmark {
+  id: string;
+  /** Paragraph.id. */
+  para: string;
+  label?: string;
 }
 
 /** A comment on a paragraph (or on words in it). The text itself is never changed by it. */
@@ -212,9 +223,11 @@ export interface Comment {
   quote?: string;
   text: string;
   author?: string;
-  color?: string;
+  /** Role of the author (src/model/marks.ts): gives the colour. */
+  role?: string;
   at: number;
   done?: boolean;
+  replies?: { id: string; text: string; author?: string; role?: string; at: number }[];
   /** From the imported .fdx: its ScriptNote XML, kept and written back unless the comment changed. */
   fdx?: string;
 }
@@ -254,6 +267,9 @@ export interface Script {
   people?: Record<string, Person>;
   setups?: Setup[];
   comments?: Comment[];
+  bookmarks?: Bookmark[];
+  /** Show the speeches of characters with a colour highlighted. */
+  highlight?: boolean;
   /**
    * The imported FDX document with an empty <Content>. Everything outside Content (title page,
    * element settings, header/footer...) is kept from here when saving back.

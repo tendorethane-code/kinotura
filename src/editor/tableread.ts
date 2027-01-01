@@ -1,5 +1,5 @@
 import { characterName } from '../model/elements';
-import { paragraphText, type Paragraph } from '../model/types';
+import { paragraphText, type Paragraph, type Person } from '../model/types';
 
 // Table read: the script read aloud with the device's own voices (Web Speech API), one voice per
 // character and a narrator for action. Voice quality and Indonesian voices depend on the device.
@@ -27,12 +27,18 @@ export function availableVoices(): SpeechSynthesisVoice[] {
 }
 
 /** Give every character a voice; with few voices, the pitch varies so speakers stay distinct. */
-export function castFor(paragraphs: Paragraph[]): Cast {
+export function castFor(paragraphs: Paragraph[], people: Record<string, Person> = {}): Cast {
   const voices = availableVoices();
   const names = [...new Set(paragraphs.filter((p) => p.type === 'character').map((p) => characterName(paragraphText(p))).filter(Boolean))];
   const pitches = [1, 0.8, 1.25, 0.9, 1.12, 0.7, 1.35];
   const cast: Cast = { narrator: voices[0] ?? null, voices: new Map() };
   names.forEach((n, i) => {
+    // The voice the writer chose, if this device has it.
+    const own = people[n]?.voice ? voices.find((v) => v.name === people[n].voice) : undefined;
+    if (own) {
+      cast.voices.set(n, { voice: own, pitch: 1 });
+      return;
+    }
     const voice = voices.length > 1 ? voices[(i + 1) % voices.length] : voices[0] ?? null;
     cast.voices.set(n, { voice, pitch: pitches[i % pitches.length] });
   });

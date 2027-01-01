@@ -41,6 +41,8 @@ export function shortcutGroups(toolbar: ElementType[], label: (t: ElementType) =
         { keys: [mod, 'Y'], what: 'Ulangi' },
         { keys: [mod, 'D'], what: 'Dialog berdampingan' },
         { keys: [mod, 'E'], what: 'Tulis di tengah (THE END)' },
+        { keys: [mod, mac ? '⌥' : 'Alt', 'M'], what: 'Komentar di baris atau teks terpilih' },
+        { keys: [mod, mac ? '⌥' : 'Alt', 'B'], what: 'Pasang atau lepas penanda' },
         { keys: ['↑', '↓', 'Enter'], what: 'Pilih saran (Esc menutup)' },
       ],
     },

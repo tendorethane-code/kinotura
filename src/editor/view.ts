@@ -14,6 +14,8 @@ import { suggestPlugin } from './suggest-plugin';
 import { findAll } from './find';
 import { docToParagraphs, schema, scriptToDoc } from './schema';
 import { storyPlugin } from './story';
+import { marksPlugin } from './marks';
+import { speechColors } from '../model/marks';
 
 export interface EditorCallbacks {
   /** The document changed (typing, element change...). Read the paragraphs only when needed. */
@@ -563,6 +565,8 @@ function dualGroups(doc: PMNode): DualGroupRange[] {
   return out.filter((r) => r.paras.filter((p) => p.node.attrs.type === 'character').length === 2 && r.paras[0].node.attrs.type === 'character');
 }
 
+const dualColors = (r: DualGroupRange): Map<number, string> => speechColors(r.paras.map(({ node }) => ({ type: node.attrs.type, text: node.textContent })), active.people);
+
 function dualWidget(view: EditorView, r: DualGroupRange): HTMLElement {
   const el = document.createElement('div');
   el.className = 'dual-view';
@@ -571,13 +575,19 @@ function dualWidget(view: EditorView, r: DualGroupRange): HTMLElement {
   const cols = [document.createElement('div'), document.createElement('div')];
   cols.forEach((c) => (c.className = 'dual-col'));
   let col = -1;
-  for (const { node } of r.paras) {
+  const colors = dualColors(r);
+  r.paras.forEach(({ node }, k) => {
     if (node.attrs.type === 'character') col = Math.min(1, col + 1);
     const p = document.createElement('div');
     p.className = `d-el d-${node.attrs.type}`;
     p.textContent = node.textContent;
+    const c = colors.get(k);
+    if (c) {
+      p.classList.add('hl');
+      p.style.setProperty('--hl', c);
+    }
     cols[Math.max(0, col)].appendChild(p);
-  }
+  });
   cols.forEach((c) => el.appendChild(c));
   const enter = (e: Event) => {
     e.preventDefault();
@@ -662,7 +672,7 @@ function dualPlugin(): Plugin {
             decos.push(Decoration.widget(r.from, (view) => dualEditBar(view, r), { side: -1, key: `dualbar-${r.from}`, ignoreSelection: true, stopEvent: () => true }));
             continue;
           }
-          const sig = r.paras.map((p) => `${p.node.attrs.type}:${p.node.textContent}`).join('|');
+          const sig = r.paras.map((p) => `${p.node.attrs.type}:${p.node.textContent}`).join('|') + (active.people ? [...dualColors(r).values()].join() : '');
           decos.push(Decoration.widget(r.from, (view) => dualWidget(view, r), { side: -1, key: `dual-${r.from}-${sig}`, ignoreSelection: true }));
           for (const p of r.paras) decos.push(Decoration.node(p.pos, p.pos + p.node.nodeSize, { class: 'dual-hidden' }));
         }
@@ -744,6 +754,7 @@ export function createEditor(mount: HTMLElement, script: Script, cb: EditorCallb
       cursorParaPlugin(),
       readingPlugin(),
       findPlugin(),
+      marksPlugin(),
       autoDetectPlugin(),
       pagesPlugin(cb),
     ],
