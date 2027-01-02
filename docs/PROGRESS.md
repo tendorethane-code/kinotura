@@ -1458,4 +1458,6 @@ Di antara pesan no. 22 dan 23 pemilik hanya menjalankan `/compact` (03.04.46). T
 
 - Uji Bechdel **dicoret** dari daftar. "Udah gw pasang di github" = dua Secrets kunci APK. Kata "siap" belum diucapkan, jadi **belum boleh terbit**.
 - `rilis.yml` kini punya mode coba (bawaan): APK ditandatangani, sidik jarinya dicocokkan, dipasang dan dibuka di emulator (`tools/test-apk.sh`), pemasang Windows dipasang; tidak ada file yang disimpan atau diterbitkan. Terbit hanya bila `terbitkan` dicentang.
+- **Uji coba rilis lolos** (run 53242045729, `415e073`, versi 1.0.0): kedua Secrets benar dan sidik jarinya cocok; APK bertanda tangan terpasang, terbuka, terbuka lagi sesudah dimatikan paksa dan dipasang ulang di emulator Android 15; pemasang Windows terpasang. Kunci dan sandinya tidak muncul di log. **Tidak ada yang diterbitkan.**
+- Langkah berikutnya: tunggu hasil pemilik mencoba Google Drive dan iPad; sesudah dia bilang "siap": jalankan `rilis.yml` di `main` dengan `versi` 1.0.0 dan `terbitkan` true, lalu unduh kedua file dari rilisnya dan cocokkan sidik jari dan SHA-256.
 
