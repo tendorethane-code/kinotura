@@ -1470,4 +1470,7 @@ Di antara pesan no. 22 dan 23 pemilik hanya menjalankan `/compact` (03.04.46). T
 - Uji: `t20.cjs` (tiruan aplikasi Android dan Windows), `t17`, `t16`, 495 tes; `tools/test-windows.mjs` dan `test-android.mjs` ditambah (CI).
 - **Belum terbukti**: apakah file yang dibuat lewat client Web terlihat lewat client Android/Desktop di proyek Google yang sama. Petunjuk: `setAppId` Google Picker memakai nomor proyek untuk `drive.file`. Kalau ternyata tidak, foldernya terpisah, tidak ada naskah yang hilang.
 - **Butuh pemilik**: (1) client **Android**: paket `app.kinotura` + SHA-1 sertifikat; (2) client **Desktop app**: ID dan secret-nya ke GitHub Secrets `KINOTURA_GOOGLE_ID` dan `KINOTURA_GOOGLE_SECRET`.
+- CI `334ece6`: **Windows 16 cek dan Android 18 cek lolos semua**. Android di emulator tanpa akun Google: jendela Google muncul, ditutup, kembali ke Kinotura. Run sebelumnya gagal karena "Pixel Launcher isn't responding" milik emulator menutupi layar; dialog itu kini disembunyikan dan macet milik Kinotura dicari di log.
+- SHA-1 sertifikat (tidak rahasia): `AA:61:EE:9F:6F:49:E7:E5:06:8D:8B:60:49:09:D5:96:62:5E:24:48`.
+- **Langkah berikutnya**: tunggu pemilik membuat dua client, lalu jalankan `rilis.yml` mode coba lagi (peringatan "Tanpa Client ID Google" harus hilang), baru terbit sesudah "siap".
 
