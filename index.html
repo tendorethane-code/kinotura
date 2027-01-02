@@ -48,6 +48,7 @@
         <button type="button" data-pane="marks"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Komentar</span><em class="rail-n" hidden></em></button>
         <button type="button" data-rail="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="3" y="13" width="8" height="7" rx="1.5" /><rect x="13" y="13" width="8" height="7" rx="1.5" /></svg><span>Cards</span></button>
         <button type="button" data-rail="beats" title="Beat Board"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Beats</span></button>
+        <button type="button" data-rail="mind"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Mind Map</span></button>
         <button type="button" data-rail="story"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Story Map</span></button>
         <button type="button" data-rail="people"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Tokoh</span></button>
         <button type="button" data-rail="production"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Produksi</span></button>
@@ -150,6 +151,16 @@
         <button type="button" class="cards-close ib" aria-label="Tutup Beat Board"><i data-ic="close"></i></button>
       </div>
       <div class="cards-scroll"><div class="story-body"></div></div>
+    </section>
+
+    <section id="mind" class="cards" aria-label="Mind Map" hidden>
+      <div class="cards-head">
+        <h2>Mind Map</h2>
+        <span class="mm-head"><button type="button" class="pill" data-mm="tidy" title="Rapikan letak semua kartu"><i data-ic="tidy"></i><span>Rapikan</span></button><button type="button" class="pill" data-mm="import" title="Ambil tokoh, Act, beat, atau scene dari naskah"><i data-ic="script"></i><span>Ambil dari naskah</span></button><button type="button" class="pill" data-mm="image" title="Simpan sebagai gambar PNG"><i data-ic="image"></i><span>Simpan gambar</span></button></span>
+        <button type="button" class="cards-close ib" aria-label="Tutup Mind Map"><i data-ic="close"></i></button>
+      </div>
+      <div class="mm-tipbox cards-scroll"></div>
+      <div class="mm-root"></div>
     </section>
 
     <section id="people" class="cards story" aria-label="Tokoh" hidden>

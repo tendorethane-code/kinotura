@@ -35,6 +35,7 @@ const full: Required<Script> = {
     company: 'Rumah Film',
     shared: { at: 9, plan: { d1: 'h' } },
   },
+  mind: { cards: [{ id: 'm1', text: 'Ide\nkedua', x: -12, y: 40, look: 'title', color: '#3f6fd1', beat: 'b1', scene: 'a1', person: 'RATIH' }, { id: 'm2', text: '囍', x: 300, y: 0, look: 'note' }], lines: [{ id: 'l1', from: 'm1', to: 'm2', label: 'karena itu' }] },
   plots: [{ id: 'pl', name: 'Cerita utama', color: '#2f8fb5' }],
   people: { RATIH: { color: '#3f6fd8', voice: 'X', role: 'main', traits: ['keras'], want: 'pulang' } },
   setups: [{ id: 's1', title: 'Kunci', setup: 'a1' }],

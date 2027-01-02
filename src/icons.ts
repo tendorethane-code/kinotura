@@ -94,6 +94,12 @@ const P: Record<string, string> = {
   table: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M3.5 14.5h17M9.5 10v9"/>',
   trash: '<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-12.5"/><path d="M10 11v6M14 11v6"/>',
   history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/><path d="M12 8v4.2l2.8 1.8"/>',
+  // One idea, three that grew from it.
+  mind: '<rect x="3.5" y="9" width="7.5" height="6" rx="2"/><path d="M11 12h2.2M13.2 12c2 0 .8-6 3-6M13.2 12c2 0 .8 6 3 6M13.2 12h3"/><circle cx="18.3" cy="6" r="2"/><circle cx="18.3" cy="12" r="2"/><circle cx="18.3" cy="18" r="2"/>',
+  branch: '<circle cx="5.8" cy="12" r="2.3"/><path d="M8.1 12h3M11.1 12c2.6 0 1.6-5.5 4.4-5.5M11.1 12c2.6 0 1.6 5.5 4.4 5.5"/><circle cx="17.8" cy="6.5" r="2.3"/><circle cx="17.8" cy="17.5" r="2.3"/>',
+  link: '<circle cx="6" cy="17" r="2.6"/><circle cx="18" cy="7" r="2.6"/><path d="M8 15.4c4-3 2.6-5.2 7.8-7"/>',
+  image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.6" cy="9.8" r="1.5"/><path d="M4 16.8l4.8-4 3.4 2.8 3.6-4.2 4.6 4.6"/>',
+  tidy: '<rect x="3.5" y="9.5" width="5" height="5" rx="1.3"/><path d="M8.5 12h4M12.5 5.5v13M12.5 5.5H15M12.5 12H15M12.5 18.5H15"/><path d="M16.5 5.5h4M16.5 12h4M16.5 18.5h4"/>',
   // The script on the left, something else beside it.
   split: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M13 4.5v15"/><path d="M6.3 9h4M6.3 12h4M6.3 15h2.2"/><path d="M16 10.2h2M16 13.8h2"/>',
   copy: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>',

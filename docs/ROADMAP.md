@@ -104,7 +104,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Structure lines (strip, margin, PDF); template struktur, statistik tokoh, tempo, setup/payoff, inklusivitas ✅
 - ✅ Stripboard, DOOD, call sheet
 - ✅ Layar terbagi dua
-- ⬜ Mind map (pilihan pemilik 2 Jan 2027)
+- ✅ Mind Map
 
 ## E. File & data
 - ✅ Buka/simpan .fdx, data asing dijaga

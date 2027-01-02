@@ -15,6 +15,7 @@ export const TIPS: Tip[] = [
   { title: 'Menulis di tengah', text: 'Tombol Tengah untuk THE END atau judul bagian. Tekan sekali lagi untuk mengembalikannya.' },
   { screen: 'cards', title: 'Cards', text: 'Satu kartu untuk satu scene. Memindahkan kartu ikut memindahkan scene-nya di naskah, dan Urungkan mengembalikannya.' },
   { screen: 'beats', title: 'Beat Board', text: 'Seret beat lewat pegangan di pojoknya ke Act mana pun. Tombol ⋯ menjadikannya scene baru di naskah.' },
+  { screen: 'mind', title: 'Mind Map', text: 'Ketuk dua kali di tempat kosong untuk kartu baru. Tarik salah satu titik di pinggir kartu untuk membuat cabang, atau lepaskan di kartu lain untuk menghubungkannya.' },
   { screen: 'story', title: 'Story Map', text: 'Act dan Sequence menempel di scene tempat ia dimulai. Geser jari di peta untuk melihat scene-nya, lalu bandingkan target dengan panjang yang sebenarnya.' },
   { title: 'Garis struktur', text: 'Act, Sequence, beat, dan scene di atas naskah, lengkap dengan nomor halaman. Nyalakan dari menu atau panel Scenes, lalu ketuk satu bagian untuk membukanya. Di HP dan tablet, geser ke samping.' },
   { title: 'Layar terbagi dua', text: 'Di tablet dan laptop, tombol di samping Ekspor menaruh bagian lain naskah, catatan, Cards, atau satu tokoh di sebelah naskah. Geser garis di tengahnya untuk mengatur lebarnya.' },

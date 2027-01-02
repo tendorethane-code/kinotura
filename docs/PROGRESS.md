@@ -1227,4 +1227,12 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 - Ikut diperbaiki: naskah bergeser beberapa halaman tiap panel dibuka atau ditutup karena ukurannya menyesuaikan; sekarang teks yang sama tetap di layar (`zoom.ts`, `apply(true)`). Catatan yang diketik lalu ditinggal kini langsung disimpan (blur), nilainya dikunci saat diketik.
 - Bukti: 484 tes; `t18.cjs` 48 cek di laptop, iPad 11" dua arah, iPad 13" (terang dan gelap), HP (memang tidak ada); `wk/split.cjs` di WebKit; `spkb.cjs` dengan keyboard layar tiruan; `belah` 252 keadaan; `monyet` 3 × 180 langkah; `seg`, `en`, axe. Mengetik (iPad, 120 halaman, CPU 4×): lama 36,8 ms, tertutup 38,0, terbuka 31–40 ms (`key6.cjs`).
 - Jebakan uji: `[data-x]` dan `.script p` kini bisa berarti sisi kedua; pakai `.ProseMirror p.el`.
+- Live: `0a70d54`, dibuktikan `live.sh`.
+#### AF: mind map
+- `src/model/mind.ts` (hitungan murni), `src/mind.ts` (layar), tombol "Mind Map" di rel, juga tab di layar terbagi dua. Data `Script.mind` hanya di `.kinotura`, tidak pernah di .fdx/Fountain/PDF (dites). Memulihkan versi lama tidak membuang peta (seperti laci).
+- Yang bisa: kartu bebas (Judul, Ide, Kecil; 8 warna), empat titik di kartu terpilih (ketuk = cabang, tarik = kartu baru atau hubungkan), tulisan di garis, pilih cabang atau beberapa kartu, Rapikan (pohon dua sisi; satu sisi di HP; lingkaran untuk jaring hubungan), cubit/scroll/geser, Urungkan sendiri (terpisah dari naskah), keyboard penuh (Tab, Enter, F2, panah, Ctrl+A/D/Z), jadikan beat atau scene (kartunya tetap terhubung), ambil dari naskah (hubungan tokoh dari scene bersama, peta cerita, bedah premis), simpan gambar PNG.
+- Cacat yang ketemu saat diuji: kata terpilih ikut terhapus saat kartu dibuka dengan ketuk dua kali; titik cabang terlalu dekat ke kartu di HP; tanda kecil di kartu menangkap ketukan saat peta kecil; Rapikan mengusutkan peta hubungan; garis melingkari kartunya sendiri. Semuanya sudah dibetulkan.
+- Bukti: 493 tes (`mind.test`: 300 peta acak tanpa kartu bertumpuk, dan uji ini gagal kalau jaraknya dirusak); `t19.cjs` 37–45 cek di HP, iPad 11" dua arah, iPad 13", laptop, terang dan gelap; `wk/mind.cjs` di WebKit; `spmind.cjs`; `monyet` 4 × 170; `belah`, `seg`, `en`, axe. 300 kartu di HP (CPU 4×): buka 206 ms, geser 16,5 ms per frame. Mengetik naskah 32,5 (sebelumnya) dan 30,1 ms; membuka 180 dan 182 ms.
+- Halaman perkenalan: potret baru dengan font Tinta, gambar mind map.
+- Belum terbukti: keyboard iPad saat menulis di kartu, cubit dan seret di iPad/HP asli.
 

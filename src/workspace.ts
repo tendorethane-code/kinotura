@@ -11,7 +11,7 @@ import { newId, type NoteDoc, type Script, type TitleFields } from './model/type
 import { PendingWrites } from './pending';
 
 /** Rail buttons that open a screen or dialog of their own (the others switch the side panel). */
-export type RailAction = 'cards' | 'beats' | 'story' | 'people' | 'production' | 'report' | 'settings';
+export type RailAction = 'cards' | 'beats' | 'mind' | 'story' | 'people' | 'production' | 'report' | 'settings';
 
 export interface WorkspaceHost {
   script(): Script | undefined;

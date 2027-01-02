@@ -4,6 +4,7 @@
 
 import { locate } from './model/anchor';
 import { BASE } from './model/elements';
+import { readMind } from './model/mind';
 import { newId, paragraphText, type CallSheet, type Paragraph, type Production, type Run, type Script } from './model/types';
 import type { StoredScript } from './storage/db';
 
@@ -38,6 +39,7 @@ const FIELDS: Record<keyof Script, Kind> = {
   structure: 'object',
   beats: 'array',
   plots: 'array',
+  mind: 'object',
   timeline: 'object',
   production: 'object',
   track: 'object',
@@ -100,6 +102,7 @@ function clearTwins(s: Script, seen: Map<string, Paragraph[]>): void {
   });
   s.bookmarks = s.bookmarks?.map((b) => ({ ...b, para: keep(b.para) ?? '' }));
   s.beats = s.beats?.map((b) => (b.scenes ? { ...b, scenes: b.scenes.filter((id) => !twins.has(id)) } : b));
+  if (s.mind) s.mind = { ...s.mind, cards: s.mind.cards.map(({ scene, ...c }) => (keep(scene) ? { ...c, scene } : c)) };
   s.setups = s.setups?.map(({ setup, payoff, ...x }) => ({ ...x, ...(keep(setup) ? { setup } : {}), ...(keep(payoff) ? { payoff } : {}) }));
 }
 
@@ -146,6 +149,10 @@ function readScript(v: unknown): Script {
       ...(Array.isArray(eras) ? { eras: eras.filter((e) => isObject(e) && typeof e.id === 'string' && typeof e.name === 'string') } : {}),
       ...(isObject(scenes) ? { scenes: Object.fromEntries(Object.entries(scenes).filter(([, x]) => isObject(x)).map(([k, x]) => { const s = x as Record<string, unknown>; return [k, { ...(Number.isInteger(s.day) ? { day: s.day } : {}), ...(typeof s.era === 'string' ? { era: s.era } : {}) }]; })) } : {}),
     };
+  }
+  if (out.mind) {
+    out.mind = readMind(out.mind);
+    if (!out.mind) delete out.mind;
   }
   if (out.production) out.production = readProduction(out.production as Record<string, unknown>);
   const seen = new Map<string, Paragraph[]>();

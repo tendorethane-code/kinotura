@@ -47,7 +47,7 @@ Status: ✅ selesai dan live · 🟡 kode ada di branch kerja, belum live · ⬜
 | AC | Pendekkan naskah: cari kata menggantung yang menambah satu baris atau halaman | ✅ |
 | AD | Versi bernama di Riwayat; riwayat satu baris | ✅ |
 | AE | Layar terbagi dua: naskah di satu sisi, catatan atau bagian lain naskah di sisi lain (iPad dan laptop) | ✅ (pemilik memilih 2 Jan 2027) |
-| AF | Mind map: kartu ide bebas yang dihubungkan garis | ⬜ dipilih pemilik 2 Jan 2027 |
+| AF | Mind map: kartu ide bebas yang dihubungkan garis | ✅ (pemilik memilih 2 Jan 2027) |
 | W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
 | Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ✅ |

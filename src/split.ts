@@ -15,19 +15,19 @@ import { paragraphText, type NoteDoc, type Paragraph, type Person, type Script }
 import { PendingWrites } from './pending';
 import { pickScenes } from './scenepick';
 import { sceneAt } from './position';
-import type { AppHost } from './sheet';
+import { mindBoard, type MindHost, type MindStore } from './mind';
 import { autosize, esc, hex, pages } from './ui';
 
-type Tab = 'script' | 'notes' | 'cards' | 'people';
+type Tab = 'script' | 'notes' | 'cards' | 'people' | 'mind';
 const TABS: [Tab, string][] = [
   ['script', 'Naskah'],
   ['notes', 'Catatan'],
   ['cards', 'Cards'],
   ['people', 'Tokoh'],
+  ['mind', 'Mind Map'],
 ];
 
-export interface SplitHost extends AppHost {
-  cursorPara(): number;
+export interface SplitHost extends MindHost {
   /** Other scripts on this device, newest first. */
   others(): Promise<{ id: string; title: string; script: Script }[]>;
   docs: {
@@ -38,7 +38,7 @@ export interface SplitHost extends AppHost {
   };
   /** Put the side panel away while both halves need its room; `false` brings it back. */
   tuck(on: boolean): void;
-  openScreen(name: 'cards' | 'people', who?: string): void;
+  openScreen(name: 'cards' | 'people' | 'mind', who?: string): void;
 }
 
 interface Saved {
@@ -83,7 +83,7 @@ function drawParagraph(n: PMNode): HTMLElement {
   return el;
 }
 
-export function initSplit(root: HTMLElement, bar: HTMLElement, host: SplitHost) {
+export function initSplit(root: HTMLElement, bar: HTMLElement, ideas: MindStore, host: SplitHost) {
   const work = root.parentElement!;
   const s = load();
   const store = () => localStorage.setItem(KEY, JSON.stringify(s));
@@ -487,6 +487,15 @@ export function initSplit(root: HTMLElement, bar: HTMLElement, host: SplitHost) 
     } else if (document.activeElement !== box && box.value !== doc.text) box.value = doc.text;
   };
 
+  // ---------- the mind map, smaller ----------
+  const mapBox = document.createElement('div');
+  const board = mindBoard(mapBox, host, ideas, { leave: () => {}, key: 'split ' });
+  const drawMind = () => {
+    if (body.firstChild === mapBox) return board.refresh();
+    body.replaceChildren(mapBox);
+    board.show();
+  };
+
   // ---------- everything together ----------
   const pickBtn = (d: string, ic: string, label: string, title: string, isMenu = true) => `<button type="button" class="sp-pick" data-do="${d}" ${isMenu ? 'data-menu' : ''} title="${title}">${icon(ic)}<span>${label}</span>${icon('down')}</button>`;
   let subFor = '';
@@ -502,6 +511,8 @@ export function initSplit(root: HTMLElement, bar: HTMLElement, host: SplitHost) 
           ? `${pickBtn('doc', 'pad', '', 'Pilih dokumen')}<button type="button" class="ib" data-do="add" aria-label="Dokumen baru" title="Dokumen baru">${icon('plus')}</button>`
           : s.tab === 'people'
             ? pickBtn('who', 'character', '', 'Pilih tokoh')
+            : s.tab === 'mind'
+              ? `<button type="button" class="ib" data-do="mm-tidy" aria-label="Rapikan" title="Rapikan letak semua kartu">${icon('tidy')}</button><button type="button" class="ib" data-do="mm-import" aria-label="Ambil dari naskah" title="Ambil dari naskah">${icon('script')}</button><button type="button" class="linkish sp-end" data-do="mind">Layar penuh</button>`
             : `<span class="sp-hint">Scene di kursor ditandai. Ketuk judulnya untuk ke sana.</span><button type="button" class="linkish" data-do="cards">Semua Cards</button>`;
   };
   const draw = () => {
@@ -521,6 +532,7 @@ export function initSplit(root: HTMLElement, bar: HTMLElement, host: SplitHost) 
       else if (first && anchor) reader.scrollTop = anchor.el.offsetTop - anchor.dy;
     } else if (s.tab === 'notes') drawNote();
     else if (s.tab === 'cards') drawCards();
+    else if (s.tab === 'mind') drawMind();
     else drawPerson();
   };
   const forget = () => {
@@ -536,13 +548,14 @@ export function initSplit(root: HTMLElement, bar: HTMLElement, host: SplitHost) 
     if (!shown()) return;
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      if (shown() && !document.body.classList.contains('split-drag') && (s.tab === 'script' || s.tab === 'notes' || !typing())) draw();
+      if (shown() && !document.body.classList.contains('split-drag') && (s.tab === 'script' || s.tab === 'notes' || s.tab === 'mind' || !typing())) draw();
     }, wait);
   }
 
   root.addEventListener('click', async (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button');
     if (!b) return;
+    if (mapBox.contains(b)) return;
     if (b.matches('[data-x]')) return setOn(false);
     if (b.dataset.tab) {
       pending.flush();
@@ -613,7 +626,11 @@ export function initSplit(root: HTMLElement, bar: HTMLElement, host: SplitHost) 
         );
       }
       case 'cards':
-        return host.openScreen('cards');
+      case 'mind':
+        return host.openScreen(b.dataset.do);
+      case 'mm-tidy':
+      case 'mm-import':
+        return board.run(b.dataset.do.slice(3));
       case 'go': {
         const i = pick;
         choose(-1);
@@ -630,6 +647,7 @@ export function initSplit(root: HTMLElement, bar: HTMLElement, host: SplitHost) 
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     if (!menu.hidden) return void closeMenu();
     if (pick >= 0) return choose(-1);
+    if (s.tab === 'mind' && board.escape()) return;
     if (matchMedia('(pointer: fine)').matches) host.view()?.focus();
   });
   root.append(menu);
@@ -657,7 +675,10 @@ export function initSplit(root: HTMLElement, bar: HTMLElement, host: SplitHost) 
       if (s.tab === 'cards') markScene();
       else if (s.tab === 'people' && !who && !typing() && speakerAt(host.paragraphs(), host.cursorPara()) !== shownWho) refresh(500); // after the new pages are known, not in the middle of typing
     },
-    flush: () => pending.flush(),
+    flush() {
+      pending.flush();
+      board.flush();
+    },
     /** Another script was opened. */
     reset() {
       other = null;

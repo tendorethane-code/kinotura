@@ -16,7 +16,7 @@ baca naskah dengan suara, satu suara per tokoh; target harian dan sprint; pintas
 
 **Format.** Film, series, sitkom multi-kamera (dengan cast list), teater, radio/podcast, iklan dua kolom (video/audio).
 
-**Menyusun cerita.** Cards, Beat Board dengan jalur cerita, Story Map (target dan panjang nyata tiap Act dan Sequence), garis struktur di atas naskah,
+**Menyusun cerita.** Mind Map (kartu bebas yang dihubungkan garis, bisa dijadikan beat atau scene), layar terbagi dua di tablet dan laptop, Cards, Beat Board dengan jalur cerita, Story Map (target dan panjang nyata tiap Act dan Sequence), garis struktur di atas naskah,
 kronologi cerita, tabel scene, profil dan jejak tokoh, grafik tempo, setup dan payoff.
 
 **Merapikan.** Cek kesehatan naskah (nama dan lokasi yang mirip, format yang keliru, scene terlalu panjang), pendekkan naskah, ganti nama tokoh di

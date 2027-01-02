@@ -109,6 +109,7 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 101 | Alamat tetap `tendorethane-code.github.io/kinotura`, domain sendiri nanti saja | Pilihan pemilik 2 Jan 2027 |
 | 102 | Dari WriterDuet yang ditambahkan: **layar terbagi dua** dan **mind map**. Elemen/margin buatan sendiri dan uji Bechdel tidak dipilih | Pemilik 2 Jan 2027: "tolong dibuat semenarik mungkin, rapi, nyaman ya" |
 | 103 | Layar terbagi dua: sisi kedua tidak pernah jadi editor kedua untuk naskah yang sama; layar tegak dibagi atas-bawah; di HP tidak ada; panel kiri menepi sementara | Default Claude 2 Jan 2027: dua editor bisa saling menimpa; lebar iPad tidak cukup untuk tiga kolom |
+| 104 | Mind Map: satu peta per naskah, Urungkan sendiri, hanya di `.kinotura`; memulihkan versi lama tidak menghapus petanya | Default Claude 2 Jan 2027: ide tidak terikat pada teks naskah |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

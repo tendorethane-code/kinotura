@@ -32,6 +32,7 @@ import { initStory } from './story';
 import { initBeats } from './beats';
 import { initPeople, renameDialog } from './people';
 import { initSplit } from './split';
+import { initMind, mindStore, type MindHost } from './mind';
 import type { AppHost } from './sheet';
 import { initComments, me } from './comments';
 import { initAlternates } from './altsheet';
@@ -381,7 +382,7 @@ const appHost: AppHost = {
     scheduleSave();
     if ('people' in p || 'highlight' in p) marks.update();
     if ('beats' in p || 'plots' in p) lanes.refresh();
-    if ('people' in p) split.refresh();
+    if ('people' in p || 'mind' in p || 'beats' in p) split.refresh();
   },
   jump: (i) => goToParagraph(i),
   say: (m, ms) => say(m, ms),
@@ -389,6 +390,26 @@ const appHost: AppHost = {
 };
 const beats = initBeats({ ...appHost, openStory: () => story.open() });
 const people = initPeople(appHost);
+const mindHost: MindHost = {
+  ...appHost,
+  scriptId: () => current?.id ?? '',
+  title: () => current?.title ?? '',
+  cursorPara: () => view?.state.selection.$head.index(0) ?? 0,
+  openBeat(id) {
+    closeScreens();
+    beats.openAt(id);
+  },
+  openPerson(name) {
+    closeScreens();
+    people.showPerson(name);
+  },
+  async saveImage(blob) {
+    const how = await saveBlob(blob, `${safeFileName(current?.title ?? '')} - mind map.png`);
+    if (how !== 'cancelled') say(how === 'shared' ? 'Gambar dibagikan.' : 'Gambar disimpan.');
+  },
+};
+const ideas = mindStore(appHost);
+const mind = initMind(mindHost, ideas);
 const timeline = initTimeline({ ...appHost, openStory: () => story.open() });
 const alternates = initAlternates(appHost);
 const marks = initComments({ ...appHost, alternates: () => alternates.open(), pageOf: (l) => pageOfParagraph(l), openPanel: () => workspace.openPane('marks'), adopt: (p) => current && (current.script = { ...current.script, ...p }), lineHistory: async () => current && openLineHistory(appHost, await listSnapshots(current.id), fmtTime) });
@@ -477,9 +498,8 @@ const lanes = initLanes({
 
 // ---------- split screen ----------
 
-const split = initSplit($('#split'), $('#split-bar'), {
-  ...appHost,
-  cursorPara: () => view?.state.selection.$head.index(0) ?? 0,
+const split = initSplit($('#split'), $('#split-bar'), ideas, {
+  ...mindHost,
   others: async () => (await readScripts()).filter((r) => r.id !== current?.id).map(({ id, title, script }) => ({ id, title, script })),
   docs: workspace.docs,
   tuck: workspace.tuck,
@@ -504,7 +524,7 @@ const writing = initWriting({ ...appHost, flush: () => void flushSave() });
 
 /** The screens that cover the page, by rail button. */
 function screens(): Partial<Record<RailAction | 'compare' | 'navigator' | 'checkup' | 'timeline', { open(): void; close(): void; refresh(): void; flush(): void; isOpen(): boolean }>> {
-  return { cards, beats, story, people, compare, checkup, timeline, production, navigator: navigator2 };
+  return { cards, beats, mind, story, people, compare, checkup, timeline, production, navigator: navigator2 };
 }
 /** True when one was open. */
 function closeScreens(): boolean {
@@ -1011,6 +1031,7 @@ function openInEditor(rec: StoredScript): void {
   setStatus(saves.hasFailed ? 'Ada naskah yang belum tersimpan' : 'Tersimpan', saves.hasFailed ? 'error' : 'ok');
   workspace.reset();
   marks.reset();
+  ideas.reset();
   split.reset();
   applyLock();
   if (!typingLocked) focusEditor(view);
@@ -1579,7 +1600,7 @@ async function renderHistory(): Promise<void> {
       await addSnapshot(current.id, currentScript());
       // The writing log is a diary, not part of a version, and comments written since are not thrown away with the text.
       const { comments, gone } = mergeComments(s.script, current.script);
-      current.script = { ...s.script, title: current.title, writing: current.script.writing, comments, gone, scraps: current.script.scraps };
+      current.script = { ...s.script, title: current.title, writing: current.script.writing, comments, gone, scraps: current.script.scraps, mind: current.script.mind };
       touched(current);
       await saves.put(current);
       openInEditor(current);

@@ -228,6 +228,32 @@ export interface Beat {
   plot?: string;
 }
 
+/** One idea on the mind map (src/model/mind.ts). x and y are its centre. */
+export interface MindCard {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  /** 'title' = large and filled, 'note' = small; absent = an ordinary idea. */
+  look?: 'title' | 'note';
+  /** #rrggbb */
+  color?: string;
+  /** What it became or came from: a beat, a scene heading (Paragraph.id), a character. */
+  beat?: string;
+  scene?: string;
+  person?: string;
+}
+export interface MindLine {
+  id: string;
+  from: string;
+  to: string;
+  label?: string;
+}
+export interface MindMap {
+  cards: MindCard[];
+  lines: MindLine[];
+}
+
 /** A plot line (main story, love story…): beats of one line get their own row above the script. */
 export interface Plot {
   id: string;
@@ -448,6 +474,8 @@ export interface Script {
   /** Beat Board, in story order. */
   beats?: Beat[];
   plots?: Plot[];
+  /** Loose ideas and how they hang together. */
+  mind?: MindMap;
   timeline?: Timeline;
   /** Breakdown, shooting schedule and call sheets (src/model/production.ts). Never in .fdx. */
   production?: Production;
