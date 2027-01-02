@@ -36,7 +36,7 @@ Status: ✅ selesai dan live · 🟡 kode ada di branch kerja, belum live · ⬜
 | M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ✅ kode; 🔒 menunggu Client ID dari pemilik |
 | N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ✅ file uji + panduan; 🔒 pemilik memakai trial |
 | O | APK Android dan .exe Windows | ✅ Android dan Windows lolos semua uji CI, workflow rilis siap; 🔒 kunci ditempel pemilik, lalu rilis bila dia bilang siap |
-| P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ✅ halaman `/tentang/` live; 🔒 pemilik memilih domain |
+| P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ✅ halaman `/tentang/` live; alamat tetap github.io (pemilik, 2 Jan 2027) |
 | R | Track Changes: lihat, terima, tolak perubahan | ✅ |
 | S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
 | T | PDF berwarna sesuai tema | ✅ |
@@ -46,11 +46,13 @@ Status: ✅ selesai dan live · 🟡 kode ada di branch kerja, belum live · ⬜
 | AB | Laci potongan: simpan teks yang dibuang, ambil lagi kapan saja | ✅ |
 | AC | Pendekkan naskah: cari kata menggantung yang menambah satu baris atau halaman | ✅ |
 | AD | Versi bernama di Riwayat; riwayat satu baris | ✅ |
+| AE | Layar terbagi dua: naskah di satu sisi, catatan atau bagian lain naskah di sisi lain (iPad dan laptop) | ⬜ dipilih pemilik 2 Jan 2027 |
+| AF | Mind map: kartu ide bebas yang dihubungkan garis | ⬜ dipilih pemilik 2 Jan 2027 |
 | W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
 | X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
 | Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ✅ |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap. Ikut dicek (dari review GPT/Gemini 1 Jan 2027): kolom isian di bawah 16 px saat tulisan aplikasi Kecil bisa memicu zoom otomatis di iPad; Split View/Stage Manager dan rotasi dengan panel terbuka; tinggi kolom (`field-sizing`) dan gambar tertunda (`content-visibility`) di Safari iPad; kelambatan p95/p99, bukan hanya median; HP mode gelap untuk fitur sesudah `738ccd6`; README diperbarui (masih v0.9). Tambahan 1 Jan 2027 malam: semua layar dalam bahasa Inggris; apa pun yang memakai angka acak diuji ratusan kali (pelajaran PDF bersandi); tiap deploy dibuktikan dengan `live.sh`; PDF bersandi dicoba di Acrobat dan Pratinjau Apple; sisa kecil tugas 7 (jumlah komentar yang perlu dilihat sesudah menggabung file); **cek ulang kerjaan yang terpotong compact** (pesan no. 17: Story Map, tugas 1–5, B, L); contoh .fdx berisi note di paket `afterwriting` untuk ScriptNote | ✅ selain yang butuh perangkat/file pemilik (`PROGRESS.md` poin 20) |
-| Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | 🟡 tiga pilihan bentuk jadi; 🔒 pemilik memilih |
+| Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | 🟡 pemilik memilih **A. Tinta** (2 Jan 2027); sedang dikerjakan penuh |
 
 Nomor A–P dan R–Y (kecuali W) dikerjakan sebelum 13. Urutan usulan Claude mengikuti arahan pemilik: 1–3, C, F, G, 7, 8, 12 (menulis) → 4–6, Y, K (struktur) →
 9, R, S, T, A, B, D, E, L, 11 (format dan produksi naskah) → 10/H/I/J (jadwal) → U, M, N → O, P → 13 → Q. V dikerjakan sebelum fitur menulis ditutup; X berjalan selama

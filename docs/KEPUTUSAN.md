@@ -105,6 +105,9 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 97 | Naskah yang belum tersimpan saat halaman ditinggalkan dititipkan ke localStorage, lalu dipulihkan saat app dibuka | Default Claude 1 Jan 2027: IndexedDB tidak sempat selesai (16 dari 24 kali hilang), dan di Safari bisa mengunci database |
 | 98 | ScriptNote di dalam paragraf .fdx ditampilkan sebagai komentar, XML-nya tetap apa adanya; komentar Kinotura belum ditulis ke .fdx | Bentuknya terbukti dari file Final Draft lama saja |
 | 99 | Rilis APK/.exe hanya lewat workflow yang dijalankan tangan, sesudah pemilik bilang siap dan domain dipilih | Aturan pemilik: tidak ada rilis sebelum selesai |
+| 100 | Font naskah Kinotura = bentuk **A. Tinta** (turunan Courier Prime, lebar sama persis, sedikit lebih tebal, sudut membulat) | Pilihan pemilik 2 Jan 2027 |
+| 101 | Alamat tetap `tendorethane-code.github.io/kinotura`, domain sendiri nanti saja | Pilihan pemilik 2 Jan 2027 |
+| 102 | Dari WriterDuet yang ditambahkan: **layar terbagi dua** dan **mind map**. Elemen/margin buatan sendiri dan uji Bechdel tidak dipilih | Pemilik 2 Jan 2027: "tolong dibuat semenarik mungkin, rapi, nyaman ya" |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

@@ -1028,3 +1028,7 @@ Gambarnya menunjuk pemadatan otomatis pukul 17.12 UTC, di tengah uji PDF bersand
 - **N + M + P**: "Panduan Kinotura.pdf" (3 halaman; menu Google dari halaman bantuan resmi, menu Final Draft dari buku panduan FD13 Mac) dan file uji `.fdx`. Hasil pencarian: trial Final Draft 13 30 hari dan trial Suite 5 hari sama-sama disebut di situsnya; tawaran yang berlaku belum bisa dipastikan dari sini.
 - **Q**: tiga calon bentuk font dari Courier Prime (`font/mk.py`: A Tinta, B Tajam, C Layar) dengan lebar semua huruf sama persis (diperiksa per glif). Pemilik memilih dulu; baru satu yang dikerjakan penuh (4 gaya, Latin Extended, PDF, nama, lisensi OFL).
 
+### Jawaban dialog pemilik (2 Jan 2027, sekitar 01.20 UTC)
+- Font: "A. Tinta (Recommended)". Domain: "Tetap yang gratis dulu". Fitur WriterDuet: "Layar terbagi dua,Mind map,tolong dibuat semenarik mungkin, rapi, nyaman ya".
+- Urutan kerja: font A (Q) → layar terbagi dua (AE) → mind map (AF), masing-masing diuji dan di-push live, lalu laporan + blok GPT/Gemini.
+
