@@ -110,6 +110,8 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 102 | Dari WriterDuet yang ditambahkan: **layar terbagi dua** dan **mind map**. Elemen/margin buatan sendiri dan uji Bechdel tidak dipilih | Pemilik 2 Jan 2027: "tolong dibuat semenarik mungkin, rapi, nyaman ya" |
 | 103 | Layar terbagi dua: sisi kedua tidak pernah jadi editor kedua untuk naskah yang sama; layar tegak dibagi atas-bawah; di HP tidak ada; panel kiri menepi sementara | Default Claude 2 Jan 2027: dua editor bisa saling menimpa; lebar iPad tidak cukup untuk tiga kolom |
 | 104 | Mind Map: satu peta per naskah, Urungkan sendiri, hanya di `.kinotura`; memulihkan versi lama tidak menghapus petanya | Default Claude 2 Jan 2027: ide tidak terikat pada teks naskah |
+| 105 | Kebijakan privasi di `/tentang/privasi.html` (Indonesia dan Inggris), tanpa nama atau email pemilik, kontak lewat GitHub Issues; logo **tidak** diunggah ke Google | Default Claude 2 Jan 2027: tautannya diminta Google untuk aplikasi production; mengunggah logo memicu verifikasi |
+| 106 | Skrip Google baru dimuat sesudah "Hubungkan" ditekan, dengan penjelasan dulu (Lanjut ke Google / Batal) | Default Claude 2 Jan 2027: supaya cocok dengan kebijakan privasi |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)

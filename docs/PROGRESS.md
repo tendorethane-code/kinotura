@@ -1195,7 +1195,7 @@ Folder sementara `$S=/tmp/claude-0/s/978373085408/scratchpad` bisa hilang; alatn
 ## 22. Pemulihan sesudah compact ke-9 (2 Jan 2027, mulai 01.23 UTC)
 **Posisi: Q, AE, AF selesai dan live (`e5ed5a1`). Semua tugas yang bisa dikerjakan tanpa pemilik selesai. Laporan akhir + blok GPT/Gemini dikirim sesudah catatan ini. Berikutnya hanya yang menunggu pemilik (poin 21 "Menunggu pemilik").**
 
-### EVENT TERAKHIR TERCATAT
+### Penanda event lama (diganti di poin 23)
 - Baris .jsonl 10607, id `ad09f140-57fe-4d14-9fa7-c6fedac5ffc7`, 2027-01-02T02:17:43.959Z. Id pesan pemilik terakhir: `7124313f-7e5b-89b0-b9e2-538d781ffdc9` (baris 9630, 01.23.27 UTC). Sesudah compact, baca mulai baris 10608.
 
 ### Pesan pemilik no. 19 (baris 9630)
@@ -1297,3 +1297,106 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 3. Masalah waktu menulis selalu didahulukan. Lalu file WriterDuet (446/446, 538/538), jawaban GPT/Gemini, uji Bechdel bila pemilik mau.
 4. Kalau pemilik bilang kunci sudah ditempel dan "siap": jalankan workflow `rilis.yml` dengan tangan (belum pernah dijalankan).
 
+### EVENT TERAKHIR TERCATAT
+- Baris .jsonl 10864, id `02b2a07f-e78e-4456-ab0c-c70814ec85e7`, 2027-01-02T03:02:50.590Z (assistant). Sesudah compact, baca mulai baris 10865. Baris-baris terakhir sesudah ini hanya commit, push, salinan, dan laporan penyimpanan.
+
+### Jawaban dialog pilihan
+- Tidak ada dialog pilihan baru sejak poin 21 (font A. Tinta, alamat tetap gratis, layar terbagi dua dan mind map).
+
+### Keputusan + alasan (103–106 di `KEPUTUSAN.md`, default Claude, belum ditinjau pemilik)
+- 103 sisi kedua layar terbagi tidak pernah jadi editor kedua · 104 satu peta per naskah, Urungkan sendiri, hanya di `.kinotura` · 105 kebijakan privasi tanpa data pemilik, logo tidak diunggah ke Google · 106 skrip Google hanya dimuat atas permintaan.
+
+### File yang diubah sejak `752e3b3` dan tes yang wajib diulang bila disentuh lagi
+| Bagian | File | Tes |
+| --- | --- | --- |
+| Font Tinta | `tools/tinta.py`, `src/fonts/`, `tools/fallback-fonts.mjs`, `src/pdf/fallback.ts` (`index.json?v=2`, naikkan bila daftar berubah), `vite.config.ts` | `pdf-fallback`, `convert`, `protect.test`, dump-layout 3 naskah × 2 mode (`d4d090e1 f3626358 2df73eb6 432005f9 7596b816 9a5e4814`), `katapdf`, `fontup`, `font/cek.py`, `wk/b.cjs layout` |
+| Layar terbagi dua | `src/split.ts`, `src/workspace.ts` (`docs`, `bind`, `tuck`), `src/editor/zoom.ts` (`apply(true)`), `src/model/people.ts` (`withPerson`) | `split.test`, `t18`, `spkb`, `belah`, `key6`, `wk/split.cjs` |
+| Mind Map | `src/model/mind.ts`, `src/mind.ts`, `src/project.ts`, `src/model/types.ts` | `mind.test`, `project.test`, `t19`, `spmind`, `mmswitch`, `mmbig`, `wk/mind.cjs` |
+| Google Drive | `src/config.ts`, `src/drivesync.ts` | `t16`, `t17`, `gid.cjs`, `drivelive.cjs` |
+| Halaman luar aplikasi | `public/tentang/` (`index.html`, `privasi.html`, potret) | `ttg.cjs`, `priv.cjs`; halaman baru taruh di bawah `/tentang/` supaya service worker tidak membuka aplikasi |
+| Teks | `src/i18n/en.json` (tambah lewat `alat/lain/addi18n.py`) | `i18n.test`, `en.cjs`, `seg.cjs` |
+
+### Hasil tes terakhir
+- `6bf02e5` (kode app terakhir): **493/493 tes** (52 file), typecheck bersih. `t17` di laptop, HP, iPad 11", iPad 13": lolos. `t16`, `dlg` (HP, laptop), `en` (HP), e2e, loss, t5: lolos tepat sebelum perubahan warna satu tombol.
+- `e5ed5a1`: t19 (HP, laptop, iPad 11" tegak), monyet. `813dbfa`: t2–t18, anchor, hidden, loss2, tb, storye2e, WebKit (acak 24 kali: 0 hilang), `upg`, CI Android dan Windows lolos semua.
+- Situs live `6bf02e5`: dibuktikan `live.sh`; `drivelive.cjs`: 0 permintaan ke Google sebelum ditekan, lalu halaman login Google terbuka.
+- Tidak diulang sesudah `6bf02e5`: regresi lain dan CI aplikasi (perubahannya hanya kartu Google Drive dan halaman `/tentang/`).
+
+### Error + solusi, cara yang gagal (tambahan poin 22)
+- Panduan Client ID yang dikirim 1 Jan kurang: tidak menyebut home page, privacy policy, dan authorized domain. Dijelaskan di chat; "Panduan Kinotura.pdf" sendiri **belum diperbarui**.
+- Skrip Google dulu dimuat begitu Naskah saya dibuka → hanya sesudah Hubungkan.
+- `t17` sekali gagal karena pesan pengingat cadangan menimpa pesan yang dicek → dibaca lebih cepat.
+- `drivelive.cjs` sekali gagal karena situs masih versi lama → tunggu `live.sh` dulu.
+- `kill` lewat berkas pid `serve.sh` mematikan `npx`, bukan servernya → cari dengan `ps`.
+- Mode auto pernah menolak dengan "Repeat the identical Bash call once": diulang sama persis, berhasil.
+
+### Belum terbukti
+- Google Drive sungguhan: login, Drive API sudah Enable atau belum, status Audience, unggah dan baca file, pop-up di iPad, file di atas 4,5 MB (jawaban `Location` lewat CORS).
+- iPad dan HP asli untuk font, layar terbagi, dan Mind Map (terutama keyboard saat menulis di kartu).
+- File asli Final Draft 13, WriterDuet (446/446, 538/538), Celtx, Fade In, Highland; PDF bersandi di Acrobat/Pratinjau; pembaca layar; `rilis.yml`.
+
+### Menunggu pemilik
+- Coba Google Drive di laptop dan iPad (langkahnya sudah di chat) + tulisan di halaman Audience: "In production" atau "Testing"?
+- Ada masalah waktu menulis? · coba Mind Map dan layar terbagi di iPad · unggah ulang dua file WriterDuet · trial Final Draft · tempel dua Secrets lalu "siap" · jawaban GPT/Gemini (blok lengkap sudah dikirim 2 Jan) · uji Bechdel mau atau tidak.
+
+### Live dan belum
+- **Live**: `main` = situs = `6bf02e5`, semua kode. Branch kerja hanya lebih maju dokumen. APK/.exe belum diterbitkan.
+
+### Pencocokan permintaan
+- Pesan no. 1–22 dicocokkan dengan `TUGAS.md`. No. 20 dan 21 masuk M. No. 22 hanya penyimpanan. Tidak ada permintaan fitur yang belum tercatat. Masih berlaku dari pesan 15, 17, 19: sesudah pemulihan, kerjakan terus tanpa menunggu "gas".
+
+### Proses latar dan salinan
+- Tidak ada tes, server, browser, atau CI yang berjalan (dicek 03.02 UTC).
+- Repo pribadi `sesi/2027-01-01-kinotura/`: `alat/pw/`, `alat/wk/`, `alat/font/`, `alat/lain/`, `hasil/log-compact10/`, `hasil/gambar/compact10/`, `hasil/rekaman-teks.txt.gz`, `transkrip.md`.
+- Kunci APK: hanya di file yang dikirim ke pemilik lewat chat dan di `$S/kunci/`. Tidak di repo mana pun.
+
+### Daftar tugas lengkap (salinan `docs/TUGAS.md`, 2 Jan 2027)
+| # | Tugas | Status |
+| --- | --- | --- |
+| 0 | Masalah dari pemakaian nyata pemilik (selalu duluan) | 🔒 belum ada laporan baru |
+| 0b | Temuan review GPT dan Gemini (pesan no. 13): simpanan, jangkar komentar, id ganda, hitungan kata, bandingkan versi, gabung komentar, seret kartu di Safari lama | ✅ (rincian `PROGRESS.md` poin 16) |
+| 1 | Alat menulis di tengah (THE END) | ✅ |
+| 2 | File proyek .kinotura + pengingat cadangan | ✅ |
+| 3 | Ganti nama tokoh | ✅ |
+| 4 | Beat Board, tampilannya bisa diatur; jalur outline (Outline Editor) di atas naskah | ✅ |
+| 5 | Tokoh (profil + catatan, perkiraan screen time, siapa sering bareng siapa, jejak kemunculan per halaman, suara per tokoh), tempo, setup/payoff, inklusivitas, sunting judul scene dan outline langsung di navigator; Navigator: filter, pilih kolom, CSV | ✅ Tokoh, tempo, setup/payoff; ✅ suara per tokoh, tabel scene |
+| 6 | Structure lines (Acts, Sequences, Scenes + penggaris; bisa ikut dicetak ke PDF), header/footer di editor (termasuk yang dibawa file .fdx: sekarang hanya disimpan, belum dipakai) | ✅ (bentuk header .fdx menunggu file Final Draft asli) |
+| 7 | Komentar di naskah, warna per peran | ✅ (ScriptNote .fdx menunggu bukti format; ScriptNote dari .fdx dibaca jadi komentar; komentar Kinotura belum ditulis ke .fdx) |
+| 8 | Folder **dan proyek** berisi beberapa naskah, bandingkan versi, target/statistik/sprint | ✅ |
+| 9 | Produksi naskah: 12A, omit, (CONTINUED) di atas dan bawah halaman, warna halaman revisi, dialog alternatif. Rancangan dulu: nomor halaman = `{dasar, akhiran}`, batas halaman terkunci terpisah dari pagination biasa (Gemini) | ✅ |
+| 10 | Breakdown, stripboard, DOOD, call sheet (rincian: H, I, J); peta lokasi (jumlah scene, INT/EXT, siang/malam per lokasi); ekspor CSV, PDF dan kalender .ics | ✅ |
+| 11 | Impor/ekspor lebih luas (.docx, .txt, .rtf, .html, Celtx, PDF dengan tahap tinjau, Highland, Fade In/OSF), opsi per jenis file | ✅ |
+| 12 | Cek konsistensi (termasuk lokasi/waktu), kamus nama, tips, aksesibilitas | ✅ |
+| 12b | Bahasa EN/ID di seluruh app, tepat sebelum 13 (keputusan 37) | ✅ |
+| A | Kunci halaman + halaman A/B | ✅ |
+| B | PDF: kata sandi buka, cegah cetak/salin (jelaskan batasnya) | ✅ |
+| C | Bookmark di naskah | ✅ |
+| D | Cast list sitkom | ✅ |
+| E | Format AV dua kolom (iklan) | ✅ |
+| F | Highlight per tokoh untuk latihan baca | ✅ |
+| G | Rapikan semua dialog + setelan default terbaik + ukuran huruf tampilan app | ✅ |
+| H | Rincian tugas 10: cast ID, day break, 3 peringatan (jadwal berubah, naskah berubah, call sheet basi) | ✅ |
+| I | Isi call sheet: jam panggil umum + per pemain + per departemen; lokasi + parkir + rumah sakit terdekat; cuaca + matahari terbit/terbenam (boleh manual); scene hari itu + panjang halaman + pemain; kontak kru; catatan khusus; jadwal besok. Jadi PDF dan dibagikan dari HP | ✅ |
+| J | Ekspor jadwal .sex/.mmsx, kalau formatnya bisa dibuktikan | ❌ tidak bisa dibuktikan (format tertutup) |
+| K | Halaman judul: draf/tanggal sebaris dengan kontak | ✅ PDF; .fdx tetap bertumpuk sampai terbukti di Final Draft |
+| L | PDF: aksara Arab, Thai, Devanagari | ✅ |
+| M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ✅ menyala dengan Client ID pemilik (2 Jan 2027); 🔒 pemilik mencoba masuk sungguhan di dua perangkat |
+| N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ✅ file uji + panduan; 🔒 pemilik memakai trial |
+| O | APK Android dan .exe Windows | ✅ Android dan Windows lolos semua uji CI, workflow rilis siap; 🔒 kunci ditempel pemilik, lalu rilis bila dia bilang siap |
+| P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ✅ halaman `/tentang/` dan kebijakan privasi `/tentang/privasi.html` live; alamat tetap github.io (pemilik, 2 Jan 2027) |
+| R | Track Changes: lihat, terima, tolak perubahan | ✅ |
+| S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
+| T | PDF berwarna sesuai tema | ✅ |
+| U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ✅ |
+| V | Riset fitur WriterDuet sampai tuntas, lalu cocokkan lagi ke daftar ini | ✅ `RISET-WRITERDUET.md` (105 artikel resmi). Pemilik memilih layar terbagi dua (AE) dan mind map (AF); elemen dan margin buatan sendiri tidak dipilih; uji Bechdel belum dijawab |
+| AA | Sides: ekspor scene atau halaman pilihan, atau semua scene satu tokoh; komentar ikut di PDF bila dicentang | ✅ |
+| AB | Laci potongan: simpan teks yang dibuang, ambil lagi kapan saja | ✅ |
+| AC | Pendekkan naskah: cari kata menggantung yang menambah satu baris atau halaman | ✅ |
+| AD | Versi bernama di Riwayat; riwayat satu baris | ✅ |
+| AE | Layar terbagi dua: naskah di satu sisi, catatan atau bagian lain naskah di sisi lain (iPad dan laptop) | ✅ (pemilik memilih 2 Jan 2027) |
+| AF | Mind map: kartu ide bebas yang dihubungkan garis | ✅ (pemilik memilih 2 Jan 2027) |
+| W | Kolaborasi realtime (mengetik bareng di saat yang sama; BUKAN sync Google Drive, itu M) | ⏸ ditunda (pemilik setuju, 1 Jan 2027). Gantinya: bergantian kirim file `.kinotura` + komentar (7) + bandingkan versi (8). Bila pemilik butuh, cek dulu batas layanan server gratis |
+| X | Uji di HP/iPad/laptop asli, lalu pemilik menulis satu naskah utuh tanpa hambatan (syarat v1) | 🔒 baru |
+| Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ✅ |
+| 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap. Ikut dicek (dari review GPT/Gemini 1 Jan 2027): kolom isian di bawah 16 px saat tulisan aplikasi Kecil bisa memicu zoom otomatis di iPad; Split View/Stage Manager dan rotasi dengan panel terbuka; tinggi kolom (`field-sizing`) dan gambar tertunda (`content-visibility`) di Safari iPad; kelambatan p95/p99, bukan hanya median; HP mode gelap untuk fitur sesudah `738ccd6`; README diperbarui (masih v0.9). Tambahan 1 Jan 2027 malam: semua layar dalam bahasa Inggris; apa pun yang memakai angka acak diuji ratusan kali (pelajaran PDF bersandi); tiap deploy dibuktikan dengan `live.sh`; PDF bersandi dicoba di Acrobat dan Pratinjau Apple; sisa kecil tugas 7 (jumlah komentar yang perlu dilihat sesudah menggabung file); **cek ulang kerjaan yang terpotong compact** (pesan no. 17: Story Map, tugas 1–5, B, L); contoh .fdx berisi note di paket `afterwriting` untuk ScriptNote | ✅ selain yang butuh perangkat/file pemilik (`PROGRESS.md` poin 20) |
+| Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ✅ pemilik memilih **A. Tinta**; "Kinotura Tinta" dipakai di layar dan PDF (`tools/tinta.py`) |
