@@ -1,7 +1,7 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 20), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
-**Posisi: lihat poin 20 (terbaru), lalu 19 (rincian).** Pemilik sudah minta lanjut (pesan no. 15, 1 Jan 16.29 UTC) **sampai semua tugas habis, tanpa berhenti tiap bagian kecil**; push live sesudah diuji berlaku.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 21), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+**Posisi: lihat poin 21 (terbaru), lalu 20 (rincian).** Pemilik sudah minta lanjut (pesan no. 15, 1 Jan 16.29 UTC) **sampai semua tugas habis, tanpa berhenti tiap bagian kecil**; push live sesudah diuji berlaku.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -968,7 +968,7 @@ Alat ada di repo pribadi `sesi/2027-01-01-kinotura/alat/`; folder sementara `$S=
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ⬜ 🔒 |
 
 ## 20. Pemulihan sesudah compact ke-8 (1 Jan 2027, mulai 20.44 UTC)
-**Posisi: semua tugas yang bisa dikerjakan tanpa pemilik selesai dan live. Sisanya menunggu pemilik: domain (P), Client ID (M), trial Final Draft (N), kunci APK + kata "siap" (O), bentuk font (Q), uji perangkat (X).**
+**Posisi: sudah lewat, lihat poin 21. Waktu itu semua tugas yang bisa dikerjakan tanpa pemilik selesai dan live. Sisanya menunggu pemilik: domain (P), Client ID (M), trial Final Draft (N), kunci APK + kata "siap" (O), bentuk font (Q), uji perangkat (X).**
 
 ### EVENT TERAKHIR TERCATAT
 - **Baris .jsonl 9453**, uuid:22fb17f3-bd48-4cc7-9068-6fd7f451d2d1,timestamp:2027-01-01T21:49:00.387Z. Sesudah compact, baca mulai baris sesudahnya.
@@ -1031,4 +1031,48 @@ Gambarnya menunjuk pemadatan otomatis pukul 17.12 UTC, di tengah uji PDF bersand
 ### Jawaban dialog pemilik (2 Jan 2027, sekitar 01.20 UTC)
 - Font: "A. Tinta (Recommended)". Domain: "Tetap yang gratis dulu". Fitur WriterDuet: "Layar terbagi dua,Mind map,tolong dibuat semenarik mungkin, rapi, nyaman ya".
 - Urutan kerja: font A (Q) → layar terbagi dua (AE) → mind map (AF), masing-masing diuji dan di-push live, lalu laporan + blok GPT/Gemini.
+
+## 21. Persiapan compact ke-9 (2 Jan 2027, mulai 01.18 UTC)
+**Posisi: berhenti atas permintaan pemilik di awal pengerjaan font Kinotura Tinta (Q). Layar terbagi dua (AE) dan mind map (AF) belum dimulai. Aplikasinya tidak berubah sejak `dbb8e48`; `main` = live = `752e3b3`. Kode app tidak diubah sesudah pesan no. 18.**
+
+### Pesan pemilik no. 18 (baris 9540, id `8fc0b22c-510b-42a5-9a79-cc5be8bac9c6`, 2027-01-02T01:18:04.471Z), kutipan persis
+   > Tahan dulu, gw mau compact. Jangan mulai kerjaan baru. Selesaikan perintah yang sedang jalan, lalu simpan semuanya. Push cuma ke branch kerja, jangan ke main. Jangan ubah isi kode app.
+   >
+   > Aturan privasi: repo kinotura publik. Naskah gw (.fdx, PDF), kunci APK, token, dan data pribadi jangan pernah di-commit, catat lokasinya saja. Naskah contoh buatan buat tes boleh. Waktu mengutip pesan gw di PROGRESS.md, ganti data pribadi dan isi cerita gw dengan [disensor].
+   >
+   > 1. AMANKAN DULU: cek git status, git diff, git diff --staged, stash, dan file yang belum di-track di kedua repo. Periksa isi tiap file yang belum di-commit. Kode dan dokumen: commit apa adanya sebagai WIP, lalu push.
+   > 2. Catat intinya ke docs/PROGRESS.md: pesan gw yang belum tercatat (kutip persis), status tiap tugas, posisi terakhir, dan langkah berikutnya persis + perintahnya. Langsung commit + push.
+   > 3. Baru lengkapi sisanya di PROGRESS.md:
+   >    - jawaban gw di dialog pilihan
+   >    - keputusan + alasan
+   >    - file yang diubah dan tes yang wajib diulang
+   >    - hasil tes terakhir + di commit mana
+   >    - error + solusi, cara yang gagal
+   >    - yang belum kebukti dan yang butuh gw
+   >    - apa yang sudah live dan yang belum
+   >    - "EVENT TERAKHIR TERCATAT" (ID + jam + nomor baris .jsonl), ganti penanda yang lama
+   > 4. Cocokkan semua permintaan gw dengan daftar tugas. Yang belum masuk, tambahkan. Salin daftar tugas lengkap ke PROGRESS.md.
+   > 5. Tes yang masih jalan: tunggu kalau sebentar. Kalau lama, catat perintah + lokasi hasilnya. Catat juga proses background yang masih jalan.
+   > 6. Salin skrip, log, dan hasil penting dari folder sementara + rekaman teks sesi ke repo private (tanpa email dan data pribadi).
+   > 7. Commit, push, cocokkan dengan server di kedua repo, lalu baca ulang PROGRESS.md dari server buat mastiin nggak ada yang kurang.
+   >
+   > Baru bilang "aman" kalau semua sudah terbukti. Sebutkan juga apa yang nggak tersimpan. Habis itu berhenti, tunggu gw compact.
+
+Masuk di tengah kerja. Antara pesan no. 17 dan 18 pemilik hanya menjawab satu dialog pilihan (di bawah).
+
+### Status tugas (ringkas)
+- **Selesai dan live**: 0b, 1–13, 12b, A–I, K, L, P (halaman perkenalan; alamat tetap github.io), R–V, Y, AA–AD. 13 selesai kecuali yang butuh perangkat atau file pemilik.
+- **Sedang dikerjakan**: **Q** font Kinotura Tinta (baru alatnya, belum jalan, belum menyentuh aplikasi).
+- **Belum mulai, dipilih pemilik 2 Jan**: **AE** layar terbagi dua, **AF** mind map ("tolong dibuat semenarik mungkin, rapi, nyaman ya").
+- **Menunggu pemilik**: M (Client ID), N (trial Final Draft), O (tempel kunci ke Secrets, lalu kata "siap"), X (uji perangkat), 0 (masalah waktu menulis). **Ditunda**: W, keadaan tokoh per scene. **Tidak dibuat**: J.
+
+### Langkah berikutnya (persis), sesudah pemilik mengirim prompt pemulihan atau bilang lanjut
+Folder sementara `$S=/tmp/claude-0/s/978373085408/scratchpad` bisa hilang; alatnya ada di repo pribadi `sesi/2027-01-01-kinotura/alat/` (`lain/`, `pw/`, `wk/`, `font/`, `panduan/`).
+1. `cd /home/user/kinotura && git status -sb && npm ci && npx tsc --noEmit && npx vitest run` (harapan 482/482; butuh poppler, pandoc, `pypdf`).
+2. **Q, betulkan `tools/tinta.py`**: berhenti dengan `UnsupportedVerbError: CONIC`, karena goresan bersudut bulat menghasilkan kurva conic. Tambahkan `edge.convertConicsToQuads()` sesudah `edge.stroke(...)` (versi percobaan `alat/font/mk.py` sudah memakainya). Jalankan: `python3 -m venv $S/font/v && $S/font/v/bin/pip install fonttools brotli skia-pathops && $S/font/v/bin/python tools/tinta.py`. Hasilnya 8 `.woff2` + 5 `.woff` di `src/fonts/`; alatnya sendiri memeriksa lebar dan daftar huruf tidak berubah.
+3. **Q, pasang di aplikasi**: `src/fonts/tinta.css` (`@font-face` "Kinotura Tinta", 4 gaya × latin/latin-ext dengan `unicode-range` yang sama seperti `@fontsource/courier-prime/400.css`) + `OFL.txt` (teks lisensi dan hak cipta asli Courier Prime ditambah keterangan versi ubahan); ganti impor di `src/main.ts` baris 6–14; `--mono` di `src/style.css:29` dan `.im-text` di `src/features.css:637`; `vite.config.ts:19` (`globPatterns` untuk `.woff` yang dipakai PDF); `tools/fallback-fonts.mjs` (Latin Extended dari `src/fonts`, sekarang paket `courier-prime`); pesan "Font Courier Prime belum bisa dimuat" di `src/main.ts:2008–2009` beserta kamusnya; font di uji `pdf-fallback`, `convert`, `protect`; `public/tentang/`.
+4. **Q, uji**: dump-layout 3 naskah × 2 mode (`d4d090e1 432005f9 f3626358 7596b816 2df73eb6 9a5e4814`), `katapdf.cjs` small/mid/big, `wk/b.cjs layout`, `pdffonts` semua tertanam, impor balik PDF buatan sendiri (`t14`), potret HP/iPad/laptop terang dan gelap, ukur buka app (`kerja.cjs`), lalu live + `live.sh`.
+5. **AE layar terbagi dua**: hanya iPad dan laptop. Rancangan awal (belum ditulis): panel kanan yang lebarnya bisa ditarik, isinya dipilih: bagian lain naskah (hanya baca, ikut berubah saat diketik), catatan/dokumen, Cards, atau tokoh; pilihan dan lebar diingat per perangkat; jangan membuat editor ProseMirror kedua untuk naskah yang sama (dua editor = risiko tulisan bentrok). Ukur ketikan sebelum/sesudah (`key4.cjs`).
+6. **AF mind map**: layar penuh baru (daftarkan di `screens()`/`closeScreens()` di `src/main.ts`, rel, dan `FIELDS` di `src/project.ts`); kartu bebas + garis, geser dan cubit, warna, jadikan beat atau scene; bisa dipakai di HP; data hanya di `.kinotura`; dengan Urungkan. Uji seperti `t3`/`t9`, tambah ke `monyet`, `seg`, `belah`, `en`.
+7. Sesudah semuanya: perbarui `TUGAS`, `PROGRESS`, README, lalu **laporan akhir ke pemilik yang BELUM pernah terkirim** (lihat di bawah) dengan blok GPT/Gemini lengkap sejak `d55883c`.
 
