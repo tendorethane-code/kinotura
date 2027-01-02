@@ -1242,3 +1242,12 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 - Yang TIDAK diulang sesudah perubahan terakhir: t4–t17 (dijalankan di `813dbfa`).
 - Menunggu pemilik: masalah waktu menulis; coba font, layar terbagi, dan mind map di iPad/HP asli; Client ID Google; trial Final Draft; dua Secrets + "siap"; unggah ulang dua file WriterDuet; jawaban GPT/Gemini; uji Bechdel mau atau tidak.
 - Tidak ada server, browser, atau tes yang ditinggalkan berjalan.
+
+### Pesan pemilik no. 20 (2 Jan 2027, sesudah laporan penutup)
+   > gw diminta app logo buat branding sblm bisa publish app di audience
+
+- Pemilik sedang membuat Client ID Google (tugas M) dan tertahan di Audience > Publish app.
+- Temuan: panduan yang dikirim kurang. Tombol Publish sekarang meminta home page dan privacy policy (lalu authorized domain). Halaman Google menyebut tautan itu wajib untuk aplikasi eksternal yang production; dua pengguna di forum Google dan satu di forum rclone melaporkan tombolnya terbuka sesudah mengisinya. Logo tidak disebut wajib di mana pun, dan mengunggahnya memicu verifikasi. github.io sebagai alamat: satu laporan berhasil, satu gagal di langkah verifikasi (UNVERIFIED untuk kita).
+- Dibuat: `public/tentang/privasi.html` (Indonesia dan Inggris, tanpa nama atau email pemilik; kontak lewat GitHub Issues), ditautkan dari `/tentang/`. Ditaruh di bawah `/tentang/` supaya service worker lama tidak membuka aplikasi di alamat itu.
+- Isian Branding: home page `https://tendorethane-code.github.io/kinotura/tentang/`, privacy policy `https://tendorethane-code.github.io/kinotura/tentang/privasi.html`, authorized domain `tendorethane-code.github.io`, logo dikosongkan.
+
