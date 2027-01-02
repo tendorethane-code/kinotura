@@ -31,6 +31,7 @@ import { initCards } from './cards';
 import { initStory } from './story';
 import { initBeats } from './beats';
 import { initPeople, renameDialog } from './people';
+import { initSplit } from './split';
 import type { AppHost } from './sheet';
 import { initComments, me } from './comments';
 import { initAlternates } from './altsheet';
@@ -261,6 +262,7 @@ const workspace = initWorkspace({
     if (!current) return;
     current.script = { ...currentScript(), notes };
     scheduleSave();
+    split.refresh();
   },
   setTitleFields(fields, stacked) {
     if (!current) return;
@@ -379,6 +381,7 @@ const appHost: AppHost = {
     scheduleSave();
     if ('people' in p || 'highlight' in p) marks.update();
     if ('beats' in p || 'plots' in p) lanes.refresh();
+    if ('people' in p) split.refresh();
   },
   jump: (i) => goToParagraph(i),
   say: (m, ms) => say(m, ms),
@@ -471,6 +474,26 @@ const lanes = initLanes({
   },
   setBeatPages: (id, pages) => appHost.patch({ beats: current?.script.beats?.map((b) => (b.id === id ? { ...b, pages } : b)) }),
 });
+
+// ---------- split screen ----------
+
+const split = initSplit($('#split'), $('#split-bar'), {
+  ...appHost,
+  cursorPara: () => view?.state.selection.$head.index(0) ?? 0,
+  others: async () => (await readScripts()).filter((r) => r.id !== current?.id).map(({ id, title, script }) => ({ id, title, script })),
+  docs: workspace.docs,
+  tuck: workspace.tuck,
+  openScreen(name, who) {
+    closeScreens();
+    if (name === 'people' && who) people.showPerson(who);
+    else screens()[name]!.open();
+  },
+});
+function toggleSplit(): void {
+  closeScreens();
+  if (!split.toggle()) say('Layar ini terlalu sempit untuk dibagi dua. Pakai tablet, laptop, atau jendela yang lebih lebar.', 4500);
+}
+
 function toggleLanes(): void {
   workspace.toScript();
   closeScreens();
@@ -597,6 +620,7 @@ function noteWriting(rec: StoredScript): void {
 function flushPending(): void {
   workspace.flush();
   Object.values(screens()).forEach((s) => s.flush());
+  split.flush();
 }
 
 /** Save now and say whether everything typed so far is really stored (gate for reloading into a new version). */
@@ -964,6 +988,7 @@ function openInEditor(rec: StoredScript): void {
     onParagraph: () => {
       markCurrentScene();
       lanes.follow();
+      split.follow();
       markCenter();
       rememberPosition();
     },
@@ -975,6 +1000,7 @@ function openInEditor(rec: StoredScript): void {
       renderScenes();
       marks.update();
       lanes.refresh(l);
+      split.refresh();
     },
   });
   buildToolbar();
@@ -985,6 +1011,7 @@ function openInEditor(rec: StoredScript): void {
   setStatus(saves.hasFailed ? 'Ada naskah yang belum tersimpan' : 'Tersimpan', saves.hasFailed ? 'error' : 'ok');
   workspace.reset();
   marks.reset();
+  split.reset();
   applyLock();
   if (!typingLocked) focusEditor(view);
 }
@@ -2481,6 +2508,7 @@ const ACTIONS: Record<string, () => unknown> = {
     navigator2.open();
   },
   lanes: toggleLanes,
+  split: toggleSplit,
   track: () => {
     closeScreens();
     workspace.toScript();
@@ -2617,13 +2645,17 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     openShortcuts();
   }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') {
     e.preventDefault();
     void actionSave();
   }
   if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyL' && !document.querySelector('dialog[open]')) {
     e.preventDefault();
     toggleLanes();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyS' && !document.querySelector('dialog[open]')) {
+    e.preventDefault();
+    return toggleSplit();
   }
   if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
     e.preventDefault();

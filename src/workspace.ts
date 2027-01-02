@@ -165,11 +165,8 @@ export function initWorkspace(host: WorkspaceHost) {
     if (b) show(b.dataset.doc!);
   });
   $('#doc-add').addEventListener('click', async () => {
-    const name = await promptDialog({ title: 'Dokumen baru', message: 'Beri nama dokumennya, misalnya Bible tokoh, Outline, atau Riset.', value: '', placeholder: 'Nama dokumen', ok: 'Buat' });
-    if (!name?.trim()) return;
-    const doc: NoteDoc = { id: newId(), title: name.trim().slice(0, 60), text: '', updatedAt: Date.now() };
-    host.setNotes([...notes(), doc]);
-    show(doc.id);
+    const id = await add();
+    if (id) show(id);
   });
 
   const hideDoc = () => {
@@ -204,15 +201,37 @@ export function initWorkspace(host: WorkspaceHost) {
     $('#doc-delete').hidden = doc.kind === 'private';
     const ta = document.createElement('textarea');
     ta.className = 'note-text';
-    ta.value = doc.text;
     ta.placeholder =
       doc.kind === 'private'
         ? 'Catatan pribadi proyek ini: ide, riset, potongan dialog, daftar yang harus diperbaiki… Tidak ikut dicetak dan tidak masuk .fdx.'
         : 'Tulis di sini…';
-    ta.addEventListener('input', () => {
-      pending.schedule(`note:${id}`, () => save(id, { text: ta.value }));
-    });
     docBody.replaceChildren(ta);
+    bind(ta, id);
+  };
+  /** Text boxes on a document: here, and beside the script (src/split.ts). The same document can be open in both. */
+  const boxes = new Map<HTMLTextAreaElement, string>();
+  const bind = (ta: HTMLTextAreaElement, id: string) => {
+    pending.flush();
+    for (const t of boxes.keys()) if (!t.isConnected) boxes.delete(t);
+    const first = !boxes.has(ta);
+    boxes.set(ta, id);
+    ta.value = notes().find((n) => n.id === id)?.text ?? '';
+    if (!first) return;
+    ta.addEventListener('input', () => {
+      const at = boxes.get(ta)!;
+      const text = ta.value;
+      for (const [t, doc] of boxes) if (t !== ta && doc === at) t.value = text;
+      pending.schedule(`note:${at}`, () => save(at, { text }));
+    });
+    ta.addEventListener('blur', () => pending.flush());
+  };
+  const add = async (): Promise<string | null> => {
+    const name = await promptDialog({ title: 'Dokumen baru', message: 'Beri nama dokumennya, misalnya Bible tokoh, Outline, atau Riset.', value: '', placeholder: 'Nama dokumen', ok: 'Buat' });
+    if (!name?.trim()) return null;
+    const doc: NoteDoc = { id: newId(), title: name.trim().slice(0, 60), text: '', updatedAt: Date.now() };
+    host.setNotes([...notes(), doc]);
+    renderDocs();
+    return doc.id;
   };
   const save = (id: string, patch: Partial<NoteDoc>) => {
     host.setNotes(notes().map((n) => (n.id === id ? { ...n, ...patch, updatedAt: Date.now() } : n)));
@@ -344,9 +363,22 @@ export function initWorkspace(host: WorkspaceHost) {
     docBody.replaceChildren(wrap);
   };
 
+  /** The panel, put away by the split screen and not by the writer: it comes back. */
+  let tucked: Pane | null = null;
+
   applyPane();
   renderDocs();
   return {
+    docs: { list: notes, bind, add },
+    /** Both halves of the split screen need the panel's room; `false` brings the panel back. Not remembered. */
+    tuck(on: boolean) {
+      if (on === !!tucked || (on && (!pane || !docked()))) return;
+      const back = tucked;
+      tucked = on ? pane : null;
+      if (!on && pane) return; // opened again by the writer meanwhile
+      pane = on ? null : back;
+      applyPane();
+    },
     toggleDrawer,
     /** Store what was just typed in a note or the title page, now. */
     flush: () => pending.flush(),

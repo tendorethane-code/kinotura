@@ -94,6 +94,10 @@ const P: Record<string, string> = {
   table: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M3.5 14.5h17M9.5 10v9"/>',
   trash: '<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-12.5"/><path d="M10 11v6M14 11v6"/>',
   history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/><path d="M12 8v4.2l2.8 1.8"/>',
+  // The script on the left, something else beside it.
+  split: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M13 4.5v15"/><path d="M6.3 9h4M6.3 12h4M6.3 15h2.2"/><path d="M16 10.2h2M16 13.8h2"/>',
+  copy: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>',
+  cursor: '<path d="M9 4.5h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H9M15 4.5h-2a1 1 0 0 0-1 1M15 19.5h-2a1 1 0 0 1-1-1M9.5 12h5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M6.5 13.5h.01M17 13.5h.01M9.5 14h5"/>',
   library: '<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4z"/><path d="m16.2 5.6 3.6-1 3.2 14.6-3.6.8z" transform="translate(-1.4 .4)"/>',

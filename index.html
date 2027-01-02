@@ -29,6 +29,7 @@
       <span id="status" class="status" aria-live="polite"></span>
       <button type="button" id="sprint" class="sprint" title="Sprint menulis" hidden><i data-ic="timer"></i><b></b><small></small></button>
       <button id="btn-view" class="icon-btn" aria-label="Tampilan halaman" title="Tampilan: halaman / alir" aria-pressed="false"><i data-ic="view"></i></button>
+      <button id="btn-split" class="icon-btn" data-action="split" aria-pressed="false" aria-label="Layar terbagi dua" title="Layar terbagi dua: naskah dan catatan, scene lain, Cards, atau tokoh (Ctrl+Alt+S)"><i data-ic="split"></i></button>
       <button id="btn-tb" class="icon-btn" aria-pressed="false" aria-label="Sembunyikan toolbar" title="Sembunyikan toolbar (Ctrl+\)"><i data-ic="tbhide"></i></button>
       <div class="export-wrap">
         <button id="btn-export" class="export-btn" aria-haspopup="menu" aria-expanded="false" title="Ekspor: PDF, Final Draft, Fountain"><i data-ic="export"></i><span>Ekspor</span></button>
@@ -77,6 +78,7 @@
           <div class="mk-body"></div>
         </section>
       </aside>
+      <div class="work">
       <div class="stage">
         <section id="lanes" class="lanes" aria-label="Garis struktur" hidden></section>
         <main class="desk">
@@ -91,6 +93,9 @@
         </div>
         <div id="doc-body" class="doc-body"></div>
       </section>
+      <div id="split-bar" class="split-bar" role="separator" tabindex="0" aria-label="Geser untuk mengatur ukuran kedua sisi" aria-valuemin="0" aria-valuemax="100" hidden></div>
+      <aside id="split" class="split" aria-label="Sisi kedua" hidden></aside>
+      </div>
       <div class="undo-fab" role="group" aria-label="Urungkan, ulangi, komentar">
         <button type="button" id="fab-undo" aria-label="Urungkan" title="Urungkan (Ctrl/⌘+Z)"><i data-ic="undo"></i></button>
         <button type="button" id="fab-redo" aria-label="Ulangi" title="Ulangi (Ctrl/⌘+Y)"><i data-ic="redo"></i></button>
@@ -246,6 +251,7 @@
           <button data-action="settings"><i data-ic="settings"></i><span><b>Pengaturan</b><small>Tampilan, kertas, nomor halaman dan scene</small></span></button>
           <button data-action="navigator"><i data-ic="table"></i><span><b>Tabel scene</b><small>Filter, sunting heading dan ringkasan, unduh CSV</small></span></button>
           <button data-action="timeline"><i data-ic="timeline"></i><span><b>Kronologi</b><small>Hari cerita, kilas balik, dan yang tidak nyambung</small></span></button>
+          <button data-action="split" class="only-wide" aria-pressed="false"><i data-ic="split"></i><span><b>Layar terbagi dua</b><small>Catatan, scene lain, Cards, atau tokoh di samping naskah</small></span></button>
           <button data-action="lanes" aria-pressed="false"><i data-ic="lanes"></i><span><b>Garis struktur</b><small>Act, Sequence, beat, dan scene di atas naskah</small></span></button>
           <button data-action="writing"><i data-ic="timer"></i><span><b>Target &amp; sprint</b><small>Target harian, statistik, menulis berwaktu</small></span></button>
           <button data-action="track"><i data-ic="track"></i><span><b>Lacak perubahan</b><small>Terima atau tolak satu per satu</small></span></button>

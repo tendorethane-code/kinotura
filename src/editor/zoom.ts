@@ -56,12 +56,13 @@ export function initZoom(ui: ZoomUi): { apply(): void; step(dir: 1 | -1): void; 
     }
   };
 
-  const apply = () => {
+  /** `keep`: the same text stays on screen (the page got narrower or wider beside a panel or the split screen). */
+  const apply = (keep = false) => {
     const page = isPageView();
     document.body.classList.toggle('view-page', page);
     document.body.classList.toggle('view-flow', !page);
     document.body.classList.toggle('paper-shown', paperShown());
-    if (paperShown()) setZoom(currentZoom());
+    if (paperShown()) setZoom(currentZoom(), keep ? centre() : undefined);
     else {
       desk.style.fontSize = '';
       label.textContent = '';
@@ -180,9 +181,9 @@ export function initZoom(ui: ZoomUi): { apply(): void; step(dir: 1 | -1): void; 
     lastW = desk.clientWidth;
     // The panel slides in/out over ~200ms: re-fit once at the end, not on every frame.
     window.clearTimeout(fitTimer);
-    fitTimer = window.setTimeout(apply, 180);
+    fitTimer = window.setTimeout(() => apply(true), 180);
   }).observe(desk);
-  matchMedia(PHONE).addEventListener('change', apply);
+  matchMedia(PHONE).addEventListener('change', () => apply());
 
   const centre = () => {
     const r = desk.getBoundingClientRect();
@@ -193,7 +194,7 @@ export function initZoom(ui: ZoomUi): { apply(): void; step(dir: 1 | -1): void; 
   };
 
   return {
-    apply,
+    apply: () => apply(),
     step(dir) {
       const z = currentZoom();
       // Skip a step too close to where we are (49% → 50% would look like nothing happened).

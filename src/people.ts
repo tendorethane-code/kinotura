@@ -5,7 +5,7 @@ import { renameInProduction } from './model/production';
 import { choiceDialog, confirmDialog } from './ask';
 import { findName, nameKey, renameCharacter, speakingNames } from './editor/rename';
 import { icon } from './icons';
-import { peopleOf, representation, setupProblem, tempoOf, type PersonStats } from './model/people';
+import { peopleOf, representation, withPerson, setupProblem, tempoOf, type PersonStats } from './model/people';
 import { buildStoryMap, type StoryMap } from './model/structure';
 import { newId, type Person, type Setup } from './model/types';
 import { pickScenes } from './scenepick';
@@ -109,21 +109,17 @@ export async function renameDialog(host: AppHost, preset = ''): Promise<string |
   });
 }
 
-export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
+export function initPeople(host: AppHost): Screen & { show(tab: Tab): void; showPerson(name: string): void } {
   let tab: Tab = 'people';
   let who = '';
+  /** The character to open with. */
+  let wanted = '';
   let allLines = false;
   let picked = -1;
 
   const people = (): Record<string, Person> => host.script()?.people ?? {};
   const setups = (): Setup[] => host.script()?.setups ?? [];
-  const patchPerson = (name: string, patch: Partial<Person>) => {
-    const next = { ...people()[name], ...patch };
-    for (const k of Object.keys(next) as (keyof Person)[]) if (next[k] === undefined || next[k] === '' || (Array.isArray(next[k]) && !next[k]!.length)) delete next[k];
-    const all = { ...people(), [name]: next };
-    if (!Object.keys(next).length) delete all[name];
-    host.patch({ people: Object.keys(all).length ? all : undefined });
-  };
+  const patchPerson = (name: string, patch: Partial<Person>) => host.patch({ people: withPerson(people(), name, patch) });
   const storeSetups = (s: Setup[]) => host.patch({ setups: s.length ? s : undefined });
 
   const sheet = makeSheet('people', host, (s) => {
@@ -447,7 +443,9 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
     return {
       render,
       onOpen() {
-        who = '';
+        who = wanted;
+        wanted = '';
+        allLines = false;
         picked = -1;
       },
     };
@@ -456,6 +454,11 @@ export function initPeople(host: AppHost): Screen & { show(tab: Tab): void } {
     ...sheet,
     show(t) {
       tab = t;
+      sheet.open();
+    },
+    showPerson(name) {
+      tab = 'people';
+      wanted = name;
       sheet.open();
     },
   };

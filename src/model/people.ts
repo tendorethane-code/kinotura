@@ -34,6 +34,15 @@ export interface PersonStats {
   with: { name: string; scenes: number }[];
 }
 
+/** The notes on one character changed; empty fields and empty characters are not kept. */
+export function withPerson(people: Record<string, Person>, name: string, patch: Partial<Person>): Record<string, Person> | undefined {
+  const next = { ...people[name], ...patch };
+  for (const k of Object.keys(next) as (keyof Person)[]) if (next[k] === undefined || next[k] === '' || (Array.isArray(next[k]) && !next[k]!.length)) delete next[k];
+  const all = { ...people, [name]: next };
+  if (!Object.keys(next).length) delete all[name];
+  return Object.keys(all).length ? all : undefined;
+}
+
 const wordsOf = (t: string) => t.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? [];
 const SPEECH = new Set(['dialogue', 'lyrics']);
 

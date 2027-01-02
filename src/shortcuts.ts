@@ -53,6 +53,7 @@ export function shortcutGroups(toolbar: ElementType[], label: (t: ElementType) =
         { keys: [mod, 'F'], what: 'Cari & ganti' },
         { keys: [mod, '\\'], what: 'Sembunyikan atau tampilkan toolbar' },
         { keys: [mod, mac ? '⌥' : 'Alt', 'L'], what: 'Garis struktur di atas naskah' },
+        { keys: [mod, mac ? '⌥' : 'Alt', 'S'], what: 'Layar terbagi dua' },
         { keys: [mod, 'scroll'], what: 'Perbesar atau perkecil' },
         { keys: [mod, '/'], what: 'Daftar pintasan ini' },
       ],

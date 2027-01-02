@@ -103,7 +103,8 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Track Changes, cek kesalahan format (Format Assistant), PDF berwarna sesuai tema (Navigator dengan filter/kolom/CSV ✅)
 - ✅ Structure lines (strip, margin, PDF); template struktur, statistik tokoh, tempo, setup/payoff, inklusivitas ✅
 - ✅ Stripboard, DOOD, call sheet
-- ⬜ Layar terbagi dua dan mind map (pilihan pemilik 2 Jan 2027)
+- ✅ Layar terbagi dua
+- ⬜ Mind map (pilihan pemilik 2 Jan 2027)
 
 ## E. File & data
 - ✅ Buka/simpan .fdx, data asing dijaga
