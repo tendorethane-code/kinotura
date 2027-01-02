@@ -1251,3 +1251,9 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 - Dibuat: `public/tentang/privasi.html` (Indonesia dan Inggris, tanpa nama atau email pemilik; kontak lewat GitHub Issues), ditautkan dari `/tentang/`. Ditaruh di bawah `/tentang/` supaya service worker lama tidak membuka aplikasi di alamat itu.
 - Isian Branding: home page `https://tendorethane-code.github.io/kinotura/tentang/`, privacy policy `https://tendorethane-code.github.io/kinotura/tentang/privasi.html`, authorized domain `tendorethane-code.github.io`, logo dikosongkan.
 
+### M: Client ID dari pemilik, Google Drive dinyalakan (2 Jan 2027)
+- Pemilik mengirim Client ID (bukan rahasia; dipasang di `src/config.ts`). Dicek ke jendela Google sungguhan: ID dikenali dan asal `https://tendorethane-code.github.io` diterima (ID palsu sebagai pembanding: `invalid_client`). Jawaban CORS Google untuk semua jenis permintaan yang dipakai: boleh.
+- Diubah: skrip Google kini baru dimuat sesudah "Hubungkan" ditekan (dulu sejak Naskah saya dibuka, tidak cocok dengan kebijakan privasi). Urutannya: Hubungkan → penjelasan → Lanjut ke Google / Batal.
+- Uji: `t17.cjs` (tiruan server) di laptop, HP, iPad 11", iPad 13"; `t16`, `dlg`, `en`, e2e, loss.
+- **Belum terbukti, butuh akun pemilik**: masuk sungguhan, Drive API sudah Enable atau belum, status In production atau Testing, unggah dan baca file sungguhan, pop-up di iPad.
+

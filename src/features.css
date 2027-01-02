@@ -1009,3 +1009,5 @@ body:has(#mind:not([hidden])) .toast { top: calc(112px + env(safe-area-inset-top
   .rail button { padding: 6px 2px 5px; gap: 2px; }
   .rail .ic { width: 22px; height: 22px; }
 }
+.st-acts .pill[data-dv='go'] { border-color: var(--accent-edge); background: var(--accent-grad); color: var(--accent-ink); font-weight: 650; }
+.st-acts .pill[data-dv='go']:disabled { opacity: .55; }

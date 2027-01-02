@@ -39,6 +39,8 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
   let last = 0;
   let trouble = '';
   let needSignIn = false;
+  /** "Hubungkan" was tapped: say what happens, and only now fetch Google's script. 'ready' = its window can open at once. */
+  let asking: '' | 'loading' | 'ready' = '';
   let lost: string[] = [];
 
   const render = () => {
@@ -46,9 +48,9 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
     if (root.hidden) return;
     const on = driveOn();
     const sign = on && (needSignIn || !signedIn());
-    const state = !on ? 'Naskah kamu sama di semua perangkat, lewat Google Drive milikmu sendiri. Kinotura hanya bisa membuka file yang dibuatnya.' : running ? 'Menyinkronkan…' : sign ? 'Google meminta masuk lagi kira-kira setiap satu jam. Naskah tetap tersimpan di perangkat ini.' : trouble || (last ? `Tersinkron ${host.time(last)}` : 'Terhubung');
+    const state = asking ? 'Jendela Google akan terbuka. Pilih akunmu, lalu izinkan Kinotura menyimpan file yang dibuatnya sendiri. Naskah dan catatanmu disalin ke folder Kinotura di Drive-mu.' : !on ? 'Naskah kamu sama di semua perangkat, lewat Google Drive milikmu sendiri. Kinotura hanya bisa membuka file yang dibuatnya.' : running ? 'Menyinkronkan…' : sign ? 'Google meminta masuk lagi kira-kira setiap satu jam. Naskah tetap tersimpan di perangkat ini.' : trouble || (last ? `Tersinkron ${host.time(last)}` : 'Terhubung');
     root.innerHTML = `<div class="dv" data-state="${!on ? 'off' : running ? 'busy' : sign || trouble ? 'warn' : 'ok'}"><span class="bk-ic">${icon('cloud')}</span><span class="bk-t"><b>Google Drive</b><small role="status">${esc(state)}</small>${lost.length ? `<small>Dihapus di Drive, tetap ada di sini: ${esc(lost.slice(0, 3).join(', '))}${lost.length > 3 ? ` dan ${lost.length - 3} lainnya` : ''}</small>` : ''}</span></div>
-      <div class="st-acts">${!on ? '<button type="button" class="pill" data-dv="connect">Hubungkan</button>' : `${sign ? '<button type="button" class="pill" data-dv="signin">Masuk lagi</button>' : `<button type="button" class="pill" data-dv="now" ${running ? 'disabled' : ''}>Sinkronkan sekarang</button>`}<button type="button" class="pill" data-dv="off">Putuskan</button>`}</div>`;
+      <div class="st-acts">${asking ? `<button type="button" class="pill" data-dv="go" ${asking === 'ready' ? '' : 'disabled'}>Lanjut ke Google</button><button type="button" class="pill" data-dv="cancel">Batal</button>` : !on ? '<button type="button" class="pill" data-dv="connect">Hubungkan</button>' : `${sign ? '<button type="button" class="pill" data-dv="signin">Masuk lagi</button>' : `<button type="button" class="pill" data-dv="now" ${running ? 'disabled' : ''}>Sinkronkan sekarang</button>`}<button type="button" class="pill" data-dv="off">Putuskan</button>`}</div>`;
   };
 
   const run = async (): Promise<void> => {
@@ -87,9 +89,28 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
   root.addEventListener('click', async (e) => {
     const what = (e.target as HTMLElement).closest<HTMLElement>('[data-dv]')?.dataset.dv;
     if (!what) return;
-    if (what === 'connect' || what === 'signin') {
+    if (what === 'connect') {
+      asking = 'loading';
+      render();
+      await loadGoogle().then(
+        () => asking && (asking = 'ready'),
+        (err: Error) => {
+          asking = '';
+          host.say(err.message, 6000);
+        },
+      );
+      render();
+      root.querySelector<HTMLElement>('[data-dv="go"]')?.focus();
+      return;
+    }
+    if (what === 'cancel') {
+      asking = '';
+      return render();
+    }
+    if (what === 'go' || what === 'signin') {
       try {
         await signIn();
+        asking = '';
         localStorage.setItem(ON, '1');
         needSignIn = false;
         await run();
@@ -97,6 +118,7 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
       } catch (err) {
         host.say((err as Error).message, 6000);
       }
+      asking = '';
       return render();
     }
     if (what === 'now') return void run();
@@ -116,8 +138,8 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
     soon,
     now: run,
     render() {
-      // The window must open within the tap itself: have Google's script ready before.
-      if (driveOffered()) void loadGoogle().catch(() => undefined);
+      // The window must open within the tap itself: have Google's script ready before. Never for who did not connect.
+      if (driveOn()) void loadGoogle().catch(() => undefined);
       render();
     },
   };
