@@ -1405,7 +1405,7 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 **Posisi: pemulihan selesai. Sesudahnya: cacat sinkronisasi Drive dibetulkan, panduan PDF ditulis ulang, regresi penuh diulang. Yang tersisa hanya yang menunggu pemilik (poin 23 "Menunggu pemilik").**
 
 ### EVENT TERAKHIR TERCATAT
-- Baris .jsonl 11036, id `8cd0d999-dea0-465e-96f7-f1fe28564304`, 2027-01-02T03:07:07.794Z (assistant). Sesudah compact, baca mulai baris 11037.
+- Baris .jsonl 11223, id `67f56279-4a81-4f04-a91b-f6853a646a0a`, 2027-01-02T03:14:32.534Z (assistant). Sesudah compact, baca mulai baris 11224.
 
 ### Pesan pemilik no. 23 (baris 10924, id `f273243b-b94e-8827-b81e-937deb547227`, 2027-01-02T03:05:35.275Z)
 Prompt pemulihan yang sama dengan pesan no. 19 (dibandingkan per kalimat dengan skrip), dengan tiga beda:
@@ -1443,3 +1443,8 @@ Di antara pesan no. 22 dan 23 pemilik hanya menjalankan `/compact` (03.04.46). T
 #### Kesalahan Claude
 - Saat membaca file kunci APK, saringannya bocor: **kata sandi kunci ikut tercetak di keluaran perintah sesi ini** (kuncinya sendiri tidak). Tidak masuk repo mana pun; `simpan_rekaman.py` kini menyensornya. Kata sandi tanpa berkas kuncinya tidak bisa dipakai, dan berkasnya memang sudah dikirim ke pemilik di sesi yang sama. Pemilik bisa minta kunci baru selama APK belum terbit. Pelajaran: jangan pernah mencetak file itu, walau lewat saringan.
 
+### Penutup dan langkah berikutnya
+- Live: `main` = situs = `54d4578` (`live.sh`). Di situs live: `t17` (laptop, tiruan server), `loss`, dan jendela login Google sungguhan terbuka.
+- Tidak ada server, browser, atau tes yang ditinggalkan berjalan. Rekaman teks dan skrip ada di repo pribadi.
+- **Langkah berikutnya**: tunggu pemilik. Yang dibutuhkan, urut: (1) masalah waktu menulis; (2) hasil mencoba Google Drive di laptop dan iPad + status Audience; (3) Secrets APK lalu "siap" → jalankan `rilis.yml` dengan tangan; (4) dua file WriterDuet → regresi 446/446 dan 538/538; (5) trial Final Draft → kalibrasi; (6) jawaban GPT/Gemini dan uji Bechdel.
+- Perintah awal sesi berikut: `cd /home/user/kinotura && git status -sb && npx tsc --noEmit && npx vitest run` (harapan 495/495).
