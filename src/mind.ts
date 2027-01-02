@@ -50,16 +50,17 @@ export interface MindStore {
   can(): [undo: boolean, redo: boolean];
   /** Another script. */
   reset(): void;
-  onChange(f: () => void): void;
+  /** `other` = another script (or version) took its place. */
+  onChange(f: (other: boolean) => void): void;
 }
 export function mindStore(host: Pick<AppHost, 'script' | 'patch'>): MindStore {
   let past: MindMap[] = [];
   let future: MindMap[] = [];
-  const ears: (() => void)[] = [];
+  const ears: ((other: boolean) => void)[] = [];
   const get = () => host.script()?.mind ?? EMPTY;
   const put = (m: MindMap) => {
     host.patch({ mind: m.cards.length ? m : undefined });
-    ears.forEach((f) => f());
+    ears.forEach((f) => f(false));
   };
   return {
     get,
@@ -94,7 +95,7 @@ export function mindStore(host: Pick<AppHost, 'script' | 'patch'>): MindStore {
     reset() {
       past = [];
       future = [];
-      ears.forEach((f) => f());
+      ears.forEach((f) => f(true));
     },
     onChange: (f) => void ears.push(f),
   };
@@ -1154,7 +1155,16 @@ export function mindBoard(root: HTMLElement, host: MindHost, store: MindStore, o
     else host.say('Gambarnya terlalu besar untuk perangkat ini.');
   }
 
-  store.onChange(() => {
+  store.onChange((other) => {
+    if (other) {
+      // What was being written belongs to the script that was here (stored by flush() before it left), not to this one.
+      pending.cancel('text');
+      const t = els.get(editing)?.querySelector<HTMLElement>('.mm-t');
+      editing = joining = line = fresh = '';
+      chosen = new Set();
+      t?.removeAttribute('contenteditable');
+      if (root.offsetParent !== null) return void board.show();
+    }
     // Changed on the other board, by Undo, or by a feature elsewhere.
     if (root.offsetParent !== null && !gesture?.moved && store.get() !== drawn && !editing) draw();
   });
@@ -1170,7 +1180,7 @@ export function mindBoard(root: HTMLElement, host: MindHost, store: MindStore, o
     dots();
   }).observe(view);
 
-  return {
+  const board: Board = {
     show() {
       const was = places.get(o.key + host.scriptId());
       draw();
@@ -1206,6 +1216,7 @@ export function mindBoard(root: HTMLElement, host: MindHost, store: MindStore, o
       return true;
     },
   };
+  return board;
 }
 
 /** The full screen. */
