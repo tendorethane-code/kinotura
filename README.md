@@ -5,6 +5,7 @@ aplikasi, dan tetap bekerja tanpa internet. Membuka dan menyimpan `.fdx`.
 
 - Aplikasi: https://tendorethane-code.github.io/kinotura/
 - Perkenalan: https://tendorethane-code.github.io/kinotura/tentang/
+- Android (8 ke atas) dan Windows (10 dan 11): https://github.com/tendorethane-code/kinotura/releases/latest
 
 Status: menuju **v1** (daftar pekerjaan: `docs/TUGAS.md`).
 
@@ -37,7 +38,8 @@ halaman tertentu, kertas berwarna, aksara di luar Latin.
   dengan PDF Final Draft asli.
 - File asli dari Celtx, Fade In, dan Highland belum pernah dicoba; pembacanya dibuat dari keterangan formatnya.
 - Diuji di Chromium, WebKit (mesin Safari, versi Linux), emulator Android, dan Windows. iPad dan HP asli diuji pemilik.
-- Pembungkus Android dan Windows ada di repo ini, tetapi belum diterbitkan.
+- Aplikasi Android dan Windows lolos uji otomatis (emulator dan Windows Server), belum dicoba di perangkat sungguhan. Login Google di dalamnya belum dicoba
+  dengan akun sungguhan.
 
 ## Data
 

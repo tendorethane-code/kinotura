@@ -15,8 +15,8 @@ Terakhir diperbarui: 2027-01-02 (pemulihan ke-10). Tabel dihitung ulang dari daf
 | D. Fitur Pro | 29 | 0 | 0 | 0 |
 | E. File & data | 10 | 1 | 0 | 0 |
 | F. Kecocokan dengan Final Draft | 2 | 0 | 0 | 4 |
-| G. Rilis | 4 | 0 | 1 | 1 |
-| **Total** | 92 | 1 | 2 | 6 |
+| G. Rilis | 5 | 0 | 1 | 0 |
+| **Total** | 93 | 1 | 2 | 5 |
 
 Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah.
 
@@ -130,7 +130,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah.
 ## G. Rilis
 - ✅ PWA di GitHub Pages, deploy otomatis tiap push
 - ⬜ v1: pemilik menulis satu naskah utuh tanpa hambatan **(v1)**
-- 🔒 APK (Android) dan .exe (Windows): lolos uji, menunggu kunci tanda tangan dan kata "siap" dari pemilik
+- ✅ APK (Android) dan .exe (Windows): terbit sebagai v1.0.0 (2 Jan 2027)
 - ✅ Font Kinotura sendiri: Kinotura Tinta (bentuk A, pilihan pemilik)
 - ✅ Halaman perkenalan (`/tentang/`); alamat tetap github.io (pilihan pemilik 2 Jan 2027)
 - ✅ Bahasa Inggris di seluruh aplikasi

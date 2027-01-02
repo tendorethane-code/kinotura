@@ -1478,4 +1478,9 @@ Di antara pesan no. 22 dan 23 pemilik hanya menjalankan `/compact` (03.04.46). T
    > udah gw buat dua client nya, lanjut uji coba rilis. siap
 
 - Kata "siap" sudah diucapkan: **boleh terbit** sesudah uji coba lolos (versi 1.0.0). Hasil mencoba Google Drive di web dan status Audience belum disebut pemilik.
+- **TERBIT: Kinotura 1.0.0** (run 53247557365, `94313fc`, rilis `v1.0.0`): `Kinotura.apk` (4,1 MB, SHA-256 `1d2103b6…e06ff3`) dan `Kinotura-Setup.exe` (2,3 MB, `a3517410…2dbd81`). Uji coba sebelumnya (run 53247087356) lolos; Google mengenali client Windows (`invalid_grant` untuk kode palsu, bukan `invalid_client`). Diunduh balik tanpa login: sidik jari cocok, tidak bisa di-debug, kunci tidak ada di dalamnya.
+- Client secret Windows memang ikut di dalam .exe; dokumentasi Google menyebut aplikasi desktop tidak bisa menyimpan rahasia. Yang melindungi adalah PKCE dan alamat lokal.
+- .exe belum ditandatangani Microsoft, jadi Windows akan memperingatkan saat dipasang (sertifikatnya berbayar).
+- Client Android tidak bisa diperiksa dari sini: baru ketahuan waktu pemilik menekan Hubungkan di HP. Galat `Android 10` berarti paket atau SHA-1 di client itu tidak cocok.
+- **Langkah berikutnya**: hasil pemilik mencoba Google Drive di web, APK, dan .exe (terutama: naskah yang sama muncul di semuanya atau tidak).
 
