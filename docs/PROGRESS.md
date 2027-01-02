@@ -1,7 +1,7 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 22), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
-**Posisi: lihat poin 22 (terbaru), lalu 21 (rincian).** Pemilik sudah minta lanjut (pesan no. 15, 1 Jan 16.29 UTC) **sampai semua tugas habis, tanpa berhenti tiap bagian kecil**; push live sesudah diuji berlaku.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 23), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+**Posisi: lihat poin 23 (terbaru), lalu 22 (rincian).** Pemilik sudah minta lanjut (pesan no. 15, 1 Jan 16.29 UTC) **sampai semua tugas habis, tanpa berhenti tiap bagian kecil**; push live sesudah diuji berlaku.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -1256,4 +1256,44 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 - Diubah: skrip Google kini baru dimuat sesudah "Hubungkan" ditekan (dulu sejak Naskah saya dibuka, tidak cocok dengan kebijakan privasi). Urutannya: Hubungkan → penjelasan → Lanjut ke Google / Batal.
 - Uji: `t17.cjs` (tiruan server) di laptop, HP, iPad 11", iPad 13"; `t16`, `dlg`, `en`, e2e, loss.
 - **Belum terbukti, butuh akun pemilik**: masuk sungguhan, Drive API sudah Enable atau belum, status In production atau Testing, unggah dan baca file sungguhan, pop-up di iPad.
+
+## 23. Persiapan compact ke-10 (2 Jan 2027, mulai 03.01 UTC)
+**Posisi: berhenti atas permintaan pemilik. Tidak ada kerjaan setengah jalan. Font Tinta, layar terbagi dua, Mind Map, kebijakan privasi, dan Google Drive (Client ID terpasang) selesai dan live. `main` = situs = `6bf02e5`. Kode app tidak diubah sesudah pesan no. 22. Yang tersisa hanya yang menunggu pemilik.**
+
+### Pesan pemilik sejak poin 22, kutipan persis
+- No. 20 (baris 10636, id `47b197c0-c545-8d3d-a3c9-503919e4f2d0`, 02.37.43 UTC): "gw diminta app logo buat branding sblm bisa publish app di audience"
+- No. 21 (baris 10736, id `cd02cedf-88af-4693-b98a-427eb52ed31a`, 02.46.40 UTC): hanya Client ID Google-nya (isinya ada di `src/config.ts`; memang tampil umum di situs, bukan rahasia).
+- No. 22 (baris 10827, id `563f1505-5507-4839-9ee6-bc265156953a`, 03.01.20 UTC):
+   > Tahan dulu, gw mau compact. Jangan mulai kerjaan baru. Selesaikan perintah yang sedang jalan, lalu simpan semuanya. Push cuma ke branch kerja, jangan ke main. Jangan ubah isi kode app.
+   >
+   > Aturan privasi: repo kinotura publik. Naskah gw (.fdx, PDF), kunci APK, token, dan data pribadi jangan pernah di-commit, catat lokasinya saja. Naskah contoh buatan buat tes boleh. Waktu mengutip pesan gw di PROGRESS.md, ganti data pribadi dan isi cerita gw dengan [disensor].
+   >
+   > 1. AMANKAN DULU: cek git status, git diff, git diff --staged, stash, dan file yang belum di-track di kedua repo. Periksa isi tiap file yang belum di-commit. Kode dan dokumen: commit apa adanya sebagai WIP, lalu push.
+   > 2. Catat intinya ke docs/PROGRESS.md: pesan gw yang belum tercatat (kutip persis), status tiap tugas, posisi terakhir, dan langkah berikutnya persis + perintahnya. Langsung commit + push.
+   > 3. Baru lengkapi sisanya di PROGRESS.md:
+   >    - jawaban gw di dialog pilihan
+   >    - keputusan + alasan
+   >    - file yang diubah dan tes yang wajib diulang
+   >    - hasil tes terakhir + di commit mana
+   >    - error + solusi, cara yang gagal
+   >    - yang belum kebukti dan yang butuh gw
+   >    - apa yang sudah live dan yang belum
+   >    - "EVENT TERAKHIR TERCATAT" (ID + jam + nomor baris .jsonl), ganti penanda yang lama
+   > 4. Cocokkan semua permintaan gw dengan daftar tugas. Yang belum masuk, tambahkan. Salin daftar tugas lengkap ke PROGRESS.md.
+   > 5. Tes yang masih jalan: tunggu kalau sebentar. Kalau lama, catat perintah + lokasi hasilnya. Catat juga proses background yang masih jalan.
+   > 6. Salin skrip, log, dan hasil penting dari folder sementara + rekaman teks sesi ke repo private (tanpa email dan data pribadi).
+   > 7. Commit, push, cocokkan dengan server di kedua repo, lalu baca ulang PROGRESS.md dari server buat mastiin nggak ada yang kurang.
+   >
+   > Baru bilang "aman" kalau semua sudah terbukti. Sebutkan juga apa yang nggak tersimpan. Habis itu berhenti, tunggu gw compact.
+
+### Status tugas (ringkas)
+- **Selesai dan live**: 0b, 1–13, 12b, A–I, K, L, P, Q, R–V, Y, AA–AF.
+- **Jalan, tinggal dicoba pemilik**: **M** (Google Drive menyala; login sungguhan belum pernah dicoba).
+- **Menunggu pemilik**: N (trial Final Draft), O (dua Secrets + kata "siap"), X (perangkat asli), 0 (masalah waktu menulis). **Ditunda**: W, keadaan tokoh per scene. **Tidak dibuat**: J.
+
+### Langkah berikutnya (persis), sesudah pemilik mengirim prompt pemulihan atau bilang lanjut
+1. `cd /home/user/kinotura && git status -sb && npm ci && npx tsc --noEmit && npx vitest run` (harapan 493/493; butuh poppler, pandoc, `pypdf`).
+2. Tanya hasil mencoba Google Drive di laptop dan iPad, dan status Audience ("In production" atau "Testing"). Kalau gagal: pesan 403 berarti Drive API belum Enable; "akses diblokir" berarti masih Testing; pop-up diblokir di iPad berarti `signIn()` di `src/drive.ts` perlu dilihat lagi. Uji: `t17.cjs` (tiruan server), `drivelive.cjs` dan `gid.cjs <client id>` (jendela Google sungguhan, tanpa login).
+3. Masalah waktu menulis selalu didahulukan. Lalu file WriterDuet (446/446, 538/538), jawaban GPT/Gemini, uji Bechdel bila pemilik mau.
+4. Kalau pemilik bilang kunci sudah ditempel dan "siap": jalankan workflow `rilis.yml` dengan tangan (belum pernah dijalankan).
 
