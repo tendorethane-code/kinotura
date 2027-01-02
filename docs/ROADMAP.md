@@ -1,6 +1,6 @@
 # Peta jalan Kinotura sampai final
 
-Terakhir diperbarui: 2027-01-01 (pemulihan ke-6). Tabel dihitung ulang dari daftar di bawah. Daftar yang berlaku: `docs/TUGAS.md`.
+Terakhir diperbarui: 2027-01-02 (pemulihan ke-9). Tabel dihitung ulang dari daftar di bawah. Daftar yang berlaku: `docs/TUGAS.md`.
 
 **v1** = pemilik nyaman menulis satu naskah film utuh di Kinotura (HP, iPad, laptop), **dan semua tugas di `docs/TUGAS.md` selesai**, termasuk APK,
 .exe dan font sendiri (pemilik, 1 Jan 2027). Bila berbeda, `docs/TUGAS.md` yang berlaku.
@@ -103,6 +103,7 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ Track Changes, cek kesalahan format (Format Assistant), PDF berwarna sesuai tema (Navigator dengan filter/kolom/CSV ✅)
 - ✅ Structure lines (strip, margin, PDF); template struktur, statistik tokoh, tempo, setup/payoff, inklusivitas ✅
 - ✅ Stripboard, DOOD, call sheet
+- ⬜ Layar terbagi dua dan mind map (pilihan pemilik 2 Jan 2027)
 
 ## E. File & data
 - ✅ Buka/simpan .fdx, data asing dijaga
@@ -129,6 +130,6 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ PWA di GitHub Pages, deploy otomatis tiap push
 - ⬜ v1: pemilik menulis satu naskah utuh tanpa hambatan **(v1)**
 - 🔒 APK (Android) dan .exe (Windows): lolos uji, menunggu kunci tanda tangan dan kata "siap" dari pemilik
-- 🔒 Font Kinotura sendiri: tiga pilihan bentuk, menunggu pilihan pemilik
-- ✅ Halaman perkenalan (`/tentang/`); 🔒 domain menunggu pilihan pemilik
+- 🟡 Font Kinotura sendiri: pemilik memilih A. Tinta (2 Jan 2027), sedang dipasang
+- ✅ Halaman perkenalan (`/tentang/`); alamat tetap github.io (pilihan pemilik 2 Jan 2027)
 - ✅ Bahasa Inggris di seluruh aplikasi
