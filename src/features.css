@@ -784,7 +784,7 @@ dialog.import-sheet { width: min(720px, calc(100vw - 24px)); max-width: none; he
 .dv .bk-ic { flex: none; }
 .dv .bk-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
 .dv small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
-.dv[data-state='warn'] small[role='status'] { color: color-mix(in srgb, var(--danger) 70%, var(--ink)); }
+.dv[data-state='warn'] small[role='status'], .dv .dv-bad { color: color-mix(in srgb, var(--danger) 70%, var(--ink)); }
 #toast { width: max-content; max-width: min(92vw, 560px); }
 
 /* ---------- language ---------- */

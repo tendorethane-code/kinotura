@@ -1686,7 +1686,9 @@
   "Simpan gambar": "Save picture",
   "Tutup Mind Map": "Close Mind Map",
   "Jendela Google akan terbuka. Pilih akunmu, lalu izinkan Kinotura menyimpan file yang dibuatnya sendiri. Naskah dan catatanmu disalin ke folder Kinotura di Drive-mu.": "Google's window will open. Choose your account, then allow Kinotura to keep the files it creates. Your scripts and notes are copied to a Kinotura folder in your Drive.",
-  "Lanjut ke Google": "Continue to Google"
+  "Lanjut ke Google": "Continue to Google",
+  "Google Drive API belum dinyalakan untuk Kinotura.": "The Google Drive API is not turned on for Kinotura yet.",
+  "Belum tersinkron: {0}{1}. {2}": "Not synced yet: {0}{1}. {2}"
  },
  "same": [
   "\u0000baru",
@@ -2015,6 +2017,8 @@
   "Backspace",
   "Arrow",
   "Mind Map",
-  "519669745707-efbh3ub90m9hlnl45hq0pr8t4epr2ouc.apps.googleusercontent.com"
+  "519669745707-efbh3ub90m9hlnl45hq0pr8t4epr2ouc.apps.googleusercontent.com",
+  "X-GUploader-UploadID",
+  "{0}?uploadType=resumable&fields={1}&upload_id={2}"
  ]
 }

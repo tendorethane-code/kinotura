@@ -41,8 +41,12 @@ halaman tertentu, kertas berwarna, aksara di luar Latin.
 
 ## Data
 
-Naskah hanya ada **di perangkat itu sendiri** (IndexedDB) dan di file yang kamu simpan atau bagikan. Tidak ada server. Kalau data browser dihapus, naskahnya ikut
-hilang, jadi simpan cadangan: Naskah saya, lalu Cadangkan semua naskah. Pindah perangkat: ekspor sebagai Proyek Kinotura, lalu buka di sana.
+Naskah ada **di perangkat itu sendiri** (IndexedDB) dan di file yang kamu simpan atau bagikan. Kinotura tidak punya server. Kalau data browser dihapus, naskahnya
+ikut hilang, jadi simpan cadangan: Naskah saya, lalu Cadangkan semua naskah. Pindah perangkat: ekspor sebagai Proyek Kinotura, lalu buka di sana.
+
+Kalau mau, naskah bisa disamakan antar perangkat lewat **Google Drive milikmu sendiri** (Naskah saya, lalu Hubungkan). Izinnya hanya untuk file yang dibuat
+Kinotura, dan Google baru dihubungi sesudah kamu menekannya. Sudah diuji dengan tiruan server, belum dengan akun sungguhan.
+Kebijakan privasi: https://tendorethane-code.github.io/kinotura/tentang/privasi.html
 
 ## Untuk pengembang
 

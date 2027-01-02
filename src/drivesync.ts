@@ -42,6 +42,7 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
   /** "Hubungkan" was tapped: say what happens, and only now fetch Google's script. 'ready' = its window can open at once. */
   let asking: '' | 'loading' | 'ready' = '';
   let lost: string[] = [];
+  let failed: { title: string; why: string }[] = [];
 
   const render = () => {
     root.hidden = !driveOffered();
@@ -49,7 +50,7 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
     const on = driveOn();
     const sign = on && (needSignIn || !signedIn());
     const state = asking ? 'Jendela Google akan terbuka. Pilih akunmu, lalu izinkan Kinotura menyimpan file yang dibuatnya sendiri. Naskah dan catatanmu disalin ke folder Kinotura di Drive-mu.' : !on ? 'Naskah kamu sama di semua perangkat, lewat Google Drive milikmu sendiri. Kinotura hanya bisa membuka file yang dibuatnya.' : running ? 'Menyinkronkan…' : sign ? 'Google meminta masuk lagi kira-kira setiap satu jam. Naskah tetap tersimpan di perangkat ini.' : trouble || (last ? `Tersinkron ${host.time(last)}` : 'Terhubung');
-    root.innerHTML = `<div class="dv" data-state="${!on ? 'off' : running ? 'busy' : sign || trouble ? 'warn' : 'ok'}"><span class="bk-ic">${icon('cloud')}</span><span class="bk-t"><b>Google Drive</b><small role="status">${esc(state)}</small>${lost.length ? `<small>Dihapus di Drive, tetap ada di sini: ${esc(lost.slice(0, 3).join(', '))}${lost.length > 3 ? ` dan ${lost.length - 3} lainnya` : ''}</small>` : ''}</span></div>
+    root.innerHTML = `<div class="dv" data-state="${!on ? 'off' : running ? 'busy' : sign || trouble ? 'warn' : 'ok'}"><span class="bk-ic">${icon('cloud')}</span><span class="bk-t"><b>Google Drive</b><small role="status">${esc(state)}</small>${lost.length ? `<small>Dihapus di Drive, tetap ada di sini: ${esc(lost.slice(0, 3).join(', '))}${lost.length > 3 ? ` dan ${lost.length - 3} lainnya` : ''}</small>` : ''}${on && failed.length ? `<small class="dv-bad">Belum tersinkron: ${esc(failed[0].title)}${failed.length > 1 ? ` dan ${failed.length - 1} lainnya` : ''}. ${esc(failed[0].why)}</small>` : ''}</span></div>
       <div class="st-acts">${asking ? `<button type="button" class="pill" data-dv="go" ${asking === 'ready' ? '' : 'disabled'}>Lanjut ke Google</button><button type="button" class="pill" data-dv="cancel">Batal</button>` : !on ? '<button type="button" class="pill" data-dv="connect">Hubungkan</button>' : `${sign ? '<button type="button" class="pill" data-dv="signin">Masuk lagi</button>' : `<button type="button" class="pill" data-dv="now" ${running ? 'disabled' : ''}>Sinkronkan sekarang</button>`}<button type="button" class="pill" data-dv="off">Putuskan</button>`}</div>`;
   };
 
@@ -63,6 +64,7 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
           await host.flush();
           const r = await syncAll({ ...host, gone: () => new Set(readGone()) }, driveStore());
           lost = r.lost;
+          failed = r.failed;
           if (r.down || r.both.length) host.changed();
           for (const b of r.both) host.say(`“${b.title}” diubah di dua tempat. Versi dari ${b.from} disimpan di Riwayat versi.`, 8000);
           if (!r.again) break;
@@ -126,6 +128,8 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
       localStorage.removeItem(ON);
       signOut();
       last = 0;
+      lost = [];
+      failed = [];
       trouble = '';
       render();
     }

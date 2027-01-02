@@ -1270,6 +1270,8 @@ const NUDGE_KEY = 'kinotura:backup-nudge';
 function nudgeBackup(): void {
   if (!current || backupState(current, layout?.pages.length ?? 0) !== 'due') return;
   if (Date.now() - Number(localStorage.getItem(NUDGE_KEY) ?? 0) < 3 * 24 * 60 * 60 * 1000) return;
+  // It can wait: never over another message, or over a dialog somebody is busy with.
+  if (toast.classList.contains('show') || document.querySelector('dialog[open]')) return void window.setTimeout(nudgeBackup, 5000);
   localStorage.setItem(NUDGE_KEY, String(Date.now()));
   say(current.backup ? 'Sudah lebih dari seminggu sejak cadangan terakhir. Simpan file proyek lewat tombol Ekspor.' : 'Naskah ini baru ada di perangkat ini. Simpan cadangannya lewat tombol Ekspor, pilih Proyek Kinotura.', 7000);
 }

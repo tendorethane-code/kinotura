@@ -1402,7 +1402,7 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ✅ pemilik memilih **A. Tinta**; "Kinotura Tinta" dipakai di layar dan PDF (`tools/tinta.py`) |
 
 ## 24. Pemulihan sesudah compact ke-10 (2 Jan 2027, mulai 03.05 UTC)
-**Posisi: pemulihan selesai. Tidak ada kerjaan yang terpotong. Berikutnya yang bisa dikerjakan tanpa pemilik: betulkan "Panduan Kinotura.pdf", ulangi regresi di `6bf02e5`.**
+**Posisi: pemulihan selesai. Sesudahnya: cacat sinkronisasi Drive dibetulkan, panduan PDF ditulis ulang, regresi penuh diulang. Yang tersisa hanya yang menunggu pemilik (poin 23 "Menunggu pemilik").**
 
 ### EVENT TERAKHIR TERCATAT
 - Baris .jsonl 11036, id `8cd0d999-dea0-465e-96f7-f1fe28564304`, 2027-01-02T03:07:07.794Z (assistant). Sesudah compact, baca mulai baris 11037.
@@ -1427,4 +1427,19 @@ Di antara pesan no. 22 dan 23 pemilik hanya menjalankan `/compact` (03.04.46). T
 ### Yang berbeda antara catatan dan file
 - Tabel jumlah di `ROADMAP.md` basi (menulis 8 fitur Pro belum, padahal daftarnya semua ✅). Dihitung ulang dengan skrip.
 - Pesan no. 1–23 sudah tercakup `TUGAS.md`; tidak ada permintaan baru yang belum masuk.
+
+### Kerjaan sesudah pemulihan
+#### M: satu naskah yang ditolak Google tidak lagi menghentikan semuanya
+- **Cacat (live sejak `feb57d3`, tetapi belum pernah dipakai dengan Google sungguhan)**: kalau satu file gagal (terlalu besar, ditolak 400/403/404), `syncAll` berhenti di situ dan naskah sesudahnya tidak pernah ikut tersinkron. Kini galat yang hanya menyangkut satu file (`DriveError.onlyThis`) dilewati, naskah lain jalan terus, dan kartu Google Drive menyebut naskah yang belum tersinkron beserta sebabnya. Koneksi putus, Drive penuh, dan kunci habis tetap menghentikan seluruh putaran.
+- File di atas 4,5 MB: kalau browser tidak boleh membaca alamat unggahan (`Location`), dipakai `X-GUploader-UploadID` (header ini terbukti terbaca lewat CORS di jawaban 401 Google). Bentuk alamat penggantinya belum terbukti di Google sungguhan.
+- Drive API yang belum dinyalakan kini punya pesan sendiri.
+- Uji: 495 tes (2 baru, satu terbukti gagal di mesin lama); `t17.cjs` ditambah tiga keadaan, lolos di laptop, HP gelap, iPad 11", iPad 13" gelap; `t16`, `dlg` (laptop, HP, iPad 11"), `en`, loss.
+- Pengingat cadangan dulu bisa menimpa pesan lain (misalnya alasan gagal masuk Google). Kini ia menunggu sampai tidak ada pesan dan tidak ada dialog terbuka (`ingat.cjs`).
+#### Regresi penuh di `6bf02e5` (yang tadi belum diulang)
+- 26 kali jalan, semua lolos: e2e, loss, loss2, tb, storye2e, hidden, anchor, t1–t15, t18 (laptop, iPad 11" gelap), t19 (HP, iPad 13" gelap). Skrip: `jalan.sh` + `daftar1.txt`.
+#### Panduan dan README
+- "Panduan Kinotura.pdf" ditulis ulang (3 halaman): mencoba Google Drive, isian Branding, kunci APK, trial Final Draft. Yang lama salah (menyebut tombol "Sambungkan", tidak memuat home page dan privacy policy).
+- README menyebut Google Drive dan kebijakan privasi.
+#### Kesalahan Claude
+- Saat membaca file kunci APK, saringannya bocor: **kata sandi kunci ikut tercetak di keluaran perintah sesi ini** (kuncinya sendiri tidak). Tidak masuk repo mana pun; `simpan_rekaman.py` kini menyensornya. Kata sandi tanpa berkas kuncinya tidak bisa dipakai, dan berkasnya memang sudah dikirim ke pemilik di sesi yang sama. Pemilik bisa minta kunci baru selama APK belum terbit. Pelajaran: jangan pernah mencetak file itu, walau lewat saringan.
 

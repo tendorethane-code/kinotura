@@ -41,6 +41,8 @@ export interface SyncResult {
   both: { title: string; from: string }[];
   /** Scripts whose file somebody took out of the folder: kept here, not sent again by themselves. */
   lost: string[];
+  /** Scripts whose own file was refused (an error with `onlyThis`). The others went on. */
+  failed: { title: string; why: string }[];
   /** Something moved while this ran: do it again soon. */
   again: boolean;
 }
@@ -50,7 +52,7 @@ export const fileName = (title: string): string => `${(title.trim() || 'Tanpa ju
 const textOf = (rec: StoredScript) => serializeProject([rec]);
 
 export async function syncAll(local: LocalStore, remote: RemoteStore): Promise<SyncResult> {
-  const out: SyncResult = { up: 0, down: 0, both: [], lost: [], again: false };
+  const out: SyncResult = { up: 0, down: 0, both: [], lost: [], failed: [], again: false };
   const gone = local.gone();
   const files = new Map<string, RemoteFile[]>();
   for (const f of (await remote.list()).sort((a, b) => a.created.localeCompare(b.created) || a.fileId.localeCompare(b.fileId))) files.set(f.script, [...(files.get(f.script) ?? []), f]);
@@ -72,22 +74,33 @@ export async function syncAll(local: LocalStore, remote: RemoteStore): Promise<S
   };
 
   for (const id of new Set([...mine.keys(), ...files.keys()])) {
+    try {
+      await one(id);
+    } catch (e) {
+      // One bad file must never keep the other scripts from being sent.
+      if (!(e as { onlyThis?: boolean }).onlyThis) throw e;
+      out.failed.push({ title: mine.get(id)?.title ?? id, why: (e as Error).message });
+    }
+  }
+  return out;
+
+  async function one(id: string): Promise<void> {
     let rec = mine.get(id);
     const [f, ...extra] = files.get(id) ?? [];
     if (!rec) {
-      if (!f || gone.has(id)) continue;
+      if (!f || gone.has(id)) return;
       const theirs = read(await remote.read(f.fileId), id);
-      if (!theirs) continue;
+      if (!theirs) return;
       const next = { ...theirs, drive: { fileId: f.fileId, sum: f.sum, edits: theirs.edits } };
       if (await local.swap(undefined, next)) {
         out.down++;
         rec = next;
       } else out.again = true;
-      if (!rec) continue;
+      if (!rec) return;
     } else if (!f) {
       if (rec.drive) out.lost.push(rec.title);
       else await send(rec);
-      continue;
+      return;
     } else {
       const theirsNew = rec.drive?.sum !== f.sum;
       const mineNew = !rec.drive || !sameEdits(rec.edits, rec.drive.edits);
@@ -102,7 +115,6 @@ export async function syncAll(local: LocalStore, remote: RemoteStore): Promise<S
       if (merged) await remote.remove(x.fileId);
     }
   }
-  return out;
 
   /** Bring the contents of a file into the local script. `main`: it is the script's own file, and gets the result. */
   async function take(rec: StoredScript, f: RemoteFile, main: boolean): Promise<StoredScript | null> {

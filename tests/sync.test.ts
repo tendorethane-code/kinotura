@@ -97,7 +97,7 @@ describe('sync', () => {
     expect(await syncAll(a, f)).toMatchObject({ up: 1, down: 0 });
     expect(await syncAll(b, f)).toMatchObject({ up: 0, down: 1 });
     expect(b.text('x')).toBe('satu');
-    for (const d of [a, b]) expect(await syncAll(d, f)).toEqual({ up: 0, down: 0, both: [], lost: [], again: false });
+    for (const d of [a, b]) expect(await syncAll(d, f)).toEqual({ up: 0, down: 0, both: [], lost: [], failed: [], again: false });
     b.type('x', 'dua');
     await syncAll(b, f);
     expect(await syncAll(a, f)).toMatchObject({ up: 0, down: 1, both: [] });
@@ -222,4 +222,35 @@ describe('sync', () => {
     expect(conflicts).toBeGreaterThan(200);
     expect(broken).toBeGreaterThan(50);
   }, 60_000);
+});
+
+describe('a file that Drive refuses', () => {
+  const refuse = (folder: Folder, title: string, err: Error) => {
+    const create = folder.create.bind(folder);
+    folder.create = async (script, name, text) => {
+      if (script === title) throw err;
+      return create(script, name, text);
+    };
+  };
+
+  it('holds up only itself: the scripts after it are still sent, and it is named', async () => {
+    const folder = new Folder();
+    const a = new Device('A');
+    for (const id of ['satu', 'dua', 'tiga']) a.add(id, `isi ${id}`);
+    refuse(folder, 'satu', Object.assign(new Error('terlalu besar'), { onlyThis: true }));
+    const r = await syncAll(a, folder);
+    expect(r.failed).toEqual([{ title: 'satu', why: 'terlalu besar' }]);
+    expect([...folder.files.values()].map((f) => f.script).sort()).toEqual(['dua', 'tiga']);
+    expect(words(a.recs.get('satu')!.script)).toBe('isi satu');
+    expect(a.recs.get('satu')!.drive).toBeUndefined();
+  });
+
+  it('but no connection, a full Drive or a used-up key stops the round', async () => {
+    const folder = new Folder();
+    const a = new Device('A');
+    for (const id of ['satu', 'dua']) a.add(id, `isi ${id}`);
+    refuse(folder, 'satu', new Error('putus'));
+    await expect(syncAll(a, folder)).rejects.toThrow('putus');
+    expect(folder.files.size).toBe(0);
+  });
 });

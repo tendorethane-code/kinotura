@@ -25,6 +25,8 @@ export class DriveError extends Error {
     message: string,
     /** The key is no longer good. */
     readonly signIn = false,
+    /** Drive refused this one file; the others may still go through. */
+    readonly onlyThis = false,
   ) {
     super(message);
   }
@@ -111,7 +113,8 @@ async function call(url: string, init: RequestInit = {}): Promise<Response> {
       sessionStorage.removeItem(KEY);
       throw new DriveError('Izin ke Google Drive belum dicentang. Masuk lagi dan centang izinnya.', true);
     }
-    throw new DriveError(`Google Drive menolak permintaan (${res.status}).`);
+    if (/accessNotConfigured|SERVICE_DISABLED/.test(why)) throw new DriveError('Google Drive API belum dinyalakan untuk Kinotura.');
+    throw new DriveError(`Google Drive menolak permintaan (${res.status}).`, false, true);
   }
 }
 
@@ -157,8 +160,10 @@ export function driveStore(): RemoteStore {
       return (await (await call(`${url}?uploadType=multipart&fields=${FIELDS}`, { method, headers: { 'Content-Type': `multipart/related; boundary=${mark}` }, body: all })).json()) as DriveFile;
     }
     const start = await call(`${url}?uploadType=resumable&fields=${FIELDS}`, { method, headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/octet-stream' }, body: JSON.stringify(meta) });
-    const to = start.headers.get('Location');
-    if (!to?.startsWith('https://www.googleapis.com/')) throw new DriveError('Google Drive tidak menerima file sebesar ini.');
+    // Browsers only see the headers that Google lets them: without the address, its upload id says the same.
+    const at = start.headers.get('X-GUploader-UploadID');
+    const to = start.headers.get('Location') ?? (at && `${url}?uploadType=resumable&fields=${FIELDS}&upload_id=${encodeURIComponent(at)}`);
+    if (!to?.startsWith('https://www.googleapis.com/')) throw new DriveError('Google Drive tidak menerima file sebesar ini.', false, true);
     return (await (await call(to, { method: 'PUT', body })).json()) as DriveFile;
   };
 
