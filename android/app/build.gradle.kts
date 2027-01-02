@@ -35,3 +35,8 @@ android {
     androidResources { noCompress += listOf("woff2", "woff", "png") }
     lint { abortOnError = true; disable += setOf("SetJavaScriptEnabled", "JavascriptInterface") }
 }
+
+dependencies {
+    // Google's own sign-in on the phone. Google allows none in a web page inside an app.
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
+}

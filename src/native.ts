@@ -14,6 +14,14 @@ interface AndroidBridge {
   hush(): void;
   /** The page is ready for a file it was opened with. */
   ready(): void;
+  /** A key to Drive from Android's own Google sign-in. `stale` = a key that no longer works. */
+  google?(cb: string, ask: boolean, stale: string): void;
+}
+/** What the app answers: a key, or why there is none. 'needs' = only possible by asking the writer. */
+export interface GoogleAnswer {
+  key?: string;
+  seconds?: number;
+  error?: string;
 }
 interface Picked {
   uri: string;
@@ -25,6 +33,8 @@ const win = window as unknown as {
   KinoturaNative?: AndroidBridge;
   __kinotura?: (cb: string, value: unknown) => void;
   __kinoturaBack?: () => boolean;
+  /** Set by the Windows app when it can sign in to Google. */
+  __kinoturaGoogle?: boolean;
   chrome?: { webview?: EventTarget & { postMessage(m: unknown): void } };
   showOpenFilePicker?: unknown;
   showSaveFilePicker?: unknown;
@@ -35,6 +45,9 @@ const win = window as unknown as {
 export const inAndroidApp = !!win.KinoturaNative;
 /** Running inside the Windows app. */
 export const inWindowsApp = !!win.chrome?.webview;
+
+/** Google's sign-in by the app itself: with the phone's account, or in the real browser. Google allows none in a page inside an app. */
+export let appGoogle: { token(ask: boolean, stale?: string): Promise<GoogleAnswer>; forget(): void } | null = null;
 
 type Opened = { name: string; file: File; handle?: unknown };
 let onFile: ((f: Opened) => void) | undefined;
@@ -53,8 +66,22 @@ let beforeClose: (() => unknown) | undefined;
 export const whenClosing = (save: () => unknown): void => void (beforeClose = save);
 
 if (win.KinoturaNative) android(win.KinoturaNative);
-if (win.chrome?.webview)
-  win.chrome.webview.addEventListener('message', (e) => {
+if (win.chrome?.webview) {
+  const host = win.chrome.webview;
+  const google: ((a: GoogleAnswer) => void)[] = [];
+  if (win.__kinoturaGoogle)
+    appGoogle = {
+      token: (ask) =>
+        new Promise((resolve) => {
+          google.push(resolve);
+          host.postMessage(ask ? 'google:ask' : 'google:quiet');
+        }),
+      forget: () => host.postMessage('google:forget'),
+    };
+  host.addEventListener('message', (e) => {
+    const said = (e as MessageEvent<{ google?: GoogleAnswer } | string>).data;
+    // The app answers in the order it was asked.
+    if (typeof said === 'object' && said?.google) return void google.shift()?.(said.google);
     if ((e as MessageEvent).data === 'close') return void Promise.resolve(beforeClose?.()).finally(() => win.chrome!.webview!.postMessage('closed'));
     const objects = (e as MessageEvent & { additionalObjects?: unknown[] }).additionalObjects ?? [];
     for (const o of objects) {
@@ -62,6 +89,7 @@ if (win.chrome?.webview)
       if (handle?.kind === 'file' && handle.getFile) void handle.getFile().then((file) => arrived({ name: file.name, file, handle }));
     }
   });
+}
 
 function android(native: AndroidBridge): void {
   let n = 0;
@@ -72,6 +100,7 @@ function android(native: AndroidBridge): void {
       waiting.set(cb, resolve as (v: unknown) => void);
       run(cb);
     });
+  if (native.google) appGoogle = { token: (yes, stale = '') => ask<GoogleAnswer>((cb) => native.google!(cb, yes, stale)), forget: () => undefined };
   const speaking = new Map<string, SpokenText>();
   win.__kinotura = (cb, value) => {
     if (cb === 'open') return void handleOf(value as Picked).then((h) => h.getFile().then((file) => arrived({ name: h.name, file, handle: h })));

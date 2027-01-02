@@ -179,6 +179,34 @@ ok(!(await p.evaluate(() => !!document.querySelector('dialog[open]'))) && front(
 const voices = await p.evaluate(() => typeof speechSynthesis === 'object' && Array.isArray(speechSynthesis.getVoices()));
 ok(voices, 'pembaca suara tersedia');
 
+// Google Drive: this emulator has no Google account and this test build is not known to Google, so only the way there is tried
+sh('svc wifi enable; svc data enable');
+await wait(6000);
+const google = (ask) =>
+  p.evaluate(
+    (ask) =>
+      new Promise((done) => {
+        const was = window.__kinotura;
+        window.__kinotura = (cb, v) => (cb === 'uji' ? done(v) : was(cb, v));
+        window.KinoturaNative.google('uji', ask, '');
+        setTimeout(() => done({ error: 'tidak dijawab' }), 25_000);
+      }),
+    ask,
+  );
+ok(await p.evaluate(() => !document.querySelector('#drive').hidden || typeof window.KinoturaNative.google === 'function'), 'Google Drive ditawarkan di aplikasi Android');
+const quiet = await google(false);
+ok(!!quiet.error && quiet.error !== 'tidak dijawab' && front().includes(PKG), 'belum masuk: dijawab, tidak ada yang muncul', JSON.stringify(quiet));
+const asking = google(true);
+await wait(6000);
+shot('5-google');
+console.log('     jendela Google:', front());
+for (let i = 0; i < 4 && !front().includes(PKG); i++) {
+  sh('input keyevent 4');
+  await wait(1500);
+}
+const asked = await asking;
+ok(!!asked.error && asked.error !== 'tidak dijawab' && front().includes(PKG), 'jendela Google ditutup: kembali ke Kinotura', JSON.stringify(asked));
+
 await wait(1500);
 sh(`am force-stop ${PKG}`);
 for (let i = 0; i < 20 && device.webViews().length; i++) await wait(500);

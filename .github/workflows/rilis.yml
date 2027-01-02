@@ -76,8 +76,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Pemasang
-        env: { VERSI: '${{ inputs.versi }}' }
+        env:
+          VERSI: ${{ inputs.versi }}
+          KINOTURA_GOOGLE_ID: ${{ secrets.KINOTURA_GOOGLE_ID }}
+          KINOTURA_GOOGLE_SECRET: ${{ secrets.KINOTURA_GOOGLE_SECRET }}
         run: |
+          if (-not $env:KINOTURA_GOOGLE_ID) { if ('${{ inputs.terbitkan }}' -eq 'true') { throw 'Client ID Google untuk Windows belum ada di Secrets' } else { '::warning::Tanpa Client ID Google: Google Drive tidak ada di aplikasi Windows ini' } }
           if ($env:VERSI -notmatch '^\d{1,2}\.\d{1,2}\.\d{1,2}$') { throw 'Tulis versi seperti 1.0.0' }
           dotnet build windows/Kinotura.csproj -c Release "-p:Version=$env:VERSI"
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress | Out-Null; $env:Path += ';C:\Program Files (x86)\Inno Setup 6' }

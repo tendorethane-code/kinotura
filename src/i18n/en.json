@@ -1688,7 +1688,10 @@
   "Jendela Google akan terbuka. Pilih akunmu, lalu izinkan Kinotura menyimpan file yang dibuatnya sendiri. Naskah dan catatanmu disalin ke folder Kinotura di Drive-mu.": "Google's window will open. Choose your account, then allow Kinotura to keep the files it creates. Your scripts and notes are copied to a Kinotura folder in your Drive.",
   "Lanjut ke Google": "Continue to Google",
   "Google Drive API belum dinyalakan untuk Kinotura.": "The Google Drive API is not turned on for Kinotura yet.",
-  "Belum tersinkron: {0}{1}. {2}": "Not synced yet: {0}{1}. {2}"
+  "Belum tersinkron: {0}{1}. {2}": "Not synced yet: {0}{1}. {2}",
+  "Masuk ke Google gagal ({0}).": "Could not sign in to Google ({0}).",
+  "Masuk lagi ke Google supaya naskah bisa disamakan. Naskah tetap tersimpan di perangkat ini.": "Sign in to Google again so that your scripts can be kept the same. They stay stored on this device.",
+  "Naskah di perangkat ini dan file di Google Drive tidak dihapus. Perubahan berikutnya tidak lagi disamakan. Perangkat lain tetap terhubung.": "The scripts on this device and the files in Google Drive are not deleted. Changes from now on are no longer synced. Your other devices stay connected."
  },
  "same": [
   "\u0000baru",

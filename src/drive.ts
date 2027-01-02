@@ -1,9 +1,11 @@
 // Google Drive as the folder for src/model/sync.ts. Kinotura asks only for the files it makes itself (scope drive.file),
 // keeps the key to them in this tab, and talks to nobody but Google. Google gives keys of about an hour: after that one
-// tap on "Masuk lagi" is needed, because a web page may not open the sign-in window by itself.
+// tap on "Masuk lagi" is needed, because a web page may not open the sign-in window by itself. The Android and Windows
+// apps sign in their own way (src/native.ts) and get new keys without asking.
 
 import { GOOGLE_CLIENT_ID } from './config';
 import type { RemoteFile, RemoteStore } from './model/sync';
+import { appGoogle } from './native';
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const API = 'https://www.googleapis.com/drive/v3/files';
@@ -17,7 +19,7 @@ interface Token {
   until: number;
 }
 interface Gis {
-  accounts: { oauth2: { initTokenClient(o: { client_id: string; scope: string; callback(r: { access_token?: string; expires_in?: string | number; error?: string }): void; error_callback?(e: { type?: string }): void }): { requestAccessToken(o?: { prompt?: string }): void }; revoke(key: string, done?: () => void): void } };
+  accounts: { oauth2: { initTokenClient(o: { client_id: string; scope: string; callback(r: { access_token?: string; expires_in?: string | number; error?: string }): void; error_callback?(e: { type?: string }): void }): { requestAccessToken(o?: { prompt?: string }): void } } };
 }
 
 export class DriveError extends Error {
@@ -62,8 +64,31 @@ export function loadGoogle(): Promise<Gis> {
   return gis;
 }
 
+const keep = (key: string, seconds: number) => sessionStorage.setItem(KEY, JSON.stringify({ key, until: Date.now() + seconds * 1000 } satisfies Token));
+
+/** Ask the app for a key. False: it has none without asking the writer. */
+async function fromApp(ask: boolean, stale?: string): Promise<boolean> {
+  const a = await appGoogle!.token(ask, stale);
+  if (a.key) {
+    keep(a.key, a.seconds ?? 1800);
+    return true;
+  }
+  if (a.error === 'needs') return false;
+  if (a.error === 'offline') throw new DriveError('Google Drive tidak terjangkau. Dicoba lagi nanti.');
+  if (a.error === 'cancel') throw new DriveError('Jendela masuk Google ditutup sebelum selesai.');
+  if (a.error === 'denied') throw new DriveError('Izin ke Google Drive tidak diberikan.');
+  throw new DriveError(`Masuk ke Google gagal (${a.error ?? '?'}).`);
+}
+
+/** Is there a key, or can one be had without asking anybody? */
+export const haveKey = async (): Promise<boolean> => signedIn() || (!!appGoogle && (await fromApp(false)));
+
 /** Ask for a key. Call it from a tap, with Google's script already loaded: otherwise browsers block the window. */
 export async function signIn(): Promise<void> {
+  if (appGoogle) {
+    if (!(await fromApp(true))) throw new DriveError('Masuk ke Google gagal.');
+    return;
+  }
   const g = await loadGoogle();
   return new Promise((resolve, reject) => {
     g.accounts.oauth2
@@ -72,7 +97,7 @@ export async function signIn(): Promise<void> {
         scope: SCOPE,
         callback(r) {
           if (!r.access_token) return reject(new DriveError(r.error === 'access_denied' ? 'Izin ke Google Drive tidak diberikan.' : 'Masuk ke Google gagal.'));
-          sessionStorage.setItem(KEY, JSON.stringify({ key: r.access_token, until: Date.now() + Number(r.expires_in ?? 3600) * 1000 } satisfies Token));
+          keep(r.access_token, Number(r.expires_in ?? 3600));
           resolve();
         },
         error_callback: (e) => reject(new DriveError(e.type === 'popup_failed_to_open' ? 'Browser memblokir jendela masuk Google. Izinkan pop-up untuk Kinotura, lalu coba lagi.' : 'Jendela masuk Google ditutup sebelum selesai.')),
@@ -81,15 +106,16 @@ export async function signIn(): Promise<void> {
   });
 }
 
+/** Only this device forgets. Revoking at Google would take the permission from every other device too. */
 export function signOut(): void {
-  const t = saved();
   sessionStorage.removeItem(KEY);
-  if (t) void gis?.then((g) => g.accounts.oauth2.revoke(t.key)).catch(() => undefined);
+  appGoogle?.forget();
 }
 
 async function call(url: string, init: RequestInit = {}): Promise<Response> {
+  let renewed = false;
   for (let tries = 0; ; tries++) {
-    const t = saved();
+    const t = saved() ?? ((await haveKey()) ? saved() : null);
     if (!t) throw new DriveError('Perlu masuk lagi ke Google.', true);
     let res: Response;
     try {
@@ -100,6 +126,10 @@ async function call(url: string, init: RequestInit = {}): Promise<Response> {
     if (res.ok) return res;
     if (res.status === 401) {
       sessionStorage.removeItem(KEY);
+      if (appGoogle && !renewed) {
+        renewed = true;
+        if (await fromApp(false, t.key)) continue;
+      }
       throw new DriveError('Perlu masuk lagi ke Google.', true);
     }
     const why = await res.text().catch(() => '');

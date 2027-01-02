@@ -1,7 +1,9 @@
 // Drives the real Windows app: start, typing, a file from Explorer saved back into itself, a second start that hands its
 // file to the first window, closing right after a word, and the text after that.
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -19,7 +21,28 @@ const one = resolve('uji satu é.fdx');
 const two = resolve('uji dua.fdx');
 writeFileSync(one, fdx('Hujan deras.'));
 writeFileSync(two, fdx('Naskah kedua.'));
-const env = { ...process.env, KINOTURA_HOME: 'http://localhost:4180/kinotura/', KINOTURA_ARGS: '--remote-debugging-port=9333' };
+// A stand-in for Google's sign-in. It checks what Google checks, and first knocks with a wrong answer.
+const google = { deny: false, dead: false, challenge: '', posts: [], knock: 0 };
+createServer(async (q, r) => {
+  const u = new URL(q.url, 'http://127.0.0.1:4190');
+  if (u.pathname === '/auth') {
+    const g = (k) => u.searchParams.get(k);
+    google.challenge = g('code_challenge');
+    google.good = g('scope') === 'https://www.googleapis.com/auth/drive.file' && g('code_challenge_method') === 'S256' && /^http:\/\/127\.0\.0\.1:\d+\/$/.test(g('redirect_uri')) && g('state').length > 30;
+    google.knock = (await fetch(`${g('redirect_uri')}?code=palsu&state=salah`)).status;
+    await fetch(`${g('redirect_uri')}favicon.ico`);
+    r.writeHead(302, { location: `${g('redirect_uri')}?${google.deny ? 'error=access_denied' : 'code=kode%2F1'}&state=${g('state')}` });
+    return r.end();
+  }
+  let body = '';
+  for await (const c of q) body += c;
+  const f = new URLSearchParams(body);
+  google.posts.push(f.get('grant_type'));
+  const fine = f.get('grant_type') === 'refresh_token' ? f.get('refresh_token') === 'tahan-lama-1' && !google.dead : f.get('code') === 'kode/1' && createHash('sha256').update(f.get('code_verifier')).digest('base64url') === google.challenge;
+  r.writeHead(fine ? 200 : 400, { 'content-type': 'application/json' });
+  r.end(JSON.stringify(fine ? { access_token: `kunci-${google.posts.length}`, expires_in: 3599, scope: 'https://www.googleapis.com/auth/drive.file', ...(f.get('code') ? { refresh_token: 'tahan-lama-1' } : {}) } : { error: 'invalid_grant' }));
+}).listen(4190, '127.0.0.1');
+const env = { ...process.env, KINOTURA_GOOGLE: 'http://127.0.0.1:4190', KINOTURA_HOME: 'http://localhost:4180/kinotura/', KINOTURA_ARGS: '--remote-debugging-port=9333' };
 const start = async (...files) => {
   const app = spawn(EXE, files, { env });
   const gone = new Promise((r) => app.on('exit', r));
@@ -68,6 +91,44 @@ ok((await Promise.race([w.gone, wait(12_000).then(() => 'masih terbuka')])) === 
 await wait(1500);
 w = await start();
 ok((await text(w.page)).includes('Kata terakhir.'), 'kata yang diketik sesaat sebelum ditutup tidak hilang');
+
+// Google Drive: sign-in through the browser, the lasting permission kept encrypted, new keys without asking
+const DAT = `${process.env.LOCALAPPDATA}/Kinotura/google.dat`;
+/** Ask the app the way src/native.ts does, without the page's own queue. */
+const ask = (what) =>
+  w.page.evaluate(
+    (what) =>
+      new Promise((done) => {
+        const host = window.chrome.webview;
+        const hear = (e) => e.data?.google && (host.removeEventListener('message', hear), done(e.data.google));
+        host.addEventListener('message', hear);
+        host.postMessage(`google:${what}`);
+        setTimeout(() => done({ error: 'tidak dijawab' }), 20_000);
+      }),
+    what,
+  );
+ok(await w.page.evaluate(() => window.__kinoturaGoogle === true && !document.querySelector('#drive').hidden), 'Google Drive ditawarkan di aplikasi Windows');
+ok((await ask('quiet')).error === 'needs', 'belum masuk: tidak membuka apa pun');
+google.deny = true;
+ok((await ask('ask')).error === 'denied', 'izin ditolak di browser');
+google.deny = false;
+let a = await ask('ask');
+ok(/^kunci-/.test(a.key) && a.seconds === 3599 && google.good && google.knock === 404, 'masuk lewat browser, jawaban palsu diabaikan', JSON.stringify({ ...a, knock: google.knock, good: google.good }));
+ok(existsSync(DAT) && !readFileSync(DAT).includes('tahan-lama'), 'izinnya tersimpan terenkripsi');
+a = await ask('quiet');
+ok(/^kunci-/.test(a.key) && google.posts.at(-1) === 'refresh_token', 'kunci baru tanpa bertanya');
+w.app.kill();
+await w.gone;
+await wait(1500);
+w = await start();
+ok(/^kunci-/.test((await ask('quiet')).key), 'sesudah dibuka ulang tetap masuk');
+google.dead = true;
+ok((await ask('quiet')).error === 'needs' && !existsSync(DAT), 'izin dicabut di Google: diminta masuk lagi');
+google.dead = false;
+await ask('ask');
+await w.page.evaluate(() => window.chrome.webview.postMessage('google:forget'));
+await wait(600);
+ok(!existsSync(DAT), 'diputus: izinnya dihapus dari komputer');
 w.app.kill();
 console.log(bad ? `${bad} GAGAL` : 'SEMUA LOLOS');
 process.exit(bad ? 1 : 0);

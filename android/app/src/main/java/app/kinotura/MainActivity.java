@@ -28,6 +28,16 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import com.google.android.gms.auth.api.identity.AuthorizationClient;
+import com.google.android.gms.auth.api.identity.AuthorizationRequest;
+import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.ClearTokenRequest;
+import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.CommonStatusCodes;
+import com.google.android.gms.common.api.Scope;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -35,6 +45,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -57,10 +68,14 @@ public class MainActivity extends Activity {
     static final String FILES = "appassets.androidplatform.net";
     private static final int OPEN = 1;
     private static final int SAVE = 2;
+    private static final int GOOGLE = 3;
+    /** Only the files Kinotura makes itself. */
+    private static final String DRIVE = "https://www.googleapis.com/auth/drive.file";
 
     private FrameLayout root;
     private WebView web;
     private String waiting;
+    private String waitingGoogle;
     private Uri opened;
     private boolean pageReady;
     /** The site could not be reached although there seems to be a network. */
@@ -236,6 +251,17 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == GOOGLE) {
+            String to = waitingGoogle;
+            waitingGoogle = null;
+            if (to == null) return;
+            try {
+                tell(to, result == RESULT_OK && data != null ? key(Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data)) : why("cancel"));
+            } catch (ApiException e) {
+                tell(to, why(e));
+            }
+            return;
+        }
         String cb = waiting;
         waiting = null;
         if (cb == null) return;
@@ -255,6 +281,32 @@ public class MainActivity extends Activity {
         root.removeAllViews();
         web.destroy();
         super.onDestroy();
+    }
+
+    // ---------- Google Drive ----------
+
+    private static String why(String error) {
+        try {
+            return new JSONObject().put("error", error).toString();
+        } catch (JSONException e) {
+            return "{}";
+        }
+    }
+
+    private static String why(Exception e) {
+        int code = e instanceof ApiException ? ((ApiException) e).getStatusCode() : -1;
+        if (code == CommonStatusCodes.NETWORK_ERROR || code == CommonStatusCodes.TIMEOUT) return why("offline");
+        return why(code == CommonStatusCodes.CANCELED ? "cancel" : "Android " + code);
+    }
+
+    private static String key(AuthorizationResult r) {
+        if (r.getAccessToken() == null || !r.getGrantedScopes().contains(DRIVE)) return why("denied");
+        try {
+            // Google does not say how long the key still lasts. Asked again after half an hour, it gives the same or a new one.
+            return new JSONObject().put("key", r.getAccessToken()).put("seconds", 1800).toString();
+        } catch (JSONException e) {
+            return "{}";
+        }
     }
 
     private byte[] whole(String id) {
@@ -347,6 +399,26 @@ public class MainActivity extends Activity {
             tts.setPitch(pitch);
             String t = text.length() > TextToSpeech.getMaxSpeechInputLength() ? text.substring(0, TextToSpeech.getMaxSpeechInputLength()) : text;
             if (tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) tell(id, "\"error\"");
+        }
+        /** A key to the writer's Drive. Without `ask` nothing is ever shown. `stale`: a key that Drive no longer takes. */
+        @JavascriptInterface public void google(String cb, boolean ask, String stale) {
+            AuthorizationClient client = Identity.getAuthorizationClient(MainActivity.this);
+            AuthorizationRequest wish = AuthorizationRequest.builder().setRequestedScopes(Collections.singletonList(new Scope(DRIVE))).build();
+            Task<Void> first = stale.isEmpty() ? Tasks.forResult(null) : client.clearToken(ClearTokenRequest.builder().setToken(stale).build());
+            first.continueWithTask(done -> client.authorize(wish)).addOnSuccessListener(r -> {
+                if (!r.hasResolution()) tell(cb, key(r));
+                else if (!ask || r.getPendingIntent() == null) tell(cb, why("needs"));
+                else runOnUiThread(() -> {
+                    if (waitingGoogle != null) tell(waitingGoogle, why("cancel"));
+                    waitingGoogle = cb;
+                    try {
+                        startIntentSenderForResult(r.getPendingIntent().getIntentSender(), GOOGLE, null, 0, 0, 0);
+                    } catch (android.content.IntentSender.SendIntentException e) {
+                        waitingGoogle = null;
+                        tell(cb, why("window"));
+                    }
+                });
+            }).addOnFailureListener(e -> tell(cb, why(e)));
         }
         @JavascriptInterface public void hush() { tts.stop(); }
         @JavascriptInterface public void ready() {

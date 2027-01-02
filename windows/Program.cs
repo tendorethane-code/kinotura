@@ -59,6 +59,7 @@ sealed class Window : Form
 
     readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(0x16, 0x16, 0x1c) };
     readonly Queue<string> files;
+    readonly Google google = new Google(Folder, Browser);
     bool ready, saved;
 
     public Window(string[] open, string pipe)
@@ -120,6 +121,8 @@ sealed class Window : Form
             var what = e.TryGetWebMessageAsString();
             if (what == "ready") { ready = true; Deliver(); }
             if (what == "closed") { saved = true; Close(); }
+            if (what == "google:forget") google.Forget();
+            if (what == "google:ask" || what == "google:quiet") Answer(google.Key(what == "google:ask"), what == "google:ask");
         };
         core.NavigationCompleted += (s, e) =>
         {
@@ -127,7 +130,26 @@ sealed class Window : Form
         };
         core.ProcessFailed += (s, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) BeginInvoke((Action)(() => core.Navigate(Home))); };
         core.DocumentTitleChanged += (s, e) => Text = string.IsNullOrWhiteSpace(core.DocumentTitle) ? "Kinotura" : core.DocumentTitle;
+        if (Google.Ready) await core.AddScriptToExecuteOnDocumentCreatedAsync("if(location.href.startsWith(" + new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(Home) + "))window.__kinoturaGoogle=true");
         core.Navigate(Home);
+    }
+
+    Task answers = Task.CompletedTask;
+    /// <summary>The page matches answers to questions by their order.</summary>
+    void Answer(Task<Dictionary<string, object>> key, bool asked)
+    {
+        var before = answers;
+        answers = Send();
+        async Task Send()
+        {
+            var a = await key;
+            await before;
+            if (web.CoreWebView2 == null || !Ours(web.CoreWebView2.Source)) return;
+            web.CoreWebView2.PostWebMessageAsJson(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new Dictionary<string, object> { ["google"] = a }));
+            if (!asked) return;
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            Activate();
+        }
     }
 
     static bool Ours(string uri) => uri != null && uri.StartsWith(Home, StringComparison.OrdinalIgnoreCase);

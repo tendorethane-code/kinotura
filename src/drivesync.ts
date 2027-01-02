@@ -1,9 +1,9 @@
 // "Google Drive" in Naskah saya: connecting, and keeping the scripts the same in the background.
 
 import { confirmDialog } from './ask';
-import { clientId, DriveError, driveStore, loadGoogle, signedIn, signIn, signOut } from './drive';
+import { clientId, DriveError, driveStore, haveKey, loadGoogle, signedIn, signIn, signOut } from './drive';
 import { icon } from './icons';
-import { inAndroidApp, inWindowsApp } from './native';
+import { appGoogle, inAndroidApp, inWindowsApp } from './native';
 import { syncAll, type LocalStore } from './model/sync';
 import { esc } from './ui';
 
@@ -19,8 +19,8 @@ export interface DriveHost extends Omit<LocalStore, 'gone'> {
   say(m: string, ms?: number): void;
 }
 
-/** Google does not allow its sign-in inside other apps: there the site in the browser is the way. */
-export const driveOffered = (): boolean => !!clientId() && !inAndroidApp && !inWindowsApp;
+/** Google does not allow its web sign-in inside an app: there the app itself has to do it. */
+export const driveOffered = (): boolean => !!appGoogle || (!!clientId() && !inAndroidApp && !inWindowsApp);
 export const driveOn = (): boolean => driveOffered() && localStorage.getItem(ON) === '1';
 const readGone = (): string[] => {
   try {
@@ -48,18 +48,19 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
     root.hidden = !driveOffered();
     if (root.hidden) return;
     const on = driveOn();
-    const sign = on && (needSignIn || !signedIn());
-    const state = asking ? 'Jendela Google akan terbuka. Pilih akunmu, lalu izinkan Kinotura menyimpan file yang dibuatnya sendiri. Naskah dan catatanmu disalin ke folder Kinotura di Drive-mu.' : !on ? 'Naskah kamu sama di semua perangkat, lewat Google Drive milikmu sendiri. Kinotura hanya bisa membuka file yang dibuatnya.' : running ? 'Menyinkronkan…' : sign ? 'Google meminta masuk lagi kira-kira setiap satu jam. Naskah tetap tersimpan di perangkat ini.' : trouble || (last ? `Tersinkron ${host.time(last)}` : 'Terhubung');
+    const sign = on && (needSignIn || (!appGoogle && !signedIn()));
+    const state = asking ? 'Jendela Google akan terbuka. Pilih akunmu, lalu izinkan Kinotura menyimpan file yang dibuatnya sendiri. Naskah dan catatanmu disalin ke folder Kinotura di Drive-mu.' : !on ? 'Naskah kamu sama di semua perangkat, lewat Google Drive milikmu sendiri. Kinotura hanya bisa membuka file yang dibuatnya.' : running ? 'Menyinkronkan…' : sign && appGoogle ? 'Masuk lagi ke Google supaya naskah bisa disamakan. Naskah tetap tersimpan di perangkat ini.' : sign ? 'Google meminta masuk lagi kira-kira setiap satu jam. Naskah tetap tersimpan di perangkat ini.' : trouble || (last ? `Tersinkron ${host.time(last)}` : 'Terhubung');
     root.innerHTML = `<div class="dv" data-state="${!on ? 'off' : running ? 'busy' : sign || trouble ? 'warn' : 'ok'}"><span class="bk-ic">${icon('cloud')}</span><span class="bk-t"><b>Google Drive</b><small role="status">${esc(state)}</small>${lost.length ? `<small>Dihapus di Drive, tetap ada di sini: ${esc(lost.slice(0, 3).join(', '))}${lost.length > 3 ? ` dan ${lost.length - 3} lainnya` : ''}</small>` : ''}${on && failed.length ? `<small class="dv-bad">Belum tersinkron: ${esc(failed[0].title)}${failed.length > 1 ? ` dan ${failed.length - 1} lainnya` : ''}. ${esc(failed[0].why)}</small>` : ''}</span></div>
       <div class="st-acts">${asking ? `<button type="button" class="pill" data-dv="go" ${asking === 'ready' ? '' : 'disabled'}>Lanjut ke Google</button><button type="button" class="pill" data-dv="cancel">Batal</button>` : !on ? '<button type="button" class="pill" data-dv="connect">Hubungkan</button>' : `${sign ? '<button type="button" class="pill" data-dv="signin">Masuk lagi</button>' : `<button type="button" class="pill" data-dv="now" ${running ? 'disabled' : ''}>Sinkronkan sekarang</button>`}<button type="button" class="pill" data-dv="off">Putuskan</button>`}</div>`;
   };
 
   const run = async (): Promise<void> => {
     window.clearTimeout(timer);
-    if (!driveOn() || !signedIn()) return render();
+    if (!driveOn() || !(signedIn() || appGoogle)) return render();
     running ??= (async () => {
       render();
       try {
+        if (!(await haveKey())) throw new DriveError('Perlu masuk lagi ke Google.', true);
         for (let round = 0; round < 4; round++) {
           await host.flush();
           const r = await syncAll({ ...host, gone: () => new Set(readGone()) }, driveStore());
@@ -83,7 +84,7 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
     return running;
   };
   const soon = () => {
-    if (!driveOn() || !signedIn()) return;
+    if (!driveOn() || !(signedIn() || appGoogle)) return;
     window.clearTimeout(timer);
     timer = window.setTimeout(() => void run(), 12_000);
   };
@@ -94,7 +95,7 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
     if (what === 'connect') {
       asking = 'loading';
       render();
-      await loadGoogle().then(
+      await (appGoogle ? Promise.resolve() : loadGoogle()).then(
         () => asking && (asking = 'ready'),
         (err: Error) => {
           asking = '';
@@ -124,7 +125,7 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
       return render();
     }
     if (what === 'now') return void run();
-    if (what === 'off' && (await confirmDialog({ title: 'Putuskan Google Drive?', message: 'Naskah di perangkat ini dan file di Google Drive tidak dihapus. Perubahan berikutnya tidak lagi disamakan.', ok: 'Putuskan' }))) {
+    if (what === 'off' && (await confirmDialog({ title: 'Putuskan Google Drive?', message: 'Naskah di perangkat ini dan file di Google Drive tidak dihapus. Perubahan berikutnya tidak lagi disamakan. Perangkat lain tetap terhubung.', ok: 'Putuskan' }))) {
       localStorage.removeItem(ON);
       signOut();
       last = 0;
@@ -143,7 +144,7 @@ export function initDrive(root: HTMLElement, host: DriveHost): { soon(): void; n
     now: run,
     render() {
       // The window must open within the tap itself: have Google's script ready before. Never for who did not connect.
-      if (driveOn()) void loadGoogle().catch(() => undefined);
+      if (driveOn() && !appGoogle) void loadGoogle().catch(() => undefined);
       render();
     },
   };
