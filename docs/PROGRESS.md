@@ -1474,3 +1474,8 @@ Di antara pesan no. 22 dan 23 pemilik hanya menjalankan `/compact` (03.04.46). T
 - SHA-1 sertifikat (tidak rahasia): `AA:61:EE:9F:6F:49:E7:E5:06:8D:8B:60:49:09:D5:96:62:5E:24:48`.
 - **Langkah berikutnya**: tunggu pemilik membuat dua client, lalu jalankan `rilis.yml` mode coba lagi (peringatan "Tanpa Client ID Google" harus hilang), baru terbit sesudah "siap".
 
+### Pesan pemilik no. 27 (2 Jan 2027)
+   > udah gw buat dua client nya, lanjut uji coba rilis. siap
+
+- Kata "siap" sudah diucapkan: **boleh terbit** sesudah uji coba lolos (versi 1.0.0). Hasil mencoba Google Drive di web dan status Audience belum disebut pemilik.
+

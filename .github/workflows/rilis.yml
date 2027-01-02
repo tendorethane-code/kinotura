@@ -82,6 +82,13 @@ jobs:
           KINOTURA_GOOGLE_SECRET: ${{ secrets.KINOTURA_GOOGLE_SECRET }}
         run: |
           if (-not $env:KINOTURA_GOOGLE_ID) { if ('${{ inputs.terbitkan }}' -eq 'true') { throw 'Client ID Google untuk Windows belum ada di Secrets' } else { '::warning::Tanpa Client ID Google: Google Drive tidak ada di aplikasi Windows ini' } }
+          if ($env:KINOTURA_GOOGLE_ID) {
+            # A made-up code: Google answers invalid_grant when the client itself is right, and invalid_client when it is not.
+            $f = @{ client_id = $env:KINOTURA_GOOGLE_ID.Trim(); client_secret = "$env:KINOTURA_GOOGLE_SECRET".Trim(); code = '4/palsu'; code_verifier = 'a' * 43; grant_type = 'authorization_code'; redirect_uri = 'http://127.0.0.1:51789/' }
+            $a = (Invoke-WebRequest -Method Post -Uri https://oauth2.googleapis.com/token -Body $f -SkipHttpErrorCheck).Content | ConvertFrom-Json
+            if ($a.error -ne 'invalid_grant') { throw "Google menolak client Windows: $($a.error) $($a.error_description)" }
+            'OK   client Windows dikenal Google'
+          }
           if ($env:VERSI -notmatch '^\d{1,2}\.\d{1,2}\.\d{1,2}$') { throw 'Tulis versi seperti 1.0.0' }
           dotnet build windows/Kinotura.csproj -c Release "-p:Version=$env:VERSI"
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress | Out-Null; $env:Path += ';C:\Program Files (x86)\Inno Setup 6' }
@@ -90,6 +97,8 @@ jobs:
           $v = (Get-Item "$env:LOCALAPPDATA\Programs\Kinotura\Kinotura.exe").VersionInfo.FileVersion
           if (-not $v.StartsWith($env:VERSI)) { throw "versi yang terpasang $v" }
           "OK   terpasang, versi $v"
+          $d = [Reflection.Assembly]::LoadFrom("$env:LOCALAPPDATA\Programs\Kinotura\Kinotura.exe").GetCustomAttributesData() | Where-Object { $_.AttributeType.Name -eq 'AssemblyMetadataAttribute' -and $_.ConstructorArguments[0].Value -eq 'GoogleId' }
+          if ($env:KINOTURA_GOOGLE_ID -and $d.ConstructorArguments[1].Value.Trim() -ne $env:KINOTURA_GOOGLE_ID.Trim()) { throw 'Client ID tidak masuk ke aplikasi' }
       - uses: actions/upload-artifact@v4
         if: inputs.terbitkan
         with: { name: windows, path: windows/bin/Kinotura-Setup.exe, retention-days: 1 }
