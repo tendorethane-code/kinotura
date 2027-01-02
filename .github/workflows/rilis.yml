@@ -1,13 +1,18 @@
 name: Terbitkan aplikasi
 
-# By hand only, when the owner says so: builds the signed Android app and the Windows installer and puts both in a GitHub
-# release. The signing key comes from the repository's secrets and never touches the checkout.
+# By hand only. Without "terbitkan" it is a rehearsal: everything is built, signed and tried, and nothing is kept or published.
+# With it, and only when the owner says so, the signed Android app and the Windows installer go in a GitHub release.
+# The signing key comes from the repository's secrets and never touches the checkout.
 on:
   workflow_dispatch:
     inputs:
       versi:
         description: 'Versi, misalnya 1.0.0'
         required: true
+      terbitkan:
+        description: 'Terbitkan ke GitHub Releases (kosong = hanya dicoba)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -44,8 +49,25 @@ jobs:
           (cd android && gradle --no-daemon -q :app:assembleRelease)
           rm "$KINOTURA_KEYSTORE"
           cp android/app/build/outputs/apk/release/app-release.apk Kinotura.apk
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify --print-certs Kinotura.apk | grep SHA-256
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify --print-certs Kinotura.apk | grep SHA-256 | tee sidik.txt
+          # An app signed with another key could never update this one.
+          grep -q 0ff2ac1831e479f482c4656b029ef7f3d173f8672057ae581d96aeb96992d956 sidik.txt || { echo "::error::Kunci di Secrets bukan kunci Kinotura"; exit 1; }
+      - name: Izin KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Pasang dan buka di emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: true
+          script: tools/test-apk.sh Kinotura.apk
       - uses: actions/upload-artifact@v4
+        if: inputs.terbitkan
         with: { name: android, path: Kinotura.apk, retention-days: 1 }
 
   windows:
@@ -60,11 +82,17 @@ jobs:
           dotnet build windows/Kinotura.csproj -c Release "-p:Version=$env:VERSI"
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress | Out-Null; $env:Path += ';C:\Program Files (x86)\Inno Setup 6' }
           iscc /Q "/DAppVersion=$env:VERSI" windows\kinotura.iss
+          Start-Process windows\bin\Kinotura-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          $v = (Get-Item "$env:LOCALAPPDATA\Programs\Kinotura\Kinotura.exe").VersionInfo.FileVersion
+          if (-not $v.StartsWith($env:VERSI)) { throw "versi yang terpasang $v" }
+          "OK   terpasang, versi $v"
       - uses: actions/upload-artifact@v4
+        if: inputs.terbitkan
         with: { name: windows, path: windows/bin/Kinotura-Setup.exe, retention-days: 1 }
 
   terbit:
     needs: [android, windows]
+    if: inputs.terbitkan
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:

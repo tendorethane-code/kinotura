@@ -35,13 +35,13 @@ Status: ✅ selesai dan live · 🟡 kode ada di branch kerja, belum live · ⬜
 | L | PDF: aksara Arab, Thai, Devanagari | ✅ |
 | M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ✅ menyala dengan Client ID pemilik (2 Jan 2027); 🔒 pemilik mencoba masuk sungguhan di dua perangkat |
 | N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ✅ file uji + panduan; 🔒 pemilik memakai trial |
-| O | APK Android dan .exe Windows | ✅ Android dan Windows lolos semua uji CI, workflow rilis siap; 🔒 kunci ditempel pemilik, lalu rilis bila dia bilang siap |
+| O | APK Android dan .exe Windows | ✅ Android dan Windows lolos semua uji CI, workflow rilis siap; pemilik bilang kunci sudah ditempel (2 Jan 2027); 🔒 rilis bila dia bilang siap |
 | P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ✅ halaman `/tentang/` dan kebijakan privasi `/tentang/privasi.html` live; alamat tetap github.io (pemilik, 2 Jan 2027) |
 | R | Track Changes: lihat, terima, tolak perubahan | ✅ |
 | S | Cek kesalahan format naskah (Format Assistant) | ✅ (di Cek kesehatan naskah) |
 | T | PDF berwarna sesuai tema | ✅ |
 | U | Penanda "terakhir diekspor" + peringatan versi basi antar perangkat | ✅ |
-| V | Riset fitur WriterDuet sampai tuntas, lalu cocokkan lagi ke daftar ini | ✅ `RISET-WRITERDUET.md` (105 artikel resmi). Pemilik memilih layar terbagi dua (AE) dan mind map (AF); elemen dan margin buatan sendiri tidak dipilih; uji Bechdel belum dijawab |
+| V | Riset fitur WriterDuet sampai tuntas, lalu cocokkan lagi ke daftar ini | ✅ `RISET-WRITERDUET.md` (105 artikel resmi). Pemilik memilih layar terbagi dua (AE) dan mind map (AF); elemen dan margin buatan sendiri tidak dipilih; uji Bechdel dicoret pemilik (2 Jan 2027) |
 | AA | Sides: ekspor scene atau halaman pilihan, atau semua scene satu tokoh; komentar ikut di PDF bila dicentang | ✅ |
 | AB | Laci potongan: simpan teks yang dibuang, ambil lagi kapan saja | ✅ |
 | AC | Pendekkan naskah: cari kata menggantung yang menambah satu baris atau halaman | ✅ |

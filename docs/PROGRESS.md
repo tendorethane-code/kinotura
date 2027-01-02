@@ -1448,3 +1448,14 @@ Di antara pesan no. 22 dan 23 pemilik hanya menjalankan `/compact` (03.04.46). T
 - Tidak ada server, browser, atau tes yang ditinggalkan berjalan. Rekaman teks dan skrip ada di repo pribadi.
 - **Langkah berikutnya**: tunggu pemilik. Yang dibutuhkan, urut: (1) masalah waktu menulis; (2) hasil mencoba Google Drive di laptop dan iPad + status Audience; (3) Secrets APK lalu "siap" → jalankan `rilis.yml` dengan tangan; (4) dua file WriterDuet → regresi 446/446 dan 538/538; (5) trial Final Draft → kalibrasi; (6) jawaban GPT/Gemini dan uji Bechdel.
 - Perintah awal sesi berikut: `cd /home/user/kinotura && git status -sb && npx tsc --noEmit && npx vitest run` (harapan 495/495).
+
+### Pesan pemilik no. 24 dan 25 (2 Jan 2027, sesudah laporan pemulihan)
+   > uji bechdel apaan?
+
+   > coret aja uji bechdel nya
+   >
+   > udah gw pasang di github, trs next nya?
+
+- Uji Bechdel **dicoret** dari daftar. "Udah gw pasang di github" = dua Secrets kunci APK. Kata "siap" belum diucapkan, jadi **belum boleh terbit**.
+- `rilis.yml` kini punya mode coba (bawaan): APK ditandatangani, sidik jarinya dicocokkan, dipasang dan dibuka di emulator (`tools/test-apk.sh`), pemasang Windows dipasang; tidak ada file yang disimpan atau diterbitkan. Terbit hanya bila `terbitkan` dicentang.
+
