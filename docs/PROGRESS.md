@@ -1193,10 +1193,10 @@ Folder sementara `$S=/tmp/claude-0/s/978373085408/scratchpad` bisa hilang; alatn
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | 🟡 pemilik memilih **A. Tinta** (2 Jan 2027); alat `tools/tinta.py` belum jalan, belum dipasang (`PROGRESS.md` poin 21) |
 
 ## 22. Pemulihan sesudah compact ke-9 (2 Jan 2027, mulai 01.23 UTC)
-**Posisi: pemulihan selesai. Berikutnya Q (font Tinta) → AE (layar terbagi dua) → AF (mind map) → laporan akhir, tanpa berhenti menunggu "gas".**
+**Posisi: Q, AE, AF selesai dan live (`e5ed5a1`). Semua tugas yang bisa dikerjakan tanpa pemilik selesai. Laporan akhir + blok GPT/Gemini dikirim sesudah catatan ini. Berikutnya hanya yang menunggu pemilik (poin 21 "Menunggu pemilik").**
 
 ### EVENT TERAKHIR TERCATAT
-- Baris .jsonl 9739, 2027-01-02T01:24:03Z. Id pesan pemilik terakhir: `7124313f-7e5b-89b0-b9e2-538d781ffdc9` (baris 9630, 01.23.27 UTC). Sesudah compact, baca mulai baris 9740.
+- Baris .jsonl 10607, id `ad09f140-57fe-4d14-9fa7-c6fedac5ffc7`, 2027-01-02T02:17:43.959Z. Id pesan pemilik terakhir: `7124313f-7e5b-89b0-b9e2-538d781ffdc9` (baris 9630, 01.23.27 UTC). Sesudah compact, baca mulai baris 10608.
 
 ### Pesan pemilik no. 19 (baris 9630)
 Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact tadi di tengah\" pekerjaan, jadi make sure cek ulang pekerjaan." dan "Tolong lanjut kerjain semuanya dulu, …" (dicocokkan dengan skrip, 2.869 huruf). Tidak ada dialog pilihan, permintaan, file, atau jawaban GPT/Gemini baru. Di antara pesan 18 dan 19 pemilik hanya menjalankan `/compact` (01.22.31).
@@ -1236,3 +1236,9 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 - Halaman perkenalan: potret baru dengan font Tinta, gambar mind map.
 - Belum terbukti: keyboard iPad saat menulis di kartu, cubit dan seret di iPad/HP asli.
 
+### Penutup (2 Jan 2027)
+- Live: `main` = situs = `e5ed5a1` (`live.sh`). CI aplikasi Android dan Windows `813dbfa`: lolos semua (sesudahnya hanya letak titik cabang yang berubah).
+- Cek akhir di build final: 493 tes, e2e, loss, loss2, tb, storye2e, t2–t19, anchor, hidden, dlg, belah, seg, en, monyet, axe (1 sisa lama), WebKit (acak 24 kali: 0 hilang; split; mind), `upg` dan `fontup` dari versi live lama, hash dump-layout sama. t18 (iPad) dan t19 (HP) juga dijalankan di situs live.
+- Yang TIDAK diulang sesudah perubahan terakhir: t4–t17 (dijalankan di `813dbfa`).
+- Menunggu pemilik: masalah waktu menulis; coba font, layar terbagi, dan mind map di iPad/HP asli; Client ID Google; trial Final Draft; dua Secrets + "siap"; unggah ulang dua file WriterDuet; jawaban GPT/Gemini; uji Bechdel mau atau tidak.
+- Tidak ada server, browser, atau tes yang ditinggalkan berjalan.
