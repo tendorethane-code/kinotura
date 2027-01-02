@@ -3,15 +3,12 @@ import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
-import '@fontsource/courier-prime/400.css';
-import '@fontsource/courier-prime/400-italic.css';
-import '@fontsource/courier-prime/700.css';
-import '@fontsource/courier-prime/700-italic.css';
+import './fonts/tinta.css';
 import interRegular from '@fontsource/inter/files/inter-latin-400-normal.woff?url';
-import cpRegular from '@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff?url';
-import cpBold from '@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff?url';
-import cpItalic from '@fontsource/courier-prime/files/courier-prime-latin-400-italic.woff?url';
-import cpBoldItalic from '@fontsource/courier-prime/files/courier-prime-latin-700-italic.woff?url';
+import tintaRegular from './fonts/tinta-latin-400-normal.woff?url';
+import tintaBold from './fonts/tinta-latin-700-normal.woff?url';
+import tintaItalic from './fonts/tinta-latin-400-italic.woff?url';
+import tintaBoldItalic from './fonts/tinta-latin-700-italic.woff?url';
 import interBold from '@fontsource/inter/files/inter-latin-700-normal.woff?url';
 import './style.css';
 import './features.css';
@@ -1928,14 +1925,14 @@ wmOpacity.addEventListener('input', showOpacity);
 wmOn.addEventListener('change', syncExportForm);
 
 /**
- * Courier Prime for the PDF (WOFF: fontkit crashes subsetting the WOFF2 files), precached by the service worker so
+ * Kinotura Tinta for the PDF (WOFF: fontkit crashes subsetting the WOFF2 files), precached by the service worker so
  * it works offline.
  * Embedded so the script looks identical in every viewer (owner: thin Courier New in OneDrive / on Windows).
  */
-let cpBytes: Promise<{ regular: Uint8Array; bold: Uint8Array; italic: Uint8Array; boldItalic: Uint8Array } | undefined> | undefined;
-function courierPrimeBytes() {
-  return (cpBytes ??= Promise.all(
-    [cpRegular, cpBold, cpItalic, cpBoldItalic].map((u) =>
+let tintaBytes: Promise<{ regular: Uint8Array; bold: Uint8Array; italic: Uint8Array; boldItalic: Uint8Array } | undefined> | undefined;
+function scriptFontBytes() {
+  return (tintaBytes ??= Promise.all(
+    [tintaRegular, tintaBold, tintaItalic, tintaBoldItalic].map((u) =>
       fetch(u).then((r) => {
         if (!r.ok) throw new Error(String(r.status));
         return r.arrayBuffer().then((b) => new Uint8Array(b));
@@ -1944,7 +1941,7 @@ function courierPrimeBytes() {
   )
     .then(([regular, bold, italic, boldItalic]) => ({ regular, bold, italic, boldItalic }))
     .catch(() => {
-      cpBytes = undefined; // try again next time
+      tintaBytes = undefined; // try again next time
       return undefined;
     }));
 }
@@ -2001,12 +1998,12 @@ function printedComments(l: Layout): { markers: Map<number, string>; note: { tit
 async function makePdf(o: PdfContent & { highlight?: boolean; structure?: boolean; part?: ExportPart; colors?: { paper: string; ink: string }; revisionPaper?: 'changed' | 'all'; comments?: boolean; watermark?: import('./pdf/export').Watermark; sceneNumbers?: boolean; security?: SecurityLevel; trace?: string }): Promise<Uint8Array | null> {
   const { layoutToPdf } = await import('./pdf/export');
   const { webFallbackSource } = await import('./pdf/fallback');
-  const scriptFonts = await courierPrimeBytes();
+  const scriptFonts = await scriptFontBytes();
   if (!scriptFonts)
     say(
       o.security === 'protected'
-        ? 'Font Courier Prime belum bisa dimuat, jadi teks PDF ini BELUM terlindungi dari salin. Coba ekspor lagi saat online, atau pilih Maksimal.'
-        : 'Font Courier Prime belum bisa dimuat, jadi PDF ini memakai Courier bawaan aplikasi pembaca. Coba ekspor lagi saat online.',
+        ? 'Font naskah belum bisa dimuat, jadi teks PDF ini BELUM terlindungi dari salin. Coba ekspor lagi saat online, atau pilih Maksimal.'
+        : 'Font naskah belum bisa dimuat, jadi PDF ini memakai Courier bawaan aplikasi pembaca. Coba ekspor lagi saat online.',
       8000,
     );
   const base = currentScript();

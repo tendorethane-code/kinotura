@@ -5,6 +5,8 @@ Owner's choice, 2 Jan 2027 (docs/KEPUTUSAN.md 100). Every advance width stays wh
 Run after `npm ci`, only when the shape changes:  pip install fonttools brotli skia-pathops && python3 tools/tinta.py
 """
 import os
+import re
+import shutil
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -41,6 +43,7 @@ def make(part, weight, style):
         if name != '.notdef' and len(list(path.segments)):
             edge = pathops.Path(path)
             edge.stroke(2 * grow, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4)
+            edge.convertConicsToQuads()
             path = pathops.op(path, edge, pathops.PathOp.UNION, fix_winding=True)
         pen = TTGlyphPen(None)
         path.draw(Cu2QuPen(pen, max_err=em * 0.0006, reverse_direction=True, all_quadratic=True))
@@ -81,7 +84,21 @@ def make(part, weight, style):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
+    package = os.path.join(SRC, '..')
     for part in ('latin', 'latin-ext'):
         for weight in ('400', '700'):
             for style in ('normal', 'italic'):
                 make(part, weight, style)
+    # Same order and unicode-range as the package, so the browser picks the same file for the same letter.
+    sheets = [open(os.path.join(package, f'{w}.css')).read() for w in ('400', '400-italic', '700', '700-italic')]
+    css = '\n\n'.join(s.strip() for s in sheets).replace("'Courier Prime'", f"'{FAMILY}'")
+    css = re.sub(r"url\(\./files/courier-prime-([\w-]+)\.woff2\) format\('woff2'\), url\([^)]*\) format\('woff'\)", r"url(./tinta-\1.woff2) format('woff2')", css)
+    css = css.replace('/* courier-prime-', '/* tinta-')
+    assert 'courier' not in css.lower() and css.count('@font-face') == 8
+    with open(os.path.join(OUT, 'tinta.css'), 'w') as f:
+        f.write('/* Written by tools/tinta.py. Kinotura Tinta: a modified Courier Prime, SIL OFL 1.1 (OFL.txt). */\n' + css + '\n')
+    with open(os.path.join(OUT, 'OFL.txt'), 'w') as f:
+        f.write('Kinotura Tinta is a modified version of Courier Prime. Copyright 2027 Kinotura (the modifications).\n\n' + open(os.path.join(package, 'LICENSE')).read())
+    # The introduction page is a plain page with its own files.
+    for face, name in (('400-normal', 'tinta'), ('700-normal', 'tinta-tebal')):
+        shutil.copyfile(os.path.join(OUT, f'tinta-latin-{face}.woff2'), os.path.join(ROOT, 'public/tentang', name + '.woff2'))

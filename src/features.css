@@ -634,7 +634,7 @@ dialog.import-sheet { width: min(720px, calc(100vw - 24px)); max-width: none; he
 .import-sheet button.im-line { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: baseline; width: 100%; min-height: 40px; padding: 8px 6px; border: 0; border-radius: 10px; background: none; box-shadow: none; color: inherit; text-align: left; font: inherit; }
 .import-sheet button.im-line:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
 .im-kind { font-size: 12px; font-weight: 600; color: var(--muted); }
-.im-text { font: 14px/1.45 'Courier Prime', 'Courier New', monospace; overflow-wrap: anywhere; }
+.im-text { font: 14px/1.45 var(--mono); overflow-wrap: anywhere; }
 .im-text.t-scene, .im-text.t-act { font-weight: 700; }
 .im-text.t-character { padding-left: 24%; }
 .im-text.t-parenthetical { padding-left: 16%; }

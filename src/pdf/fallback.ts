@@ -21,7 +21,8 @@ export function webFallbackSource(base: string): FallbackSource {
   let idx: Promise<FallbackEntry[]> | undefined;
   return {
     index: () =>
-      (idx ??= fetch(`${base}fonts/fb/index.json`).then((r) => {
+      // The list is kept for offline use (cache first): change ?v when it changes, or a device keeps the old one.
+      (idx ??= fetch(`${base}fonts/fb/index.json?v=2`).then((r) => {
         if (!r.ok) throw new Error(`index ${r.status}`);
         return r.json() as Promise<FallbackEntry[]>;
       })),

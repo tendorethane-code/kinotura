@@ -10,8 +10,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Priority order: monospaced first (keeps the Courier grid), then symbols, then CJK, then emoji. */
 export const FALLBACK_PACKAGES = [
-  // Courier Prime's Latin Extended file (ā, ő, ł…): the same face as the script text, so those letters match.
-  'courier-prime',
+  // The script face's own Latin Extended file (ā, ő, ł…), so those letters match. Made by tools/tinta.py.
+  'tinta',
   // DejaVu Mono: one file holds the whole font (arrows, check marks, stars, box drawing, Greek, Cyrillic…), 0.6em wide
   // like Courier; its CSS only lists the Latin range, so it is offered for every character and checked per glyph.
   'dejavu-mono',
@@ -47,6 +47,12 @@ export function fallbackFontEntries() {
       out.push({ family: pkg, file, src: join(dir, 'files', file), ranges: [[0x80, 0x10ffff]] });
       continue;
     }
+    if (pkg === 'tinta') {
+      const range = /-latin-ext-400-normal \*\/[^}]*unicode-range:\s*([^;]+);/.exec(readFileSync(join(ROOT, 'src/fonts/tinta.css'), 'utf8'));
+      const file = 'tinta-latin-ext-400-normal.woff';
+      out.push({ family: pkg, file, src: join(ROOT, 'src/fonts', file), ranges: parseRanges(range[1]) });
+      continue;
+    }
     const css = readFileSync(join(dir, '400.css'), 'utf8');
     for (const block of css.split('@font-face').slice(1)) {
       const woff = /url\(\.\/files\/([^)]+?-400-normal\.woff)\)/.exec(block);
@@ -66,10 +72,13 @@ export function writeFallbackFonts(outDir = join(ROOT, 'public', 'fonts', 'fb'))
     const dst = join(outDir, e.file);
     if (!existsSync(dst)) copyFileSync(e.src, dst);
   }
+  // An open older version of the app still asks for this one (its list is cached on the device).
+  const old = 'courier-prime-latin-ext-400-normal.woff';
+  copyFileSync(join(ROOT, 'node_modules/@fontsource/courier-prime/files', old), join(outDir, old));
   writeFileSync(join(outDir, 'index.json'), JSON.stringify(entries.map(({ family, file, ranges }) => ({ family, file, ranges }))));
   // The font licences (SIL OFL; Bitstream Vera for DejaVu) travel with the fonts.
   for (const pkg of FALLBACK_PACKAGES) {
-    const lic = join(ROOT, 'node_modules', '@fontsource', pkg, 'LICENSE');
+    const lic = pkg === 'tinta' ? join(ROOT, 'src/fonts/OFL.txt') : join(ROOT, 'node_modules', '@fontsource', pkg, 'LICENSE');
     if (existsSync(lic)) copyFileSync(lic, join(outDir, `LICENSE-${pkg}.txt`));
   }
   return entries.length;

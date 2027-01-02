@@ -1215,3 +1215,8 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 - Compact ke-9 terjadi saat kerjaan memang sudah berhenti dan tersimpan, jadi tidak ada kerjaan yang terpotong. Pemadatan di tengah kerja yang dulu sudah dicek ulang di tugas 13 (poin 20).
 
 ### Kerjaan sesudah pemulihan
+#### Q: font naskah "Kinotura Tinta"
+- `tools/tinta.py` (perbaikan CONIC) membuat 8 `.woff2` + 5 `.woff`, `src/fonts/tinta.css`, `OFL.txt`, dan dua berkas untuk `/tentang/`. Dipakai di layar, PDF, huruf Latin Extended di PDF, dan halaman perkenalan. Berkasnya lebih kecil daripada Courier Prime (13–16 KB per gaya, dulu 18–22).
+- Bukti: 1.692 huruf dibanding satu per satu dengan Courier Prime: lebar sama, jumlah bentuk tertutup sama (tidak ada lubang huruf yang tertutup), daftar huruf sama (`font/cek.py`). dump-layout 3 naskah × 2 mode identik; PDF kata demi kata sampai 21.550 kata; WebKit 3.060 paragraf dan 157 halaman sama; 482 tes.
+- Jebakan yang dicegah: daftar font PDF disimpan di perangkat ("cache first"), jadi sesudah pembaruan app akan tetap memakai daftar lama dan huruf seperti ł jadi "?". Kini alamatnya berversi (`index.json?v=2`; **naikkan bila daftar berubah**) dan berkas lama tetap disediakan. Dibuktikan `fontup.cjs`: versi live → menunggu pembaruan → diperbarui → tanpa internet.
+

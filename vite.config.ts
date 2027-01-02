@@ -15,8 +15,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt', // save-gated update bar in main.ts, never an automatic reload
       workbox: {
-        // + Courier Prime WOFF: embedded in every PDF (src/main.ts courierPrimeBytes), so export works offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'assets/courier-prime-latin-*.woff', 'assets/inter-latin-700-normal-*.woff', 'assets/*.mjs'],
+        // + Kinotura Tinta WOFF: embedded in every PDF (src/main.ts scriptFontBytes), so export works offline.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'assets/tinta-latin-*.woff', 'assets/inter-latin-700-normal-*.woff', 'assets/*.mjs'],
         // The introduction page is read online; it must not open the app in its place.
         globIgnores: ['fonts/fb/**', 'tentang/**'],
         navigateFallbackDenylist: [/\/tentang(\/|$)/],

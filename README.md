@@ -69,4 +69,4 @@ Push ke `main` menjalankan tes, lalu memasang situsnya di GitHub Pages. Workflow
 | `android/`, `windows/`, `src/native.ts` | Pembungkus aplikasi |
 | `tools/`, `tests/` | Alat banding layout dan tes |
 
-Keputusan dan alasannya: `docs/KEPUTUSAN.md`. Font naskah: Courier Prime (OFL); huruf aplikasi: Inter (OFL).
+Keputusan dan alasannya: `docs/KEPUTUSAN.md`. Font naskah: Kinotura Tinta, turunan Courier Prime (OFL, `tools/tinta.py`); huruf aplikasi: Inter (OFL).

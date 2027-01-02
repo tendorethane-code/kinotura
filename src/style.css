@@ -24,9 +24,9 @@
   --radius: 10px;
   --kb: 0px;
   --toolbar-h: 52px;
-  /* UI chrome only. The script paper always uses --mono (Courier Prime): page geometry never depends on --ui. */
+  /* UI chrome only. The script paper always uses --mono (Kinotura Tinta): page geometry never depends on --ui. */
   --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: 'Courier Prime', 'Courier New', Courier, monospace;
+  --mono: 'Kinotura Tinta', 'Courier New', Courier, monospace;
   color-scheme: light dark;
 }
 

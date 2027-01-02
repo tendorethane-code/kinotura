@@ -39,7 +39,7 @@ export interface PdfOptions {
   /** Characters that still could not be drawn (no font has them, or the fonts could not be loaded). */
   onMissing?: (chars: string[]) => void;
   /**
-   * Courier Prime (regular, bold, italic, bold italic: TTF/WOFF/WOFF2 bytes), embedded so the script looks the same in
+   * Kinotura Tinta (regular, bold, italic, bold italic: TTF/WOFF/WOFF2 bytes), embedded so the script looks the same in
    * every viewer. Without it the PDF names the built-in "Courier", which each viewer replaces with its own (owner,
    * 11 Dec: fine in iPad Preview, thin Courier New in OneDrive and on Windows).
    */
@@ -303,7 +303,7 @@ function drawTitlePages(sheet: () => PDFPage, fonts: Fonts, lines: TitleLine[], 
   }
 }
 
-/** Embed Courier Prime (subset to the glyphs used). Undefined when not given or unreadable: built-in Courier then. */
+/** Embed Kinotura Tinta (subset to the glyphs used). Undefined when not given or unreadable: built-in Courier then. */
 async function embedScriptFonts(pdf: PDFDocument, f: PdfOptions['scriptFonts']): Promise<Fonts | undefined> {
   if (!f) return undefined;
   try {
@@ -334,7 +334,7 @@ export async function layoutToPdf(layout: Layout, opts: PdfOptions = {}): Promis
   pdf.setCreator('Kinotura');
   pdf.setProducer('Kinotura');
 
-  // Script faces: Courier Prime embedded when given (same look everywhere; 0.5996em ≈ Courier's 0.6em, and every
+  // Script faces: Kinotura Tinta embedded when given (same look everywhere; 0.5996em ≈ Courier's 0.6em, and every
   // span is placed on the grid, so nothing drifts), else the built-in Courier faces (exactly 0.6em).
   const fonts: Fonts = (await embedScriptFonts(pdf, opts.scriptFonts)) ?? {
     regular: await pdf.embedFont(StandardFonts.Courier),

@@ -130,6 +130,6 @@ Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
 - ✅ PWA di GitHub Pages, deploy otomatis tiap push
 - ⬜ v1: pemilik menulis satu naskah utuh tanpa hambatan **(v1)**
 - 🔒 APK (Android) dan .exe (Windows): lolos uji, menunggu kunci tanda tangan dan kata "siap" dari pemilik
-- 🟡 Font Kinotura sendiri: pemilik memilih A. Tinta (2 Jan 2027), sedang dipasang
+- ✅ Font Kinotura sendiri: Kinotura Tinta (bentuk A, pilihan pemilik)
 - ✅ Halaman perkenalan (`/tentang/`); alamat tetap github.io (pilihan pemilik 2 Jan 2027)
 - ✅ Bahasa Inggris di seluruh aplikasi

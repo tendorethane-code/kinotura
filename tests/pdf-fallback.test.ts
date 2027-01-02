@@ -44,7 +44,7 @@ const has = (cmd: string) => {
 const hasPdftotext = has('pdftotext');
 const hasPdftoppm = has('pdftoppm');
 const hasPdffonts = has('pdffonts');
-const cp = (f: string) => new Uint8Array(readFileSync(`node_modules/@fontsource/courier-prime/files/courier-prime-latin-${f}.woff`));
+const cp = (f: string) => new Uint8Array(readFileSync(`src/fonts/tinta-latin-${f}.woff`));
 const scriptFonts = { regular: cp('400-normal'), bold: cp('700-normal'), italic: cp('400-italic'), boldItalic: cp('700-italic') };
 const text = (bytes: Uint8Array) => {
   const dir = mkdtempSync(join(tmpdir(), 'kin-'));
@@ -114,8 +114,8 @@ describe('PDF fallback fonts', () => {
     expect(special.pages.length).toBe(plain.pages.length);
   });
 
-  // Owner 11 Dec: built-in Courier is swapped for thin Courier New in OneDrive / on Windows. Courier Prime is embedded.
-  it.skipIf(!hasPdffonts)('with Courier Prime every font in the PDF is embedded (no viewer substitution)', async () => {
+  // Owner 11 Dec: built-in Courier is swapped for thin Courier New in OneDrive / on Windows. Kinotura Tinta is embedded.
+  it.skipIf(!hasPdffonts)('with Kinotura Tinta every font in the PDF is embedded (no viewer substitution)', async () => {
     const bytes = await layoutToPdf(paginate(script()), { scriptFonts, fallback: nodeSource, titlePage: [{ text: 'JUDUL', align: 'center', bold: true }], watermark: undefined });
     const dir = mkdtempSync(join(tmpdir(), 'kin-'));
     writeFileSync(join(dir, 'a.pdf'), bytes);
@@ -123,12 +123,12 @@ describe('PDF fallback fonts', () => {
     const lines = out.trim().split('\n');
     const emb = lines[0].indexOf('emb');
     const rows = lines.slice(2);
-    expect(rows.some((r) => /CourierPrime-Regular/.test(r))).toBe(true);
-    expect(rows.some((r) => /CourierPrime-Bold/.test(r))).toBe(true);
+    expect(rows.some((r) => /KinoturaTinta-Regular/.test(r))).toBe(true);
+    expect(rows.some((r) => /KinoturaTinta-Bold/.test(r))).toBe(true);
     for (const r of rows) expect(r.slice(emb, emb + 3)).toBe('yes'); // nothing left for the viewer to substitute
   });
 
-  it('Courier Prime keeps the text and the page count of the built-in Courier', async () => {
+  it('Kinotura Tinta keeps the text and the page count of the built-in Courier', async () => {
     const ps = Array.from({ length: 150 }, (_, i) => makeParagraph(i % 7 === 0 ? 'scene' : 'action', `Baris nomor ${i}: kalimat uji yang cukup panjang supaya terbungkus ke baris kedua di halaman.`));
     const layout = paginate(ps);
     const a = await layoutToPdf(layout);

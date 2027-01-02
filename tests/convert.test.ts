@@ -157,7 +157,7 @@ describe('PDF', () => {
     const got = (await open('d.pdf', pdf)).script;
     expect(got.paragraphs.slice(7, 11).map((p) => [p.type, paragraphText(p), p.dualGroup])).toEqual([['character', 'RATIH', 1], ['dialogue', 'Pergi.', 1], ['character', 'BIMO', 1], ['dialogue', 'Tunggu!', 1]]);
     expect(got.paragraphs[1].runs.some((r) => r.bold && r.text.includes('Ratih'))).toBe(true);
-    const font = (f: string) => new Uint8Array(readFileSync(`node_modules/@fontsource/courier-prime/files/courier-prime-latin-${f}.woff`));
+    const font = (f: string) => new Uint8Array(readFileSync(`src/fonts/tinta-latin-${f}.woff`));
     const scriptFonts = { regular: font('400-normal'), bold: font('700-normal'), italic: font('400-italic'), boldItalic: font('700-italic') };
     // With the font the app itself prints in.
     const own = (await open('o.pdf', await layoutToPdf(paginate(s.paragraphs, { specs: specsFor(s) }), { title: 't', scriptFonts }))).script;

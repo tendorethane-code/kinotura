@@ -20,7 +20,7 @@ const has = (cmd: string) => {
   }
 };
 const poppler = has('pdftotext') && has('pdftoppm');
-const cp = (f: string) => new Uint8Array(readFileSync(`node_modules/@fontsource/courier-prime/files/courier-prime-latin-${f}.woff`));
+const cp = (f: string) => new Uint8Array(readFileSync(`src/fonts/tinta-latin-${f}.woff`));
 const scriptFonts = { regular: cp('400-normal'), bold: cp('700-normal'), italic: cp('400-italic'), boldItalic: cp('700-italic') };
 const markFont = new Uint8Array(readFileSync('node_modules/@fontsource/inter/files/inter-latin-700-normal.woff'));
 const watermark = { text: 'KONFIDENSIAL', recipient: 'Budi Santoso', date: '11 Desember 2026', style: 'both' as const, opacity: 0.12 };
