@@ -34,6 +34,7 @@ Status: ✅ selesai dan live · 🟡 kode ada di branch kerja, belum live · ⬜
 | K | Halaman judul: draf/tanggal sebaris dengan kontak | ✅ PDF; .fdx tetap bertumpuk sampai terbukti di Final Draft |
 | L | PDF: aksara Arab, Thai, Devanagari | ✅ |
 | M | Sync Google Drive: siapkan kodenya, lalu pandu pemilik membuat akunnya | ✅ menyala dengan Client ID pemilik (2 Jan 2027); 🔒 pemilik mencoba masuk sungguhan di dua perangkat |
+| M2 | Google Drive di APK dan .exe (permintaan pemilik 2 Jan 2027) | 🟡 kode di branch kerja; 🔒 dua Client ID baru (Android dan Desktop) dari pemilik |
 | N | File uji + panduan trial Final Draft 30 hari. Isi yang diminta GPT/Gemini: ScriptNote (Action, Dialogue, rentang kata, dua di satu paragraf, tanpa jangkar), baris judul dua sisi dengan tab, rata tengah, token coret, dialog berdampingan tak sama panjang, potong di luar kalimat, Summary/Color/Outline, 12A, omit, (CONTINUED), satu revisi; selalu .fdx + PDF | ✅ file uji + panduan; 🔒 pemilik memakai trial |
 | O | APK Android dan .exe Windows | ✅ Android dan Windows lolos semua uji CI, workflow rilis siap; pemilik bilang kunci sudah ditempel (2 Jan 2027); 🔒 rilis bila dia bilang siap |
 | P | Halaman perkenalan + pilihan domain (jangan beli apa pun) | ✅ halaman `/tentang/` dan kebijakan privasi `/tentang/privasi.html` live; alamat tetap github.io (pemilik, 2 Jan 2027) |

@@ -53,6 +53,8 @@ for (let i = 0; ; i++) {
 }
 sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/uji-hp.fdx');
 adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk');
+// The emulator's own launcher sometimes hangs, and its message would cover Kinotura. Ours is looked for in the log at the end.
+sh('settings put global hide_error_dialogs 1');
 sh('svc wifi disable; svc data disable');
 await wait(4000);
 
@@ -219,5 +221,7 @@ ok((await p.evaluate(() => innerWidth > innerHeight)) && (await p.textContent('.
 shot('6-mendatar');
 const log = sh(`logcat -d -s AndroidRuntime:E | tail -20`);
 ok(!log.includes(PKG), 'aplikasi tidak pernah mogok', log.slice(0, 300));
+const hung = sh(`logcat -d | grep "ANR in ${PKG}" | head -3 || true`);
+ok(!hung, 'aplikasi tidak pernah macet', hung);
 console.log(bad ? `${bad} GAGAL` : 'SEMUA LOLOS');
 process.exit(bad ? 1 : 0);

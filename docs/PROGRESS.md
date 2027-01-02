@@ -1461,3 +1461,13 @@ Di antara pesan no. 22 dan 23 pemilik hanya menjalankan `/compact` (03.04.46). T
 - **Uji coba rilis lolos** (run 53242045729, `415e073`, versi 1.0.0): kedua Secrets benar dan sidik jarinya cocok; APK bertanda tangan terpasang, terbuka, terbuka lagi sesudah dimatikan paksa dan dipasang ulang di emulator Android 15; pemasang Windows terpasang. Kunci dan sandinya tidak muncul di log. **Tidak ada yang diterbitkan.**
 - Langkah berikutnya: tunggu hasil pemilik mencoba Google Drive dan iPad; sesudah dia bilang "siap": jalankan `rilis.yml` di `main` dengan `versi` 1.0.0 dan `terbitkan` true, lalu unduh kedua file dari rilisnya dan cocokkan sidik jari dan SHA-256.
 
+### Pesan pemilik no. 26 (2 Jan 2027)
+   > yahh masa drive nggak bisa ada di apk dan exe sih?
+
+- Claude sebelumnya bilang Google Drive tidak bisa ada di APK dan .exe. **Itu keliru**: yang dilarang Google hanya login di dalam WebView ("embedded user-agent"). Dokumentasi resmi menyediakan jalur untuk aplikasi.
+- **Dibuat** (`0dbeeea`): `src/native.ts` (`appGoogle`), `src/drive.ts` (`haveKey`, `fromApp`), Android `MainActivity.java` (`google()`, play-services-auth 22.0.0), Windows `Google.cs` (browser + alamat lokal + PKCE, izin jangka panjang dienkripsi DPAPI). Kunci baru diambil sendiri, jadi tidak ada "Masuk lagi" tiap jam.
+- "Putuskan" tidak lagi mencabut izin di Google, karena itu memutus semua perangkat (keputusan 108). Kebijakan privasi diperbarui.
+- Uji: `t20.cjs` (tiruan aplikasi Android dan Windows), `t17`, `t16`, 495 tes; `tools/test-windows.mjs` dan `test-android.mjs` ditambah (CI).
+- **Belum terbukti**: apakah file yang dibuat lewat client Web terlihat lewat client Android/Desktop di proyek Google yang sama. Petunjuk: `setAppId` Google Picker memakai nomor proyek untuk `drive.file`. Kalau ternyata tidak, foldernya terpisah, tidak ada naskah yang hilang.
+- **Butuh pemilik**: (1) client **Android**: paket `app.kinotura` + SHA-1 sertifikat; (2) client **Desktop app**: ID dan secret-nya ke GitHub Secrets `KINOTURA_GOOGLE_ID` dan `KINOTURA_GOOGLE_SECRET`.
+

@@ -112,6 +112,9 @@ argumen antar-AI. Klaim teknis ditandai **VERIFIED** (ada sumber/tes) atau **UNV
 | 104 | Mind Map: satu peta per naskah, Urungkan sendiri, hanya di `.kinotura`; memulihkan versi lama tidak menghapus petanya | Default Claude 2 Jan 2027: ide tidak terikat pada teks naskah |
 | 105 | Kebijakan privasi di `/tentang/privasi.html` (Indonesia dan Inggris), tanpa nama atau email pemilik, kontak lewat GitHub Issues; logo **tidak** diunggah ke Google | Default Claude 2 Jan 2027: tautannya diminta Google untuk aplikasi production; mengunggah logo memicu verifikasi |
 | 106 | Skrip Google baru dimuat sesudah "Hubungkan" ditekan, dengan penjelasan dulu (Lanjut ke Google / Batal) | Default Claude 2 Jan 2027: supaya cocok dengan kebijakan privasi |
+| 107 | Google Drive **ada** di APK dan .exe, lewat jalur login resmi tiap platform: layanan Google di HP (AuthorizationClient), dan browser + alamat lokal + PKCE di Windows | Pemilik 2 Jan 2027 ("masa drive nggak bisa ada di apk dan exe sih?"); mengganti keputusan 95, yang benar hanya untuk login di dalam WebView |
+| 108 | "Putuskan" hanya melupakan izin di perangkat itu, tidak mencabutnya di Google | Default Claude 2 Jan 2027: mencabut di Google memutus semua perangkat sekaligus (dokumentasi Google) |
+| 109 | Uji Bechdel **dicoret** | Pemilik 2 Jan 2027 |
 | 15 | Font layar Courier Prime (OFL). PDF pakai Courier bawaan PDF. Kesamaan dengan "Courier Final Draft" = hipotesis | UNVERIFIED |
 
 ## Kunci jawaban vs Final Draft (belum dilakukan)
