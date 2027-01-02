@@ -358,6 +358,8 @@ export function mindBoard(root: HTMLElement, host: MindHost, store: MindStore, o
   const dots = () => {
     const id = chosen.size === 1 && !joining ? [...chosen][0] : '';
     const c = id && !moving.has(id) ? cardOf(id) : undefined;
+    const others = c ? store.get().cards.filter((x) => x.id !== id).map(boxOf) : [];
+    const grows = c ? growSide(store.get(), c.id) : '';
     handles.forEach((b) => {
       b.hidden = !c;
       if (!c) return;
@@ -366,6 +368,8 @@ export function mindBoard(root: HTMLElement, host: MindHost, store: MindStore, o
       const off = 25 / pan.z;
       const [x, y] = { up: [r.x, r.y - r.h / 2 - off], down: [r.x, r.y + r.h / 2 + off], left: [r.x - r.w / 2 - off, r.y], right: [r.x + r.w / 2 + off, r.y] }[b.dataset.side as Side];
       b.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${1 / pan.z})`;
+      // No dot over the words of a neighbour; the side a branch would grow to always keeps its dot.
+      b.hidden = b.dataset.side !== grows && others.some((o) => hits({ x, y, w: 26 / pan.z, h: 26 / pan.z }, o));
     });
   };
 
