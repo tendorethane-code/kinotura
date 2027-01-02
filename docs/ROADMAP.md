@@ -1,6 +1,6 @@
 # Peta jalan Kinotura sampai final
 
-Terakhir diperbarui: 2027-01-02 (pemulihan ke-9). Tabel dihitung ulang dari daftar di bawah. Daftar yang berlaku: `docs/TUGAS.md`.
+Terakhir diperbarui: 2027-01-02 (pemulihan ke-10). Tabel dihitung ulang dari daftar di bawah. Daftar yang berlaku: `docs/TUGAS.md`.
 
 **v1** = pemilik nyaman menulis satu naskah film utuh di Kinotura (HP, iPad, laptop), **dan semua tugas di `docs/TUGAS.md` selesai**, termasuk APK,
 .exe dan font sendiri (pemilik, 1 Jan 2027). Bila berbeda, `docs/TUGAS.md` yang berlaku.
@@ -10,15 +10,15 @@ Terakhir diperbarui: 2027-01-02 (pemulihan ke-9). Tabel dihitung ulang dari daft
 | Kelompok | ✅ | 🟡 | ⬜ | 🔒 |
 | --- | --- | --- | --- | --- |
 | A. Menulis (inti) | 14 | 0 | 0 | 0 |
-| B. Halaman & PDF | 11 | 1 | 4 | 0 |
-| C. Tampilan & kenyamanan | 16 | 1 | 1 | 1 |
-| D. Fitur Pro | 18 | 1 | 8 | 0 |
-| E. File & data | 7 | 0 | 3 | 0 |
+| B. Halaman & PDF | 15 | 0 | 1 | 0 |
+| C. Tampilan & kenyamanan | 18 | 0 | 0 | 1 |
+| D. Fitur Pro | 29 | 0 | 0 | 0 |
+| E. File & data | 10 | 1 | 0 | 0 |
 | F. Kecocokan dengan Final Draft | 2 | 0 | 0 | 4 |
-| G. Rilis | 3 | 0 | 1 | 3 |
-| **Total** | dihitung ulang di `TUGAS.md` | | | |
+| G. Rilis | 4 | 0 | 1 | 1 |
+| **Total** | 92 | 1 | 2 | 6 |
 
-Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah .
+Untuk **v1** yang wajib: semua item bertanda **(v1)** di bawah.
 
 ## A. Menulis (inti)
 - ✅ Editor elemen naskah, Enter/Tab ala Final Draft, Ctrl+1…9, toolbar per format

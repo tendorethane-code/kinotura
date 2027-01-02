@@ -1,7 +1,7 @@
 # PROGRESS (1 Jan 2027)
 
-Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 23), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
-**Posisi: lihat poin 23 (terbaru), lalu 22 (rincian).** Pemilik sudah minta lanjut (pesan no. 15, 1 Jan 16.29 UTC) **sampai semua tugas habis, tanpa berhenti tiap bagian kecil**; push live sesudah diuji berlaku.
+Baca file ini dulu (mulai dari poin dengan nomor terbesar, sekarang 24), lalu `docs/TUGAS.md` (daftar tugas final), lalu `docs/SESI-LANJUTAN.md` bagian ★.
+**Posisi: lihat poin 24 (terbaru), lalu 23 (rincian).** Pemilik sudah minta lanjut (pesan no. 15, 1 Jan 16.29 UTC) **sampai semua tugas habis, tanpa berhenti tiap bagian kecil**; push live sesudah diuji berlaku.
 
 ## 1. Pesan dan koreksi pemilik (kutipan persis)
 1. "cek keseluruhan repo, branch dll. lanjutin kerjaan Kinotura"
@@ -1297,7 +1297,7 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 3. Masalah waktu menulis selalu didahulukan. Lalu file WriterDuet (446/446, 538/538), jawaban GPT/Gemini, uji Bechdel bila pemilik mau.
 4. Kalau pemilik bilang kunci sudah ditempel dan "siap": jalankan workflow `rilis.yml` dengan tangan (belum pernah dijalankan).
 
-### EVENT TERAKHIR TERCATAT
+### Penanda event lama (diganti di poin 24)
 - Baris .jsonl 10864, id `02b2a07f-e78e-4456-ab0c-c70814ec85e7`, 2027-01-02T03:02:50.590Z (assistant). Sesudah compact, baca mulai baris 10865. Baris-baris terakhir sesudah ini hanya commit, push, salinan, dan laporan penyimpanan.
 
 ### Jawaban dialog pilihan
@@ -1400,3 +1400,31 @@ Sama persis dengan pesan no. 17, termasuk kalimat "Sempat ada beberapa compact t
 | Y | Kronologi cerita: tandai hari/flashback per scene, tunjukkan urutan waktu cerita dan yang tidak nyambung; dipakai juga oleh jadwal syuting | ✅ |
 | 13 | Pengecekan akhir seluruh Kinotura dengan cara uji berbeda + laporan + pesan GPT/Gemini lengkap. Ikut dicek (dari review GPT/Gemini 1 Jan 2027): kolom isian di bawah 16 px saat tulisan aplikasi Kecil bisa memicu zoom otomatis di iPad; Split View/Stage Manager dan rotasi dengan panel terbuka; tinggi kolom (`field-sizing`) dan gambar tertunda (`content-visibility`) di Safari iPad; kelambatan p95/p99, bukan hanya median; HP mode gelap untuk fitur sesudah `738ccd6`; README diperbarui (masih v0.9). Tambahan 1 Jan 2027 malam: semua layar dalam bahasa Inggris; apa pun yang memakai angka acak diuji ratusan kali (pelajaran PDF bersandi); tiap deploy dibuktikan dengan `live.sh`; PDF bersandi dicoba di Acrobat dan Pratinjau Apple; sisa kecil tugas 7 (jumlah komentar yang perlu dilihat sesudah menggabung file); **cek ulang kerjaan yang terpotong compact** (pesan no. 17: Story Map, tugas 1–5, B, L); contoh .fdx berisi note di paket `afterwriting` untuk ScriptNote | ✅ selain yang butuh perangkat/file pemilik (`PROGRESS.md` poin 20) |
 | Q | Setelah 13: font Kinotura sendiri (turunan Courier Prime, lebar huruf sama persis), kasih pilihan bentuk dulu | ✅ pemilik memilih **A. Tinta**; "Kinotura Tinta" dipakai di layar dan PDF (`tools/tinta.py`) |
+
+## 24. Pemulihan sesudah compact ke-10 (2 Jan 2027, mulai 03.05 UTC)
+**Posisi: pemulihan selesai. Tidak ada kerjaan yang terpotong. Berikutnya yang bisa dikerjakan tanpa pemilik: betulkan "Panduan Kinotura.pdf", ulangi regresi di `6bf02e5`.**
+
+### EVENT TERAKHIR TERCATAT
+- Baris .jsonl 11036, id `8cd0d999-dea0-465e-96f7-f1fe28564304`, 2027-01-02T03:07:07.794Z (assistant). Sesudah compact, baca mulai baris 11037.
+
+### Pesan pemilik no. 23 (baris 10924, id `f273243b-b94e-8827-b81e-937deb547227`, 2027-01-02T03:05:35.275Z)
+Prompt pemulihan yang sama dengan pesan no. 19 (dibandingkan per kalimat dengan skrip), dengan tiga beda:
+- tidak ada lagi: "Sempat ada beberapa compact tadi di tengah\" pekerjaan, ..." dan "Tolong lanjut kerjain semuanya dulu, ..." (yang kedua tetap berlaku lewat memori);
+- **baru**, di akhir paragraf "Lapor singkat":
+   > apa lagi yg harus dilakuin?
+
+Di antara pesan no. 22 dan 23 pemilik hanya menjalankan `/compact` (03.04.46). Tidak ada jawaban dialog, hasil uji Google Drive, file, atau jawaban GPT/Gemini.
+
+### Yang dibaca
+- Penuh: `PROGRESS`, `SESI-LANJUTAN`, `KEPUTUSAN`, `ROADMAP`, `TUGAS`, dua `CLAUDE.md`, dua memori repo ini dan tiga memori making-something; tiga tugas yang belum selesai lewat TaskGet (24 sisanya judul dan status).
+- `.jsonl` baris 10864 sampai sekarang: semua pesan dan perintah; hasil alat hanya awalnya. `list_events`: 98 event terbaru, penanda lama ada di dalamnya; 70 ada di rekaman lokal, 28 sisanya status teknis (batas pemakaian, kemajuan alat). Halaman lebih lama tidak diambil.
+- Tidak dibaca ulang: dua `RISET`, `CATATAN-KESEL`, README, dua memori making-something (nama aplikasi, NoTrix).
+
+### Kondisi (03.06 UTC)
+- Dua repo bersih dan sama dengan server (`a2b85a7`, `272e5d6`), tanpa stash, file tertinggal, atau proses latar.
+- 493/493 tes (52 file), typecheck bersih, build berhasil. `main` = situs = `6bf02e5` (`live.sh`).
+
+### Yang berbeda antara catatan dan file
+- Tabel jumlah di `ROADMAP.md` basi (menulis 8 fitur Pro belum, padahal daftarnya semua ✅). Dihitung ulang dengan skrip.
+- Pesan no. 1–23 sudah tercakup `TUGAS.md`; tidak ada permintaan baru yang belum masuk.
+
